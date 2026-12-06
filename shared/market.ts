@@ -115,36 +115,100 @@ export function affordableFlipQuantity(buy:number,cost:number,budget:number) {
   return Number.isFinite(total)&&total-budget<=Number.EPSILON*Math.max(total,budget)?quantity+1:quantity;
 }
 
-export type FlipCurrency = 'Exalted Orb' | 'Divine Orb';
+export type FlipCurrency = 'Exalted Orb' | 'Divine Orb' | 'Chaos Orb';
 
-export function comparableFlipAmount(value: number, from: string, to: FlipCurrency, rate: number | undefined) {
+/** Settlement currencies, most valuable first. GGG exchange ids are the last path segment. */
+export const FLIP_CURRENCIES: readonly FlipCurrency[] = ['Divine Orb', 'Chaos Orb', 'Exalted Orb'];
+export const FLIP_CURRENCY_ID: Record<FlipCurrency, string> = {
+  'Exalted Orb': 'CurrencyAddModToRare',
+  'Divine Orb': 'CurrencyModValues',
+  'Chaos Orb': 'CurrencyRerollRare',
+};
+const currencyRank = (currency: FlipCurrency) => FLIP_CURRENCIES.indexOf(currency);
+const isFlipCurrency = (value: string): value is FlipCurrency => Object.hasOwn(FLIP_CURRENCY_ID, value);
+
+/** The more valuable currency of a pair comes first: rates are quoted as "cheaper per 1 pricier". */
+export function orderFlipPair(a: FlipCurrency, b: FlipCurrency): [FlipCurrency, FlipCurrency] {
+  return currencyRank(a) <= currencyRank(b) ? [a, b] : [b, a];
+}
+
+/** Exalted value of one unit; `rates` is Exalted per Divine (number) or Exalted per Divine / Chaos. */
+export type ExaltedRates = number | {divine?: number | null; chaos?: number | null} | undefined;
+function exaltedValue(currency: FlipCurrency, rates: ExaltedRates) {
+  if (currency === 'Exalted Orb') return 1;
+  const table = typeof rates === 'number' ? {divine: rates} : rates ?? {};
+  const value = currency === 'Divine Orb' ? table.divine : table.chaos;
+  return value && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+export function comparableFlipAmount(value: number, from: string, to: FlipCurrency, rates: ExaltedRates) {
   if (!Number.isFinite(value)) return null;
   if (from === to) return value;
-  if (from !== 'Divine Orb' && from !== 'Exalted Orb') return null;
-  const conversion = flipConversion(from, to, rate ?? NaN);
-  const result = conversion === null ? NaN : value * conversion;
+  if (!isFlipCurrency(from)) return null;
+  const fromEx = exaltedValue(from, rates);
+  const toEx = exaltedValue(to, rates);
+  if (fromEx === null || toEx === null) return null;
+  const result = value * fromEx / toEx;
   return Number.isFinite(result) ? result : null;
 }
 
-export function flipConversion(buy: FlipCurrency, sell: FlipCurrency, exaltedPerDivine: number) {
+/**
+ * Sale-currency units per buy-currency unit. `cheaperPerPricier` is the rate between the two currencies
+ * quoted as units of the cheaper one per 1 of the pricier one (e.g. Exalted per Divine, Chaos per Divine).
+ */
+export function flipConversion(buy: FlipCurrency, sell: FlipCurrency, cheaperPerPricier: number) {
   if (buy === sell) return 1;
-  if (!Number.isFinite(exaltedPerDivine) || exaltedPerDivine <= 0) return null;
-  const rate = buy === 'Divine Orb' ? exaltedPerDivine : 1 / exaltedPerDivine;
+  if (!Number.isFinite(cheaperPerPricier) || cheaperPerPricier <= 0) return null;
+  const rate = currencyRank(buy) < currencyRank(sell) ? cheaperPerPricier : 1 / cheaperPerPricier;
   return Number.isFinite(rate) && rate > 0 ? rate : null;
 }
 
-export function divineQuote(pairs: readonly Pair[]) {
-  const isDivine = (id: string) => id.split('/').at(-1) === 'CurrencyModValues';
-  const isExalted = (id: string) => id.split('/').at(-1) === 'CurrencyAddModToRare';
+/** Latest executed rate between two settlement currencies, as units of `cheaper` per 1 `pricier`. */
+export function currencyPairQuote(pairs: readonly Pair[], pricier: FlipCurrency, cheaper: FlipCurrency) {
+  const isPricier = (id: string) => id.split('/').at(-1) === FLIP_CURRENCY_ID[pricier];
+  const isCheaper = (id: string) => id.split('/').at(-1) === FLIP_CURRENCY_ID[cheaper];
   let latest: {hour: number; rate: number} | null = null;
   for (const pair of pairs) {
     if (!Number.isFinite(pair.rate) || pair.rate <= 0 || (latest && pair.hour <= latest.hour)) continue;
-    if (isDivine(pair.base) && isExalted(pair.quote)) latest = {hour: pair.hour, rate: pair.rate};
-    else if (isExalted(pair.base) && isDivine(pair.quote) && Number.isFinite(1 / pair.rate)) {
+    if (isPricier(pair.base) && isCheaper(pair.quote)) latest = {hour: pair.hour, rate: pair.rate};
+    else if (isCheaper(pair.base) && isPricier(pair.quote) && Number.isFinite(1 / pair.rate)) {
       latest = {hour: pair.hour, rate: 1 / pair.rate};
     }
   }
   return latest;
+}
+
+/**
+ * Rate between two settlement currencies as units of `cheaper` per 1 `pricier`: the direct pair when it
+ * traded, otherwise through Exalted (e.g. Chaos per Divine = Exalted per Divine / Exalted per Chaos).
+ */
+export function settlementQuote(pairs: readonly Pair[], pricier: FlipCurrency, cheaper: FlipCurrency) {
+  if (pricier === 'Chaos Orb' && cheaper === 'Exalted Orb') return chaosQuote(pairs);
+  const direct = currencyPairQuote(pairs, pricier, cheaper);
+  if (direct || pricier === 'Exalted Orb' || cheaper === 'Exalted Orb') return direct;
+  const exPer = (currency: FlipCurrency) => currency === 'Divine Orb' ? divineQuote(pairs) : chaosQuote(pairs);
+  const high = exPer(pricier);
+  const low = exPer(cheaper);
+  if (!high || !low) return null;
+  const rate = high.rate / low.rate;
+  return Number.isFinite(rate) && rate > 0 ? {hour: Math.min(high.hour, low.hour), rate} : null;
+}
+
+export function divineQuote(pairs: readonly Pair[]) {
+  return currencyPairQuote(pairs, 'Divine Orb', 'Exalted Orb');
+}
+
+/** Exalted per Chaos: direct Chaos/Exalted trades first, otherwise through Divine. */
+export function chaosQuote(pairs: readonly Pair[]) {
+  const direct = currencyPairQuote(pairs, 'Chaos Orb', 'Exalted Orb');
+  const inverse = currencyPairQuote(pairs, 'Exalted Orb', 'Chaos Orb');
+  const candidates = [direct, inverse && {hour: inverse.hour, rate: 1 / inverse.rate}]
+    .filter((q): q is {hour: number; rate: number} => !!q && Number.isFinite(q.rate) && q.rate > 0);
+  if (candidates.length) return candidates.sort((a, b) => b.hour - a.hour)[0];
+  const divine = divineQuote(pairs);
+  const chaosPerDivine = currencyPairQuote(pairs, 'Divine Orb', 'Chaos Orb');
+  if (!divine || !chaosPerDivine) return null;
+  return {hour: Math.min(divine.hour, chaosPerDivine.hour), rate: divine.rate / chaosPerDivine.rate};
 }
 
 export const MOVER_MIN_UNITS = 5;
@@ -162,20 +226,27 @@ const flipPair = (pair: Pair): Pair => ({
  * both hours need at least MOVER_MIN_UNITS items and MOVER_MIN_TURNOVER_EX of turnover, and ranking weighs
  * the change by turnover so thin pairs cannot crowd out liquid ones.
  */
-export function rankHourlyMovers(pairs: readonly Pair[], exaltedPerDivine: number | null, limit = 12) {
+export function rankHourlyMovers(pairs: readonly Pair[], exaltedPerDivine: number | null, limit = 12,
+  exaltedPerChaos: number | null = null) {
   const tail = (id: string) => id.split('/').at(-1);
   const isEx = (id: string) => tail(id) === 'CurrencyAddModToRare';
   const isDiv = (id: string) => tail(id) === 'CurrencyModValues';
-  const toEx = (amount: number, currency: string) => isEx(currency) ? amount
-    : exaltedPerDivine && exaltedPerDivine > 0 ? amount * exaltedPerDivine : null;
-  const minTurnover = (currency: string) => isEx(currency) || exaltedPerDivine ? MOVER_MIN_TURNOVER_EX
-    : MOVER_MIN_TURNOVER_EX / 100;
+  const isChaos = (id: string) => tail(id) === 'CurrencyRerollRare';
+  const rank = (id: string) => isDiv(id) ? 0 : isChaos(id) ? 1 : isEx(id) ? 2 : -1;
+  const exPer = (currency: string) => isEx(currency) ? 1 : isDiv(currency) ? exaltedPerDivine : exaltedPerChaos;
+  const toEx = (amount: number, currency: string) => {
+    const rate = exPer(currency);
+    return rate && rate > 0 ? amount * rate : null;
+  };
+  const minTurnover = (currency: string) => exPer(currency) ? MOVER_MIN_TURNOVER_EX
+    : MOVER_MIN_TURNOVER_EX / (isChaos(currency) ? 4 : 100);
   return pairs.flatMap(raw => {
-    // Orient so the item is the base and Exalted/Divine is the quote (Divine priced in Exalted).
-    const quoteIsMoney = isEx(raw.quote) || isDiv(raw.quote);
-    const baseIsMoney = isEx(raw.base) || isDiv(raw.base);
+    // Orient so the item is the base and a settlement currency is the quote; between two settlement
+    // currencies the pricier one is the base (Divine priced in Chaos/Exalted, Chaos priced in Exalted).
+    const quoteIsMoney = rank(raw.quote) >= 0;
+    const baseIsMoney = rank(raw.base) >= 0;
     if (!quoteIsMoney && !baseIsMoney) return [];
-    const pair = !quoteIsMoney || (isEx(raw.base) && isDiv(raw.quote)) ? flipPair(raw) : raw;
+    const pair = !quoteIsMoney || (baseIsMoney && rank(raw.base) > rank(raw.quote)) ? flipPair(raw) : raw;
     const {rate, previousRate, baseVolume, quoteVolume, previousBaseVolume, previousQuoteVolume} = pair;
     if (!previousRate || previousRate <= 0 || !Number.isFinite(rate) || rate <= 0) return [];
     if (previousBaseVolume == null || previousQuoteVolume == null) return [];
@@ -192,7 +263,7 @@ export function rankHourlyMovers(pairs: readonly Pair[], exaltedPerDivine: numbe
 
 export function rankMarketPairs(pairs: Pair[], currency: FlipCurrency, limit = 8,
   day?: {rows: MarketLiquidityRow[]; minHours: number}): FlipCandidate[] {
-  const currencyId = currency === 'Exalted Orb' ? 'CurrencyAddModToRare' : 'CurrencyModValues';
+  const currencyId = FLIP_CURRENCY_ID[currency];
   const matches = (id: string) => id.split('/').at(-1) === currencyId;
   const liquidity = new Map(day?.rows.map(row => [row.item,row]));
   const candidates = pairs.flatMap(pair => {

@@ -42,12 +42,12 @@ test('Conveyor добавляет партию без дублей, раскла
     assert.ok(res.added, res.reason);
     state = res.state;
   }
-  assert.equal(state.items.length, 6);
+  assert.equal(state.items.length, CONVEYOR_DEMO_BATCH.length);
 
   // Повторное добавление того же предмета отклоняется
   const dup = addConveyorItem(state, CONVEYOR_DEMO_BATCH[0]);
   assert.equal(dup.added, null);
-  assert.equal(dup.state.items.length, 6);
+  assert.equal(dup.state.items.length, CONVEYOR_DEMO_BATCH.length);
 
   // Обновление цены первого лота
   state = applyConveyorPrice(state, state.items[0].id, {
@@ -59,7 +59,7 @@ test('Conveyor добавляет партию без дублей, раскла
   });
 
   const summary = summarizeConveyor(state, 120);
-  assert.equal(summary.totalItems, 6);
+  assert.equal(summary.totalItems, CONVEYOR_DEMO_BATCH.length);
   assert.equal(summary.pricedCount, 1);
   assert.equal(summary.dangerCount, 1);
   assert.ok(summary.totalEx >= 42);

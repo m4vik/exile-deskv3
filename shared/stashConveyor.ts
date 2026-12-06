@@ -1,5 +1,6 @@
 import {analyzeItemForPriceCheck, type AnalyzedPriceItem} from './priceCheck.ts';
 import {scoreRolledItem, type RollEvaluation, type RollVerdict} from './tabletRoller.ts';
+import {type ModOverride, type WaystoneRuleSettings} from './waystoneMods.ts';
 
 export type ConveyorPriceStatus = 'queued' | 'pricing' | 'priced' | 'estimated' | 'error';
 
@@ -24,6 +25,8 @@ export interface ConveyorItem {
   priceFixerWarning: boolean;
   priceSource: string;
   error?: string;
+  /** Manual highlight fixes, keyed by RollEvaluation.mods index. */
+  overrides?: Record<number, ModOverride>;
 }
 
 export interface ConveyorState {
@@ -186,20 +189,67 @@ export function removeConveyorItem(state: ConveyorState, id: string): ConveyorSt
   return {...state, items: state.items.filter(item => item.id !== id)};
 }
 
-export function rescoreConveyor(state: ConveyorState, profileId: string): ConveyorState {
+/** Removes several items at once (right-click, Delete, "clear all"). */
+export function removeConveyorItems(state: ConveyorState, ids: readonly string[]): {state: ConveyorState; removed: ConveyorItem[]} {
+  const drop = new Set(ids);
+  const removed = state.items.filter(item => drop.has(item.id));
+  return {state: {...state, items: state.items.filter(item => !drop.has(item.id))}, removed};
+}
+
+/** Puts removed items back (undo), skipping ones whose slot or id has been taken since. */
+export function restoreConveyorItems(state: ConveyorState, items: readonly ConveyorItem[]): ConveyorState {
+  const ids = new Set(state.items.map(item => item.id));
+  const slots = new Set(state.items.map(item => `${item.col}:${item.row}`));
+  const back = items.filter(item => !ids.has(item.id) && !slots.has(`${item.col}:${item.row}`));
+  return {...state, items: [...state.items, ...back]};
+}
+
+function rescoreItem(item: ConveyorItem, profileId: string, settings?: WaystoneRuleSettings): ConveyorItem {
+  const roll = scoreRolledItem(item.rawText, profileId, {settings, overrides: item.overrides});
+  const keepLivePrice = item.status === 'priced';
+  return {
+    ...item,
+    roll,
+    minEx: keepLivePrice ? item.minEx : roll.estimatedEx,
+    medianEx: keepLivePrice ? item.medianEx : roll.estimatedEx,
+  };
+}
+
+/**
+ * Manual fix for one mod line: cycles or sets the highlight. Passing the automatic kind
+ * (or null) clears the override.
+ */
+export function setConveyorModOverride(
+  state: ConveyorState,
+  id: string,
+  modIndex: number,
+  next: ModOverride | null,
+  settings?: WaystoneRuleSettings,
+): ConveyorState {
+  return {
+    ...state,
+    items: state.items.map(item => {
+      if (item.id !== id) return item;
+      const overrides = {...(item.overrides ?? {})};
+      if (next === null) delete overrides[modIndex];
+      else overrides[modIndex] = next;
+      const cleaned = {...item, overrides};
+      // Drop overrides that now equal the automatic result.
+      const auto = scoreRolledItem(item.rawText, state.profileId, {settings});
+      for (const [key, value] of Object.entries(overrides)) {
+        const mod = auto.mods?.[Number(key)];
+        if (mod && mod.kind === value) delete overrides[Number(key)];
+      }
+      return rescoreItem(cleaned, state.profileId, settings);
+    }),
+  };
+}
+
+export function rescoreConveyor(state: ConveyorState, profileId: string, settings?: WaystoneRuleSettings): ConveyorState {
   return {
     ...state,
     profileId,
-    items: state.items.map(item => {
-      const roll = scoreRolledItem(item.rawText, profileId);
-      const keepLivePrice = item.status === 'priced';
-      return {
-        ...item,
-        roll,
-        minEx: keepLivePrice ? item.minEx : roll.estimatedEx,
-        medianEx: keepLivePrice ? item.medianEx : roll.estimatedEx,
-      };
-    }),
+    items: state.items.map(item => rescoreItem(item, profileId, settings)),
   };
 }
 
@@ -344,4 +394,34 @@ Item Level: 78
 --------
 Monsters have 30% increased Life
 Monsters have 25% increased Accuracy Rating`,
+
+  `Item Class: Waystones
+Rarity: Rare
+Grim Crossing
+Waystone (Tier 16)
+--------
+Waystone Tier: 16
+Revives Available: 0
+Pack Size: +18% (augmented)
+Magic Monsters: +23% (augmented)
+Rare Monsters: +44% (augmented)
+Item Rarity: +62% (augmented)
+Waystone Drop Chance: +185% (augmented)
+--------
+Item Level: 82
+--------
+Map has 2 additional random Modifiers
+Monsters deal 12% of Damage as Extra Fire
+Monsters have 60% increased Stun Buildup
+--------
+Corrupted`,
+
+  `Item Class: Precursor Tablets
+Rarity: Magic
+Precursor Tablet of Undertaking
+--------
+Item Level: 81
+--------
+Rare Monsters in your Maps have 1 additional Modifier
+Map has 1 additional random Modifier`,
 ];

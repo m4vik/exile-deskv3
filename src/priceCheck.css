@@ -4,7 +4,7 @@
   --pc-line: #2c3832;
   --pc-panel: #121815;
   --pc-raised: #18201c;
-  width: min(460px, 100vw);
+  width: min(500px, 100vw);
   max-height: 720px;
   display: flex;
   flex-direction: column;
@@ -53,23 +53,42 @@
 .pc-seg button.on { background: #2e4a3a; color: #f1faf3; }
 
 .pc-mods { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
-.pc-mod { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 8px; border: 1px solid #222b27; border-radius: 6px; background: var(--pc-raised); }
+.pc-mod { display: grid; gap: 4px; padding: 0; border: 1px solid #222b27; border-radius: 6px; background: var(--pc-raised); }
+.pc-mod-main { display: flex; align-items: center; gap: 7px; padding: 5px 8px; min-width: 0; cursor: pointer; border-radius: 6px; font-size: 12.5px; user-select: none; }
+.pc-mod-main:hover { background: #ffffff0a; }
+.pc-mod-main:focus-visible { outline: 2px solid #7fd4a0; outline-offset: -2px; }
+.pc-mod.off .pc-mod-main { cursor: not-allowed; }
+.pc-box { flex: 0 0 auto; width: 15px; height: 15px; display: inline-grid; place-items: center; border: 1px solid #5a6e63; border-radius: 4px; background: #0e1311; color: #0e1311; font-size: 11px; font-weight: 800; line-height: 1; }
+.pc-box.on { background: #7fd4a0; border-color: #7fd4a0; }
+.pc-type { flex: 0 0 auto; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-style: normal; background: #26302b; color: #c3cfc9; }
+.pc-type-pseudo { background: #1d2c3a; color: #a9d2ff; }
+.pc-type-implicit { background: #2b2a1d; color: #e6dca0; }
+.pc-type-rune { background: #2a2238; color: #cdb8ff; }
+.pc-type-desecrated, .pc-type-fractured { background: #33261b; color: #f0c69a; }
+.pc-bounds { display: flex; align-items: center; gap: 6px; padding: 0 8px 6px 30px; }
+.pc-slider { flex: 1 1 auto; min-width: 60px; accent-color: #7fd4a0; }
+.pc-dash { color: #9fb0a8; }
+.pc-head-tools { display: inline-flex; align-items: center; gap: 4px; }
+.pc-sub { margin: 2px 0 0; color: #9fb0a8; font-size: 11px; }
 .pc-mod.on { border-color: #3c5546; background: #1a2620; }
 .pc-mod.off { opacity: .62; }
 .pc-mod.pc-hl-danger { background: #261413; border-color: #7c3831; }
 .pc-mod.pc-hl-valuable { background: #221d11; border-color: #6d5827; }
-.pc-mod label { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; min-width: 0; flex: 1 1 auto; cursor: pointer; font-size: 12.5px; }
-.pc-mod input[type="checkbox"] { width: 15px; height: 15px; margin: 0; flex: 0 0 auto; accent-color: var(--mint); cursor: pointer; }
-.pc-mod-text { color: #dfe8e3; line-height: 1.3; }
+.pc-mod-text { flex: 1 1 auto; min-width: 0; color: #dfe8e3; line-height: 1.3; white-space: pre-line; }
 .pc-num { color: #9fd8ff; font-weight: 700; }
 .pc-mod.off .pc-num { color: inherit; font-weight: 600; }
 .pc-min { width: 58px; flex: 0 0 auto; padding: 3px 6px; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; border-radius: 5px; background: #0e1311; border: 1px solid #3a4a42; color: #eaf5ee; }
 .pc-min:disabled { opacity: .45; }
 
-.pc-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; }
+.pc-filters { display: grid; gap: 6px; padding-top: 2px; }
+.pc-frow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pc-flabel { width: 48px; color: #a9b9b1; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.pc-select { padding: 3px 6px; font-size: 12px; border-radius: 6px; background: #151c19; border: 1px solid #3a4a42; color: #eaf5ee; }
+.pc-warn { color: #ffcf8a; font-size: 11px; }
 .pc-chip { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; margin: 0; padding: 3px 7px; border: 1px solid #2f3b35; border-radius: 6px; background: #151c19; color: #b9c8c1; font-size: 11.5px; cursor: pointer; }
 .pc-chip.on { border-color: #4b6a57; background: #1c2a22; color: #eaf6ee; }
 .pc-chip input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--mint); }
+.pc-chip-num.wide { width: 52px; }
 .pc-chip-num { width: 34px; padding: 1px 4px; font-size: 11.5px; text-align: center; border-radius: 4px; background: #0e1311; border: 1px solid #34433b; color: inherit; }
 .pc-chip select { padding: 1px 4px; font-size: 11.5px; border-radius: 4px; background: #0e1311; border: 1px solid #34433b; color: inherit; }
 

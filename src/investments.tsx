@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {openingLiquidityTrial, investmentDay, investmentDays, projectInvestment, rankInvestments, type InvestmentQuote, type InvestmentTimeline, type MarketServerStatus} from '../shared/investments';
+import {openingLiquidityTrial, investmentDay, investmentDays, projectInvestment, rankInvestments, investmentMinTurnover, type InvestmentQuote, type InvestmentTimeline, type MarketServerStatus} from '../shared/investments';
 import {CurrencyIcon, currencyName} from './currencyArt';
 
 const presets = [
@@ -18,6 +18,9 @@ const groups = [
   {label: 'Сферы', icon: 'chaos', filter: (id: string) => /orb|whetstone|scrap|jeweller/i.test(currencyName(id))},
   {label: 'Эссенции', icon: 'Greater Essence of Abrasion', filter: (id: string) => /essence/i.test(id + currencyName(id))},
 ];
+
+const QUOTE_NAME: Record<InvestmentQuote, string> = {exalted: 'Exalted', chaos: 'Chaos', divine: 'Divine'};
+const BUDGET_PRESETS: Record<InvestmentQuote, number[]> = {exalted: [25, 100, 500, 2000], chaos: [10, 25, 100, 500], divine: [1, 5, 20, 50]};
 
 export function Investments({host, token, league: activeLeague, demo, onFlip, availableLeagues}: {
   host: string; token: string; league: string; demo: boolean;
@@ -38,10 +41,10 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [budgets, setBudgets] = useState<Record<InvestmentQuote,string>>({exalted: '', divine: ''});
+  const [budgets, setBudgets] = useState<Record<InvestmentQuote,string>>({exalted: '', chaos: '', divine: ''});
   const [limitVolume, setLimitVolume] = useState(false);
   const otherLeague = league === 'Forbidden Rites' ? 'Runes of Aldur' : league === 'Runes of Aldur' ? 'Forbidden Rites' : '';
-  const quoteName = quote === 'exalted' ? 'Exalted' : 'Divine';
+  const quoteName = QUOTE_NAME[quote];
 
   useEffect(() => {
     if (activeLeague && !league) onLeague(activeLeague);
@@ -213,9 +216,9 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
           <label>День продажи<select value={sell} onChange={event => setSell(Number(event.target.value))}>
             {investmentDays.filter(day => day > buy).map(day => <option key={day} value={day}>{archive ? archiveWindow(day) : `День ${day}`}</option>)}
           </select></label>
-          <div className="actions" aria-label="Валюта расчёта">{(['exalted','divine'] as const).map(id => <button key={id}
+          <div className="actions" aria-label="Валюта расчёта">{(['exalted','chaos','divine'] as const).map(id => <button key={id}
             aria-pressed={quote === id} onClick={() => setQuote(id)}>
-            <CurrencyIcon id={id} size={25}/> {id === 'exalted' ? 'Exalted' : 'Divine'}
+            <CurrencyIcon id={id} size={25}/> {QUOTE_NAME[id]}
           </button>)}</div>
         </div>
         {otherLeague && <div className="actions"><button aria-pressed={repeat} onClick={() => {setRepeat(value => !value); setSelected('');}}>Рост в обеих лигах</button>
@@ -237,7 +240,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
           <label>Бюджет в {quoteName}<input inputMode="decimal" value={budgets[quote]} placeholder="Без бюджета"
             onChange={event => {setBudgets(values => ({...values, [quote]: event.target.value})); setSelected('');}}/></label>
           <div className="actions" aria-label="Пресеты бюджета">
-            {(quote === 'exalted' ? [25, 100, 500, 2000] : [1, 5, 20, 50]).map(value =>
+            {BUDGET_PRESETS[quote].map(value =>
               <button key={value} type="button" aria-pressed={budget === value} onClick={() => {
                 setBudgets(values => ({...values, [quote]: budget === value ? '' : String(value)})); setSelected('');
               }}>{format(value)} {quoteName}</button>)}
@@ -278,7 +281,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
                   'Нет целых предметов в рамках бюджета и лимита объёма.' : 'Нет подходящих позиций с достаточным оборотом в выбранном периоде.'}</p>}
             </div>
             {budgetActive && <small>Порядок по расчётной прибыли{compareLeagues && ' по более слабому результату двух лиг'}.</small>}
-            <small>В топе положительная динамика с оборотом от {quote === 'exalted' ? '100 Exalted' : '1 Divine'} в обоих окнах и минимум тремя часами торгов предметом в каждом.</small>
+            <small>В топе положительная динамика с оборотом от {investmentMinTurnover[quote]} {quoteName} в обоих окнах и минимум тремя часами торгов предметом в каждом.</small>
           </div>
           {selectedRow && <article className="catalog-item investment-detail">
             <div className="instil-summary"><CurrencyIcon id={selectedRow.item} size={55}/><div>

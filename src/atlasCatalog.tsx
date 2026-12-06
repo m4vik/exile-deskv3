@@ -110,7 +110,7 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   const [priceCurrency, setPriceCurrency] = useState<TradePriceCurrency>('exalted');
-  const [priceLimits, setPriceLimits] = useState<Record<TradePriceCurrency, string>>({exalted: '', divine: ''});
+  const [priceLimits, setPriceLimits] = useState<Record<TradePriceCurrency, string>>({exalted: '', chaos: '', divine: ''});
   useEffect(() => {void read('league', 'Standard').then(setLeague).catch(e => setMessage(String(e)));}, []);
   const mods: Mod[] = catalog[category].filter(mod => category !== 'tablets' ||
     mod.tags.includes('default') || mod.tags.includes(tabletTags[tablet]));
@@ -275,13 +275,13 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
         <label>Цена на Trade до<input inputMode="decimal" value={priceText} placeholder="Без лимита"
           aria-invalid={!validPrice} onChange={event => setPriceText(event.target.value)}/></label>
         <div className="segmented" aria-label="Валюта цены на Trade">
-          {(['exalted', 'divine'] as const).map(currency => <button key={currency} type="button" className="seg"
+          {(['exalted', 'chaos', 'divine'] as const).map(currency => <button key={currency} type="button" className="seg"
             aria-pressed={currency === priceCurrency} onClick={() => setPriceCurrency(currency)}>
-            <ItemArt name={currency} size={19}/>{currency === 'exalted' ? 'Exalted' : 'Divine'}
+            <ItemArt name={currency} size={19}/>{currency === 'exalted' ? 'Exalted' : currency === 'chaos' ? 'Chaos' : 'Divine'}
           </button>)}
         </div>
         <div className="actions" aria-label="Быстрые лимиты цены">
-          {(priceCurrency === 'exalted' ? [5, 10, 25, 100] : [1, 2, 5, 10]).map(amount =>
+          {(priceCurrency === 'exalted' ? [5, 10, 25, 100] : priceCurrency === 'chaos' ? [1, 5, 10, 25] : [1, 2, 5, 10]).map(amount =>
             <button type="button" key={amount} aria-pressed={priceAmount === amount} onClick={() => setPriceText(priceAmount === amount ? '' : String(amount))}>{amount}</button>)}
         </div>
         <button type="button" disabled={!tradeReady || pending || !tradeLeague || !validPrice} onClick={() => void open(tradeQuery, true)}>Копировать ссылку</button>

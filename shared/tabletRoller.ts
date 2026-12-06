@@ -1,4 +1,29 @@
 import {analyzeItemForPriceCheck} from './priceCheck.ts';
+import {
+  classifyWaystoneMod,
+  extractWaystoneModLines,
+  getActiveWaystoneSettings,
+  parseWaystoneProperties,
+  scoreWaystoneProperties,
+  TIER_WEIGHT,
+  type ModHighlightKind,
+  type ModOverride,
+  type ModValueTier,
+  type WaystoneRuleSettings,
+} from './waystoneMods.ts';
+
+/** One mod line of a scored item, after rules and manual fixes. */
+export interface RolledMod {
+  index: number;
+  raw: string;
+  kind: ModHighlightKind;
+  tier?: ModValueTier;
+  weight: number;
+  reason?: string;
+  label?: string;
+  /** True when the user changed this line by hand. */
+  manual: boolean;
+}
 
 export interface RollProfile {
   id: string;
@@ -23,6 +48,8 @@ export interface RollEvaluation {
   matchedDanger: string[];
   reason: string;
   estimatedEx: number;
+  /** Mod lines with their highlight; older saved items may lack it until rescored. */
+  mods?: RolledMod[];
 }
 
 export const ROLL_PROFILES: readonly RollProfile[] = [
@@ -35,6 +62,7 @@ export const ROLL_PROFILES: readonly RollProfile[] = [
     patch: '0.5.5',
     verifiedAt: '2026-12-06',
     targetTerms: [
+      {label: 'Additional random Modifiers', pattern: 'additional random modifier', weight: 40, regexFragment: 'random mod'},
       {label: 'Increased Item Rarity', pattern: 'increased rarity of items found', weight: 32, regexFragment: 'rarity of items'},
       {label: 'Pack Size', pattern: 'increased pack size', weight: 28, regexFragment: 'pack size'},
       {label: 'Rare Monsters', pattern: 'number of rare monsters', weight: 26, regexFragment: 'rare monsters'},
@@ -151,56 +179,80 @@ export function buildRollerRegex(
   return query.slice(0, 250);
 }
 
+export type RollScoreOptions = {
+  /** User rules; defaults to the active settings from the conveyor panel. */
+  settings?: WaystoneRuleSettings;
+  /** Per-mod manual fixes keyed by the index in RollEvaluation.mods. */
+  overrides?: Readonly<Record<number, ModOverride>>;
+};
+
+/** Weight a mod gets when the user marks it valuable but no rule knows it. */
+const MANUAL_VALUABLE_WEIGHT = TIER_WEIGHT.high;
+const PROFILE_TARGET_BONUS = 6;
+const DANGER_PENALTY = 20;
+
 /**
- * Scores a copied Waystone / Tablet against a target rolling profile + QOL-2 rules.
+ * Scores a copied Waystone / Tablet: tiered mod rules (shared/waystoneMods.ts) + the waystone
+ * property block + a small bonus for the chosen profile's targets, minus dangerous mods.
  */
-export function scoreRolledItem(rawText: string, profileId?: string): RollEvaluation {
+export function scoreRolledItem(rawText: string, profileId?: string, options: RollScoreOptions = {}): RollEvaluation {
   const profile = getRollProfile(profileId);
+  const settings = options.settings ?? getActiveWaystoneSettings();
+  const overrides = options.overrides ?? {};
   const analysis = analyzeItemForPriceCheck(rawText);
-  const allMods = analysis ? analysis.mods.map(m => m.raw) : rawText.split(/\r?\n/);
-  const joined = allMods.join('\n').toLowerCase();
+  const lines = extractWaystoneModLines(rawText);
+  const properties = parseWaystoneProperties(rawText);
+  const joined = lines.join('\n').toLowerCase();
+
+  const mods: RolledMod[] = lines.map((raw, index) => {
+    const auto = classifyWaystoneMod(raw, settings);
+    const override = overrides[index];
+    if (!override || override === auto.kind) {
+      return {index, raw, kind: auto.kind, tier: auto.tier, weight: auto.weight ?? 0, reason: auto.reason, label: auto.label, manual: false};
+    }
+    if (override === 'valuable') {
+      return {index, raw, kind: 'valuable', tier: 'high', weight: MANUAL_VALUABLE_WEIGHT, reason: 'Отмечено вручную', label: raw, manual: true};
+    }
+    return {index, raw, kind: override, weight: 0, reason: override === 'danger' ? 'Отмечено вручную как опасное' : 'Подсветка снята вручную', label: raw, manual: true};
+  });
 
   let rawScore = 0;
   const matchedTargets: string[] = [];
-  for (const target of profile.targetTerms) {
-    const regex = new RegExp(target.pattern, 'i');
-    if (regex.test(joined)) {
-      rawScore += target.weight;
-      matchedTargets.push(target.label);
-    }
+  const valuable = mods.filter(mod => mod.kind === 'valuable').sort((a, b) => b.weight - a.weight);
+  for (const mod of valuable) {
+    rawScore += mod.weight;
+    const label = mod.label && mod.label !== mod.raw ? mod.label : mod.raw;
+    if (!matchedTargets.includes(label)) matchedTargets.push(label);
   }
 
-  // Bonus for high numeric rolls on rarity / pack size / rare monsters.
-  const rarityMatch = joined.match(/(\d+)%\s+increased rarity of items/);
-  if (rarityMatch && Number(rarityMatch[1]) >= 80) rawScore += 14;
-  else if (rarityMatch && Number(rarityMatch[1]) >= 50) rawScore += 7;
+  for (const hit of scoreWaystoneProperties(properties)) {
+    rawScore += hit.weight;
+    matchedTargets.push(hit.label);
+  }
 
-  const packMatch = joined.match(/(\d+)%\s+increased pack size/);
-  if (packMatch && Number(packMatch[1]) >= 25) rawScore += 10;
-
-  const rareMatch = joined.match(/(\d+)%\s+increased number of rare monsters/);
-  if (rareMatch && Number(rareMatch[1]) >= 35) rawScore += 10;
+  for (const target of profile.targetTerms) {
+    if (new RegExp(target.pattern, 'i').test(joined)) rawScore += PROFILE_TARGET_BONUS;
+  }
 
   const matchedDanger: string[] = [];
-  if (analysis) {
-    for (const mod of analysis.mods) {
-      if (mod.highlight === 'danger') {
-        matchedDanger.push(mod.highlightReason || mod.raw);
-      }
-    }
+  for (const mod of mods) {
+    if (mod.kind === 'danger') matchedDanger.push(mod.label && mod.label !== mod.raw ? mod.label : mod.raw);
   }
   for (const avoid of profile.avoidFragments) {
-    if (joined.includes(avoid) && !matchedDanger.some(d => d.toLowerCase().includes(avoid))) {
+    const silencedByUser = mods.some(mod => mod.manual && mod.kind !== 'danger' && mod.raw.toLowerCase().includes(avoid));
+    if (!silencedByUser && joined.includes(avoid) && !mods.some(mod => mod.kind === 'danger' && mod.raw.toLowerCase().includes(avoid))) {
       matchedDanger.push(avoid);
     }
   }
 
-  const penalty = matchedDanger.length * 35;
-  const score = Math.max(0, Math.min(100, rawScore - penalty));
+  const hasTop = valuable.some(mod => mod.tier === 'top');
+  let score = Math.max(0, Math.min(100, rawScore - matchedDanger.length * DANGER_PENALTY));
+  // A top mod (2 additional modifiers, quantity, extra abysses…) makes the map sellable on its own.
+  if (hasTop) score = Math.max(score, 70);
 
   // Offline heuristic estimate in Exalted Orbs when live trade server is not queried yet.
   const isTablet = Boolean(analysis?.isTablet) || profile.kind === 'tablet';
-  const baseTier = analysis?.waystoneTier ?? 15;
+  const baseTier = analysis?.waystoneTier ?? properties.tier ?? 15;
   let estimatedEx = isTablet ? 4 : baseTier >= 15 ? 3 : 1;
   if (score >= 80) estimatedEx = isTablet ? 45 : 30;
   else if (score >= 60) estimatedEx = isTablet ? 20 : 12;
@@ -211,7 +263,7 @@ export function scoreRolledItem(rawText: string, profileId?: string): RollEvalua
   let verdictLabel: string;
   let reason: string;
 
-  if (matchedDanger.length > 0 && score < 60) {
+  if (matchedDanger.length > 0 && score < 60 && !hasTop) {
     verdict = 'danger';
     verdictLabel = 'Опасно — реролл';
     reason = `Обнаружен опасный мод (${matchedDanger[0]}). Лучше перероллить или продать другому билду.`;
@@ -240,5 +292,6 @@ export function scoreRolledItem(rawText: string, profileId?: string): RollEvalua
     matchedDanger,
     reason,
     estimatedEx,
+    mods,
   };
 }

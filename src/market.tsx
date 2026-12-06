@@ -6,10 +6,13 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   affordableFlipQuantity,
   convertAmount,
+  chaosQuote,
+  settlementQuote,
   divineQuote,
   flip,
   flipConversion,
   marketPairDirection,
+  orderFlipPair,
   marketDay,
   marketHour,
   marketWatchSignal,
@@ -120,7 +123,17 @@ const flipModes: readonly {id: string; label: string; currency: readonly [FlipCu
   {id: 'dd', label: 'Divine → Divine', currency: ['Divine Orb', 'Divine Orb']},
   {id: 'ed', label: 'Exalted → Divine', currency: ['Exalted Orb', 'Divine Orb']},
   {id: 'de', label: 'Divine → Exalted', currency: ['Divine Orb', 'Exalted Orb']},
+  {id: 'cc', label: 'Chaos → Chaos', currency: ['Chaos Orb', 'Chaos Orb']},
+  {id: 'ec', label: 'Exalted → Chaos', currency: ['Exalted Orb', 'Chaos Orb']},
+  {id: 'ce', label: 'Chaos → Exalted', currency: ['Chaos Orb', 'Exalted Orb']},
+  {id: 'cd', label: 'Chaos → Divine', currency: ['Chaos Orb', 'Divine Orb']},
+  {id: 'dc', label: 'Divine → Chaos', currency: ['Divine Orb', 'Chaos Orb']},
 ];
+
+function ratePairKeyFor(modeId: string) {
+  const selected = flipModes.find(item => item.id === modeId);
+  return selected && selected.currency[0] !== selected.currency[1] ? orderFlipPair(...selected.currency).join('|') : '';
+}
 
 const emptyTrade = ['', '', '10', '0', '5', '', ''];
 const marketRefreshMs = 60_000;
@@ -241,7 +254,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
   const [filter, setFilter] = useState('');
   const [visiblePairs, setVisiblePairs] = useState(60);
   const [loadingPair, setLoadingPair] = useState(false);
-  const [shelfTab, setShelfTab] = useState<'all' | 'fav' | 'exalted' | 'divine' | 'targets'>('all');
+  const [shelfTab, setShelfTab] = useState<'all' | 'fav' | 'exalted' | 'chaos' | 'divine' | 'targets'>('all');
   const [signalsCurrency, setSignalsCurrency] = useState<FlipCurrency>('Exalted Orb');
   const [signalsPeriod, setSignalsPeriod] = useState<'hour'|'day'>('day');
   const [watchFilter, setWatchFilter] = useState<'all' | 'drops' | 'rallies'>('all');
@@ -281,6 +294,17 @@ function MarketContent({host, token}: {host: string; token: string}) {
     setExaltedRate(null);
     setRateReference(undefined);
   }, [league, host, demoMode]);
+
+  // The cross rate means "cheaper per 1 pricier" for the mode's pair (Ex/Div, Chaos/Div, Ex/Chaos),
+  // so a typed rate must not carry over to a mode with a different currency pair.
+  const ratePairKey = ratePairKeyFor(flipMode);
+  const lastRatePair = useRef(ratePairKey);
+  useEffect(() => {
+    if (!ratePairKey || lastRatePair.current === ratePairKey) return;
+    lastRatePair.current = ratePairKey;
+    setExaltedRate(null);
+    setRateReference(undefined);
+  }, [ratePairKey]);
 
   useEffect(() => {
     let active = true;
@@ -452,7 +476,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
   const snapshotHour = currentSnapshot ? data?.latest : undefined;
   const oldSnapshot = !!snapshotHour && Date.now() / 1000 - snapshotHour >= 3 * 3600;
   const snapshotLabel = demoMode ? 'Демо · вымышленные цены' : snapshotOrigin?.source === 'cache' ? 'Сохранённая копия' : oldSnapshot ? 'Архив GGG' : 'Обмены GGG';
-  const liquidityQuote = signalsCurrency === 'Exalted Orb' ? 'exalted' : 'divine';
+  const liquidityQuote = signalsCurrency === 'Exalted Orb' ? 'exalted' : signalsCurrency === 'Chaos Orb' ? 'chaos' : 'divine';
   const liquidityKey = `${host}|${league}|${liquidityQuote}|${snapshotHour}`;
   const liquidity = liquidityReport?.key === liquidityKey ? liquidityReport : undefined;
   useEffect(() => {
@@ -478,11 +502,15 @@ function MarketContent({host, token}: {host: string; token: string}) {
   } : ticker;
   const p = directedTicker ?? (hasHistory ? sample : undefined);
 
-  const referenceQuote = currentSnapshot && data ? divineQuote(data.pairs) : null;
   const mode = flipModes.find(item => item.id === flipMode);
   const buyCurrency = mode?.currency[0] ?? quote;
   const sellCurrency = mode?.currency[1] ?? quote;
   const crossCurrency = buyCurrency !== sellCurrency;
+  // Cross-currency rate is quoted as units of the cheaper currency per 1 of the pricier one.
+  const [ratePricier, rateCheaper] = mode ? orderFlipPair(...mode.currency) : (['Divine Orb', 'Exalted Orb'] as const);
+  const referenceQuote = currentSnapshot && data ? settlementQuote(data.pairs, ratePricier, rateCheaper) : null;
+  const divineReference = currentSnapshot && data ? divineQuote(data.pairs) : null;
+  const chaosReference = currentSnapshot && data ? chaosQuote(data.pairs) : null;
 
   function updateFlipValue(index: number, next: string) {
     if (index < 2) {
@@ -582,6 +610,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
       .filter(item => {
         if (shelfTab === 'fav' && !favoriteKeys.has(favoritePair(pairKey(item)))) return false;
         if (shelfTab === 'exalted' && ![item.base, item.quote].some(id => name(id) === 'Exalted Orb')) return false;
+        if (shelfTab === 'chaos' && ![item.base, item.quote].some(id => name(id) === 'Chaos Orb')) return false;
         if (shelfTab === 'divine' && ![item.base, item.quote].some(id => name(id) === 'Divine Orb')) return false;
         const label = `${name(item.base)} ${name(item.quote)}`.toLowerCase();
         return queryWords.every(word => label.includes(word));
@@ -601,7 +630,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
   const movers = useMemo(
     () =>
-      currentSnapshot && data ? rankHourlyMovers(data.pairs, divineQuote(data.pairs)?.rate ?? null) : [],
+      currentSnapshot && data ? rankHourlyMovers(data.pairs, divineQuote(data.pairs)?.rate ?? null, 12, chaosQuote(data.pairs)?.rate ?? null) : [],
     [currentSnapshot, data],
   );
 
@@ -710,6 +739,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     resetFlip();
     setPair(input.pair);
     setRev(input.reverse);
+    lastRatePair.current = ratePairKeyFor(input.mode) || lastRatePair.current;
     setFlipMode(input.mode);
     setValues(input.values);
     setBudget(input.budget);
@@ -829,6 +859,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 [
                   ['all', 'Все'],
                   ['exalted', 'За Exalted'],
+                  ['chaos', 'За Chaos'],
                   ['divine', 'За Divine'],
                   ['fav', `★ (${favoriteKeys.size})`],
                   ['targets', `Цели (${leagueTargets.length})`],
@@ -1234,7 +1265,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
             {crossCurrency && (
               <div className="cross-rate-bar">
                 <label style={{margin: 0, flex: 1}}>
-                  Курс: Exalted за 1 Divine
+                  Курс: {currencyShortName(rateCheaper)} за 1 {currencyShortName(ratePricier)}
                   <input
                     inputMode="decimal"
                     value={exaltedRate ?? ''}
@@ -1429,7 +1460,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 {overBudget && <small className="delta-neg">Закупка превышает заданный лимит.</small>}
               </div>
             )}
-            {league && <FlipComparison key={comparisonKey} storageKey={comparisonKey} current={comparisonScenario} quote={referenceQuote} onLoad={loadFlip}/>}
+            {league && <FlipComparison key={comparisonKey} storageKey={comparisonKey} current={comparisonScenario} quote={divineReference} chaosQuote={chaosReference} onLoad={loadFlip}/>}
           </section>
         </div>
       )}
@@ -1444,7 +1475,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <small>Курс и оборот завершённых обменов GGG</small>
               </div>
               <div className="segmented" aria-label="Валюта оборота">
-                {(['Exalted Orb', 'Divine Orb'] as const).map(currency => (
+                {(['Exalted Orb', 'Chaos Orb', 'Divine Orb'] as const).map(currency => (
                   <button type="button" className="seg" aria-pressed={signalsCurrency === currency}
                     key={currency} onClick={() => setSignalsCurrency(currency)}>{currencyShortName(currency)}</button>
                 ))}
@@ -1536,7 +1567,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
           <section>
             <div className="sectionhead">
               <h2>Тепловая карта · изменение за час</h2>
-              <small>Цены в Exalted/Divine. Пары, где за час прошло меньше {MOVER_MIN_UNITS} шт. или 20 ex оборота, не учитываются</small>
+              <small>Цены в Exalted, Chaos или Divine. Пары, где за час прошло меньше {MOVER_MIN_UNITS} шт. или 20 ex оборота, не учитываются</small>
             </div>
             <div className="heatmap">
               {movers.map(({pair: mp, change}) => (

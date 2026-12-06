@@ -254,7 +254,7 @@ api.post<{Body:{league?:string;query?:Record<string,unknown>}}>('/v1/price-check
         searchId,
         tradeUrl,
         summary:summarizeTradeListings(listings),
-        listings:listings.slice(0,6),
+        listings:listings.slice(0,10),
         received:Date.now(),
         cached:false,
       };

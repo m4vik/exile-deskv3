@@ -1,8 +1,10 @@
 export const investmentDay = 86400;
 export const investmentDays = [1, 2, 3, 4, 5, 6, 7, 14, 30, 45] as const;
 export type InvestmentDay = typeof investmentDays[number];
-export const investmentQuotes = {exalted: 'CurrencyAddModToRare', divine: 'CurrencyModValues'} as const;
+export const investmentQuotes = {exalted: 'CurrencyAddModToRare', chaos: 'CurrencyRerollRare', divine: 'CurrencyModValues'} as const;
 export type InvestmentQuote = keyof typeof investmentQuotes;
+/** Minimum turnover in the quote currency for a pick to count as liquid (~100 Exalted). */
+export const investmentMinTurnover: Record<InvestmentQuote, number> = {exalted: 100, chaos: 25, divine: 1};
 
 // Confirmed launch times from GGG announcements, expressed in UTC.
 const leagueLaunches: Readonly<Record<string, string>> = {
@@ -65,7 +67,7 @@ export function projectInvestment(buy: InvestmentPoint, sell: InvestmentPoint, b
 }
 
 export function rankInvestments(rows: InvestmentRow[], buyDay: number, sellDay: number, quote: InvestmentQuote) {
-  const minTurnover = quote === 'exalted' ? 100 : 1;
+  const minTurnover = investmentMinTurnover[quote];
   return rows.flatMap(row => {
     const buy = row.points.find(point => point.day === buyDay);
     const sell = row.points.find(point => point.day === sellDay);

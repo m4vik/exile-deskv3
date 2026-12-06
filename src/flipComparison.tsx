@@ -32,10 +32,12 @@ type SavedScenario = FlipScenario & {id: string; updated: number};
 const capacity = 3;
 const number = (value: number) => value.toLocaleString('ru', {maximumFractionDigits: 4});
 
-export function FlipComparison({storageKey, current, quote, onLoad}: {
+export function FlipComparison({storageKey, current, quote, chaosQuote = null, onLoad}: {
   storageKey: string;
   current: FlipScenario | null;
   quote: {rate: number; hour: number} | null;
+  /** Exalted per Chaos. */
+  chaosQuote?: {rate: number; hour: number} | null;
   onLoad: (input: FlipInputs) => void;
 }) {
   const [scenarios, setScenarios] = useState<SavedScenario[]>();
@@ -66,7 +68,7 @@ export function FlipComparison({storageKey, current, quote, onLoad}: {
   const duplicate = current && scenarios?.some(scenario => JSON.stringify(scenario.inputs) === JSON.stringify(current.inputs));
   const amount = (value: number | null, source: string, signed = false) => {
     if (value === null) return '—';
-    const converted = basis === 'native' ? value : comparableFlipAmount(value, source, basis, quote?.rate);
+    const converted = basis === 'native' ? value : comparableFlipAmount(value, source, basis, {divine: quote?.rate, chaos: chaosQuote?.rate});
     if (converted === null) return <small>{number(value)} {currencyShortName(source)} · без пересчёта</small>;
     return `${signed && converted > 0 ? '+' : ''}${number(converted)} ${currencyShortName(basis === 'native' ? source : basis)}`;
   };
@@ -81,12 +83,16 @@ export function FlipComparison({storageKey, current, quote, onLoad}: {
     {!!scenarios?.length && <>
       <div className="flip-comparison-controls">
         <div className="segmented" aria-label="Валюта сравнения">
-          {(['native', 'Exalted Orb', 'Divine Orb'] as const).map(item => <button key={item} type="button"
+          {(['native', 'Exalted Orb', 'Chaos Orb', 'Divine Orb'] as const).map(item => <button key={item} type="button"
             className="seg" aria-pressed={basis === item} onClick={() => setBasis(item)}>
             {item === 'native' ? 'Исходная валюта' : <><CurrencyIcon id={item} size={19}/>{currencyShortName(item)}</>}
           </button>)}
         </div>
-        {basis !== 'native' && <small>{quote ? `1 Divine = ${number(quote.rate)} Exalted · ${new Date(quote.hour * 1000).toLocaleString('ru', {dateStyle: 'short', timeStyle: 'short'})}` : 'Курс Exalted / Divine пока недоступен'}</small>}
+        {basis !== 'native' && <small>{[
+          quote ? `1 Divine = ${number(quote.rate)} Exalted` : 'Курс Exalted / Divine пока недоступен',
+          chaosQuote ? `1 Chaos = ${number(chaosQuote.rate)} Exalted` : 'Курс Chaos пока недоступен',
+          quote ? new Date(quote.hour * 1000).toLocaleString('ru', {dateStyle: 'short', timeStyle: 'short'}) : '',
+        ].filter(Boolean).join(' · ')}</small>}
       </div>
       <div className="flip-comparison-grid">
       {scenarios.map(scenario => <article key={scenario.id} className="flip-scenario">

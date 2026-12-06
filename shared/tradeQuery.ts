@@ -29,7 +29,7 @@ export function itemTradeFilters(raw: string) {
 type Bound = {id: string; min?: number; max?: number};
 type Request = {base: string; name?: string; rare?: boolean; maxPrice?: number; stats?: Bound[]};
 
-export type TradePriceCurrency = 'exalted' | 'divine';
+export type TradePriceCurrency = 'exalted' | 'chaos' | 'divine';
 type PriceQuery = {
   filters?: Record<string, unknown> & {trade_filters?: {filters: Record<string, unknown>}};
 };

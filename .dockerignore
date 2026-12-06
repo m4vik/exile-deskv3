@@ -1,0 +1,9 @@
+node_modules
+dist
+market-data
+src-tauri
+ExileDesk
+.git
+.env
+.env.*
+PROJECT-HISTORY.md

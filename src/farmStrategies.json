@@ -1,0 +1,1238 @@
+[
+  {
+    "name": "Abyssal Boxes",
+    "investment": "✦✦✧✧✧",
+    "atlas": "https://maxroll.gg/poe2/atlas-tree/zm4flg0w",
+    "video": "https://www.youtube.com/watch?v=E1Lhf0nt9Bw&t",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Run budget Abyss maps, clear Abysses normally, and open Abyssal Chests when they appear. This is an easy A Tier strategy with low difficulty and moderate investment."
+      },
+      {
+        "title": "Main goal",
+        "content": "Use Abyss tablets to create more Abysses and more rewarded Abyss pits, then profit from Abyssal Chests and regular map loot."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Tier | A Tier |\n| Atlas Master | Jado |\n| Biome | Water |\n| Waystone | T15 6-mod corrupted |\n| Main mechanic | Abyssal Chests |\n| Difficulty | ★☆☆☆☆ |\n| Investment | ✦✦✧✧✧ |"
+      },
+      {
+        "title": "Waystones",
+        "content": "Use T15 6-mod corrupted Waystones. The strategy is simple and does not need expensive map crafting."
+      },
+      {
+        "title": "Tablet setup",
+        "content": "| Tablet | Good mods |\n| Abyss Tablet | Abyss pits in maps are twice as likely to have rewards |\n| Abyss Tablet | Chance to contain additional Abysses |\n| Abyss Tablet | Increased rarity if you want more investment |\n\nThe most important mods are rewarded Abyss pits and additional Abysses. Rarity is optional."
+      },
+      {
+        "title": "Atlas setup",
+        "content": "Take every Rogue Exile node and every Strongbox node on the Atlas passive tree.\n\nTarget Water biomes for increased chest currency."
+      },
+      {
+        "title": "How to run",
+        "content": "Complete the map normally. Clear Abysses when they spawn and open Abyssal Chests whenever you see them."
+      },
+      {
+        "title": "Budget version",
+        "content": "Use cheap Abyss tablets with only the core Abyss mods. You do not need perfect tablets to run this strategy."
+      },
+      {
+        "title": "Higher investment",
+        "content": "To increase investment, look for Abyss tablets with increased rarity. This is useful, but not required."
+      },
+      {
+        "title": "Trade targets",
+        "content": "- Abyss tablets with rewarded Abyss pits\n- Abyss tablets with additional Abysses\n- Abyss tablets with four additional Abysses\n- Abyss tablets with rarity as a bonus mod"
+      },
+      {
+        "title": "Summary",
+        "content": "Abyssal Boxes is a simple A Tier budget farm. It focuses on Abyssal Chests, additional Abysses, Water biome chest scaling, and low-effort mapping."
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=E1Lhf0nt9Bw&t",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Aldurs Saga Hunting",
+    "investment": "Medium",
+    "atlas": "https://maxroll.gg/poe2/atlas-tree/eza4hh06",
+    "video": "https://www.youtube.com/watch?v=7nKw1NUrv2s&t=4s",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Hunt Moor of the Fallen Skies in the ocean biome and take Aldurs Saga as the reward from the final Verisium encounter."
+      },
+      {
+        "title": "Main goal",
+        "content": "Find the Fallen Stars rumour, run the correct logbook path, collect Aldurs Saga, and usually sell it instead of using it."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Tier | A Tier |\n| Atlas Master | Jado |\n| Biome | Ocean |\n| Target map | Moor of the Fallen Skies |\n| Main reward | Aldurs Saga |\n| Waystone | T15, any rarity |\n| Tablets | Not needed |\n| Difficulty | Low |\n| Investment | Medium |"
+      },
+      {
+        "title": "How to find it",
+        "content": "In the ocean biome at the bottom-right of the Atlas, the unique map Moor of the Fallen Skies can spawn.\n\nThe rumour Fallen Stars means Moor of the Fallen Skies is available. When you see this rumour, use a logbook and collect your Aldurs Saga."
+      },
+      {
+        "title": "How to run",
+        "content": "Path through all X marks toward the final Verisium encounter. At the end, choose Aldurs Saga as your reward."
+      },
+      {
+        "title": "Logbook pathing",
+        "content": "When using a logbook, path toward the outside of the area to unlock more logbook usage. Try to path through Grand Expeditions to increase your odds of good Verisium Runes."
+      },
+      {
+        "title": "Aldurs Saga value",
+        "content": "Aldurs Saga modifies Grand Expeditions. It can make every Verisium Remnant have at least 5, 6, or 7 slots.\n\nThis can create very valuable Remnants, especially when they roll strong rune slot effects."
+      },
+      {
+        "title": "Remnant scaling",
+        "content": "| Scaling factor | Why it matters |\n| Number of rune slots | More slots create better loot potential |\n| Rune slot types | Strong effects can massively increase loot |"
+      },
+      {
+        "title": "Strong Remnant effects",
+        "content": "- Increased monster rarity\n- Monsters transfer mods on death\n- Slain monsters may respawn as a higher rarity"
+      },
+      {
+        "title": "Sell or use",
+        "content": "Selling Aldurs Saga is usually recommended. Prices are often based on players hunting permanent stats and min-maxing characters, so using it yourself may lose money."
+      },
+      {
+        "title": "Summary",
+        "content": "Aldurs Saga Hunting is an A Tier strategy focused on finding Moor of the Fallen Skies, collecting Aldurs Saga, and selling it for stable profit. It is simple, low difficulty, and does not require tablets."
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=7nKw1NUrv2s&t=4s",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Delirium + Breach Farming",
+    "investment": "",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=tRlH7v8_r4c",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Run Delirium Fog on city biomes and combine it with Breach tablets. The strategy scales monster density, rare monsters, Deliriousness, tablet effect, and rarity."
+      },
+      {
+        "title": "Main goal",
+        "content": "Create dense Breach maps inside Delirium Fog, then profit from rare monster loot, Breach rewards, raw currency, and Delirium scaling."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Tier | S Tier |\n| Biome | City |\n| Atlas Master | Jado |\n| Map type | Grand Mirror / high Delirium Fog |\n| Rarity | 100-120% recommended |\n| Difficulty | High |"
+      },
+      {
+        "title": "Why city biomes",
+        "content": "City biomes are preferred because they allow stronger tablet overlap and can benefit from extra tablet slots through Atlas passives."
+      },
+      {
+        "title": "Delirium setup",
+        "content": "Use Delirium Fog to increase monster reward scaling. Grand Mirror maps are especially strong because they can double tablet effect through the Atlas Tree."
+      },
+      {
+        "title": "Tablet setup",
+        "content": "| Tablet | Best mods |\n| Breach Tablet | Additional rare monsters |\n| Breach Tablet | Rarity |\n| Breach Tablet | Modifier effect |\n| Wraeclast Besieged Breach Tablet | 4-5 additional rare monsters |\n\n\nThe most important stat is additional rare monsters. Rarity and modifier effect are strong secondary mods."
+      },
+      {
+        "title": "Waystones",
+        "content": "Use T15 Waystones with good monster and loot modifiers."
+      },
+      {
+        "title": "Good Waystone stats",
+        "content": "- Monster rarity\n- Modifier effect\n- Pack size\n- Item rarity"
+      },
+      {
+        "title": "Recommended setup",
+        "content": "| Slot | Recommendation |\n| Biome | City |\n| Waystone | T15 6-mod+ |\n| Tablets | Breach tablets with rare monsters |\n| Atlas Master | Jado |\n| Gear rarity | 100-120%+ |\n| Build | Strong clear and survivability |"
+      },
+      {
+        "title": "Atlas Master",
+        "content": "Jado is preferred because it increases tablet modifier scaling. Doryani can also work, but Jado gives better value for this setup."
+      },
+      {
+        "title": "Hiveblood usage",
+        "content": "Use Hiveblood mainly for Catalysts, rings, and amulets through the Genesis Tree."
+      },
+      {
+        "title": "Trade targets",
+        "content": "- Breach tablets with 2-3 additional rare monsters\n- Tablets with rare monsters and rarity\n- Tablets with rare monsters and modifier effect\n- Wraeclast Besieged Breach tablets with 4-5 additional rare monsters"
+      },
+      {
+        "title": "Weak build warning",
+        "content": "This strategy is dangerous. If your build is weak, reduce map modifiers, use cheaper tablets, and avoid full juice."
+      },
+      {
+        "title": "When it is best",
+        "content": "- You have high rarity\n- Breach rewards are valuable\n- You can clear dense maps fast\n- You can survive rare monster packs\n- Tablet prices are still reasonable"
+      },
+      {
+        "title": "Summary",
+        "content": "Delirium + Breach is an S Tier high-density farm. It combines Delirium Fog, Breach tablets, rare monster stacking, city biome tablet overlap, and rarity gear for strong profit."
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=tRlH7v8_r4c",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Delirium Simulacrum City Farming",
+    "investment": "",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=MO8f64VNjzs",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Use city maps with 200% Delirium, four Delirium Tablets, high Simulacrum Splinter scaling and strong monster rarity to farm multiple Simulacrums per map.\n\nThis is a dedicated Delirium farming strategy, not just Delirium as an add-on."
+      },
+      {
+        "title": "Main goal",
+        "content": "Farm Simulacrums directly while also getting strong ground loot from heavily juiced Delirium city maps."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Main mechanic | Delirium |\n| Main reward | Simulacrums |\n| Map type | City maps |\n| Delirium requirement | 200% Delirium |\n| Tablet count | 4x Delirium Tablets |\n| Atlas Master | Jado |\n| Main risk | Tablet cost |\n| Expected reward | 2-6+ Simulacrums per map depending on setup |"
+      },
+      {
+        "title": "Important warning: 200% Delirium is mandatory",
+        "content": "Do not run the city maps without 200% Delirium.\n\nIf the city map is not at 200% Delirium, splinter drops become very bad and the strategy loses most of its value.\n\nBefore entering the city, prepare the Delirium level first."
+      },
+      {
+        "title": "Requirements",
+        "content": "You need:\n- Full Delirium tree\n- Full Atlas tree recommended\n- City maps\n- Grand Mirror\n- 4x Delirium Tablets\n- 200% Delirium on the city\n- Strong build\n- Jado setup"
+      },
+      {
+        "title": "Expected Simulacrum drops",
+        "content": "| Tablet setup | Expected result |\n| 2 good mods | About 2 Simulacrums per map |\n| 3 good mods | About 4 Simulacrums per map |\n| 4 good mods | About 6 Simulacrums per map |\n\nActual results depend on:\n- tablet rolls\n- map layout\n- Simulacrum price\n- tablet price\n- clear speed\n- monster density"
+      },
+      {
+        "title": "Tablet setup",
+        "content": "Use four Delirium Tablets."
+      },
+      {
+        "title": "Mandatory tablet mods",
+        "content": "| Mod | Target |\n| Delirium fog in maps spawns increased Fractured Mirrors | High roll, ideally around 25% |\n| Increased stack size of Simulacrum Splinters found in maps | High roll, ideally around 25% |\n\nA good combined value is around 50% total between both mandatory mods.\n\nAvoid low rolls if possible. Low 15-18% rolls can noticeably reduce loot."
+      },
+      {
+        "title": "Best third modifier",
+        "content": "| Mod | Value |\n| Increased number of Rare Monsters | Best third mod |"
+      },
+      {
+        "title": "Good alternatives",
+        "content": "| Mod | Value |\n| Monster Rarity | Good |\n| Pack Size | Decent |"
+      },
+      {
+        "title": "Best fourth modifier",
+        "content": "| Mod | Value |\n| Monster Rarity | Best fourth mod |"
+      },
+      {
+        "title": "Budget tablet setup",
+        "content": "If premium tablets are too expensive, use cheaper 2-mod tablets with only the two mandatory mods.\n\nThis can still be profitable because Simulacrums are valuable."
+      },
+      {
+        "title": "Budget rule",
+        "content": "If one Simulacrum pays for your map/tablet investment, the setup is usually safe.\n\nAlways compare:\n- Simulacrum price\n- tablet price\n- expected Simulacrums per map"
+      },
+      {
+        "title": "Premium tablet setup",
+        "content": "Use expensive 3-mod or 4-mod tablets if:\n- Simulacrums are expensive\n- tablets are not overpriced\n- your build clears fast\n- you can handle stronger maps\n\nPremium tablets can produce 4-6+ Simulacrums per map, plus strong ground loot."
+      },
+      {
+        "title": "Market check",
+        "content": "Before buying tablets, check:\n- price of Simulacrums\n- price of 2-mod tablets\n- price of 3-mod tablets\n- price of 4-mod tablets\n\nIf Simulacrum price drops or tablets spike, downgrade to budget tablets."
+      },
+      {
+        "title": "Grand Mirror setup",
+        "content": "You need a Grand Mirror to set up 200% Delirium."
+      },
+      {
+        "title": "Basic method",
+        "content": "1. Use cheap/random Delirium Tablets on travel maps.\n2. Kill map bosses to spawn Grand Mirror.\n3. Apply Grand Mirror to the city.\n4. Run non-city maps around the city first.\n5. Use Breach setup to push Delirium to 200%.\n6. Once city is 200%, run the city maps with premium Delirium Tablets."
+      },
+      {
+        "title": "How to push 200% Delirium",
+        "content": "Run nearby non-city maps with Breach Tablets.\n\nUse:\n- 3x Breach Tablets\n- additional Rare Monsters when stabilized\n- one unique Breach Tablet if available"
+      },
+      {
+        "title": "Why Breach",
+        "content": "Rare monsters give a lot of Delirium progress.\n\nWith the Breach setup, two maps can usually push the city to 200% Delirium."
+      },
+      {
+        "title": "Expected Delirium gain",
+        "content": "| Setup | Result |\n| One Breach travel map | About 100% Delirium |\n| Two Breach travel maps | About 200% Delirium |"
+      },
+      {
+        "title": "City map rule",
+        "content": "After reaching 200% Delirium, run every map inside the city with your Delirium tablet setup.\n\nDo not waste premium Delirium Tablets on setup/travel maps."
+      },
+      {
+        "title": "Waystone crafting",
+        "content": "Waystone rolling is important.\n\nGoal:\n103% Monster Rarity"
+      },
+      {
+        "title": "Basic process",
+        "content": "1. Take a Waystone.\n2. Alch it.\n3. Exalt once so it has 5 modifiers.\n4. Activate:\n   - Chaotic Effectiveness Omen\n   - Chaotic Quantity Omen\n   - Chaotic Rarity Omen\n5. Use Chaos Orb.\n6. It should roll 103% Monster Rarity.\n7. Exalt once for the final modifier.\n8. Optionally corrupt with Vaal Orb."
+      },
+      {
+        "title": "Important waystone rule",
+        "content": "The waystone must have 5 modifiers before the Chaos step.\n\nIf it has 6 modifiers, the Omen + Chaos method will not work."
+      },
+      {
+        "title": "Best final modifier",
+        "content": "| Mod | Value |\n| Pack Size | Best |\n| Useful monster mod | Good |\n| Anything safe | Acceptable |"
+      },
+      {
+        "title": "Corruption",
+        "content": "Corrupting is optional but recommended if you use Jado.\n\nAs long as the waystone keeps Monster Rarity, it is usable."
+      },
+      {
+        "title": "Atlas Master",
+        "content": "Use Jado."
+      },
+      {
+        "title": "Recommended Jado nodes",
+        "content": "| Node | Reason |\n| Twisted Missions | Additional random map modifier |\n| Partial Translations | Increased tablet effect |\n\nThe last two nodes are flexible."
+      },
+      {
+        "title": "City biome selection",
+        "content": "Recommended city biomes:\n- Mountain\n- Forest\n- Grass\n\nOpen layouts are better because layout affects splinter drops."
+      },
+      {
+        "title": "Map layout warning",
+        "content": "Layout matters.\n\nOpen layouts give more Simulacrum Splinters.\n\nBad tight layouts can reduce value."
+      },
+      {
+        "title": "Ground loot",
+        "content": "This strategy also gives strong ground loot.\n\nExpected ground loot can include:\n- raw Divines\n- Chaos\n- Greater Chaos\n- valuable currency\n- Delirium-related drops\n- rare monster loot\n\nThe author reported around 2-4 raw Divines per map in good runs."
+      },
+      {
+        "title": "Free Simulacrums",
+        "content": "When you spawn Delirium on maps, a free Simulacrum encounter can also appear.\n\nThese are not the core strategy, but they are free value.\n\nRun them if you want extra long-term profit."
+      },
+      {
+        "title": "Weak build warning",
+        "content": "This strategy is harder than normal mapping.\n\nEach Delirium Tablet added to a 200% Delirium map makes the map harder.\n\nIf your build struggles:\n- use cheaper tablets\n- avoid 4-mod premium tablets\n- use easier layouts\n- lower investment\n- prioritize survival and clear speed"
+      },
+      {
+        "title": "When to run this strategy",
+        "content": "Run it if:\n- Simulacrums are expensive\n- Delirium Tablets are affordable\n- your build clears Delirium well\n- you can set up 200% Delirium cities\n- you want dedicated Delirium farming"
+      },
+      {
+        "title": "When to skip",
+        "content": "Skip if:\n- Simulacrum prices are low\n- mandatory tablets are overpriced\n- your build dies in Delirium\n- you cannot prepare 200% Delirium\n- city layouts are bad"
+      },
+      {
+        "title": "Common mistakes",
+        "content": "- Running city maps before 200% Delirium\n- Using premium tablets on travel maps\n- Buying low-roll mandatory tablets\n- Ignoring Simulacrum market price\n- Forgetting the 5-mod waystone rule\n- Rolling waystones to 6 mods before Chaos setup\n- Ignoring map layout\n- Overpaying for rare monster tablets\n- Running too slowly"
+      },
+      {
+        "title": "Summary",
+        "content": "Delirium Simulacrum City Farming is a strong dedicated Delirium strategy. Prepare a city with 200% Delirium, use four Delirium Tablets with Fractured Mirror and Simulacrum Splinter stack size mods, roll waystones for 103% Monster Rarity, and run open city layouts. The farm can produce multiple Simulacrums per map plus strong ground loot, but profitability depends on tablet prices, Simulacrum prices and clear speed."
+      },
+      {
+        "title": "Source",
+        "content": "This guide is based on this YouTube video:"
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=MO8f64VNjzs",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "200% Delirium Splinter Farming",
+    "investment": "",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=mf0PqlImql4",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Farm Simulacrum Splinters by running simple 200% Delirium maps with cheap Delirium Tablets. The strategy focuses on breaking Delirium crystals and killing rare monsters that spawn from them."
+      },
+      {
+        "title": "Main goal",
+        "content": "Generate large amounts of Simulacrum Splinters with minimal setup, cheap tablets, and fast maps."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Strategy type | Simulacrum Splinter farming |\n| Main mechanic | 200% Delirium |\n| Main target | Simulacrum Splinters |\n| Best map type | City map optional |\n| Tablet cost | Very low |\n| Main profit | Splinters |\n| Map time | Under a few minutes |\n| Player rarity | Not required |"
+      },
+      {
+        "title": "Why this works",
+        "content": "After patch 0.5.3, 200% Delirium maps became much better for splinters.\n\nDelirium crystals can now spawn rare monsters. These rare monsters can drop large stacks of Simulacrum Splinters, often around 30-60 splinters per rare monster.\n\nThis makes 200% Delirium much better than regular Delirium maps for this strategy."
+      },
+      {
+        "title": "Basic setup",
+        "content": "Use Delirium Tablets with:\n\n- Increased stack size of Simulacrum Splinters\n- Monster rarity if possible\n- Tablet effectiveness if possible\n- More Unique Bosses if cheap\n- More Mirror Shards / Fracturing Shards if cheap"
+      },
+      {
+        "title": "Best tablet mods",
+        "content": "| Tablet mod | Priority | Notes |\n| Increased stack size of Simulacrum Splinters | Mandatory | Main profit mod |\n| Monster rarity | Very good | May help crystals spawn rare monsters |\n| Tablet effectiveness | Very good | Scales splinter stacks |\n| Unique Bosses | Good | Can add extra splinter drops |\n| Mirror Shards / Fracturing Shards | Optional | Good if cheap |"
+      },
+      {
+        "title": "Cheap version",
+        "content": "Use only Simulacrum Splinter tablets.\n\nEven with only splinter tablets, the strategy can already produce strong returns."
+      },
+      {
+        "title": "City map version",
+        "content": "City maps can use four tablets, so they are the best optional version."
+      },
+      {
+        "title": "Author note",
+        "content": "With 4 tablets containing 25% Simulacrum Splinters and 18% Monster Rarity, the author tested a city map and got around one full Simulacrum plus another 200 splinters.\n\nThe tablets were around 5 Exalts each, so the cost per map was extremely low compared to the splinter return."
+      },
+      {
+        "title": "How to get 200% Delirium",
+        "content": "1. Run normal Delirium maps.\n2. Look for Grand Mirror.\n3. Complete the Grand Mirror map.\n4. Choose where the Delirium spreads.\n5. Spread it onto good maps, ideally city maps if available.\n6. Run maps in that area until it reaches 200% Delirium.\n7. Once the area is 200% Delirium, apply tablets and farm."
+      },
+      {
+        "title": "Map requirements",
+        "content": "| Map stat | Value |\n| Tier | T15 recommended |\n| Delirium | 200% |\n| Monster rarity | High value recommended |\n| Effectiveness | 30-35+ recommended |\n| Player rarity | Not required |"
+      },
+      {
+        "title": "Map mod priority",
+        "content": "| Mod | Priority |\n| Monster rarity | Very good |\n| Waystone / map effectiveness | Very good |\n| Pack size | Good |\n| Easy layout | Good |\n| Dangerous mods | Avoid if build is weak |"
+      },
+      {
+        "title": "How to run the map",
+        "content": "1. Enter 200% Delirium map.\n2. Clear normally.\n3. Look for Delirium crystals.\n4. Break the crystals.\n5. Kill rare monsters that spawn from crystals.\n6. Pick up large splinter stacks.\n7. Fully clear if the map is fast.\n8. Repeat."
+      },
+      {
+        "title": "Main profit",
+        "content": "The main profit is Simulacrum Splinters.\n\nExpected results from the video:\n- Regular Delirium maps: around 40-60 splinters\n- 200% Delirium maps: often 200-500 splinters\n- Strong city map setup: can reach one full Simulacrum plus extra splinters"
+      },
+      {
+        "title": "Atlas setup",
+        "content": "Search for:\n\neffectiveness\n\non the Atlas and take nodes that increase map or tablet effectiveness.\n\nAlso complete the Delirium tree."
+      },
+      {
+        "title": "Important Atlas priorities",
+        "content": "| Atlas focus | Value |\n| Effectiveness | Very important |\n| Rare monster scaling | Very good |\n| Delirium tree | Mandatory |\n| Chance to spread more fog | Good |\n| Full Atlas completion | Recommended |"
+      },
+      {
+        "title": "Atlas Master",
+        "content": "Jado is the simple default choice because he improves tablets.\n\nDoryani can also be tested because Evolutionary Pressure gives increased effectiveness."
+      },
+      {
+        "title": "Master choice",
+        "content": "| Master | Reason |\n| Jado | Simple and strong tablet scaling |\n| Doryani | Can scale effectiveness |\n| No master | Works, but weaker |"
+      },
+      {
+        "title": "Optional liquid farming",
+        "content": "You can add Summoning Circles if you want to farm expensive Delirium liquids.\n\nBeasts and constructs can drop valuable liquids. Summoning Circles can spawn these types of bosses.\n\nThis is optional and more advanced. The basic strategy is already profitable without it."
+      },
+      {
+        "title": "Optional setup",
+        "content": "| Extra setup | Value |\n| Summoning Circles | Chance for valuable liquids |\n| Beast / construct bosses | Can drop expensive liquids |\n| More Delirium boss scaling | Extra value |"
+      },
+      {
+        "title": "Downsides",
+        "content": "The main downside is clicking many Simulacrum Splinters.\n\nHowever, many drops are large stacks, so it is not as bad as it sounds."
+      },
+      {
+        "title": "Common mistakes",
+        "content": "- Running regular Delirium instead of 200% Delirium\n- Using expensive tablets when cheap splinter tablets are enough\n- Ignoring Delirium crystals\n- Skipping rare monsters from crystals\n- Not using map effectiveness\n- Assuming player rarity is required\n- Overcomplicating the strategy too early"
+      },
+      {
+        "title": "Summary",
+        "content": "200% Delirium Splinter Farming is a simple and very profitable strategy after patch 0.5.3. Use cheap Simulacrum Splinter tablets, run 200% Delirium maps, break crystals, kill rare monsters, and collect large splinter stacks. City maps with four tablets are the best version, but even three-tablet setups work well."
+      },
+      {
+        "title": "Source",
+        "content": "This guide is based on this YouTube video:"
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=mf0PqlImql4",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Delirium Fracturing Mirror Farm",
+    "investment": "",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=o_g_IK7AdIE",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "This farm uses multiple Delirium tablets to flood maps with Fracturing Mirrors. After the patch, Delirium elites can spawn as magic and rare monsters again, which makes the strategy much more profitable."
+      },
+      {
+        "title": "Main goal",
+        "content": "Spawn as many Fracturing Mirrors as possible, create many rare monsters, and scale their loot with rarity, modifier effect, Deliriousness, and monster density."
+      },
+      {
+        "title": "Expected profit",
+        "content": "| Setup | Profit |\n| Average map | 5-8 Div |\n| High roll map | 10-15 Div |\n| Typical investment | Around 1-2 Div per map |"
+      },
+      {
+        "title": "Required tablet mod",
+        "content": "| Mod | Priority |\n| Delirium fog in map spawns increased Fracturing Mirrors | Mandatory |"
+      },
+      {
+        "title": "Tablet setup",
+        "content": "Use 3-4 Delirium tablets if possible. Four tablets are best, especially on city biomes."
+      },
+      {
+        "title": "Good tablet mods",
+        "content": "| Mod | Value |\n| Increased number of Fracturing Mirrors | Mandatory |\n| Increased stack size of Simulacrum Splinters | Very strong while splinter price is high |\n| Encounters are more likely to spawn unique bosses | Strong alternative |\n| Increased number of rare monsters | Very good |\n| Increased effect of explicit modifiers | Very good |\n| Increased rarity of items found | Good |\n| Increased number of magic monsters | OK |"
+      },
+      {
+        "title": "Tablet advice",
+        "content": "Cheap tablets only need the Fracturing Mirrors mod. Better tablets can include splinter stack size, rare monsters, rarity, or modifier effect.\n\nIf Simulacrum Splinter prices drop, unique boss tablets may become better value than splinter stack size."
+      },
+      {
+        "title": "Waystones",
+        "content": "Buy or roll T15 Waystones with many modifiers."
+      },
+      {
+        "title": "Good Waystone stats",
+        "content": "- Monster rarity\n- Modifier effect\n- Pack size\n- Item rarity"
+      },
+      {
+        "title": "Budget tip",
+        "content": "Do not overpay for perfect Waystones. Cheap 8-mod maps with decent monster rarity and modifier effect are enough."
+      },
+      {
+        "title": "Character rarity",
+        "content": "Aim for around 80-90% rarity minimum. More is better, but not mandatory. The example character had around 140% rarity."
+      },
+      {
+        "title": "Atlas setup",
+        "content": "Use city biomes if possible. They allow better tablet overlap and help push the strategy harder.\n\nMax your Delirium Atlas, but exact choices are not critical. Use tablet modifier scaling to increase explicit modifiers and create more Fracturing Mirrors."
+      },
+      {
+        "title": "Recommended setup",
+        "content": "| Part | Recommendation |\n| Biome | City |\n| Tablets | 3-4 Delirium tablets |\n| Waystone | T15 with rarity / modifier effect / pack size |\n| Character rarity | 80-140%+ |\n| Build power | Strong clear required |"
+      },
+      {
+        "title": "How to start Delirium fog",
+        "content": "Run maps with Delirium tablets until a Delirium Mirror appears. Click the mirror and apply it to a city zone if possible.\n\nThe first 1-2 maps may be weaker while Deliriousness ramps up."
+      },
+      {
+        "title": "Running the map",
+        "content": "Activate the Delirium Mirror and clear fast enough to maintain the reward bar. Keep moving through dense mirror areas and focus on speed instead of picking up every small stack."
+      },
+      {
+        "title": "Looting advice",
+        "content": "Pick up large Simulacrum Splinter stacks, raw currency, valuable tablets, Distilled Emotions, and boss drops. Skip tiny splinter stacks if they slow the map too much."
+      },
+      {
+        "title": "Main loot",
+        "content": "| Drop | Notes |\n| Simulacrum Splinters | Main guaranteed value |\n| Simulacrums | Can be sold or run |\n| Raw Divines | Extra profit |\n| Distilled Emotions | From Delirium bosses |\n| Valuable tablets | Extra profit |\n| Megalomaniac / Voices | High-end Simulacrum rewards |"
+      },
+      {
+        "title": "Simulacrum choice",
+        "content": "You can sell Simulacrums for stable profit or run them yourself. Running them can give valuable drops like Voices, Megalomaniac, and Distilled Emotions."
+      },
+      {
+        "title": "Weak build warning",
+        "content": "Do not run this fully juiced on a weak build. The map can become extremely dangerous."
+      },
+      {
+        "title": "Safer version",
+        "content": "- Use fewer map modifiers\n- Use 2-3 Delirium tablets instead of 4\n- Avoid very hard 8-mod maps\n- Reduce juice until your build can clear comfortably"
+      },
+      {
+        "title": "When the strategy is best",
+        "content": "- Simulacrum Splinters are expensive\n- Delirium boss drops are valuable\n- You can clear dense maps quickly\n- Your build can handle dangerous rare monster packs"
+      },
+      {
+        "title": "Summary",
+        "content": "This is a low-to-medium investment Delirium farm focused on stacking Fracturing Mirrors. Profit comes mainly from Simulacrum Splinters, Delirium bosses, raw currency, valuable tablets, and optional Simulacrum runs."
+      },
+      {
+        "title": "Source",
+        "content": "This guide is based on this YouTube video:"
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=o_g_IK7AdIE",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Expedition Endgame Farming",
+    "investment": "Medium to very high",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=hWBDpN1so_g",
+    "sections": [
+      {
+        "title": "Valuable Loots",
+        "content": "| Reward | Value |\n| Mirror of Kalandra recipe | Ultimate jackpot from 9 Runes |\n| Aldur's Legacy | 300-400+ Div |\n| Mana Rune | Quest item for Runic Fork, 400+ Div craft |\n| Aldur's Saga | 30-40+ Div |\n| Logbooks | Map sustain and profit |\n| Support gems | Can sell for many Divines |\n| Raw currency | Extra profit |"
+      },
+      {
+        "title": "Dream outcome",
+        "content": "The biggest goal is a raw Mirror of Kalandra drop from an Expedition rune recipe. This requires the right Runic Knowledge, correct recipe, strong Remnant setup, and good bomb pathing."
+      },
+      {
+        "title": "Method Breakdown",
+        "content": "This farm is built around Grand Expedition maps, Caves, Runic Knowledge, Sagas, Verisium Remnants, rune recipe discovery, and correct bomb placement."
+      },
+      {
+        "title": "Core idea",
+        "content": "Explore Expedition content until you unlock Runic Knowledge, then use high-value Grand Expedition maps to find rare recipes like Mirror of Kalandra, Aldur's Legacy, and Mana Rune."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Strategy type | Jackpot / Endgame Expedition |\n| Main content | Grand Expedition maps |\n| Starting area | Kingsmarch |\n| Atlas Master | Jado |\n| Travel Master | Doryani optional |\n| Main chase | Mirror recipe / Aldur's Legacy |\n| Required unlock | Runic Knowledge |\n| Investment | Medium to very high |\n| Difficulty | High |"
+      },
+      {
+        "title": "Atlas Node Setup",
+        "content": "Unlock most Atlas passive nodes before high-investment Aldur's Saga farming.\n\nKilling Arbiter of Divinity 5x times can unlock full main Atlas. Important nodes include rare monster nodes, tablet explicit effect, Strongbox nodes, and loot scaling."
+      },
+      {
+        "title": "Starting Expedition",
+        "content": "Travel south from the Atlas start until you find Kingsmarch. This starts the Expedition quest chain.\n\nProgress south toward deadly boss icons. Defeat the boss, talk to the NPC, unlock a new sailing path with a Logbook, then repeat until the quest chain is complete.\n\nGoing south is recommended because there is an Easter Egg at the very end.\n\nLook For & Clear Out As Much Expedition Bomb Maps Along The Way As We Path Towards Boss & Later Continue Mapping\nNotice The Unique Landscape Indication For A Bomb Map"
+      },
+      {
+        "title": "Runic Knowledge",
+        "content": "Runic Knowledge is the first major goal. There are 4 Runic Knowledge unlocks.\n\nSome recipes stay locked until you discover the required Runic Knowledge. Even 3 unlocks can already allow very valuable recipes, but the rarest outcomes need more.\n\nRunic Knowledge is RNG. It can take a few caves or multiple days."
+      },
+      {
+        "title": "Fast cave search",
+        "content": "1. Open a Grand Expedition map.\n2. Scout for caves and valuable 7-8+ socket Verisium Remnants.\n3. If nothing valuable appears, path bombs directly to all caves.\n4. Enter caves, rush to the end, check for Runic Knowledge.\n5. Go next map."
+      },
+      {
+        "title": "Grand Expedition maps",
+        "content": "Grand Expedition maps are the large Expedition bomb maps. They have many bombs and are used for caves, recipes, rune sockets, and jackpot outcomes.\n\nLook for the unique Expedition landscape shape on the Atlas to identify them."
+      },
+      {
+        "title": "Travel maps",
+        "content": "Travel maps are normal maps used to move between Expedition nodes.\n\nDuring travel maps, do Expedition events for Logbook sustain. Look for big red flags, because they can drop Logbooks"
+      },
+      {
+        "title": "Important warning",
+        "content": "A Logbook cannot drop from a Grand Expedition map. Logbooks come from Expedition events in normal travel maps."
+      },
+      {
+        "title": "Logbooks",
+        "content": "Logbooks unlock new maps and zones. They can also activate Sagas.\n\nYou can buy Logbooks if you want to rush progression, but farming them from red flag Expedition events is better for sustain."
+      },
+      {
+        "title": "Sagas",
+        "content": "Aldur's Saga is expensive and should not be wasted.\n\nDo not use Aldur's Saga until you have enough Runic Knowledge, a proper Grand Expedition map, good tablets, strong Waystone, and correct Atlas Master.\n\nMultiple cheaper Sagas can be activated with one Logbook to spawn multiple boss encounters."
+      },
+      {
+        "title": "Saga usage",
+        "content": "| Saga | Use |\n| Cheap Sagas | Boss value and early farming |\n| Aldur's Saga | Only for prepared jackpot maps |\n| Multiple Sagas | Can be used with one Logbook |"
+      },
+      {
+        "title": "Waystone setup",
+        "content": "Use strong T15 or T16 Waystones for serious Expedition farming."
+      },
+      {
+        "title": "Recommended crafting",
+        "content": "| Step | Action |\n| 1 | Start with T15 Waystone |\n| 2 | Alch + Exalt to 6 modifiers |\n| 3 | Use Omen of Chaotic Quantity or Rarity |\n| 4 | Chaos Orb the map |\n| 5 | Vaal for 8 modifiers or T16 |\n\n\n\nBe careful. Juiced maps can become very hard, especially after rune mod transfers."
+      },
+      {
+        "title": "Tablet setup",
+        "content": "Use expensive tablets only on Grand Expedition maps."
+      },
+      {
+        "title": "Good tablet mods",
+        "content": "| Mod | Value |\n| Increased rarity of items found | Very strong |\n| Increased effect of explicit modifiers | Very strong |\n| Map has 2 additional random modifiers | Strong |\n| Extra monster or reward scaling | Good |"
+      },
+      {
+        "title": "Example of tablets for grand expeidition:",
+        "content": "For travel maps, Abyss tablets can be used if you want extra value while pathing."
+      },
+      {
+        "title": "Master usage",
+        "content": "| Map type | Master |\n| Grand Expedition maps | Jado |\n| Travel maps | Doryani optional |\n| If unsure | Stay on Jado |"
+      },
+      {
+        "title": "Big Bomb warning",
+        "content": "Do not use Doryani / Big Bomb setup on Grand Expedition maps. It gives only 1 bomb and can ruin the Expedition map.\n\nUse it only on transitional normal maps if you want that setup. Swap back to Jado before opening Grand Expedition maps."
+      },
+      {
+        "title": "Bomb Pathing & Placements",
+        "content": "Bomb placement is the most important part of this farm.\n\nBefore placing bombs, run around and check big Verisium Remnants. Price check purple recipe rewards with 6-7-8+ rune sockets. (Hold {hotkey:RuneNinjaHold} for my MultiTool runes price check feature)\n\nCheck both direct reward value and transferable rune modifiers."
+      },
+      {
+        "title": "Rune transfer logic",
+        "content": "The goal is to start with useful transferable runes, then chain into better Remnants along the path, ending with a huge final wave.\n\nSometimes the best choice is not the most expensive direct recipe. A weaker reward can be better if it transfers a stronger rune modifier."
+      },
+      {
+        "title": "Strong rune effects",
+        "content": "| Rune effect | Value |\n| More rare monsters | Very strong |\n| Monsters transfer mods on death | Very strong |\n| Slain monsters may respawn as higher rarity | Very strong |\n| Increased monster rarity | Very strong |\n| Bond / Time / Oath style runes | Strong if transferable |"
+      },
+      {
+        "title": "Good pathing logic",
+        "content": "1. Scout valuable Remnants.\n2. Check highlighted transferable rune mods.\n3. Start with Remnants that transfer strong effects.\n4. Chain through more useful modifiers.\n5. End on the biggest recipe or highest socket Remnant."
+      },
+      {
+        "title": "Relics and buffs",
+        "content": "Keep an eye out for relics and buffs that increase loot.\n\nDo not blindly pick buffs with dangerous downsides. Avoid immunity mods that brick your build."
+      },
+      {
+        "title": "Hotkeys",
+        "content": "| Key | Action |\n| V | Fast bomb placement |\n| Shift + V | Revert / adjust bomb placement |"
+      },
+      {
+        "title": "Aldur's Saga farming",
+        "content": "Use Aldur's Saga only on prepared Grand Expedition maps with strong Waystones, tablets, Jado, and enough Runic Knowledge.\n\nThe best maps can have Remnants with 7, 8, or 9 rune sockets. The Mirror recipe was found from a 9-rune Verisium Remnant."
+      },
+      {
+        "title": "Common mistakes",
+        "content": "- Using Aldur's Saga too early\n- Using Doryani / Big Bomb on Grand Expedition maps\n- Ignoring caves before unlocking Runic Knowledge\n- Picking direct reward value over strong rune transfer\n- Running full juice on a weak build"
+      },
+      {
+        "title": "Weak build warning",
+        "content": "Juiced Expedition maps can have 15+ combined modifiers. Mega rune buffed rares can become extremely dangerous.\n\nThere is also a known bug where some rares can become unkillable. If this happens, move to the next explosions instead of wasting time."
+      },
+      {
+        "title": "Summary",
+        "content": "Expedition Endgame Farming is a jackpot strategy based on Kingsmarch progression, Runic Knowledge, Grand Expedition maps, Logbook sustain, Saga usage, rune recipe discovery, and correct bomb pathing.\n\nThe strategy can produce massive rewards, but only if you avoid wasting Aldur's Saga and learn how to chain Remnants properly."
+      },
+      {
+        "title": "Source",
+        "content": "This guide is based on:"
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=hWBDpN1so_g",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Grand Expedition Farming",
+    "investment": "✦✦✧✧✧",
+    "atlas": "https://maxroll.gg/poe2/atlas-tree/eza4hh06",
+    "video": "https://www.youtube.com/watch?v=7nKw1NUrv2s",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Run Grand Expeditions and focus on valuable Verisium Remnants. This strategy can feel inconsistent, but good Remnants can create very large loot explosions."
+      },
+      {
+        "title": "Main goal",
+        "content": "See as many Grand Expeditions as possible, check Remnants quickly, and only fully invest time into maps with good rune slots or strong Remnant effects."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Tier | A Tier |\n| Atlas Master | Jado |\n| Waystone | T15, any rarity |\n| Tablets | Irradiated Tablet |\n| Difficulty | ★★☆☆☆ |\n| Investment | ✦✦✧✧✧ |"
+      },
+      {
+        "title": "Atlas Master choice",
+        "content": "Doryani and Jado are both good. Doryani is better for scaling monster loot, while Jado is better for farming Verisium Remnant rewards.\n\nJado is recommended if you want to focus on Remnants and jackpot rewards."
+      },
+      {
+        "title": "Waystones",
+        "content": "Use T15 Waystones. Any rarity works."
+      },
+      {
+        "title": "Tablet setup",
+        "content": "| Tablet | Good mods |\n| Irradiated Tablet | Monster effectiveness |\n| Irradiated Tablet | Rarity of items found |\n\nLeague mechanic tablets and Overseer tablets do not apply to Grand Expeditions. Irradiated tablets do apply."
+      },
+      {
+        "title": "How to run",
+        "content": "Check the Grand Expedition for valuable Remnants before committing.\n\nFor pure efficiency, focus on Remnants with 6+ rune slots. Some 5-slot Remnants can also be worth running if the effects are strong."
+      },
+      {
+        "title": "Remnant chaining",
+        "content": "To maximize loot explosions, chain lower-rune Remnants into higher-rune Remnants.\n\nRemnants add one rune modifier to future Remnants, so the order matters."
+      },
+      {
+        "title": "Bad maps",
+        "content": "If the Grand Expedition looks bad, place one explosive, complete it quickly, and move on."
+      },
+      {
+        "title": "Important warning",
+        "content": "There is a bug where Grand Expeditions can open with no loot. It is uncommon, but it can happen."
+      },
+      {
+        "title": "Strong Remnant effects",
+        "content": "- Increased monster rarity\n- Monsters transfer mods on death\n- Slain monsters may respawn as a higher rarity"
+      },
+      {
+        "title": "Summary",
+        "content": "Grand Expedition Farming is an A Tier strategy with feast-or-famine rewards. The best approach is speed, checking more Remnants, and only spending time on maps with strong rune slots or valuable effects."
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=7nKw1NUrv2s",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Breach Hiveblood Rush",
+    "investment": "Low to high",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=OqZnHUbQfYM",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Farm Hiveblood through fast Breach maps, then spend it in the Breach Genesis tree for Catalysts, Rings, Amulets or Belts.\n\nAfter patch 0.5.3, spending Hiveblood is much faster because the Breach tree UI was improved. You can now hold Control and spend Hiveblood very quickly."
+      },
+      {
+        "title": "Main goal",
+        "content": "Run simple Breach maps, generate large amounts of Hiveblood, then convert it into profit through Wound Gifts."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Main mechanic | Breach |\n| Main resource | Hiveblood |\n| Main reward | Catalysts / Jewelry / Belts |\n| Investment | Low to high |\n| Best setup | 3-4 Breach Tablets |\n| Best master | Jado |\n| Best beginner tree | Catalysts |"
+      },
+      {
+        "title": "Requirements",
+        "content": "You need:\n- Full Breach tree\n- Tablet effect nodes on Atlas\n- Full Atlas tree recommended\n- Fast build\n- Three Breach Tablets for cheap setup\n- Four Breach Tablets for city setup"
+      },
+      {
+        "title": "Atlas Master",
+        "content": "Jado is the best master for this strategy because he is the only one that increases Hiveblood gain."
+      },
+      {
+        "title": "Required Jado nodes",
+        "content": "| Node | Reason |\n| Partial Translations | Increases strategy value |\n| Unexpected Mission | Required for extra value |"
+      },
+      {
+        "title": "Optional Jado nodes",
+        "content": "| Node | Use |\n| Unforeseen Threats | More Anomaly maps |\n| Keen Appraisal | General value |\n| Eastern Knowledge | Vaal Temple Remnants |"
+      },
+      {
+        "title": "Cheap setup",
+        "content": "This is the simple low-investment version.\n\nUse:\n- 3x Breach Tablets\n- Any map\n- Any 6-mod or 8-mod Tier 15 Waystone\n- Corrupted waystones preferred"
+      },
+      {
+        "title": "Mandatory tablet mod",
+        "content": "| Mod | Priority |\n| Increased quantity of Hiveblood found in maps | Mandatory |"
+      },
+      {
+        "title": "Optional tablet mods",
+        "content": "| Mod | Use |\n| Increased quantity of Wound Gifts found in maps | Needed if Wound Gifts run low |\n| Monster Rarity | More ground loot |\n| Item Rarity | More ground loot |\n| Monster Effectiveness | More ground loot |\n| Pack Size | More ground loot |"
+      },
+      {
+        "title": "Cheap setup note",
+        "content": "Only Hiveblood quantity directly increases Hiveblood gain.\n\nOther tablet mods improve ground loot, but not Hiveblood."
+      },
+      {
+        "title": "Wound Gifts balance",
+        "content": "If you generate too much Hiveblood and not enough Wound Gifts, use tablets with Wound Gift quantity for a few maps.\n\nYou can alternate:\n- pure Hiveblood tablets\n- Hiveblood + Wound Gift tablets"
+      },
+      {
+        "title": "Expensive city setup",
+        "content": "This version has higher profit per hour but needs city maps.\n\nUse:\n- City maps\n- 4x Breach Tablets\n- High tablet effect\n- High-value tablets\n- Optional 200% Delirium if your build can handle it"
+      },
+      {
+        "title": "Best expensive tablet mods",
+        "content": "| Mod | Target |\n| Hiveblood quantity | 45-60% |\n| Wound Gift quantity | 45-60% |\n| Monster Rarity | Good |\n| Item Rarity | Good |\n| Monster Effectiveness | Good |\n| Pack Size | Good |"
+      },
+      {
+        "title": "City setup note",
+        "content": "Use your best tablets in city maps because four tablet slots and city tablet effect give better return.\n\nUse cheaper Hiveblood-only tablets while traveling between cities."
+      },
+      {
+        "title": "Waystones",
+        "content": "Waystones are simple.\n\nUse:\n- Tier 15 Waystones\n- 6-mod minimum\n- 8-mod if available\n- Corrupted preferred\n\nWaystone mods do not directly increase Hiveblood."
+      },
+      {
+        "title": "Why corrupted waystones",
+        "content": "Corrupted maps work better with Jado and can add extra value."
+      },
+      {
+        "title": "Tier 16 maps",
+        "content": "Tier 16 can increase Hiveblood gain, but usually buying T16 maps only for this strategy is not worth it.\n\nUse T16 if you drop them yourself."
+      },
+      {
+        "title": "High item level note",
+        "content": "High item level maps can make some Wound Gifts more valuable.\n\nFor example, item level 82 ring Wound Gifts can be worth selling."
+      },
+      {
+        "title": "Breach Tree",
+        "content": "The important Breach Tree picks are simple."
+      },
+      {
+        "title": "Required nodes",
+        "content": "| Node | Reason |\n| Lavish Wound Gifts | More Wound Gift value |\n| Shaped to Change / Rare Breach monster effectiveness | More Breach monster value |\n\nOther Breach choices depend on which Genesis reward tree you want to run."
+      },
+      {
+        "title": "Genesis Tree choices",
+        "content": "This is where the strategy turns Hiveblood into profit."
+      },
+      {
+        "title": "Catalyst Tree",
+        "content": "Best beginner option."
+      },
+      {
+        "title": "Why choose Catalysts",
+        "content": "- Simple\n- Easy to sell\n- No crafting knowledge needed\n- Good starting point\n\nCatalysts are the recommended first setup if you are new to the strategy."
+      },
+      {
+        "title": "Ring Tree",
+        "content": "Best gamble / crafting option.\n\nTarget:\nMana rings and caster rings."
+      },
+      {
+        "title": "Valuable outcomes",
+        "content": "| Outcome | Value |\n| Tier 1 mana efficiency fracture | Very high |\n| +1 Spell ring | Extremely high |\n| Double caster mods | Strong crafting base |\n\nRing Tree is strong if you understand crafting and want jackpot potential."
+      },
+      {
+        "title": "Amulet Tree",
+        "content": "Good consistent option with some jackpot potential.\n\nTarget:\nAbsence amulets and +3 skill amulets."
+      },
+      {
+        "title": "Valuable outcomes",
+        "content": "| Outcome | Value |\n| Absence amulet | Baseline value |\n| Spirit amulet | Good |\n| +3 Projectile amulet | High value if fractured |\n| +3 Spell amulet | High value if fractured |\n| +3 Minion amulet | High value if fractured |\n\nIf you hit +3 skills, consider Fracturing Orb."
+      },
+      {
+        "title": "Belt Tree",
+        "content": "More niche option.\n\nMain use:\nMinion belts with +2 Minion Skills.\n\nThis is less recommended than Catalysts, Rings or Amulets unless you know the market."
+      },
+      {
+        "title": "Recommended order",
+        "content": "| Player type | Tree |\n| New player | Catalysts |\n| Casual farmer | Catalysts |\n| Crafter | Rings |\n| Gambler | Rings |\n| Consistent value hunter | Amulets |\n| Minion market specialist | Belts |"
+      },
+      {
+        "title": "Profit expectations",
+        "content": "Profit depends on:\n- maps per hour\n- Hiveblood per hour\n- tablet prices\n- catalyst prices\n- market prices\n- build speed"
+      },
+      {
+        "title": "Rough expectations from the video",
+        "content": "| Hiveblood/hour | Profit estimate |\n| 100k Hiveblood | 30+ Div/hour |\n| 200k Hiveblood | 60+ Div/hour |\n\nFast builds scale this strategy very well."
+      },
+      {
+        "title": "Map speed targets",
+        "content": "| Setup | Maps for full Hiveblood |\n| High-end city setup | About 7 maps |\n| Travel / 3-tablet setup | About 12-13 maps |"
+      },
+      {
+        "title": "Looting advice",
+        "content": "Ground loot matters.\n\nEven though tablet loot mods do not increase Hiveblood, they can add a lot of extra currency over many maps.\n\nPick up:\n- Divines\n- Exalts\n- Chaos\n- Vaal Orbs\n- valuable currency\n- valuable Wound Gifts\n- high-value jewelry bases"
+      },
+      {
+        "title": "Weak build warning",
+        "content": "If your build is slow or cannot clear Breach quickly, profit drops heavily.\n\nThis strategy rewards:\n- speed\n- fast map completion\n- good clear\n- low downtime\n- fast Hiveblood spending"
+      },
+      {
+        "title": "Summary",
+        "content": "Breach Hiveblood Rush is a strong low-investment farming strategy. Use Breach Tablets with Hiveblood quantity, run fast maps, spend Hiveblood through the Genesis tree, and start with Catalysts if you want the simplest version. More advanced players can use Rings or Amulets for higher gamble and crafting value."
+      },
+      {
+        "title": "Source",
+        "content": "This guide is based on this YouTube video:"
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=OqZnHUbQfYM",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Rite of the Nameless Ritual Farming",
+    "investment": "Medium to high",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=v3yAh83Q3LI",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Use Head of the King to create Rite of the Nameless maps, stack Ritual rerolls and Omen chance through tablets, then profit from expensive Omens, unique belts, Headhunter, Mageblood and other Ritual window rewards.\n\nThis is not a low-budget strategy. It has high cost per map, but the reward scaling is very strong."
+      },
+      {
+        "title": "Main goal",
+        "content": "Run city Rite of the Nameless maps, maximize Ritual windows, reroll many times, defer valuable items, and sell expensive Omens."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Main mechanic | Ritual |\n| Special item | Head of the King |\n| Map type | City maps |\n| Main profit | Omens |\n| Jackpot | Headhunter / Mageblood |\n| Atlas Master | Jado |\n| Investment | Medium to high |\n| Expected profit | About 45+ Div/hour if run fast |"
+      },
+      {
+        "title": "Requirements",
+        "content": "You need:\n- Head of the King\n- access to Carcass Head / Rite of the Nameless system\n- city maps\n- Ritual tablets\n- Freedom of Faith\n- good map speed\n- item filter applied to Ritual window\n- enough currency to handle expensive setup"
+      },
+      {
+        "title": "How Rite of the Nameless works",
+        "content": "Use Head of the King at Carcass Head to reveal purple Rite of the Nameless maps.\n\nPick city maps, ideally in Vaal City.\n\nEach completed map makes the chain harder, but also improves the rewards.\n\nBuffs from selected maps stack."
+      },
+      {
+        "title": "Best Proliferation buff",
+        "content": "| Buff | Value |\n| 20% increased number of Favors | Best |\n| 20% reduced cost of rerolling Favors | Good |\n| Other cheap rewards | Usually not important |\n\nRun the map with the best buff first."
+      },
+      {
+        "title": "Map selection",
+        "content": "Pick city maps.\n\nYou do not need 200% Delirium for this strategy.\n\nCity maps are enough because the main value comes from Ritual windows, not ground loot."
+      },
+      {
+        "title": "Tablet setup",
+        "content": "You need one Freedom of Faith."
+      },
+      {
+        "title": "Freedom of Faith",
+        "content": "| Mod | Goal |\n| Increased Tribute Cost | As low as possible |\n| Extra value | Doubles rerolls from Ritual tablet |\n\nAim for low increased Tribute Cost. Around 11% is a good value point."
+      },
+      {
+        "title": "Main expensive tablet",
+        "content": "Use a Ritual Tablet with:\n\n3 additional rerolls\n\nFreedom of Faith doubles this, so it becomes functionally 6 extra rerolls.\n\nThis tablet is expensive, but it is the core of the strategy."
+      },
+      {
+        "title": "Secondary tablets",
+        "content": "Use Ritual tablets with:\n- reduced Tribute cost for rerolling Favors\n- increased chance to have Omens\n- chance for Omens to cost no Tribute"
+      },
+      {
+        "title": "Good suffixes",
+        "content": "| Tablet mod | Value |\n| Additional rerolls | Best |\n| Reduced Tribute cost for rerolling Favors | Very good |\n| Increased chance to have Omens | Very good |\n| Chance Omen costs no Tribute | Very good |"
+      },
+      {
+        "title": "Good prefixes",
+        "content": "| Tablet prefix | Value |\n| Pack Size | Best |\n| Increased Magic Monsters | Very good |\n| Increased Rare Monsters | Good |\n\nThe goal is not normal monster loot.\n\nThe goal is more Tribute and better Ritual windows."
+      },
+      {
+        "title": "Atlas Master",
+        "content": "Use Jado.\n\nJado is required mainly for Partial Translations."
+      },
+      {
+        "title": "Recommended Jado node",
+        "content": "| Node | Reason |\n| Partial Translations | Increased effect of explicit modifiers on tablets |\n\nPartial Translations can give up to 40% increased tablet effect.\n\nAverage value is around 20%, which improves:\n- Omen chance\n- reroll cost reduction\n- chance for free Omens\n- reroll scaling"
+      },
+      {
+        "title": "Optional Jado nodes",
+        "content": "| Node | Use |\n| Eastern Knowledge | Better Viridian Remnants |\n| Unexpected Missions | Extra map modifier if corrupting maps |\n| Mysterious Gifts | Extra value from unique monsters |\n| Long Days | More extra content / more monsters |\n\nOnly Partial Translations is mandatory."
+      },
+      {
+        "title": "Atlas tree priority",
+        "content": "You want more monsters, not more loot.\n\nPrioritize:\n- Pack Size\n- Increased Rare Monsters\n- Increased Magic Monsters\n- extra content that can spawn inside Ritual"
+      },
+      {
+        "title": "Good extra content",
+        "content": "| Content | Reason |\n| Rogue Exiles | More tribute if spawned inside Ritual |\n| Summoning Circles | More tribute if spawned inside Ritual |"
+      },
+      {
+        "title": "Ritual tree",
+        "content": "Use Tainted for Traveler's Woe.\n\nReason:\nTainted favors belts, charms and flasks.\n\nBelts are the jackpot category because Ritual windows can show uniques like:\n- Mageblood\n- Headhunter"
+      },
+      {
+        "title": "Ritual choice",
+        "content": "| Node | Reason |\n| Tainted / Traveler's Woe | Better belt jackpot chance |\n| Increased number of Favors | More Ritual window items |\n\nTake increased number of Favors because this strategy already generates enough Tribute."
+      },
+      {
+        "title": "Map rolling",
+        "content": "Use any city map.\n\nBasic process:\n1. Exalt map to 6 modifiers.\n2. Use item rarity Omen.\n3. Use chaotic effectiveness Omen.\n4. Optionally use monster rarity Omen.\n5. Roll for Pack Size.\n6. Run the map."
+      },
+      {
+        "title": "Good map mods",
+        "content": "| Mod | Value |\n| Pack Size | Best |\n| Magic Monsters | Very good |\n| Rare Monsters | Very good |\n| Item Rarity | Good |\n| Monster Effectiveness | Good |\n\nYou mainly care about Tribute, so more monsters is the priority."
+      },
+      {
+        "title": "How to run the map",
+        "content": "Do the Ritual with the most monsters or most powerful monsters first.\n\nIn Rite of the Nameless, every boss room has a guaranteed Ritual.\n\nRecommended early chain pattern:\n1. Find boss room.\n2. Do boss room Ritual first.\n3. This adds boss monsters into later Rituals.\n4. Continue Rituals in the map.\n\nThis gives more Tribute, especially in early chain maps."
+      },
+      {
+        "title": "Later chain note",
+        "content": "Later in the Rite chain, rewards and Tribute are better, so you can run more naturally if boss rushing slows you down."
+      },
+      {
+        "title": "Between Two Worlds trick",
+        "content": "If using Between Two Worlds, a Wildwood Wisp appears during Ritual.\n\nStand inside the blue circle to gain:\n\n30% increased Tribute\n\nThe circle moves away, so chase it during Ritual if you want to min-max Tribute."
+      },
+      {
+        "title": "Finding next Ritual",
+        "content": "Purple locusts point toward the next closest Ritual.\n\nUse them to move quickly between Rituals."
+      },
+      {
+        "title": "Item filter for Ritual window",
+        "content": "Enable item filter inside Ritual window.\n\nFile:\nDocuments / My Games / Path of Exile 2 / production_Config\n\nFind:\napply_item_filter_to_ritual=false\n\nChange to:\napply_item_filter_to_ritual=true\n\nThis lets your loot filter highlight valuable Ritual rewards."
+      },
+      {
+        "title": "Defer trick",
+        "content": "Click Defer before or after each reroll."
+      },
+      {
+        "title": "Why",
+        "content": "Expensive items may not highlight normally because you cannot afford to buy them immediately.\n\nAfter clicking Defer, items like Mageblood or expensive Omens can become visible because defer cost is lower."
+      },
+      {
+        "title": "Reroll pattern",
+        "content": "1. Reroll.\n2. Click Defer.\n3. Check highlighted items.\n4. Repeat until out of rerolls.\n5. Buy cheap valuable Omens at the end."
+      },
+      {
+        "title": "Important small Omens",
+        "content": "Do not skip low-value Omens.\n\nOmens like:\n- Get Out of Reality\n- Chaotic Quantity\n- Chaotic Monsters\n\nmay only be worth around 1.5-3 Chaos each, but they add up heavily over many maps."
+      },
+      {
+        "title": "Main profit items",
+        "content": "| Reward | Value |\n| Omen of Whittling / Widow | Very high |\n| Dextral Annulment | High |\n| Sinistral Annulment | High |\n| Sinistral Erasure / Wraith | High |\n| Headhunter | Jackpot |\n| Mageblood | Jackpot |\n| Valuable unique bases | Good |\n| Small Omens | Good bulk value |"
+      },
+      {
+        "title": "Profit example from the video",
+        "content": "| Category | Value |\n| 20 maps revenue | About 216 Divines |\n| 20 maps cost | About 70 Divines |\n| Profit | About 146 Divines |\n| Time | About 2.8 hours |\n| Profit/hour | About 52 Div/hour |\n| Conservative estimate | About 45 Div/hour |\n\nThis does not include expected value from Mageblood or Headhunter."
+      },
+      {
+        "title": "Cost warning",
+        "content": "This strategy is expensive.\n\nEstimated cost:\n| Part | Cost |\n| Map setup | Several Chaos per map |\n| Main reroll tablets | Very expensive |\n| Secondary tablets | Medium expensive |\n| Head of the King / Rite setup | Extra cost |\n| Total cost | Around 2-3+ Div per map |\n\nDo not start this strategy if you cannot afford a bad streak."
+      },
+      {
+        "title": "Weak build warning",
+        "content": "The maps are not extremely difficult, but profit depends heavily on speed.\n\nSlow builds make less profit.\n\nYou need:\n- fast map movement\n- fast Ritual clear\n- fast rerolling\n- good filter setup\n- enough Tribute to defer valuable items"
+      },
+      {
+        "title": "Downsides",
+        "content": "- High cost per map\n- Low ground loot\n- Most profit comes from Ritual windows\n- Can feel bad if Omens do not show\n- Requires lots of clicking and rerolling\n- Needs good setup before farming"
+      },
+      {
+        "title": "When to run this strategy",
+        "content": "Run it if:\n- Omens are expensive\n- Ritual tablets are affordable\n- Head of the King is cheap\n- your build clears fast\n- you like high-frequency gamble windows\n- you want a chance at Mageblood or Headhunter"
+      },
+      {
+        "title": "When to skip",
+        "content": "Skip if:\n- tablets are overpriced\n- Omens dropped in price\n- your build is slow\n- you dislike Ritual reroll gameplay\n- you cannot afford multiple maps of setup cost"
+      },
+      {
+        "title": "Common mistakes",
+        "content": "- Not using Head of the King\n- Not running city maps\n- Ignoring Freedom of Faith\n- Buying high Tribute cost Freedom of Faith\n- Skipping additional reroll tablets\n- Not using Jado Partial Translations\n- Not enabling Ritual item filter\n- Forgetting to click Defer every reroll\n- Skipping small Omens\n- Doing low-monster Ritual first\n- Ignoring the Wildwood Wisp tribute circle\n- Expecting lots of ground loot"
+      },
+      {
+        "title": "Summary",
+        "content": "Rite of the Nameless Ritual Farming is a high-cost, high-profit Ritual strategy. Use city maps, Head of the King, Freedom of Faith, extra reroll tablets, Omen chance tablets and Jado Partial Translations. The main profit comes from expensive Omens, while Mageblood and Headhunter are jackpot outcomes. Run fast, click Defer every reroll, and do not skip small Omens because they add up."
+      },
+      {
+        "title": "Source",
+        "content": "This guide is based on this YouTube video:"
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=v3yAh83Q3LI",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Infinite Reroll Ritual",
+    "investment": "Very high",
+    "atlas": "https://maxroll.gg/poe2/atlas-tree/0i1b3c0h",
+    "video": "https://www.youtube.com/watch?v=bFSqtGmLgIM",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "This strategy uses Head of the King and Ritual tablets to create a chain of juiced Ritual maps with many favour rerolls."
+      },
+      {
+        "title": "Main goal",
+        "content": "Stack additional Ritual rerolls, reduce tribute costs, and use the best map in the Head of the King chain to spread strong Ritual modifiers."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Tier | S Tier |\n| Atlas Master | Jado |\n| Biome | City preferred |\n| Waystone | T15 6-mod corrupted |\n| Investment | Very high |\n| Rarity | Not mandatory |"
+      },
+      {
+        "title": "Rarity",
+        "content": "Rarity is not mandatory because this is not focused on ground loot. The main value comes from Ritual rewards and rerolling favours."
+      },
+      {
+        "title": "City biome",
+        "content": "City biomes are preferred because they can add a fourth tablet slot. Budget versions can skip city biomes to reduce investment."
+      },
+      {
+        "title": "Waystones",
+        "content": "Use T15 6-mod corrupted Waystones. Expensive Omens start dropping at area level 79, which means T15 maps."
+      },
+      {
+        "title": "Head of the King",
+        "content": "Use Head of the King at Caer Tarth, the Ritual area on the Atlas. Choose a city map if possible.\n\nThis creates a chain of 6 juiced Ritual maps. The maps can then spread strong Ritual modifiers through the chain."
+      },
+      {
+        "title": "Best map modifier",
+        "content": "Look for the best modifier in the Head of the King chain and complete that map first.\n\nThe best modifier to spread is increased number of favours offered by Ritual Altars."
+      },
+      {
+        "title": "Tablet setup",
+        "content": "| Tablet | Important mod |\n| Freedom of Faith Ritual Tablet | Low increased tribute roll |\n| Ritual Tablet | Ritual Altars allow rerolling favours 3 additional times |\n| Ritual Tablet | Deferring favours costs reduced tribute |\n| Ritual Tablet | Rerolling favours costs reduced tribute |"
+      },
+      {
+        "title": "Trade targets",
+        "content": "- 3 reroll Ritual tablets\n- Reduced tribute Ritual tablets\n- 3 reroll tablets with strong second mods for extreme investment"
+      },
+      {
+        "title": "Budget version",
+        "content": "Use fewer expensive tablets and skip city biome requirements if needed. The strategy still works, but the full version needs heavy investment."
+      },
+      {
+        "title": "Weak build warning",
+        "content": "The strategy itself is not only about killing power, but the maps can still become dangerous when fully juiced. Use safer Waystones if needed."
+      },
+      {
+        "title": "Summary",
+        "content": "Infinite Reroll Ritual is an S Tier high-investment Ritual strategy. It uses Head of the King, T15 maps, city biome scaling, Ritual reroll tablets, and tribute cost reduction to maximize Ritual rewards."
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=bFSqtGmLgIM",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  },
+  {
+    "name": "Tablet Farming",
+    "investment": "Medium",
+    "atlas": null,
+    "video": "https://www.youtube.com/watch?v=reCGV8Xl51c",
+    "sections": [
+      {
+        "title": "Core idea",
+        "content": "Farm random league mechanic tablets by using Irradiated tablets instead of forcing one specific mechanic. This avoids the reduced chance to drop the same mechanic tablet you are currently running."
+      },
+      {
+        "title": "Main goal",
+        "content": "Spawn random league mechanics, complete them quickly, and sell valuable tablets or craft good tablet rolls for profit."
+      },
+      {
+        "title": "Strategy overview",
+        "content": "| Part | Value |\n| Tier | S Tier |\n| Atlas Master | Jado |\n| Biome | Mountain / City |\n| Waystone | T15 6-mod corrupted |\n| Main tablet | Irradiated Tablet |\n| Difficulty | Low |\n| Investment | Medium |"
+      },
+      {
+        "title": "Why Irradiated tablets",
+        "content": "When you run a specific mechanic tablet, your chance to drop that same mechanic tablet is reduced.\n\nIrradiated tablets add random league mechanics to your map, which lets you farm tablets from many mechanics without the same penalty."
+      },
+      {
+        "title": "Waystones",
+        "content": "Use T15 6-mod corrupted Waystones with high Waystone Drop Chance."
+      },
+      {
+        "title": "Recommended Waystone",
+        "content": "| Type | Value |\n| Tier | T15 |\n| Mods | 6-mod corrupted |\n| Target stat | 90%+ Waystone Drop Chance |"
+      },
+      {
+        "title": "Tablet setup",
+        "content": "Use Irradiated tablets with Waystone quantity and monster effectiveness."
+      },
+      {
+        "title": "Recommended tablet",
+        "content": "| Tablet | Good mods |\n| Irradiated Tablet | Increased quantity of Waystones |\n| Irradiated Tablet | Monsters have increased effectiveness |"
+      },
+      {
+        "title": "Atlas setup",
+        "content": "Focus on Mountain and City biomes.\n\nMountain helps with increased tablets dropped. City can give a fourth tablet slot."
+      },
+      {
+        "title": "How to run",
+        "content": "Run maps normally and complete all random league mechanics that spawn.\n\nFor Ritual, you do not need to run the altar. Killing the naturally spawned monsters is enough.\n\nFor Temple, complete the circle and open the chest."
+      },
+      {
+        "title": "Tablet crafting",
+        "content": "Uncrafted and crafted tablets are always valuable. If you want to craft tablets for profit, check which tablets are used by strong strategies and sell those when you roll good mods."
+      },
+      {
+        "title": "Good profit targets",
+        "content": "- Breach tablets with rare monsters\n- Abyss tablets with additional Abysses\n- Ritual tablets with extra rerolls\n- Delirium tablets with Fracturing Mirrors\n- Tablets with rarity, effectiveness, or extra rare monsters"
+      },
+      {
+        "title": "Temple",
+        "content": "| Mod | Profit rating | Notes |\n| Unique Monsters have an additional Unique Modifier | The most profitable | Best when combined with Vaal Beacon unique monsters |\n| 5-10% chance to gain an additional crystal from Vaal beacons in map | Good profit | Depends on roll |\n| 2 Additional Map Modifiers | Good profit | Better when combined with generic juicing mods |"
+      },
+      {
+        "title": "Delirium",
+        "content": "| Mod | Profit rating | Notes |\n| % increased stack size of Simulacrum Splinters | Very good profit | Best while Simulacrum Splinters are valuable |\n| Delirium fog in map spawns % increased Fracturing Mirrors | The most profitable | Core mod for Fracturing Mirror farming |\n| Delirium fog in map spawns % increased Mirror Shards | Very good profit | Strong Delirium scaling mod |\n| Delirium encounters in map are % more likely to spawn Unique Bosses | Very good profit | Good when boss drops are valuable |\n| Map has 2 additional random modifiers | Good profit | Better with generic juicing mods |\n| Generic juicing mods | Good profit | Price check when paired with Delirium mods |"
+      },
+      {
+        "title": "Breach",
+        "content": "| Mod | Profit rating | Notes |\n| Unstable Breaches in map spawn 3 additional Rare monsters when stabilised | The most profitable | Best when paired with other Breach or juicing mods |\n| % increased quantity of Hiveblood found in map | Very good profit | Good only when paired with strong generic juicing mods |\n| Map has 2 additional random modifiers | Good profit | Can become very good with strong Breach mods |\n| % increased effectiveness of Rare Breach Monsters in your map | Good profit | Needs other good mods to become valuable |"
+      },
+      {
+        "title": "Ritual",
+        "content": "| Mod | Profit rating | Notes |\n| Ritual Altars in map allow rolling favours 1-3 additional times | The most profitable | Best Ritual tablet mod |\n| Ritual favours in map have % increased chance to be Omens | Very good profit | Strong when paired with other Ritual mods |\n| Deferring / rerolling favours at Ritual Altars costs % reduced Tribute | Very good profit | Best when paired with rerolls or Omens |\n| 2 Additional Map Modifiers | Good profit | Better with generic juicing mods |"
+      },
+      {
+        "title": "Abyss",
+        "content": "| Mod | Profit rating | Notes |\n| Map has #% chance to contain four additional Abysses | The most profitable | Best Abyss tablet mod |\n| Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100% | Very good profit | Strong with more Abysses |\n| #% increased chance for Abyssal monsters in Map to have Abyssal Modifiers | Very good profit | Good when paired with Abyss scaling |\n| # additional Rare Monsters are spawned from Abysses in Map | Very good profit | Strong rare monster scaling |\n| 2 Additional Map Modifiers | Good profit | Good alone, better with Abyss mods |"
+      },
+      {
+        "title": "Summary",
+        "content": "Tablet Farming is a simple S Tier strategy focused on random mechanic spawns and valuable tablet drops. It is cheap to run, easy to scale, and works well because tablets stay relevant across many farming strategies."
+      }
+    ],
+    "source": "https://www.youtube.com/watch?v=reCGV8Xl51c",
+    "patch": "0.5.5",
+    "verifiedAt": "2026-12-06"
+  }
+]

@@ -1,0 +1,13 @@
+services:
+  market:
+    build: .
+    environment:
+      MARKET_TOKEN: ${MARKET_TOKEN:?Set MARKET_TOKEN for private access}
+      MARKET_AGENT: ${MARKET_AGENT:?Set an identifying user agent with contact}
+    ports:
+      - "127.0.0.1:4178:4178"
+    volumes:
+      - exchange:/data
+    restart: unless-stopped
+volumes:
+  exchange:

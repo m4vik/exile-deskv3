@@ -1,0 +1,12 @@
+{
+  "source": "https://www.pathofexile.com/api/trade2/data/leagues",
+  "patch": "0.5.5",
+  "verifiedAt": "2026-12-06",
+  "leagues": [
+    "Runes of Aldur",
+    "HC Runes of Aldur",
+    "SSF Runes of Aldur",
+    "Standard",
+    "Hardcore"
+  ]
+}

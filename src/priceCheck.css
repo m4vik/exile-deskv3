@@ -1,0 +1,105 @@
+/* Price check overlay (Ctrl+Shift+E). Compact panel in the spirit of Awakened PoE Trade / Exiled Exchange 2.
+   The window fits itself to this box (useOverlayFit), so max-height is fixed px, not vh. */
+.pc {
+  --pc-line: #2c3832;
+  --pc-panel: #121815;
+  --pc-raised: #18201c;
+  width: min(460px, 100vw);
+  max-height: 720px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #46564d;
+  border-radius: 12px;
+  background: var(--pc-panel);
+  color: #e6eee9;
+  font-size: 13px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px #000a;
+}
+.pc kbd { font-size: 11px; }
+
+.pc-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--pc-line); background: #0f1412; }
+.pc-bar strong { font-size: 13px; letter-spacing: .02em; }
+.pc-league { padding: 2px 8px; border-radius: 999px; background: #1d2a23; border: 1px solid #34483c; color: #bfe3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.pc-close { margin-left: auto; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 17px; line-height: 1; background: transparent; border: 1px solid transparent; color: #b9c7c0; }
+.pc-close:hover { background: #2a1d1b; border-color: #6d3a33; color: #ffd0c6; }
+
+/* Item header: name coloured by rarity like the in-game tooltip. */
+.pc-item { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--pc-line); background: linear-gradient(180deg, #1a211d, #141a17); }
+.pc-item-text { min-width: 0; }
+.pc-item h2 { margin: 0; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; color: var(--pc-rarity, #e6eee9); }
+.pc-item p { margin: 1px 0 0; color: #c9d3ce; font-size: 12.5px; }
+.pc-r-normal { --pc-rarity: #d6d6d6; }
+.pc-r-magic { --pc-rarity: #9c9cff; }
+.pc-r-rare { --pc-rarity: #fff077; }
+.pc-r-unique { --pc-rarity: #e08c4a; }
+.pc-r-currency { --pc-rarity: #d9c79a; }
+.pc-r-gem { --pc-rarity: #39c5bb; }
+.pc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.pc-tags span { padding: 1px 6px; border-radius: 4px; background: #222b27; color: #c3cfc9; font-size: 11px; }
+.pc-tags .pc-corrupt { background: #3a1616; color: #ff9d8f; }
+
+.pc-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px 4px; display: grid; gap: 10px; align-content: start; }
+.pc-pad { padding: 12px 14px; }
+.pc-pad p { margin-top: 0; }
+
+.pc-section { display: grid; gap: 6px; }
+.pc-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #a9b9b1; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Segmented buttons (tolerance presets, instant/online). */
+.pc-seg { display: inline-flex; border: 1px solid #34423b; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.pc-seg button { border: 0; border-radius: 0; padding: 4px 9px; font-size: 11.5px; background: #161d1a; color: #b8c7c0; text-transform: none; letter-spacing: 0; }
+.pc-seg button + button { border-left: 1px solid #34423b; }
+.pc-seg button.on { background: #2e4a3a; color: #f1faf3; }
+
+.pc-mods { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.pc-mod { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 8px; border: 1px solid #222b27; border-radius: 6px; background: var(--pc-raised); }
+.pc-mod.on { border-color: #3c5546; background: #1a2620; }
+.pc-mod.off { opacity: .62; }
+.pc-mod.pc-hl-danger { background: #261413; border-color: #7c3831; }
+.pc-mod.pc-hl-valuable { background: #221d11; border-color: #6d5827; }
+.pc-mod label { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; min-width: 0; flex: 1 1 auto; cursor: pointer; font-size: 12.5px; }
+.pc-mod input[type="checkbox"] { width: 15px; height: 15px; margin: 0; flex: 0 0 auto; accent-color: var(--mint); cursor: pointer; }
+.pc-mod-text { color: #dfe8e3; line-height: 1.3; }
+.pc-num { color: #9fd8ff; font-weight: 700; }
+.pc-mod.off .pc-num { color: inherit; font-weight: 600; }
+.pc-min { width: 58px; flex: 0 0 auto; padding: 3px 6px; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; border-radius: 5px; background: #0e1311; border: 1px solid #3a4a42; color: #eaf5ee; }
+.pc-min:disabled { opacity: .45; }
+
+.pc-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; }
+.pc-chip { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; margin: 0; padding: 3px 7px; border: 1px solid #2f3b35; border-radius: 6px; background: #151c19; color: #b9c8c1; font-size: 11.5px; cursor: pointer; }
+.pc-chip.on { border-color: #4b6a57; background: #1c2a22; color: #eaf6ee; }
+.pc-chip input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--mint); }
+.pc-chip-num { width: 34px; padding: 1px 4px; font-size: 11.5px; text-align: center; border-radius: 4px; background: #0e1311; border: 1px solid #34433b; color: inherit; }
+.pc-chip select { padding: 1px 4px; font-size: 11.5px; border-radius: 4px; background: #0e1311; border: 1px solid #34433b; color: inherit; }
+
+.pc-results { display: grid; gap: 6px; padding: 9px 10px; border: 1px solid #36493f; border-radius: 8px; background: #111a16; }
+.pc-results.stale .pc-kpi, .pc-results.stale .pc-list { opacity: .5; }
+.pc-kpi { display: grid; grid-template-columns: 1fr 1fr .8fr; gap: 6px; }
+.pc-kpi div { display: grid; gap: 2px; padding: 6px 8px; border-radius: 6px; background: #19231e; }
+.pc-kpi small { color: #9fb0a8; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+.pc-kpi .pc-price strong, .pc-count { font-size: 16px; }
+.pc-price { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pc-price strong { color: #f4f8f5; }
+.pc-price small { color: #a7b6af; font-size: 11px; }
+.pc-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.pc-list li { display: grid; grid-template-columns: 96px 1fr auto 62px; align-items: center; gap: 8px; padding: 4px 2px; border-top: 1px solid #ffffff0f; font-size: 12px; }
+.pc-seller { color: #c5d2cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-age { color: #9fb0a8; font-size: 11.5px; white-space: nowrap; }
+.pc-mini { padding: 2px 7px; font-size: 11px; border-radius: 5px; }
+.pc-note { margin: 0; color: #b3c2bb; font-size: 12px; line-height: 1.4; }
+
+.pc-raw summary { cursor: pointer; color: #9fb0a8; font-size: 11.5px; }
+.pc-raw pre { max-height: 160px; overflow: auto; font-size: 11px; }
+
+.pc-actions { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-top: 1px solid var(--pc-line); background: #0f1412; }
+.pc-actions button { padding: 6px 11px; font-size: 12.5px; }
+.pc-actions .primary { min-width: 84px; }
+.pc-ghost { background: transparent; }
+.pc-spacer { flex: 1; }
+
+.pc-msg { margin: 0; padding: 8px 14px; border-top: 1px solid #5b4426; background: #2a2114; color: #ffdcae; font-size: 12px; }
+
+/* The app's global `section` card style must not nest boxes inside the compact panel. */
+.pc section { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pc .pc-results { padding: 9px 10px; border: 1px solid #36493f; border-radius: 8px; background: #111a16; }

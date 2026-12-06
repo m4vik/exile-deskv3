@@ -1,0 +1,42 @@
+.market-server-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+}
+.market-server-bar small {
+  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+}
+.market-server-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  flex: none;
+}
+.market-server-off {
+  max-width: 560px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.market-server-off h2 {
+  margin-top: 0;
+}
+.market-server-off p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.investment-history-progress progress {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}

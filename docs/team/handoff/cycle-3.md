@@ -1,0 +1,13 @@
+От: CEO / Оркестратор  Кому: Следующая сессия (Цикл 4)  Задача: Handoff Цикла 3  Дата: 2026-12-06
+Итог (1–3 строки): Цикл 3 (прайс-чек D2 + QOL-2, обновлятор лиги D3, рыночная мини-полоса C2, авто-лига 0.5.5 C3, фильтры фарма B5, до-сплит бандла F2b) полностью реализован и верифицирован (`119/119` тестов, `index-*.js` снижен до `1.2 MB`, 3 прохода Playwright Chromium). Все визуальные дефекты закрыты.
+Что сделано / найдено:
+- **ADR-008 (`docs/team/DECISIONS.md`)** + спека **`docs/team/specs/price-check-and-market.md`**.
+- **D2 + QOL-2 (`shared/tradeRateLimit.ts`, `shared/priceCheck.ts`, `shared/trade2Stats.json`, `server/main.ts`, `src/quickPrice.tsx`, `src/overlay.css`):** разбор модов, галочки, допуск `Точно / −10% / −20%`, красная/золотая подсветка опасных и ценных модов Waystone/Tablet, очередь `POST /v1/price-check` с учётом `X-Rate-Limit-*`, 3-минутным кешем, предупреждением о прайс-фиксерах и безопасными HTTPS-ссылками `Открыть Trade ↗`.
+- **D3 (`scripts/update-league-data.mjs`, `shared/trade2Leagues.json`, `package.json`):** обновление списков лиг и stat-id одной командой `npm run update-league`.
+- **C2 (`server/main.ts` `GET /v1/market/bar`, `src/helperBands.tsx/.css`):** 1-строчный тикер рынка поверх 4 эндгейм-карточек (кеш `poe2scout` → архив GGG → офлайн-сводка, опрос раз в 5 мин с паузой при `document.hidden`).
+- **C3 (`server/main.ts` `GET /v1/leagues/active`, `src/leagueState.ts`, `src/main.tsx`):** автоопределение живой торговой лиги (`Runes of Aldur` для `0.5.5`, автообновление под `1.0`), селектор `Лига` в верхней панели с синхронизацией `league-changed`.
+- **B5 (`shared/farmFilter.ts`, `src/farmStrategies.tsx`, `src/style.css`):** чипы механик, бюджет, поиск, счётчик `Показано X из Y`, исправленная сетка карточек без наезжания текста.
+- **F2b (`src/currencyArt.tsx`):** ленивый импорт `gameItemCatalog.json` (536 KB), `gameItemAtlas.json` (33 KB) и `poe2Catalog.json` (37 KB) с синхронным `CORE_LOCAL_ART` для базовых иконок (`index-*.js`: `1.7 MB → 1.2 MB`).
+Доказательства: `docs/team/qa/cycle-3-regression.md`, `docs/team/perf/baseline.md`, `119/119 PASS`, `compile_applet` + `lint_applet`.
+Не проверено: Реальная работа в Windows / Tauri поверх PoE 2 (живые ответы `poe2scout` и `trade2`, `npm run update-league` в сети, нативная сборка Rust из Цикла 2).
+Что нужно от получателя: В Цикле 4 переходить к **E1** («Режим конвейера» пакетной оценки табличек и вейстоунов в тайнике поверх D2), **E2** (помощник роллинга табличек), **QOL-3** (детектор шёпотов `@From` в `Client.txt`), **R12** (встраивание «Предметов» в «Крафт»/«Билд» по Q1=А) и ленивому созданию скрытых WebView2.

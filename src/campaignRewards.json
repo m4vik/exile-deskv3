@@ -1,0 +1,62 @@
+[
+  {
+    "zone": "Clearfell",
+    "zoneId": "g1_2",
+    "description": "Kill Beira of the Rotten Pack",
+    "reward": "10% Cold Resistance"
+  },
+  {
+    "zone": "Freythorn",
+    "zoneId": "g1_12",
+    "description": "Kill The King in the Mists",
+    "reward": "+30 Spirit"
+  },
+  {
+    "zone": "Ogham Manor",
+    "zoneId": "g1_15",
+    "description": "Floor 1: Kill Candlemass, the Living Rite",
+    "reward": "+20 Maximum Life"
+  },
+  {
+    "zone": "Spires of Deshar",
+    "zoneId": "g2_9_2",
+    "description": "Activate Sisters of Garukhan shrine (Lightning Resistance)",
+    "reward": "10% Lightning Resistance"
+  },
+  {
+    "zone": "Azak Bog",
+    "zoneId": "g3_7",
+    "description": "Kill Ignagduk, the Bog Witch, take Ghastly Spear",
+    "reward": "+30 Spirit + Uncut Spirit Gem"
+  },
+  {
+    "zone": "Jiquani's Machinarium",
+    "zoneId": "g3_6_1",
+    "description": "Kill Blackjaw, the Remnant",
+    "reward": "+10% Fire Resistance"
+  },
+  {
+    "zone": "Eye of Hinekora",
+    "zoneId": "g4_4_1",
+    "description": "Complete 3 tests, click Pay your Respects",
+    "reward": "+5% Maximum Mana"
+  },
+  {
+    "zone": "Halls of the Dead",
+    "zoneId": "g4_4_2",
+    "description": "Complete 3 tests for Tattoos: Tawhoa (Dex/Lightning), Tasalio (Int/Cold), Ngamahu (Str/Fire)",
+    "reward": "Permanent attribute/resistance choice"
+  },
+  {
+    "zone": "The Khari Crossing",
+    "zoneId": "p2_1",
+    "description": "Activate Wayfinder's Seal, find Skullmaw Stairway, take Molten One's Gift",
+    "reward": "+5% Maximum Life"
+  },
+  {
+    "zone": "Kriar Village",
+    "zoneId": "p3_2",
+    "description": "Kill Lythara, the Wayward Spear",
+    "reward": "+40 Spirit"
+  }
+]

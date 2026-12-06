@@ -1,0 +1,2620 @@
+[
+  {
+    "id": "poe2_a1_riverbank_1",
+    "zone": "The Riverbank",
+    "description": "Kill The Bloated Miller",
+    "reward": "Skill Gem",
+    "hint": "Starting boss. Use your first skill gem after the kill."
+  },
+  {
+    "id": "poe2_a1_riverbank_2",
+    "zone": "The Riverbank",
+    "description": "Enter Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town1_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Renly (first visit)",
+    "reward": "Skill Gem",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town1_2",
+    "zone": "Clearfell Encampment",
+    "description": "Enter Clearfell",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_clearfell_farrow_1",
+    "zone": "Clearfell",
+    "description": "Talk to Farrow — start The Runeseeker quest",
+    "reward": "Runesmithing tutorial / Runes of Aldur start",
+    "hint": "Farrow is the patch 0.5 NPC. This only starts the quest. Verisium Anvil unlocks after collecting 3 Runestones and clearing Lost Catacombs."
+  },
+  {
+    "id": "poe2_a1_clearfell_campsite_1",
+    "zone": "Clearfell",
+    "description": "Optional: Find and loot Mysterious Campsite",
+    "reward": "Uncut Skill Gem L1",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_clearfell_1",
+    "zone": "Clearfell",
+    "description": "Enter Mud Burrow",
+    "reward": "",
+    "hint": "Optional side area in Clearfell. Complete it for Skill + Support Gem."
+  },
+  {
+    "id": "poe2_a1_mudburrow_1",
+    "zone": "Mud Burrow",
+    "description": "Complete Devourer Arena",
+    "reward": "Uncut Skill Gem L2 + Uncut Support Gem L1 + 100 Gold",
+    "hint": "After arena, portal out, talk to Renly, then waypoint/travel back to Clearfell."
+  },
+  {
+    "id": "poe2_a1_clearfell_2",
+    "zone": "Clearfell",
+    "description": "Kill Beira of the Rotten Pack",
+    "reward": "10% Cold Resistance",
+    "hint": "Permanent cold resistance bonus."
+  },
+  {
+    "id": "poe2_a1_clearfell_3",
+    "zone": "Clearfell",
+    "description": "Enter The Grelwood",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grelwood_1",
+    "zone": "The Grelwood",
+    "description": "Activate Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grelwood_2",
+    "zone": "The Grelwood",
+    "description": "Summon Una near waypoint",
+    "reward": "",
+    "hint": "Important NPC for quest progression"
+  },
+  {
+    "id": "poe2_a1_grelwood_hut_1",
+    "zone": "The Grelwood",
+    "description": "Optional: Loot Aregane's Hut and kill the rare",
+    "reward": "Medium Life Flask + Medium Mana Flask + Uncut Support Gem L1",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grelwood_3",
+    "zone": "The Grelwood",
+    "description": "Go to The Grim Tangle for waypoint",
+    "reward": "",
+    "hint": "Diamond-shaped zone - find waypoint for orientation"
+  },
+  {
+    "id": "poe2_a1_grimtangle_1",
+    "zone": "The Grim Tangle",
+    "description": "Activate Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grimtangle_runestone_1",
+    "zone": "The Grim Tangle",
+    "description": "Activate Runestone — Runeseeker 1/3",
+    "reward": "Runes of Aldur progress",
+    "hint": "The first Runestone is part of normal progression. Mushrooms point toward the Druid; caskets point toward Cemetery of the Eternals."
+  },
+  {
+    "id": "poe2_a1_grimtangle_2",
+    "zone": "The Grim Tangle",
+    "description": "Optional: Complete Brambleghast Arena or visit Hut for Witch support + flasks",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grimtangle_3",
+    "zone": "The Grim Tangle",
+    "description": "Enter The Red Vale",
+    "reward": "",
+    "hint": "Often located near Brambleghast arena"
+  },
+  {
+    "id": "poe2_a1_redvale_1",
+    "zone": "The Red Vale",
+    "description": "Activate 3 Obelisks of Rust",
+    "reward": "",
+    "hint": "Collect 3 quest runes from obelisks"
+  },
+  {
+    "id": "poe2_a1_redvale_racks_1",
+    "zone": "The Red Vale",
+    "description": "Optional: Loot refined weapon racks",
+    "reward": "Tier 2 martial weapons",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_redvale_2",
+    "zone": "The Red Vale",
+    "description": "Kill The Rust King",
+    "reward": "Runed Girdle, Runed Guard, Runed Skull Cap + Uncut Skill Gem L3",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_redvale_3",
+    "zone": "The Red Vale",
+    "description": "Portal to Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town2_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Renly (second visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town2_2",
+    "zone": "Clearfell Encampment",
+    "description": "Waypoint to The Grelwood",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grelwood_4",
+    "zone": "The Grelwood",
+    "description": "Activate 3 Runic Seals",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grelwood_5",
+    "zone": "The Grelwood",
+    "description": "Portal to Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town3_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Una",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town3_2",
+    "zone": "Clearfell Encampment",
+    "description": "Waypoint to The Grim Tangle",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grimtangle_4",
+    "zone": "The Grim Tangle",
+    "description": "Optional: Kill The Rotten Druid",
+    "reward": "Uncut Support Gem L1",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_grimtangle_5",
+    "zone": "The Grim Tangle",
+    "description": "Enter Cemetery of the Eternals",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_cemetery_1",
+    "zone": "Cemetery of the Eternals",
+    "description": "Talk to Lachlann (first visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_cemetery_2",
+    "zone": "Cemetery of the Eternals",
+    "description": "Optional: Loot the grave in Ancient Ruin",
+    "reward": "50/50 Iron Ring or Lazuli Ring",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_cemetery_3",
+    "zone": "Cemetery of the Eternals",
+    "description": "Enter Tomb of the Consort",
+    "reward": "",
+    "hint": "Located opposite of waypoint"
+  },
+  {
+    "id": "poe2_a1_tombconsort_1",
+    "zone": "Tomb of the Consort",
+    "description": "Optional: Loot Haunted Treasure and kill the rare",
+    "reward": "Rare item + Uncut Support Gem L1",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_tombconsort_2",
+    "zone": "Tomb of the Consort",
+    "description": "Kill Asinia, the Praetor's Consort",
+    "reward": "Asinia's Memorial Key Piece",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_tombconsort_3",
+    "zone": "Tomb of the Consort",
+    "description": "Return to Cemetery of the Eternals",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_cemetery_5",
+    "zone": "Cemetery of the Eternals",
+    "description": "Enter Mausoleum of the Praetor",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_mausoleum_1",
+    "zone": "Mausoleum of the Praetor",
+    "description": "Kill Draven, the Eternal Praetor",
+    "reward": "Draven's Memorial Key Piece",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_mausoleum_2",
+    "zone": "Mausoleum of the Praetor",
+    "description": "Return to Cemetery of the Eternals",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_cemetery_6",
+    "zone": "Cemetery of the Eternals",
+    "description": "Talk to Lachlann (second visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_cemetery_7",
+    "zone": "Cemetery of the Eternals",
+    "description": "Kill Lachlann of Endless Lament",
+    "reward": "Count Lachlann's Ring",
+    "hint": "When gate opens, respawn via ESC menu"
+  },
+  {
+    "id": "poe2_a1_cemetery_8",
+    "zone": "Cemetery of the Eternals",
+    "description": "Enter Hunting Grounds",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_hunting_1",
+    "zone": "Hunting Grounds",
+    "description": "Talk to Delwyn",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_hunting_farrow_runestone_1",
+    "zone": "Hunting Grounds",
+    "description": "Talk to Farrow and activate Runestone — Runeseeker 2/3",
+    "reward": "Runes of Aldur progress",
+    "hint": "Delwyn is a bit further into the zone than Farrow."
+  },
+  {
+    "id": "poe2_a1_hunting_2",
+    "zone": "Hunting Grounds",
+    "description": "Kill The Crowbell",
+    "reward": "+2 Skill Points",
+    "hint": "Follow edge of zone to find Crowbell"
+  },
+  {
+    "id": "poe2_a1_hunting_3",
+    "zone": "Hunting Grounds",
+    "description": "Optional: Complete Dryadic Ritual",
+    "reward": "Uncut Support Gem L1",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_hunting_4",
+    "zone": "Hunting Grounds",
+    "description": "Follow edge to Freythorn",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_freythorn_1",
+    "zone": "Freythorn",
+    "description": "Complete 3 small and 1 large ritual",
+    "reward": "",
+    "hint": "If you find large ritual early, check swirls pointing to missing ones"
+  },
+  {
+    "id": "poe2_a1_freythorn_2",
+    "zone": "Freythorn",
+    "description": "Kill The King in the Mists",
+    "reward": "+30 Spirit",
+    "hint": "Permanent spirit bonus."
+  },
+  {
+    "id": "poe2_a1_freythorn_3",
+    "zone": "Freythorn",
+    "description": "Talk to Finn",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_freythorn_4",
+    "zone": "Freythorn",
+    "description": "Portal to Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town4_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Finn",
+    "reward": "Elemental Resistance Charm (League Start Only)",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town4_2",
+    "zone": "Clearfell Encampment",
+    "description": "Waypoint to Ogham Farmlands",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_farmlands_1",
+    "zone": "Ogham Farmlands",
+    "description": "Activate Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_farmlands_2",
+    "zone": "Ogham Farmlands",
+    "description": "Find Una's Lute",
+    "reward": "+2 Skill Points after delivery",
+    "hint": "Deliver Una's Lute after returning to town."
+  },
+  {
+    "id": "poe2_a1_farmlands_runestone_1",
+    "zone": "Ogham Farmlands",
+    "description": "Activate Runestone in the crop field — Runeseeker 3/3",
+    "reward": "Unlocks the next Runeseeker stage",
+    "hint": "After collecting 3 Runestones, return to The Grelwood and summon Farrow at the Tree of Souls."
+  },
+  {
+    "id": "poe2_a1_grelwood_farrow_lost_catacombs_1",
+    "zone": "The Grelwood",
+    "description": "Return to The Grelwood, summon Farrow at the Tree of Souls, and enter Lost Catacombs",
+    "reward": "Liquid Verisium / Verisium Anvil progress",
+    "hint": "Final stage of the Act 1 Runeseeker chain."
+  },
+  {
+    "id": "poe2_a1_lost_catacombs_1",
+    "zone": "Lost Catacombs",
+    "description": "Clear Lost Catacombs, take Liquid Verisium, and return to Clearfell",
+    "reward": "Verisium Anvil / Armour Runeforging",
+    "hint": "Unlocks basic Verisium Runeforging and Runic Ward."
+  },
+  {
+    "id": "poe2_a1_farmlands_3",
+    "zone": "Ogham Farmlands",
+    "description": "Optional: Clear Crop Circle ambush",
+    "reward": "Uncut Skill Gem L4",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_farmlands_4",
+    "zone": "Ogham Farmlands",
+    "description": "Follow road to Ogham Village",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_village_1",
+    "zone": "Ogham Village",
+    "description": "Activate Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_village_2",
+    "zone": "Ogham Village",
+    "description": "Portal to Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town5_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Una - deliver Una's Lute",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town5_2",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Una - Receive Book of Specialization",
+    "reward": "Book of Specialization (Ascendancy)",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town5_3",
+    "zone": "Clearfell Encampment",
+    "description": "Waypoint to Ogham Village",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_village_3",
+    "zone": "Ogham Village",
+    "description": "Find Workshop and collect Smithing Tools",
+    "reward": "Salvaging Bench Unlock",
+    "hint": "Workshop also has Blacksmith's chest: Artificer's Orb + Blank Lesser Rune."
+  },
+  {
+    "id": "poe2_a1_village_blacksmith_chest_1",
+    "zone": "Ogham Village",
+    "description": "Optional: Loot Blacksmith's chest near Smithing Tools",
+    "reward": "Artificer's Orb + Blank Lesser Rune",
+    "hint": "Turn in the Blank Lesser Rune at Renly for a rune of your choice."
+  },
+  {
+    "id": "poe2_a1_village_4",
+    "zone": "Ogham Village",
+    "description": "Kill The Executioner",
+    "reward": "",
+    "hint": "Located at end of zone"
+  },
+  {
+    "id": "poe2_a1_village_5",
+    "zone": "Ogham Village",
+    "description": "Use Lever and talk to Leitis",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_village_6",
+    "zone": "Ogham Village",
+    "description": "Enter The Manor Ramparts",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_ramparts_1",
+    "zone": "The Manor Ramparts",
+    "description": "Activate Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_ramparts_2",
+    "zone": "The Manor Ramparts",
+    "description": "Optional: Loot the hanged corpse",
+    "reward": "Uncut Support Gem L1",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_ramparts_3",
+    "zone": "The Manor Ramparts",
+    "description": "Portal to Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town6_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to NPCs (first visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town6_2",
+    "zone": "Clearfell Encampment",
+    "description": "Waypoint to The Manor Ramparts",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_ramparts_4",
+    "zone": "The Manor Ramparts",
+    "description": "Follow inner edge to Ogham Manor",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_manor_1",
+    "zone": "Ogham Manor",
+    "description": "Floor 1: Kill Candlemass, the Living Rite",
+    "reward": "+20 Maximum Life",
+    "hint": "Permanent life bonus. Find hole, check surroundings to progress."
+  },
+  {
+    "id": "poe2_a1_manor_2",
+    "zone": "Ogham Manor",
+    "description": "Floor 3 Arena: Kill Count Geonor",
+    "reward": "",
+    "hint": "Final boss of Act 1"
+  },
+  {
+    "id": "poe2_a1_manor_3",
+    "zone": "Ogham Manor",
+    "description": "Portal to Clearfell Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town7_1",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to NPCs (second visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_town7_2",
+    "zone": "Clearfell Encampment",
+    "description": "Talk to Hooded One",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a1_complete",
+    "zone": "Clearfell Encampment",
+    "description": "Proceed to Act 2",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_outskirts_1",
+    "zone": "Vastiri Outskirts",
+    "description": "Kill Rathbreaker",
+    "reward": "",
+    "hint": "Follow edge to find long passage to arena"
+  },
+  {
+    "id": "poe2_a2_outskirts_camp_1",
+    "zone": "Vastiri Outskirts",
+    "description": "Optional: Loot Devastated Camp",
+    "reward": "Uncut Support Gem L2",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_outskirts_2",
+    "zone": "Vastiri Outskirts",
+    "description": "Portal to town, enter The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town1_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Hooded One, Asala, and Zarka",
+    "reward": "Uncut Skill Gem L5",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town1_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter Mawdun Quarry",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_quarry_1",
+    "zone": "Mawdun Quarry",
+    "description": "Follow checkpoints, enter Mawdun Mine",
+    "reward": "",
+    "hint": "Optional: Artificer in Faridun Cache (side area) - skill gem vendor"
+  },
+  {
+    "id": "poe2_a2_quarry_cache_1",
+    "zone": "Mawdun Quarry",
+    "description": "Optional: Follow outer wall and loot camp",
+    "reward": "Artificer's Orb",
+    "hint": "Hard to find. Do not backtrack too much if missed."
+  },
+  {
+    "id": "poe2_a2_mine_1",
+    "zone": "Mawdun Mine",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_mine_2",
+    "zone": "Mawdun Mine",
+    "description": "Kill Rudja, the Dread Engineer",
+    "reward": "Uncut Skill Gem L6",
+    "hint": "Arena is usually north or east."
+  },
+  {
+    "id": "poe2_a2_mine_3",
+    "zone": "Mawdun Mine",
+    "description": "Open Cage, talk to Risu",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_mine_4",
+    "zone": "Mawdun Mine",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town2_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Risu",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town2_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter The Halani Gates (blocked)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_gates1_1",
+    "zone": "The Halani Gates",
+    "description": "Talk to Asala",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_gates1_2",
+    "zone": "The Halani Gates",
+    "description": "Return to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town3_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Risu and Asala",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town3_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter Traitor's Passage",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage_1",
+    "zone": "Traitor's Passage",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage_bellchest_1",
+    "zone": "Traitor's Passage",
+    "description": "Optional: Find and loot the Bellchest",
+    "reward": "Uncut Skill Gem L6",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage_2",
+    "zone": "Traitor's Passage",
+    "description": "Activate Ancient Seal (middle of zone)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage_3",
+    "zone": "Traitor's Passage",
+    "description": "Activate 3 Runic Seals",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage_4",
+    "zone": "Traitor's Passage",
+    "description": "Kill Balbala, the Traitor, take Balbala's Barya",
+    "reward": "Level 22 Barya",
+    "hint": "Trial access item."
+  },
+  {
+    "id": "poe2_a2_passage_5",
+    "zone": "Traitor's Passage",
+    "description": "Enter The Halani Gates",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_gates2_1",
+    "zone": "The Halani Gates",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_gates2_2",
+    "zone": "The Halani Gates",
+    "description": "Summon Asala",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_gates2_3",
+    "zone": "The Halani Gates",
+    "description": "Defeat Jamanra, the Risen King",
+    "reward": "",
+    "hint": "Follow canyon, use stairs after boss"
+  },
+  {
+    "id": "poe2_a2_gates2_4",
+    "zone": "The Halani Gates",
+    "description": "Go to sandstorm deeper in area",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_gates2_5",
+    "zone": "The Halani Gates",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town4_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Zarka (first visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town4_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter Trial of the Sekhemas, tag Waypoint, return to Town",
+    "reward": "",
+    "hint": "Optional: Complete Trial for Ascendancy - can do now or later"
+  },
+  {
+    "id": "poe2_a2_town5_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Asala (first visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town5_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter Keth",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_keth_1",
+    "zone": "Keth",
+    "description": "Kill hyenas for Kabal Clan Relic",
+    "reward": "",
+    "hint": "Quest item only. No direct reward yet."
+  },
+  {
+    "id": "poe2_a2_keth_runestone_1",
+    "zone": "Keth",
+    "description": "Activate Runestone — summon Farrow",
+    "reward": "Act 2 Runic Inscriptions chain progress",
+    "hint": "Second major Act 2 Runestone."
+  },
+  {
+    "id": "poe2_a2_keth_2",
+    "zone": "Keth",
+    "description": "Kill Kabala, Constrictor Queen",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_keth_treasure_1",
+    "zone": "Keth",
+    "description": "Optional: Find Treasure Room",
+    "reward": "White base Amulet",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_keth_3",
+    "zone": "Keth",
+    "description": "Follow edge, find bridge to The Lost City",
+    "reward": "",
+    "hint": "Optional: Amulet from Shrine of Hotak (check arena stairs)"
+  },
+  {
+    "id": "poe2_a2_lostcity_1",
+    "zone": "The Lost City",
+    "description": "Enter Buried Shrines",
+    "reward": "",
+    "hint": "Optional: Spirit in sarcophagus OR jewel from scarab"
+  },
+  {
+    "id": "poe2_a2_lostcity_sarcophagus_1",
+    "zone": "The Lost City",
+    "description": "Optional: Find sarcophagus / scarab reward",
+    "reward": "Uncut Spirit Gem L7 or Jewel",
+    "hint": "Optional reward mentioned in the route. Take it if found naturally."
+  },
+  {
+    "id": "poe2_a2_shrines_1",
+    "zone": "Buried Shrines",
+    "description": "Go to Heart of Keth",
+    "reward": "",
+    "hint": "Optional: Resist Ring from elemental offering"
+  },
+  {
+    "id": "poe2_a2_shrines_sarcophagus_1",
+    "zone": "Buried Shrines",
+    "description": "Optional: Open guarded sarcophagus / shrine reward",
+    "reward": "Uncut Support Gem or Lesser Jeweller's Orb",
+    "hint": "Optional reward in Buried Shrines. Skip if it requires too much backtracking."
+  },
+  {
+    "id": "poe2_a2_shrines_elemental_1",
+    "zone": "Buried Shrines",
+    "description": "Optional: Loot Elemental Shrine chest",
+    "reward": "Ruby Ring + Desert Rune OR Topaz Ring + Storm Rune OR Sapphire Ring + Glacial Rune",
+    "hint": "Choose one of three elemental chests."
+  },
+  {
+    "id": "poe2_a2_heart_1",
+    "zone": "Heart of Keth",
+    "description": "Kill Azarian, the Forsaken Son",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_heart_2",
+    "zone": "Heart of Keth",
+    "description": "Talk to Water Goddess (Halani)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_heart_3",
+    "zone": "Heart of Keth",
+    "description": "Take Cinders, ignite Goddess, take Essence of Water",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_heart_4",
+    "zone": "Heart of Keth",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town6_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Zarka (second visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town6_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter Mastodon Badlands",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_badlands_1",
+    "zone": "Mastodon Badlands",
+    "description": "Enter The Bone Pits",
+    "reward": "",
+    "hint": "Optional: Support gem in Fossilized Memorial | League: Lightless Passage > Well of Souls (once per league)"
+  },
+  {
+    "id": "poe2_a2_badlands_fossilized_memorial_1",
+    "zone": "Mastodon Badlands",
+    "description": "Optional: Find Shrine of Bones / Fossilized Memorial",
+    "reward": "Uncut Support Gem L2",
+    "hint": "Optional side reward before or around The Bone Pits path."
+  },
+  {
+    "id": "poe2_a2_bonepits_1",
+    "zone": "The Bone Pits",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_bonepits_runestone_1",
+    "zone": "The Bone Pits",
+    "description": "Activate Runestone — summon Farrow",
+    "reward": "Act 2 Runic Inscriptions chain progress",
+    "hint": "Patch 0.5 Runestone. Progresses the Runes of Aldur chain in Act 2."
+  },
+  {
+    "id": "poe2_a2_bonepits_2",
+    "zone": "The Bone Pits",
+    "description": "Kill snakes for Sun Clan Relic",
+    "reward": "",
+    "hint": "Quest item only. No direct reward yet."
+  },
+  {
+    "id": "poe2_a2_bonepits_3",
+    "zone": "The Bone Pits",
+    "description": "Go to Blackrib Pit",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_blackrib_1",
+    "zone": "Blackrib Pit",
+    "description": "Kill Iktab, the Deathlord and Ekbab, Ancient Steed, take Mastodon Tusks",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_blackrib_2",
+    "zone": "Blackrib Pit",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town7_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Zarka (third visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town7_2",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter Valley of the Titans",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_valley_1",
+    "zone": "Valley of the Titans",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_valley_abyss_1",
+    "zone": "Valley of the Titans",
+    "description": "Optional: Clear guaranteed Abyss spawn",
+    "reward": "EXP + Rare Loot",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_valley_2",
+    "zone": "Valley of the Titans",
+    "description": "Insert relics near Waypoint, activate Medallion (Charm bonus)",
+    "reward": "+1 Charm Slot choice",
+    "hint": "Deliver both relics to altar. Choose Charm Charges gained or Charm Effect Duration."
+  },
+  {
+    "id": "poe2_a2_valley_3",
+    "zone": "Valley of the Titans",
+    "description": "Activate 3 Ancient Seals (outer/inner edges)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_valley_4",
+    "zone": "Valley of the Titans",
+    "description": "Enter The Titan Grotto",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_grotto_1",
+    "zone": "The Titan Grotto",
+    "description": "Kill Zalmarath, the Colossus, take The Flame Ruby",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_grotto_2",
+    "zone": "The Titan Grotto",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town8_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Zarka (get Horn)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town8_2",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Asala (second visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town8_3",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Return to Traitor's Passage",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage2_1",
+    "zone": "Traitor's Passage",
+    "description": "Sound the Horn at front of caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage2_2",
+    "zone": "Traitor's Passage",
+    "description": "Talk to Asala",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_passage2_3",
+    "zone": "Traitor's Passage",
+    "description": "Desert Map: Enter Deshar",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_deshar_1",
+    "zone": "Deshar",
+    "description": "Find Lailuma's Body (Fallen Dekhara), take Final Letter",
+    "reward": "+2 Skill Points after delivery",
+    "hint": "Find Final Letter on corpse and deliver it to Shambrin in caravan."
+  },
+  {
+    "id": "poe2_a2_deshar_runestone_1",
+    "zone": "Deshar",
+    "description": "Activate Runestone — start the Act 2 Runic Vault chain",
+    "reward": "Access to Runic Vault chain",
+    "hint": "The Runestone summons Farrow. Then ride the caravan toward Skull of the Titan / Runeseeker chain."
+  },
+  {
+    "id": "poe2_a2_runic_vault_1",
+    "zone": "Skull of the Titan",
+    "description": "Ride the caravan to Skull of the Titan and find the Runic Vault entrance",
+    "reward": "Access to Runic Vault",
+    "hint": "Look for the cave mouth leading to the new patch 0.5 area."
+  },
+  {
+    "id": "poe2_a2_runic_vault_2",
+    "zone": "Runic Vault",
+    "description": "Clear Runic Vault and talk to Farrow",
+    "reward": "Runic Inscriptions unlocked",
+    "hint": "Act 2 Runeforging tier: Runic Inscriptions."
+  },
+  {
+    "id": "poe2_a2_deshar_container_1",
+    "zone": "Deshar",
+    "description": "Optional: Loot side-wall container",
+    "reward": "Artificer's Orb",
+    "hint": "If the container is left, Twins are right, and vice versa."
+  },
+  {
+    "id": "poe2_a2_deshar_2",
+    "zone": "Deshar",
+    "description": "Kill Hunin, Storm Caller and Mugin, Frost Bringer, take Djinn Barya",
+    "reward": "Level 28 Barya + Rare Loot",
+    "hint": "Watchful Twins: one side has Twins, the other side has the optional container."
+  },
+  {
+    "id": "poe2_a2_deshar_3",
+    "zone": "Deshar",
+    "description": "Enter Path of Mourning",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_mourning_1",
+    "zone": "Path of Mourning",
+    "description": "Enter Spires of Deshar",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_spires_1",
+    "zone": "Spires of Deshar",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_spires_2",
+    "zone": "Spires of Deshar",
+    "description": "Activate Sisters of Garukhan shrine (Lightning Resistance)",
+    "reward": "10% Lightning Resistance",
+    "hint": "Interact with the Sisters of Garukhan Shrine. No kill needed."
+  },
+  {
+    "id": "poe2_a2_spires_3",
+    "zone": "Spires of Deshar",
+    "description": "Kill Tor Gul, the Defiler",
+    "reward": "",
+    "hint": "Find G-pattern or reach far end of zone"
+  },
+  {
+    "id": "poe2_a2_spires_4",
+    "zone": "Spires of Deshar",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town9_1",
+    "zone": "The Ardura Caravan",
+    "description": "Give Final Letter to Shambrin",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town9_2",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Asala (third visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town9_3",
+    "zone": "The Ardura Caravan",
+    "description": "Desert Map: Enter The Dreadnought",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_dreadnought_1",
+    "zone": "The Dreadnought",
+    "description": "Enter Dreadnought Vanguard",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_vanguard_1",
+    "zone": "Dreadnought Vanguard",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_vanguard_2",
+    "zone": "Dreadnought Vanguard",
+    "description": "Kill Jamanra, the Abomination",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_vanguard_3",
+    "zone": "Dreadnought Vanguard",
+    "description": "Portal to The Ardura Caravan",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town10_1",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Hooded One",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a2_town10_2",
+    "zone": "The Ardura Caravan",
+    "description": "Talk to Asala - Proceed to Act 3",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_marsh_1",
+    "zone": "Sandswept Marsh",
+    "description": "Enter Ziggurat Encampment",
+    "reward": "",
+    "hint": "Optional: Skill gem arena (Rootdredge) | Ring (Hanging Tree) | Jeweller (Orok Camp near exit)"
+  },
+  {
+    "id": "poe2_a3_marsh_rootridge_1",
+    "zone": "Sandswept Marsh",
+    "description": "Optional: Kill Rootridge",
+    "reward": "Uncut Skill Gem L9",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_marsh_orok_1",
+    "zone": "Sandswept Marsh",
+    "description": "Optional: Find and loot Orok Campfire",
+    "reward": "Lesser Jeweller's Orb",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town1_1",
+    "zone": "Ziggurat Encampment",
+    "description": "Talk to NPCs",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town1_2",
+    "zone": "Ziggurat Encampment",
+    "description": "Enter Jungle Ruins (top)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_ruins_1",
+    "zone": "Jungle Ruins",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_ruins_farrow_1",
+    "zone": "Jungle Ruins",
+    "description": "Talk to Farrow at the start — Runes of Aldur / Runeseeker",
+    "reward": "Starts Act 3 Unique Verisium Runeforging chain",
+    "hint": "Act 3 has 3 Runestones: Jungle Ruins, Venom Crypts, and Azak Bog."
+  },
+  {
+    "id": "poe2_a3_ruins_chestcamp_1",
+    "zone": "Jungle Ruins",
+    "description": "Optional: Loot chest camp",
+    "reward": "Rare gloves + guaranteed beast spawns",
+    "hint": "Can guide you toward the next entrance."
+  },
+  {
+    "id": "poe2_a3_ruins_2",
+    "zone": "Jungle Ruins",
+    "description": "Kill Mighty Silverfist",
+    "reward": "+2 Skill Points",
+    "hint": "Optional: Belt from Jungle Grave"
+  },
+  {
+    "id": "poe2_a3_ruins_runestone_1",
+    "zone": "Jungle Ruins",
+    "description": "Activate Jungle Ruins Runestone — Runestone 1/3",
+    "reward": "Unique Verisium Runeforging chain progress",
+    "hint": "First of three Act 3 Runestones."
+  },
+  {
+    "id": "poe2_a3_ruins_3",
+    "zone": "Jungle Ruins",
+    "description": "Enter Venom Crypts (near WP)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_crypts_1",
+    "zone": "Venom Crypts",
+    "description": "Take Corpse-snake Venom from Corpse (end of zone)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_crypts_runestone_1",
+    "zone": "Venom Crypts",
+    "description": "Activate Venom Crypts Runestone — Runestone 2/3",
+    "reward": "Unique Verisium Runeforging chain progress",
+    "hint": "Second of three Act 3 Runestones."
+  },
+  {
+    "id": "poe2_a3_crypts_2",
+    "zone": "Venom Crypts",
+    "description": "Portal to Ziggurat Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town2_1",
+    "zone": "Ziggurat Encampment",
+    "description": "Talk to Servi - Choose permanent buff + Artificer unlock",
+    "reward": "Permanent utility choice",
+    "hint": "Choose one: 25% Stun Threshold, 30% Elemental Ailment Threshold, or 25% Mana Regen."
+  },
+  {
+    "id": "poe2_a3_town2_2",
+    "zone": "Ziggurat Encampment",
+    "description": "Waypoint to Jungle Ruins, enter Infested Barrens (opposite from WP)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_barrens_1",
+    "zone": "Infested Barrens",
+    "description": "Tag Waypoint, summon Alva",
+    "reward": "",
+    "hint": "WP may require entering 2 side zones along edge"
+  },
+  {
+    "id": "poe2_a3_barrens_chestcamp_1",
+    "zone": "Infested Barrens",
+    "description": "Optional: Loot chest camp",
+    "reward": "Rare boots + guaranteed beast spawns",
+    "hint": "Can guide you toward the next entrance."
+  },
+  {
+    "id": "poe2_a3_barrens_2",
+    "zone": "Infested Barrens",
+    "description": "Enter Azak Bog",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_bog_1",
+    "zone": "Azak Bog",
+    "description": "Tag Waypoint, summon Servi",
+    "reward": "",
+    "hint": "Optional: Flameskin Ritual (25% rarity/fire-res, near center)"
+  },
+  {
+    "id": "poe2_a3_bog_farrow_1",
+    "zone": "Azak Bog",
+    "description": "Talk to Farrow at the start of the zone",
+    "reward": "Runes of Aldur / Runeseeker progress",
+    "hint": "Azak Bog is now a side zone from Matlan Waterways and holds the third Act 3 Runestone."
+  },
+  {
+    "id": "poe2_a3_bog_flame_ritual_1",
+    "zone": "Azak Bog",
+    "description": "Optional: Start and farm Flame Ritual",
+    "reward": "Strong EXP spot",
+    "hint": "Beat rare/magic monsters and respawn at checkpoint to repeat if needed."
+  },
+  {
+    "id": "poe2_a3_bog_2",
+    "zone": "Azak Bog",
+    "description": "Kill Ignagduk, the Bog Witch, take Ghastly Spear",
+    "reward": "+30 Spirit + Uncut Spirit Gem",
+    "hint": "Permanent spirit bonus and spirit gem."
+  },
+  {
+    "id": "poe2_a3_bog_runestone_1",
+    "zone": "Azak Bog",
+    "description": "Activate Azak Bog Runestone — Runestone 3/3",
+    "reward": "Unlocks Mystic Refuge chain",
+    "hint": "After collecting 3 Runestones, return to Infested Barrens and enter Mystic Refuge."
+  },
+  {
+    "id": "poe2_a3_mystic_refuge_1",
+    "zone": "Infested Barrens",
+    "description": "Return to Infested Barrens and enter Mystic Refuge",
+    "reward": "Access to the final Act 3 Runes of Aldur stage",
+    "hint": "Mystic Refuge is the locked jungle vault opened after 3 Runestones."
+  },
+  {
+    "id": "poe2_a3_mystic_refuge_2",
+    "zone": "Mystic Refuge",
+    "description": "Clear Mystic Refuge and talk to Farrow",
+    "reward": "Unique Verisium Runeforging unlocked",
+    "hint": "Unlocks Unique Verisium Runeforging at the Verisium Anvil."
+  },
+  {
+    "id": "poe2_a3_bog_3",
+    "zone": "Azak Bog",
+    "description": "Portal to Ziggurat Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town3_1",
+    "zone": "Ziggurat Encampment",
+    "description": "Talk to Servi (get Ailment Charm)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town3_2",
+    "zone": "Ziggurat Encampment",
+    "description": "Waypoint to Infested Barrens, enter Chimeral Wetlands (opposite Azak Bog)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_wetlands_1",
+    "zone": "Chimeral Wetlands",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_wetlands_2",
+    "zone": "Chimeral Wetlands",
+    "description": "Kill Xyclucian, the Chimera, take Chimeral Inscribed Ultimatum",
+    "reward": "",
+    "hint": "Follow edge; if you find Temple of Chaos first, follow opposite edge"
+  },
+  {
+    "id": "poe2_a3_wetlands_3",
+    "zone": "Chimeral Wetlands",
+    "description": "Enter Jiquani's Machinarium (within boss arena)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_machinarium_1",
+    "zone": "Jiquani's Machinarium",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_machinarium_2",
+    "zone": "Jiquani's Machinarium",
+    "description": "Waypoint to Chimeral Wetlands, enter Temple of Chaos",
+    "reward": "",
+    "hint": "If found previously, waypoint to it; otherwise follow opposite edge"
+  },
+  {
+    "id": "poe2_a3_temple_1",
+    "zone": "Temple of Chaos",
+    "description": "Tag Waypoint, then Waypoint to Jiquani's Machinarium",
+    "reward": "",
+    "hint": "Optional: Complete Trial for Ascendancy - can do now or later"
+  },
+  {
+    "id": "poe2_a3_temple_trial_of_chaos_1",
+    "zone": "Temple of Chaos",
+    "description": "Optional: Complete Trial of Chaos",
+    "reward": "2nd Ascendancy",
+    "hint": "You can complete it now or later. Requires Chimeral Inscribed Ultimatum."
+  },
+  {
+    "id": "poe2_a3_machinarium_3",
+    "zone": "Jiquani's Machinarium",
+    "description": "Summon Alva, take Small Soul Core, activate Stone Altar",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_machinarium_4",
+    "zone": "Jiquani's Machinarium",
+    "description": "Find 2 more Small Soul Cores, activate Stone Altars",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_machinarium_5",
+    "zone": "Jiquani's Machinarium",
+    "description": "Kill Blackjaw, the Remnant",
+    "reward": "+10% Fire Resistance",
+    "hint": "Permanent fire resistance bonus."
+  },
+  {
+    "id": "poe2_a3_machinarium_6",
+    "zone": "Jiquani's Machinarium",
+    "description": "Follow red trace to Jiquani's Sanctum",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_sanctum_1",
+    "zone": "Jiquani's Sanctum",
+    "description": "Tag Waypoint, summon Alva",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_sanctum_2",
+    "zone": "Jiquani's Sanctum",
+    "description": "Find 2 Medium Soul Cores, start 2 Generators (V-shape corners)",
+    "reward": "",
+    "hint": "Divided zone - each side has find cores, start generator, return to start tasks"
+  },
+  {
+    "id": "poe2_a3_sanctum_3",
+    "zone": "Jiquani's Sanctum",
+    "description": "Activate Large Soul Core near Alva",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_sanctum_4",
+    "zone": "Jiquani's Sanctum",
+    "description": "Kill Zicoatl, Warden of the Core, take Large Soul Core",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_sanctum_5",
+    "zone": "Jiquani's Sanctum",
+    "description": "Waypoint to Infested Barrens",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_barrens_3",
+    "zone": "Infested Barrens",
+    "description": "Insert Large Soul Core at Stone Altar (near WP)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_barrens_4",
+    "zone": "Infested Barrens",
+    "description": "Enter Matlan Waterways (nearby)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_waterways_1",
+    "zone": "Matlan Waterways",
+    "description": "Pull all Canal Levers, pull large Canal Lever (end of zone)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_waterways_grave_1",
+    "zone": "Matlan Waterways",
+    "description": "Optional: Find Jungle Grave",
+    "reward": "Rare belt choice from Servi",
+    "hint": "Reward is basically free along the route after Azak Bog relocation."
+  },
+  {
+    "id": "poe2_a3_waterways_2",
+    "zone": "Matlan Waterways",
+    "description": "Portal to Ziggurat Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town4_1",
+    "zone": "Ziggurat Encampment",
+    "description": "Go down stairs, talk to Alva",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town4_2",
+    "zone": "Ziggurat Encampment",
+    "description": "Enter Drowned City",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_drowned_1",
+    "zone": "Drowned City",
+    "description": "Tag Waypoint, summon Oswald",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_drowned_2",
+    "zone": "Drowned City",
+    "description": "Enter Molten Vault",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_vault_1",
+    "zone": "Molten Vault",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_vault_2",
+    "zone": "Molten Vault",
+    "description": "Use Lever, pull Sluice Gate Lever, kill Mektul, the Forgemaster, take Hammer of Kamasa",
+    "reward": "Reforging Bench Unlock + Uncut Skill Gem L10 + Artificer's Orb",
+    "hint": "Kill Mektul, the Forgemaster and talk to Oswald in camp."
+  },
+  {
+    "id": "poe2_a3_vault_3",
+    "zone": "Molten Vault",
+    "description": "Waypoint to Drowned City, enter Apex of Filth",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_apex_1",
+    "zone": "Apex of Filth",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_apex_2",
+    "zone": "Apex of Filth",
+    "description": "Kill Queen of Filth (end of zone), take Temple Door Idol",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_apex_mushrooms_cauldron_1",
+    "zone": "Apex of Filth",
+    "description": "Optional: Find 3 mushrooms and use the Cauldron",
+    "reward": "Quality Life Flask / Mana Flask",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_apex_3",
+    "zone": "Apex of Filth",
+    "description": "Portal to Ziggurat Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town5_1",
+    "zone": "Ziggurat Encampment",
+    "description": "Talk to Alva (down stairs), open door",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town5_2",
+    "zone": "Ziggurat Encampment",
+    "description": "Enter Temple of Kopec",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_kopec_1",
+    "zone": "Temple of Kopec",
+    "description": "Climb stairs twice (corner of pyramid), kill Ketzuli, High Priest of the Sun",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_kopec_2",
+    "zone": "Temple of Kopec",
+    "description": "Summon Alva, investigate platform, enter gateway",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_kopec_3",
+    "zone": "Temple of Kopec",
+    "description": "Tag Waypoint (behind gateway), go down stairs",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_kopec_4",
+    "zone": "Temple of Kopec",
+    "description": "Enter Utzaal",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_utzaal_1",
+    "zone": "Utzaal",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_utzaal_2",
+    "zone": "Utzaal",
+    "description": "Follow war-cry sound, kill Viper Napuatzi",
+    "reward": "",
+    "hint": "Kill Goliaths for Sacrificial Heart on the way (also drops next zone)"
+  },
+  {
+    "id": "poe2_a3_utzaal_3",
+    "zone": "Utzaal",
+    "description": "Enter Aggorat",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_aggorat_1",
+    "zone": "Aggorat",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_aggorat_2",
+    "zone": "Aggorat",
+    "description": "Kill Goliaths for Sacrificial Heart (if needed), find plaza altar",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_aggorat_3",
+    "zone": "Aggorat",
+    "description": "Take Sacrificial Dagger, place and stab Sacrificial Heart at Blood Sacrifice altar",
+    "reward": "+2 Skill Points",
+    "hint": "Altar is north of plaza - direct path often blocked"
+  },
+  {
+    "id": "poe2_a3_aggorat_4",
+    "zone": "Aggorat",
+    "description": "Enter Black Chambers (east or southwest of Blood Sacrifice)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_chambers_1",
+    "zone": "Black Chambers",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_chambers_2",
+    "zone": "Black Chambers",
+    "description": "Kill Doryani, Royal Thaumaturge and Doryani's Triumph",
+    "reward": "",
+    "hint": "Zone: mazes connected by bridges"
+  },
+  {
+    "id": "poe2_a3_chambers_3",
+    "zone": "Black Chambers",
+    "description": "Talk to Doryani",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_chambers_4",
+    "zone": "Black Chambers",
+    "description": "Portal to Ziggurat Encampment",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a3_town6_1",
+    "zone": "Ziggurat Encampment",
+    "description": "Talk to Doryani (apocalypse cutscene), talk to Alva - Proceed to Act 4",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_town1_1",
+    "zone": "Kingsmarch",
+    "description": "Talk to Doryani, talk to Alva (Book Charter), talk to Makoru - Sail to Kedge Bay",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_town_hideout_1",
+    "zone": "Kingsmarch",
+    "description": "Talk to Ange and enter Shoreline Hideout",
+    "reward": "Hideout access",
+    "hint": "Optional but important utility unlock."
+  },
+  {
+    "id": "poe2_a4_shoreline_hideout_1",
+    "zone": "Shoreline Hideout",
+    "description": "Clear Shoreline Hideout and talk to Ange",
+    "reward": "Hideout + Trading unlocked",
+    "hint": "Unlocks player hideout and trading access."
+  },
+  {
+    "id": "poe2_a4_town_farrow_1",
+    "zone": "Kingsmarch",
+    "description": "Talk to Farrow — start the Act 4 Runekeeper quest",
+    "reward": "Quest to unlock 13 Ancient Runes",
+    "hint": "Act 4 has no Runestones. Instead, collect 4 Torn Map Pieces and finish the chain at Plunder's Point."
+  },
+  {
+    "id": "poe2_a4_kedge_1",
+    "zone": "Kedge Bay",
+    "description": "Tag Waypoint, explore optionals",
+    "reward": "",
+    "hint": "Optional: Jeweller in Abandoned Ship checkpoint | Exalted/Map in Stash checkpoint"
+  },
+  {
+    "id": "poe2_a4_kedge_torn_map_1",
+    "zone": "Kedge Bay",
+    "description": "Optional: Find Dead Man's Chest / Smuggler's Stash and take Torn Map Piece",
+    "reward": "Torn Map Piece",
+    "hint": "One of 4 Torn Map Pieces required to unlock Plunder's Point."
+  },
+  {
+    "id": "poe2_a4_kedge_2",
+    "zone": "Kedge Bay",
+    "description": "Enter Journey's End",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_journeys_end_1",
+    "zone": "Journey's End",
+    "description": "Tag Waypoint, talk to Tujen",
+    "reward": "",
+    "hint": "Optional: Alchemy Orb from league mechanic"
+  },
+  {
+    "id": "poe2_a4_journeys_end_2",
+    "zone": "Journey's End",
+    "description": "Kill Hartlin for Verisium, portal to Kingsmarch",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_town2_1",
+    "zone": "Kingsmarch",
+    "description": "Talk to Dannig (Verisium Spikes), waypoint back to Journey's End",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_journeys_end_3",
+    "zone": "Journey's End",
+    "description": "Talk to Freya, kill Omniphobia (Dark Mists quest)",
+    "reward": "+2 Skill Points",
+    "hint": "Omniphobia spawns after completing Dark Mists."
+  },
+  {
+    "id": "poe2_a4_journeys_end_4",
+    "zone": "Journey's End",
+    "description": "Portal to Kingsmarch, talk to Tujen (Skill Gem & Book), sail to Whakapanu Island",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_whakapanu_1",
+    "zone": "Whakapanu Island",
+    "description": "Explore optionals, enter Singing Caverns",
+    "reward": "",
+    "hint": "Optional: Artificer (league) | Support gem in Cavern | Shark Fin from Arena (hand in at Ngakanu) | Map piece from Pirate"
+  },
+  {
+    "id": "poe2_a4_whakapanu_torn_map_1",
+    "zone": "Whakapanu Island",
+    "description": "Optional: Find Petrified Pirate on the coast and take Torn Map Piece",
+    "reward": "Torn Map Piece",
+    "hint": "One of 4 Torn Map Pieces required to unlock Plunder's Point."
+  },
+  {
+    "id": "poe2_a4_whakapanu_crabshell_1",
+    "zone": "Whakapanu Island",
+    "description": "Optional: Enter Crabshell Cavern and kill Clawcrunch",
+    "reward": "Uncut Support Gem L4",
+    "hint": "Currently only mentioned in the Whakapanu hint."
+  },
+  {
+    "id": "poe2_a4_whakapanu_shark_1",
+    "zone": "Whakapanu Island",
+    "description": "Optional: Kill the Shark and return to Karui boat",
+    "reward": "Permanent defensive choice",
+    "hint": "Kaom's Lesson or Rakiata's Lesson."
+  },
+  {
+    "id": "poe2_a4_caverns_1",
+    "zone": "Singing Caverns",
+    "description": "Find & kill Diamora",
+    "reward": "",
+    "hint": "Optional: All-res Amulet - find Pearl in Clam checkpoint, then portal to talk to Rog"
+  },
+  {
+    "id": "poe2_a4_caverns_2",
+    "zone": "Singing Caverns",
+    "description": "Return to Ship, sail to Abandoned Prison",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_prison_1",
+    "zone": "Abandoned Prison",
+    "description": "Kill Necromancers for Chapel Key, find & activate Chapel Statue",
+    "reward": "",
+    "hint": "Optional: Exalted from league mechanic | Buff: 30% inc. flask recovery (swappable)"
+  },
+  {
+    "id": "poe2_a4_prison_2",
+    "zone": "Abandoned Prison",
+    "description": "Enter Solitary Confinement (first visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_confinement_1",
+    "zone": "Solitary Confinement",
+    "description": "Kill The Prisoner, return to Ship, sail to Isle of Kin",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_kin_1",
+    "zone": "Isle of Kin",
+    "description": "Tag Waypoint, explore optionals",
+    "reward": "",
+    "hint": "Optional: GCP (league) | Skill/Support in Beast Pen | Jeweller in Delve | Greater Rune from Blind Beast arena | Map piece from Sailor"
+  },
+  {
+    "id": "poe2_a4_kin_torn_map_1",
+    "zone": "Isle of Kin",
+    "description": "Optional: Find Flayed Sailor near the shore and take Torn Map Piece",
+    "reward": "Torn Map Piece",
+    "hint": "One of 4 Torn Map Pieces required to unlock Plunder's Point."
+  },
+  {
+    "id": "poe2_a4_kin_doomed_mine_1",
+    "zone": "Isle of Kin",
+    "description": "Optional: Enter Doomed Mine and find Fossilised Formation",
+    "reward": "Lesser Jeweller's Orb",
+    "hint": "Optional side area on Isle of Kin."
+  },
+  {
+    "id": "poe2_a4_kin_beast_pen_1",
+    "zone": "Isle of Kin",
+    "description": "Optional: Enter Beast Pen and kill Mimok the Enslaved",
+    "reward": "Uncut Support Gem L4",
+    "hint": "Currently only mentioned in the Isle of Kin hint."
+  },
+  {
+    "id": "poe2_a4_kin_outer_loot_1",
+    "zone": "Isle of Kin",
+    "description": "Optional: Search outer walls and loot interactable",
+    "reward": "Lesser Jeweller's Orb",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_kin_blind_beast_1",
+    "zone": "Isle of Kin",
+    "description": "Optional: Kill Blind Beast",
+    "reward": "Greater Rune",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_kin_2",
+    "zone": "Isle of Kin",
+    "description": "Enter Volcanic Warrens",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_warrens_1",
+    "zone": "Volcanic Warrens",
+    "description": "Kill Krutog, Lord of Kin (end of zone), talk to Hooded One",
+    "reward": "",
+    "hint": "Optional: Fire/Lightning Ring (10% quality) in Volcanic Nest - element based on boss killed last"
+  },
+  {
+    "id": "poe2_a4_warrens_magma_twins_1",
+    "zone": "Volcanic Warrens",
+    "description": "Optional: Kill Magma Twins",
+    "reward": "Ruby Ring or Topaz Ring",
+    "hint": "Reward depends on kill order. Lightning first gives Ruby Ring, Fire first gives Topaz Ring."
+  },
+  {
+    "id": "poe2_a4_warrens_golems_1",
+    "zone": "Volcanic Warrens",
+    "description": "Optional: Kill Fire and Lightning Golems",
+    "reward": "Topaz Ring or Ruby Ring",
+    "hint": "Reward depends on which golem you kill last. Rings have heavily weighted affixes."
+  },
+  {
+    "id": "poe2_a4_warrens_2",
+    "zone": "Volcanic Warrens",
+    "description": "Return to Ship, talk to Makoru - Sail to Abandoned Prison",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_prison_return_1",
+    "zone": "Abandoned Prison",
+    "description": "Kill monsters for Chapel Key, open Chapel Door, tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_prison_return_2",
+    "zone": "Abandoned Prison",
+    "description": "Activate Goddess of Justice (Flask recovery, can change later), use Levers",
+    "reward": "Flask Recovery choice",
+    "hint": "Choose +30% Mana Recovery from flasks or +30% Life Recovery from flasks. Can be changed later."
+  },
+  {
+    "id": "poe2_a4_prison_3",
+    "zone": "Abandoned Prison",
+    "description": "Enter Solitary Confinement (return visit)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_solitary_1",
+    "zone": "Solitary Confinement",
+    "description": "Use Levers, kill The Prisoner, talk to Hooded One",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_solitary_2",
+    "zone": "Solitary Confinement",
+    "description": "Return to Ship, talk to Makoru - Sail to Whakapanu Island",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_whakapanu_return_1",
+    "zone": "Whakapanu Island",
+    "description": "Enter Singing Caverns",
+    "reward": "",
+    "hint": "Optional: Support in Crabshell Cave | Skill/Spirit/Support - kill Great White for Fin (turn in to Kaimana in Ngakanu)"
+  },
+  {
+    "id": "poe2_a4_caverns_return_1",
+    "zone": "Singing Caverns",
+    "description": "Kill Diamora, Song of Death, talk to Hooded One",
+    "reward": "",
+    "hint": "Optional: All-res Amulet - find Pearl in Clam"
+  },
+  {
+    "id": "poe2_a4_caverns_clam_1",
+    "zone": "Singing Caverns",
+    "description": "Optional: Loot Beckoning Clam for a pearl",
+    "reward": "All resistance amulet from town exchange",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_caverns_return_2",
+    "zone": "Singing Caverns",
+    "description": "Return to Ship, talk to Makoru - Sail to Shrike Island",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_shrike_1",
+    "zone": "Shrike Island",
+    "description": "Kill Scourge of the Skies, talk to Hooded One",
+    "reward": "",
+    "hint": "Optional: Map piece in Corpse Nest"
+  },
+  {
+    "id": "poe2_a4_shrike_torn_map_1",
+    "zone": "Shrike Island",
+    "description": "Optional: Find Corpse Nest / Impaled Karui and take Torn Map Piece",
+    "reward": "Torn Map Piece",
+    "hint": "One of 4 Torn Map Pieces required to unlock Plunder's Point."
+  },
+  {
+    "id": "poe2_a4_shrike_2",
+    "zone": "Shrike Island",
+    "description": "Return to Ship, talk to Makoru - Sail to Eye of Hinekora",
+    "reward": "",
+    "hint": "NOTE: One of the first four islands will have Matiki to rescue (randomized each league)"
+  },
+  {
+    "id": "poe2_a4_hinekora_1",
+    "zone": "Eye of Hinekora",
+    "description": "Talk to Matiki and NPCs, activate Well of Hinekora",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_hinekora_waterfall_chest_1",
+    "zone": "Eye of Hinekora",
+    "description": "Optional: Find chest behind waterfall",
+    "reward": "Uncut Spirit Gem L12",
+    "hint": "Optional reward in Eye of Hinekora."
+  },
+  {
+    "id": "poe2_a4_hinekora_2",
+    "zone": "Eye of Hinekora",
+    "description": "Complete 3 tests, click Pay your Respects",
+    "reward": "+5% Maximum Mana",
+    "hint": "Press F / interact to pay respects."
+  },
+  {
+    "id": "poe2_a4_hinekora_3",
+    "zone": "Eye of Hinekora",
+    "description": "Enter Halls of the Dead (further down)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_halls_1",
+    "zone": "Halls of the Dead",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_halls_2",
+    "zone": "Halls of the Dead",
+    "description": "Complete 3 tests for Tattoos: Tawhoa (Dex/Lightning), Tasalio (Int/Cold), Ngamahu (Str/Fire)",
+    "reward": "Permanent attribute/resistance choice",
+    "hint": "Complete all 3 trials for tattoos: Tawhoa, Tasalio, Ngamahu."
+  },
+  {
+    "id": "poe2_a4_halls_3",
+    "zone": "Halls of the Dead",
+    "description": "Defeat Yama The White, take Silver Coin",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_halls_4",
+    "zone": "Halls of the Dead",
+    "description": "Enter Trial of the Ancestors",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_trial_1",
+    "zone": "Trial of the Ancestors",
+    "description": "Tag Waypoint, talk to Navali, take Tattoo of Hinekora",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_trial_2",
+    "zone": "Trial of the Ancestors",
+    "description": "Return to Ship, talk to Makoru - Sail to Arastas",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_arastas_1",
+    "zone": "Arastas (hostile)",
+    "description": "Tag Waypoint, talk to Missionary Lorandis, follow him outside",
+    "reward": "",
+    "hint": "Optional: 3 Exalts & Regals in Bells"
+  },
+  {
+    "id": "poe2_a4_arastas_bells_1",
+    "zone": "Arastas (hostile)",
+    "description": "Optional: Find and interact with Bells",
+    "reward": "Bell 1: 3 Exalted Orbs; Bell 2: 3 Regal Orbs",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_arastas_2",
+    "zone": "Arastas (hostile)",
+    "description": "Destroy forcefield, kill Torvian, Hand of the Saviour",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_arastas_3",
+    "zone": "Arastas (hostile)",
+    "description": "Enter The Excavation",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_excavation_1",
+    "zone": "The Excavation",
+    "description": "Kill Benedictus, First Herald of Utopia, enter forge",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_excavation_2",
+    "zone": "The Excavation",
+    "description": "Talk to Hooded One, portal to Town",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_town3_0",
+    "zone": "Kingsmarch",
+    "description": "Talk to NPCs, talk to Rhodri (at ship) - Sail to Ngakanu",
+    "reward": "",
+    "hint": "Optional: Talk to Rog (trade All-res Amulet for Pearl) | Kedge Bay side-content (Liquid Emotions, Map piece, Skill gem) | Makoru sail to Plunder's Point"
+  },
+  {
+    "id": "poe2_a4_plunders_point_1",
+    "zone": "Kingsmarch",
+    "description": "Give 4 Torn Map Pieces to Makoru and sail to Plunder's Point",
+    "reward": "Access to Runekeeper quest",
+    "hint": "Plunder's Point requires all 4 map pieces from the Act 4 islands."
+  },
+  {
+    "id": "poe2_a4_plunders_point_2",
+    "zone": "Plunder's Point",
+    "description": "Talk to Dannig, complete the Expedition, enter Deserted Post, and summon Farrow",
+    "reward": "Runesmithing of Knowledge",
+    "hint": "This is the most commonly skipped Act 4 step. Without it, 13 Ancient Runes stay locked."
+  },
+  {
+    "id": "poe2_a4_plunders_point_3",
+    "zone": "Deserted Post",
+    "description": "Talk to Farrow and complete the Runekeeper quest",
+    "reward": "13 Ancient Runes unlocked",
+    "hint": "Unlocks Ancient Runes crafted at Remnant encounters."
+  },
+  {
+    "id": "poe2_a4_ngakanu_1",
+    "zone": "Ngakanu (hostile)",
+    "description": "Enter Heart of the Tribe",
+    "reward": "",
+    "hint": "Greater Jeweller: Abyss encounter"
+  },
+  {
+    "id": "poe2_a4_heart_1",
+    "zone": "Heart of the Tribe",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_heart_2",
+    "zone": "Heart of the Tribe",
+    "description": "Defeat Tavakai (the Chieftain, the Fallen, and the Consumed), portal to Town",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a4_town3_1",
+    "zone": "Kingsmarch",
+    "description": "Talk to NPCs, talk to Hooded One - Proceed to Act 5 (Ogham, Vastiri, or Mount Kriar)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_town1_1",
+    "zone": "The Refuge",
+    "description": "Talk to Renly, enter Scorched Farmlands",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_farmlands_1",
+    "zone": "Scorched Farmlands",
+    "description": "Kill Heldra of the Black Pyre and Isolde of the White Shroud near Wall of Darkness",
+    "reward": "",
+    "hint": "Optional: Skill gem from corpse along the road"
+  },
+  {
+    "id": "poe2_a5_farmlands_2",
+    "zone": "Scorched Farmlands",
+    "description": "Enter Stones of Serle",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_serle_1",
+    "zone": "Stones of Serle",
+    "description": "Activate all Runed Megaliths, go to center rune",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_serle_2",
+    "zone": "Stones of Serle",
+    "description": "Kill Siora, Blade of the Mists, talk to Una",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_serle_3",
+    "zone": "Stones of Serle",
+    "description": "Return to Scorched Farmlands, go to Wall of Darkness, enter The Blackwood",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_blackwood_1",
+    "zone": "The Blackwood",
+    "description": "Enter Holten",
+    "reward": "",
+    "hint": "Optional: Omens in Omen Altars"
+  },
+  {
+    "id": "poe2_a5_holten_1",
+    "zone": "Holten",
+    "description": "Tag Waypoint in Holten Estate (in-out), enter Wolvenhold",
+    "reward": "",
+    "hint": "Optional: Rune trader near water"
+  },
+  {
+    "id": "poe2_a5_holten_ferryman_1",
+    "zone": "Holten",
+    "description": "Optional: Interact with Soul of the Ferryman",
+    "reward": "Greater runes for gold",
+    "hint": "Buy the runes you need."
+  },
+  {
+    "id": "poe2_a5_wolvenhold_1",
+    "zone": "Wolvenhold",
+    "description": "Kill Oswin, the Dread Warden",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_wolvenhold_2",
+    "zone": "Wolvenhold",
+    "description": "Waypoint to Holten Estate",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_estate_1",
+    "zone": "Holten Estate",
+    "description": "Kill Thane Wulfric and Lady Elswyth (ground floor), portal to Town",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a5_town2_1",
+    "zone": "The Refuge",
+    "description": "Talk to Renly, talk to Hooded One - Proceed to Vastiri (Act 6)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_town1_1",
+    "zone": "The Khari Bazaar",
+    "description": "Talk to Asala, talk to Zarka, enter The Khari Crossing",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_crossing_1",
+    "zone": "The Khari Crossing",
+    "description": "Activate Wayfinder's Seal, kill Akthi and Anundr, portal to Town",
+    "reward": "+2 Skill Points after turn-in",
+    "hint": "Hard interlude; do this early if following the Stolen Barya route."
+  },
+  {
+    "id": "poe2_a6_town2_1",
+    "zone": "The Khari Bazaar",
+    "description": "Talk to Risu (Book of Specialization), return to The Khari Crossing",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_crossing_2",
+    "zone": "The Khari Crossing",
+    "description": "Activate Wayfinder's Seal, find Skullmaw Stairway, take Molten One's Gift",
+    "reward": "+5% Maximum Life",
+    "hint": "Explore Skullmaw Stairway and use Molten One's Gift."
+  },
+  {
+    "id": "poe2_a6_crossing_3",
+    "zone": "The Khari Crossing",
+    "description": "Find Merchant Torbik, enter The Galai Gates (usually 7 or 6 o'clock from Torbik)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_crossing_4",
+    "zone": "The Khari Crossing",
+    "description": "Waypoint to Pools of Khatal (via crossing seal), enter Sel Khari Sanctuary",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_sanctuary_1",
+    "zone": "Sel Khari Sanctuary",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_sanctuary_baryas_1",
+    "zone": "Sel Khari Sanctuary",
+    "description": "Optional: Find 2 Baryas and place them in side sockets",
+    "reward": "Choose rare amulet + rare ring",
+    "hint": "Weighted rewards, often strong upgrades."
+  },
+  {
+    "id": "poe2_a6_sanctuary_2",
+    "zone": "Sel Khari Sanctuary",
+    "description": "Kill Elzarah, the Cobra Lord, talk to Asala, portal to Town",
+    "reward": "",
+    "hint": "Optional: Ring/Amulet/Jewel - loot 2 Baryas, insert into pedestals (side edges)"
+  },
+  {
+    "id": "poe2_a6_town3_1",
+    "zone": "The Khari Bazaar",
+    "description": "Talk to NPCs, waypoint to The Galai Gates",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_galai_1",
+    "zone": "The Galai Gates",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_galai_2",
+    "zone": "The Galai Gates",
+    "description": "Kill Vornas, the Fell Flame, enter Qimah",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_qimah_1",
+    "zone": "Qimah",
+    "description": "Tag Waypoint, activate Seven Pillars (boost can be changed anytime)",
+    "reward": "Swapable permanent choice",
+    "hint": "+5 Attributes, +5% all res, cooldown recovery, movement speed, presence AoE, global defences, or EXP choice with drawback."
+  },
+  {
+    "id": "poe2_a6_qimah_2",
+    "zone": "Qimah",
+    "description": "Summon Jado (end of zone), enter Qimah Reservoir",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_reservoir_1",
+    "zone": "Qimah Reservoir",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_reservoir_vials_1",
+    "zone": "Qimah Reservoir",
+    "description": "Optional: Find vials and use them on wells",
+    "reward": "Various currency",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_reservoir_2",
+    "zone": "Qimah Reservoir",
+    "description": "Kill Azmadi, the Faridun Prince, activate Grand Barya",
+    "reward": "",
+    "hint": "Optional: Currency - loot 2 vials for 2 wells"
+  },
+  {
+    "id": "poe2_a6_reservoir_3",
+    "zone": "Qimah Reservoir",
+    "description": "Talk to Jado, portal to Town",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a6_town4_1",
+    "zone": "The Khari Bazaar",
+    "description": "Talk to NPCs, talk to Hooded One - Proceed to Mount Kriar (Act 7)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_town1_1",
+    "zone": "The Glade",
+    "description": "Talk to Doryani, enter Ashen Forest",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_forest_1",
+    "zone": "Ashen Forest",
+    "description": "Enter Kriar Village",
+    "reward": "",
+    "hint": "Optional: Skill gem in Ancient Monument"
+  },
+  {
+    "id": "poe2_a7_village_1",
+    "zone": "Kriar Village",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_village_2",
+    "zone": "Kriar Village",
+    "description": "Kill Lythara, the Wayward Spear",
+    "reward": "+40 Spirit",
+    "hint": "Important spirit reward."
+  },
+  {
+    "id": "poe2_a7_village_3",
+    "zone": "Kriar Village",
+    "description": "Enter Glacial Tarn",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_tarn_1",
+    "zone": "Glacial Tarn",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_tarn_2",
+    "zone": "Glacial Tarn",
+    "description": "Kill Rakkar, the Frozen Talon, tag Waypoint in Kriar Peaks (in-out)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_tarn_3",
+    "zone": "Glacial Tarn",
+    "description": "Enter Howling Caves",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_caves_1",
+    "zone": "Howling Caves",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_caves_2",
+    "zone": "Howling Caves",
+    "description": "Kill The Abominable Yeti, take Icy Tusks, portal to Town",
+    "reward": "+2 Skill Points after turn-in",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_town2_1",
+    "zone": "The Glade",
+    "description": "Talk to Hilda (Book of Specialization), waypoint to Kriar Peaks",
+    "reward": "+2 Skill Points",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_peaks_1",
+    "zone": "Kriar Peaks",
+    "description": "Take gift from Elder Madox (item of choice), enter Etched Ravine",
+    "reward": "Free Unique of your choice",
+    "hint": "Elder Madox - long, narrow passage along the edge"
+  },
+  {
+    "id": "poe2_a7_ravine_1",
+    "zone": "Etched Ravine",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_ravine_2",
+    "zone": "Etched Ravine",
+    "description": "Kill Stormgore, the Guardian, enter The Cuachic Vault",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_vault_1",
+    "zone": "The Cuachic Vault",
+    "description": "Tag Waypoint",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_vault_2",
+    "zone": "The Cuachic Vault",
+    "description": "Kill Zelina and Zolin (Blood Priestess and Priest), summon Doryani, portal to Town",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_town3_1",
+    "zone": "The Glade",
+    "description": "Waypoint to Kingsmarch (Act 4 town)",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_kingsmarch_1",
+    "zone": "Kingsmarch",
+    "description": "Talk to NPCs, talk to Hooded One (Book of Specialization) - Travel to Oriath",
+    "reward": "+2 Skill Points",
+    "hint": "Return to Kingsmarch after finishing the last interlude."
+  },
+  {
+    "id": "poe2_a7_checklist",
+    "zone": "Kingsmarch",
+    "description": "Check Character â†’ Quest Passives to verify all passive boosts collected!",
+    "reward": "",
+    "hint": "Make sure you collected all skill points, spirit boosts, and other passive rewards before endgame"
+  },
+  {
+    "id": "poe2_a7_endgame_1",
+    "zone": "The Ziggurat Refuge",
+    "description": "Talk to Alva, talk to Doryani, use Map Device - Run one map to unlock mapping",
+    "reward": "",
+    "hint": ""
+  },
+  {
+    "id": "poe2_a7_endgame_2",
+    "zone": "The Ziggurat Refuge",
+    "description": "Start mapping in hideout - Leveling guide complete!",
+    "reward": "",
+    "hint": ""
+  }
+]

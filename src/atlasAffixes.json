@@ -1,0 +1,475 @@
+{
+  "tablets": {
+    "map has (30-40)% increased magic monsters": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Teeming"
+    },
+    "(12-18)% increased experience gain in map": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Elevated"
+    },
+    "map has (15-20)% increased monster rarity": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Abounding"
+    },
+    "(15-30)% increased expedition explosive placement range in map": {
+      "side": "Suffix",
+      "bonus": ""
+    },
+    "favours deferred at ritual altars in map reappear (25-40)% sooner": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Appeal"
+    },
+    "(20-30)% increased chance for abyssal monsters in map to have abyssal modifiers": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Dark Power"
+    },
+    "map contains (15-30)% increased number of runic monster markers": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Runes"
+    },
+    "(5-10)% chance to gain an additional crystal from vaal beacons in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "TowerIncursionTokenChance"
+    },
+    "ritual altars in map allow rerolling favours (1-3) additional times": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Prayers"
+    },
+    "(10-30)% increased pack size for monsters around vaal beacons in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "TowerIncursionPackSize"
+    },
+    "breaches in map have (5-15)% increased pack size": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Horde"
+    },
+    "(8-12)% increased rarity of items found in map": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Collector's"
+    },
+    "(25-35)% increased gold found in map": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Bountiful"
+    },
+    "map contains (2-3) additional rare chests": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Treasurer's"
+    },
+    "slaying rare monsters in map pauses the delirium mirror timer for (3-5) seconds": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Freeze Time"
+    },
+    "map has (70-100)% increased chance to contain shrines": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Shrines"
+    },
+    "delirium fog in map lasts (6-12) additional seconds before dissipating": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Eternity"
+    },
+    "(1-2) additional rare monsters are spawned from abysses in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Champions"
+    },
+    "(30-60)% increased quantity of hiveblood found in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Flow"
+    },
+    "delirium fog in map spawns (15-30)% increased fracturing mirrors": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Mirrors"
+    },
+    "map contains (1-2) additional azmeri spirits": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Azmeri's"
+    },
+    "(30-40)% increased quantity of waystones found in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Cartographer"
+    },
+    "map contains (1-2) additional strongboxes": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Antiquarian"
+    },
+    "(30-60)% chance for an extra packs of monsters around vaal beacons in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "TowerIncursionExtraPacksChance"
+    },
+    "map has (1-2) additional random modifiers": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Undertaking"
+    },
+    "map has (70-100)% increased chance to contain strongboxes": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Strongboxes"
+    },
+    "revived monsters from ritual altars in map have (35-70)% increased chance to be magic": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Foundling"
+    },
+    "abyss pits in map are twice as likely to have rewards": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Treasures"
+    },
+    "(15-30)% increased stack size of simulacrum splinters found in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Simulacrum"
+    },
+    "map bosses grant (40-80)% increased experience": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Conquering"
+    },
+    "monsters have (10-15)% increased effectiveness": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Challenger's"
+    },
+    "abysses in map have (10-20)% increased chance to lead to an abyssal depths": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Depths"
+    },
+    "deferring favours at ritual altars in map costs (30-20)% reduced tribute": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Devotion"
+    },
+    "(10-25)% chance to add a vaal beacon unique monster to the map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "TowerIncursionBossChance"
+    },
+    "(25-50)% increased chance vaal beacons summon additional monsters in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "TowerIncursionSecondaryEncounters"
+    },
+    "map has (70-100)% increased chance to contain azmeri spirits": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Spirits"
+    },
+    "(15-30)% increased quantity of expedition logbooks dropped by runic monsters in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Knowledge"
+    },
+    "(20-30)% increased chance for desecrated currency from abysses in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Ossification"
+    },
+    "revived monsters from ritual altars in map have (25-40)% increased chance to be rare": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Cult"
+    },
+    "delirium monsters in map have (15-30)% increased pack size": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Persecution"
+    },
+    "map contains (1-2) additional shrines": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Devoted"
+    },
+    "delirium fog in map dissipates (30-20)% slower": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Unending"
+    },
+    "map has (70-100)% increased chance to contain rogue exiles": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Exile"
+    },
+    "map contains (1-2) additional essences": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Crystallised"
+    },
+    "(5-7)% increased pack size in map": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Breeding"
+    },
+    "unstable breaches in map spawn (1-3) additional rare monsters when stabilised": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Invasion"
+    },
+    "(30-60)% increased chance vaal beacon chests are rare in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "TowerIncursionRareChestChance"
+    },
+    "delirium encounters in map are (15-30)% more likely to spawn unique bosses": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Phobia"
+    },
+    "abysses in map spawn (20-30)% increased monsters": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Horde"
+    },
+    "wombgifts have (10-30)% chance to drop one level higher in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Flesh"
+    },
+    "(35-60)% increased rarity of items dropped by map bosses": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Treasure"
+    },
+    "ritual favours in map have (35-70)% increased chance to be omens": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Omens"
+    },
+    "map has (70-100)% increased chance to contain a summoning circle": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Summoning"
+    },
+    "map has (70-100)% increased chance to contain essences": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Essence"
+    },
+    "(18-30)% increased quantity of waystones dropped by map bosses": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Pathways"
+    },
+    "(13-20)% increased quantity of items dropped by map bosses": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Hoards"
+    },
+    "(5-20)% increased effectiveness of rare breach monsters in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Hand"
+    },
+    "(30-60)% increased quantity of wombgifts found in map": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Form"
+    },
+    "rerolling favours at ritual altars in map costs (30-20)% reduced tribute": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Dogma"
+    },
+    "unstable breaches in map have (20-50)% increased chance to contain vruun, marshal of xesht": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Commander"
+    },
+    "map has (20-40)% chance to contain four additional abysses": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Schisms"
+    },
+    "map has (25-35)% increased number of rare monsters": {
+      "side": "Prefix",
+      "bonus": "",
+      "name": "Brimming"
+    },
+    "abyssal monsters have (8-12)% increased effectiveness for each closed pit, up to 100%": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Escalation"
+    },
+    "favours rerolled at ritual altars in map have (3-6)% chance to cost no tribute": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of the Occult"
+    },
+    "monsters sacrificed at ritual altars in map grant (18-30)% increased tribute": {
+      "side": "Suffix",
+      "bonus": "",
+      "name": "of Sacrifice"
+    },
+    "(25-40)% increased number of rare expedition monsters in map": {
+      "side": "Suffix",
+      "bonus": ""
+    },
+    "map contains 1 additional azmeri spirit": {
+      "side": "Prefix",
+      "name": "Azmeri's",
+      "bonus": ""
+    },
+    "1 extra pack of monsters around vaal beacons in map": {
+      "side": "Suffix",
+      "name": "TowerIncursionExtraPacks",
+      "bonus": ""
+    },
+    "unique monsters have 1 additional rare modifier": {
+      "side": "Suffix",
+      "name": "of Contest",
+      "bonus": ""
+    },
+    "delirium fog in map spawns (12-26)% increased mirrorshards": {
+      "side": "Suffix",
+      "name": "of Shattering",
+      "bonus": ""
+    },
+    "map contains an additional strongbox": {
+      "side": "Suffix",
+      "name": "of the Antiquarian",
+      "bonus": ""
+    }
+  },
+  "waystones": {
+    "players are periodically cursed with temporal chains": {
+      "side": "Suffix",
+      "bonus": "8% more Pack size · 20% more Waystones found in Area"
+    },
+    "monsters deal (5-20)% of damage as extra chaos": {
+      "side": "Prefix",
+      "bonus": "15% more Rarity of Items found in this Area · 15% more Waystones found in Area"
+    },
+    "area has patches of ignited ground": {
+      "side": "Suffix",
+      "bonus": "Monsters have 15% more Effectiveness · 15% more Waystones found in Area"
+    },
+    "players are periodically cursed with elemental weakness": {
+      "side": "Suffix",
+      "bonus": "13% more Rarity of Items found in this Area · 20% more Waystones found in Area"
+    },
+    "monsters deal (5-20)% of damage as extra cold": {
+      "side": "Prefix",
+      "bonus": "14% more Rarity of Items found in this Area · 15% more Waystones found in Area"
+    },
+    "monsters deal (5-20)% of damage as extra fire": {
+      "side": "Prefix",
+      "bonus": "Monsters have 16% more Effectiveness · 15% more Waystones found in Area"
+    },
+    "monster damage penetrates (6-14)% elemental resistances": {
+      "side": "Prefix",
+      "bonus": "16% more Rarity of Items found in this Area · 20% more Waystones found in Area"
+    },
+    "players have (29-40)% less recovery rate of life and energy shield": {
+      "side": "Suffix",
+      "bonus": "15% more Rarity of Items found in this Area · 20% more Waystones found in Area"
+    },
+    "monsters take (15-26)% reduced extra damage from critical hits": {
+      "side": "Suffix",
+      "bonus": "18% more Magic and Rare Monsters"
+    },
+    "monsters break armour equal to (15-30)% of physical damage dealt": {
+      "side": "Prefix",
+      "bonus": "19% more Magic and Rare Monsters"
+    },
+    "monsters gain 12% of maximum life as extra maximum energy shield": {
+      "side": "Suffix",
+      "bonus": "13% more Rarity of Items found in this Area · 15% more Waystones found in Area"
+    },
+    "monsters have 10% increased attack, cast and movement speed": {
+      "side": "Prefix",
+      "bonus": "9% more Pack size · 25% more Waystones found in Area"
+    },
+    "monsters have (5-20)% chance to inflict bleeding on hit": {
+      "side": "Prefix",
+      "bonus": "Monsters have 13% more Effectiveness · 10% more Waystones found in Area"
+    },
+    "+(20-35)% monster elemental resistances": {
+      "side": "Suffix",
+      "bonus": "14% more Rarity of Items found in this Area · 10% more Waystones found in Area"
+    },
+    "(5-20)% increased monster damage": {
+      "side": "Prefix",
+      "bonus": "25% more Magic and Rare Monsters"
+    },
+    "monsters are armoured": {
+      "side": "Suffix",
+      "bonus": "18% more Magic and Rare Monsters"
+    },
+    "area has patches of chilled ground": {
+      "side": "Suffix",
+      "bonus": "12% more Rarity of Items found in this Area · 15% more Waystones found in Area"
+    },
+    "players have (20-30)% less cooldown recovery rate": {
+      "side": "Suffix",
+      "bonus": "12% more Rarity of Items found in this Area · 15% more Waystones found in Area"
+    },
+    "monsters deal (5-20)% of damage as extra lightning": {
+      "side": "Prefix",
+      "bonus": "8% more Pack size · 15% more Waystones found in Area"
+    },
+    "monsters have (50-100)% increased stun buildup": {
+      "side": "Prefix",
+      "bonus": "Monsters have 13% more Effectiveness · 15% more Waystones found in Area"
+    },
+    "players are periodically cursed with enfeeble": {
+      "side": "Suffix",
+      "bonus": "Monsters have 16% more Effectiveness · 20% more Waystones found in Area"
+    },
+    "monsters are evasive": {
+      "side": "Suffix",
+      "bonus": "6% more Pack size · 15% more Waystones found in Area"
+    },
+    "players gain (24-35)% reduced flask charges": {
+      "side": "Suffix",
+      "bonus": "7% more Pack size · 15% more Waystones found in Area"
+    },
+    "area has patches of shocked ground": {
+      "side": "Suffix",
+      "bonus": "7% more Pack size · 15% more Waystones found in Area"
+    },
+    "monsters have (10-40)% increased accuracy rating": {
+      "side": "Prefix",
+      "bonus": "7% more Pack size · 10% more Waystones found in Area"
+    },
+    "monsters have (13-34)% chance to poison on hit": {
+      "side": "Prefix",
+      "bonus": "7% more Pack size · 10% more Waystones found in Area"
+    },
+    "monster have (60-120)% increased elemental ailment application": {
+      "side": "Suffix",
+      "bonus": "11% more Rarity of Items found in this Area · 15% more Waystones found in Area"
+    },
+    "(10-26)% more monster life": {
+      "side": "Prefix",
+      "bonus": "23% more Magic and Rare Monsters"
+    },
+    "(30-50)% less effect of curses on monsters": {
+      "side": "Suffix",
+      "bonus": "10% more Rarity of Items found in this Area · 10% more Waystones found in Area"
+    }
+  }
+}

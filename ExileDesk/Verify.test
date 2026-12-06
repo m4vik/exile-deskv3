@@ -1,0 +1,46 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+class Verify {
+ static void Page(Form form,string name){
+    ((Button)Tree(form).OfType<Button>().First(x=>x.Text==name)).PerformClick();
+ }
+ static System.Collections.Generic.IEnumerable<Control> Tree(Control c){
+    return c.Controls.Cast<Control>().SelectMany(child=>new[]{child}.Concat(Tree(child)));
+ }
+ static void Shot(Form form,string name){
+    form.Refresh();
+    using(var bitmap=new System.Drawing.Bitmap(form.Width,form.Height)){
+        form.DrawToBitmap(bitmap,form.ClientRectangle);
+        bitmap.Save(Path.Combine(Path.GetTempPath(),name+".png"));
+    }
+ }
+ [STAThread] static void Main(){
+ var t=Assembly.LoadFrom("ExileDesk.exe").GetType("ExileDesk");
+ var flags=BindingFlags.Static|BindingFlags.NonPublic;
+ var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"exile-test-"+Guid.NewGuid())).FullName;
+ t.GetField("Folder",flags).SetValue(null,dir);
+ var f=(Form)Activator.CreateInstance(t,true); f.Show();
+ Page(f,"Практика");
+ var panel=Tree(f).Single(x=>x.Name=="Практика");Shot(f,"exile-workspace-preview"); var route=panel.Controls.OfType<TextBox>().Single();route.Text="A | hint\r\nB | finish";
+ var start=panel.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<Button>().First();start.PerformClick();
+ var zone=(Action<string>)t.GetField("zoneEntered",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(f);
+ zone("irrelevant");zone("A");
+ if(!File.ReadAllText(Path.Combine(dir,"practice.resume")).Contains("pos=\"1\""))throw new Exception("live checkpoint");
+ Page(f,"Мини-оверлей");Shot(f,"exile-mini-preview");
+ if(!Tree(f).OfType<Label>().Any(x=>x.Visible && x.Text=="B | finish"))throw new Exception("mini split");
+ Page(f,"Развернуть");Page(f,"Поиск");
+ var search=Tree(f).Single(x=>x.Name=="Поиск");
+ var fields=search.Controls.OfType<TextBox>().ToArray();fields[0].Text="Test";fields[1].Text="example";
+ Page(f,"Сохранить под этим названием");f.Close();
+ var next=(Form)Activator.CreateInstance(t,true);next.Show();
+ var saved=Tree(next).Single(x=>x.Name=="Поиск").Controls.OfType<ComboBox>().Single();
+ if(!saved.Items.Contains("Test"))throw new Exception("preset persistence");
+ Page(next,"Практика");panel=Tree(next).Single(x=>x.Name=="Практика");
+ panel.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<Button>().First(x=>x.Text.StartsWith("Пауза")).PerformClick();
+ ((Action<string>)t.GetField("zoneEntered",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(next))("B");
+ if(Directory.GetFiles(dir,"*.pb.history").Length!=1)throw new Exception("resume/finish");
+ next.Close();Console.WriteLine("PASS");
+ }}

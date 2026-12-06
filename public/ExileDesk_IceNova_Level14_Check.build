@@ -1,0 +1,97 @@
+{
+  "name": "Ice Nova · Level 14 check · nodes 1–22",
+  "author": "Exile Desk · по гайду Lexyu",
+  "link": "https://www.poe-vault.com/poe2/sorceress/stormweaver/ice-nova-leveling-build",
+  "description": "Проверка отображения дерева: 22 общих пассива без фильтра уровня. Это снимок для уровня 14, не полный маршрут.",
+  "ascendancy": "Sorceress1",
+  "passives": [
+    {
+      "id": "spells18",
+      "additional_text": "Обычное очко №1"
+    },
+    {
+      "id": "spells15",
+      "additional_text": "Обычное очко №2"
+    },
+    {
+      "id": "spell_criticals2__",
+      "additional_text": "Обычное очко №3"
+    },
+    {
+      "id": "spell_criticals1",
+      "additional_text": "Обычное очко №4"
+    },
+    {
+      "id": "witch_sorceress_notable1",
+      "additional_text": "Обычное очко №5"
+    },
+    {
+      "id": "intelligence13",
+      "additional_text": "Обычное очко №6 · возьми STR, если нужен для Volcano/Pounce"
+    },
+    {
+      "id": "elemental14",
+      "additional_text": "Обычное очко №7"
+    },
+    {
+      "id": "cold2",
+      "additional_text": "Обычное очко №8"
+    },
+    {
+      "id": "cold34",
+      "additional_text": "Обычное очко №9"
+    },
+    {
+      "id": "sorcerer_start2",
+      "additional_text": "Обычное очко №10"
+    },
+    {
+      "id": "elemental15",
+      "additional_text": "Обычное очко №11"
+    },
+    {
+      "id": "intelligence15",
+      "additional_text": "Обычное очко №12 · возьми STR, если нужен для Volcano/Pounce"
+    },
+    {
+      "id": "cast_speed10",
+      "additional_text": "Обычное очко №13"
+    },
+    {
+      "id": "cast_speed36_",
+      "additional_text": "Обычное очко №14"
+    },
+    {
+      "id": "intelligence16",
+      "additional_text": "Обычное очко №15 · INT под уровни камней"
+    },
+    {
+      "id": "spells1",
+      "additional_text": "Обычное очко №16"
+    },
+    {
+      "id": "spells3",
+      "additional_text": "Обычное очко №17"
+    },
+    {
+      "id": "spells12",
+      "additional_text": "Обычное очко №18"
+    },
+    {
+      "id": "spells33",
+      "additional_text": "Обычное очко №19"
+    },
+    {
+      "id": "sorcerer_start3",
+      "additional_text": "Обычное очко №20"
+    },
+    {
+      "id": "lightning6",
+      "additional_text": "Обычное очко №21"
+    },
+    {
+      "id": "intelligence6",
+      "additional_text": "Обычное очко №22 · INT под уровни камней"
+    }
+  ]
+}

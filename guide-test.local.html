@@ -1,0 +1,8 @@
+<meta charset="utf-8"><div id="root"></div><script type="module">
+import React from 'react';import {createRoot} from 'react-dom/client';
+import {MiniGuide} from '/src/miniGuide.tsx';import {actOneRoute as steps} from '/src/actOneRoute.ts';
+import {parseClientLogLine} from '/shared/campaignTracker.ts';import '/src/style.css';
+const root=createRoot(document.querySelector('#root'));
+function event(code){const observed=parseClientLogLine('Generating level 14 area "'+code+'"');root.render(React.createElement(React.Fragment,{},React.createElement('div',{className:'hud mini-guide'},React.createElement(MiniGuide,{steps,defaults:steps,index:0,observed,finished:false})),React.createElement('button',{onClick:()=>event('G1_13_1')},'Test zone transition')))}
+event('G1_town');
+</script>

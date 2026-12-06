@@ -66,7 +66,10 @@ mod windows {
         fn alive(&mut self) -> bool {
             match self {
                 Self::Child(child) => matches!(child.try_wait(), Ok(None)),
-                Self::Existing(process) => unsafe { WaitForSingleObject(process.as_raw_handle(), 0) } != WAIT_OBJECT_0,
+                Self::Existing(process) => {
+                    let state = unsafe { WaitForSingleObject(process.as_raw_handle(), 0) };
+                    state != WAIT_OBJECT_0
+                }
             }
         }
     }

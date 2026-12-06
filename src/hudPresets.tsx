@@ -18,17 +18,17 @@ export function HudPresets({onLock,editing=true}:{onLock:()=>void;editing?:boole
  async function copy(){
   try{
    await navigator.clipboard.writeText(presets[selected]);
-   setStatus('Скопировано. Вставь строку в поиск игры.');
+   setStatus('Copied. Paste it into the in-game search.');
    await write('hud-preset',selected);
   }catch(e){setStatus(String(e))}
  }
  return <div className="hud-presets">
-  <label>Поиск в игре<select value={selected} onChange={e=>{setSelected(e.target.value);setStatus('')}}>
+  <label>In-game search<select value={selected} onChange={e=>{setSelected(e.target.value);setStatus('')}}>
    {Object.keys(presets).map(name=><option key={name}>{name}</option>)}
   </select></label>
   <div className="hud-preset-actions">
-   <button disabled={!presets[selected]} onClick={()=>void copy()}>Копировать</button>
-   {editing && <button onClick={onLock}>Закрепить</button>}
+   <button disabled={!presets[selected]} onClick={()=>void copy()}>Copy</button>
+   {editing && <button onClick={onLock}>Lock</button>}
   </div>
   {status&&<small role="status">{status}</small>}
  </div>;

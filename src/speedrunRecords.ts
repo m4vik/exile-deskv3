@@ -15,8 +15,8 @@ export type SpeedrunRecord = {
 
 export const speedrunCheckedAt = '2026-12-04';
 export const speedrunRecords: SpeedrunRecord[] = [
-  {id: 'act1', label: 'Акт 1', acts: ['act1'], ms: 1232000, runner: 'GuyThatDies', version: '0.5', date: '2026-11-20', url: 'https://www.speedrun.com/poe2/runs/zx1vdwgy'},
-  {id: 'acts1to3', label: 'Акты 1–3', acts: ['act1', 'act2', 'act3'], ms: 5538000, runner: 'Angormus', version: '0.2', date: '2025-07-27', url: 'https://www.speedrun.com/poe2/runs/y4n6jjnm'},
+  {id: 'act1', label: 'Act 1', acts: ['act1'], ms: 1232000, runner: 'GuyThatDies', version: '0.5', date: '2026-11-20', url: 'https://www.speedrun.com/poe2/runs/zx1vdwgy'},
+  {id: 'acts1to3', label: 'Acts 1–3', acts: ['act1', 'act2', 'act3'], ms: 5538000, runner: 'Angormus', version: '0.2', date: '2025-07-27', url: 'https://www.speedrun.com/poe2/runs/y4n6jjnm'},
 ];
 
 /** A record whose last act is this act, e.g. the Acts 1–3 record belongs to Act 3. */

@@ -159,7 +159,7 @@ export function rollAlchemy(item: CraftItem, pool: Entry[], random: () => number
     if (!chosen) return undefined;
     base = chosen.item;
   }
-  return {mod: {name: '4 случайных модификатора', side: 'prefix', group: 'alchemy'}, item: base, weight: 1};
+  return {mod: {name: '4 random modifiers', side: 'prefix', group: 'alchemy'}, item: base, weight: 1};
 }
 
 export function craftOutcomes(
@@ -225,7 +225,7 @@ export function craftOutcomes(
     case 'artificer': {
       const sockets = item.sockets ?? 0;
       if (!item.socketLimit || sockets >= item.socketLimit) return [];
-      return [{mod: {name: '+1 гнездо', side: 'prefix', group: 'socket'}, weight: 1,
+      return [{mod: {name: '+1 socket', side: 'prefix', group: 'socket'}, weight: 1,
         item: {...item, sockets: sockets + 1}}];
     }
 
@@ -234,12 +234,12 @@ export function craftOutcomes(
         mod: {name, group, side: 'prefix'}, weight: 1, item: {...item, ...outcome, corrupted: true},
       });
       const outcomes = [
-        result('Осквернение без изменений', 'vaal_nothing'),
-        result('Новый энчант · значение неизвестно', 'vaal_enchant', {implicit: 'Энчант не указан'}),
-        result('Изменились модификаторы или их значения · результат не указан', 'vaal_unresolved'),
+        result('Corrupted with no change', 'vaal_nothing'),
+        result('New enchant · value unknown', 'vaal_enchant', {implicit: 'Enchant not specified'}),
+        result('Modifiers or their values changed · result not specified', 'vaal_unresolved'),
       ];
       if (item.socketLimit && item.sockets !== undefined) {
-        outcomes.push(result('+1 гнездо при осквернении', 'vaal_socket', {sockets: item.sockets + 1, extraSocket: true}));
+        outcomes.push(result('+1 socket from corruption', 'vaal_socket', {sockets: item.sockets + 1, extraSocket: true}));
       }
       return outcomes;
     }
@@ -322,7 +322,7 @@ export function readAffixes(text: string, weighted: boolean) {
         : (minLevel !== undefined && (!Number.isInteger(minLevel) || minLevel < 1 || minLevel > 100)) ||
           (lock !== undefined && (minLevel === undefined || lock !== 'lock')))
     ) {
-      throw Error('Проверь формат строки ' + (index + 1) + '.');
+      throw Error('Check the format of line ' + (index + 1) + '.');
     }
     const mod: Modifier = {side, group, name};
     return weighted ? [{...mod, weight: Number(last)}] :

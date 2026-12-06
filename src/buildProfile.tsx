@@ -5,14 +5,14 @@ import {readPobProfile, SAMPLE_POB_DEMO_XML} from './pob';
 
 const PROFILE_KEY = 'pob-build-profile';
 const ACT_LABELS: Record<number, string> = {
-  1: 'Акт 1',
-  2: 'Акт 2',
-  3: 'Акт 3',
-  4: 'Акт 4',
-  5: 'Интерлюдии / Эндгейм',
+  1: 'Act 1',
+  2: 'Act 2',
+  3: 'Act 3',
+  4: 'Act 4',
+  5: 'Interludes / Endgame',
 };
 
-const fmt = (n: number) => Math.round(n).toLocaleString('ru');
+const fmt = (n: number) => Math.round(n).toLocaleString('en');
 
 export function BuildProfilePanel({
   steps,
@@ -59,7 +59,7 @@ export function BuildProfilePanel({
       await write(PROFILE_KEY, parsed);
       setProfile(parsed);
       setInput('');
-      setStatus(`Профиль «${parsed.title}» загружен: ${parsed.gems.length} камней, ${parsed.passiveNodeCount} пассивок.`);
+      setStatus(`Profile “${parsed.title}” loaded: ${parsed.gems.length} gems, ${parsed.passiveNodeCount} passives.`);
     });
   }
 
@@ -69,15 +69,15 @@ export function BuildProfilePanel({
       const {steps: updated, assignedByAct, unassignedGems} = distributeBuildHints(steps, profile);
       await onApplyRoute(updated);
       const count = Object.values(assignedByAct).flat().length;
-      const unassigned = unassignedGems.length ? ` Без подходящего этапа в этом маршруте: ${unassignedGems.join(', ')}.` : '';
-      setStatus(`Камней в подсказках: ${count}.${unassigned} Если открыт редактор, сохрани маршрут.`);
+      const unassigned = unassignedGems.length ? ` No matching stage in this route: ${unassignedGems.join(', ')}.` : '';
+      setStatus(`Gems in hints: ${count}.${unassigned} If the editor is open, save the route.`);
     });
   }
 
   function clearHintsFromRoute() {
     return runUpdate(async () => {
       await onApplyRoute(stripPobHints(steps));
-      setStatus('Подсказки PoB2 убраны из маршрута. Если открыт редактор, сохрани изменения.');
+      setStatus('PoB2 hints removed from the route. If the editor is open, save your changes.');
     });
   }
 
@@ -90,25 +90,25 @@ export function BuildProfilePanel({
   return (
     <section>
       <details open={!!profile}>
-        <summary>Профиль билда PoB2 и подсказки по актам</summary>
+        <summary>PoB2 build profile and per-act hints</summary>
         <p>
-          Импортируй код экспорта или XML из Path of Building 2. Exile Desk разберёт класс, восхождение, связки камней и
-          покажет список камней по городским этапам кампании. Акт определяется примерно по уровню камня из экспорта.
+          Import an export code or XML from Path of Building 2. Exile Desk reads the class, ascendancy and gem links and
+          lists gems by campaign town stage. The act is estimated from each gem’s level in the export.
         </p>
 
         <label>
-          Код экспорта или XML из PoB2
+          PoB2 export code or XML
           <textarea
             rows={3}
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Вставь код экспорта (base64) или XML из Path of Building 2"
+            placeholder="Paste an export code (base64) or XML from Path of Building 2"
           />
         </label>
 
         <div className="actions">
           <label className="file">
-            Импорт из файла
+            Import from file
             <input type="file" accept=".xml,.txt,.pob" disabled={busy} onChange={e => {
               const file = e.target.files?.[0];
               e.target.value = '';
@@ -120,22 +120,22 @@ export function BuildProfilePanel({
             disabled={busy || !input.trim()}
             onClick={() => void importBuild(input)}
           >
-            Загрузить профиль PoB2
+            Load PoB2 profile
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => void importBuild(SAMPLE_POB_DEMO_XML)}
           >
-            Загрузить пример PoB2 (Deadeye)
+            Load PoB2 sample (Deadeye)
           </button>
           {profile && (
             <>
               <button type="button" disabled={busy} onClick={() => void applyHintsToRoute()}>
-                Распределить подсказки по актам маршрута
+                Spread hints across route acts
               </button>
               <button type="button" disabled={busy} onClick={() => void clearHintsFromRoute()}>
-                Убрать подсказки PoB2
+                Remove PoB2 hints
               </button>
             </>
           )}
@@ -149,7 +149,7 @@ export function BuildProfilePanel({
             <div className="sectionhead">
               <h3>{profile.title}</h3>
               <small>
-                Уровень {profile.level} · Набор оружия #{profile.activeWeaponSet} · Дерево: {profile.treeTitle} ({profile.passiveNodeCount} узлов)
+                Level {profile.level} · Weapon set #{profile.activeWeaponSet} · Tree: {profile.treeTitle} ({profile.passiveNodeCount} nodes)
               </small>
             </div>
 
@@ -157,19 +157,19 @@ export function BuildProfilePanel({
               <div className="stat-strip">
                 {profile.stats.FullDPS !== undefined && (
                   <div>
-                    <small>Полный DPS</small>
+                    <small>Full DPS</small>
                     <strong>{fmt(profile.stats.FullDPS)}</strong>
                   </div>
                 )}
                 {profile.stats.TotalEHP !== undefined && (
                   <div>
-                    <small>Эфф. здоровье (EHP)</small>
+                    <small>Effective HP (EHP)</small>
                     <strong>{fmt(profile.stats.TotalEHP)}</strong>
                   </div>
                 )}
                 {profile.stats.Life !== undefined && (
                   <div>
-                    <small>Здоровье / ES</small>
+                    <small>Life / ES</small>
                     <strong>
                       {fmt(profile.stats.Life)}
                       {profile.stats.EnergyShield ? ` / ${fmt(profile.stats.EnergyShield)}` : ''}
@@ -178,7 +178,7 @@ export function BuildProfilePanel({
                 )}
                 {(profile.stats.FireResist !== undefined || profile.stats.ColdResist !== undefined) && (
                   <div>
-                    <small>Сопротивления F / C / L</small>
+                    <small>Resistances F / C / L</small>
                     <strong>
                       {profile.stats.FireResist ?? '—'}% / {profile.stats.ColdResist ?? '—'}% / {profile.stats.LightningResist ?? '—'}%
                     </strong>
@@ -191,15 +191,15 @@ export function BuildProfilePanel({
               <table className="item-differences">
                 <thead>
                   <tr>
-                    <th>Ориентировочный этап</th>
-                    <th>Камни и поддержки из PoB2</th>
+                    <th>Estimated stage</th>
+                    <th>Gems and supports from PoB2</th>
                   </tr>
                 </thead>
                 <tbody>
                   {gemsByAct.map(group => (
                     <tr key={group.act}>
                       <td>{ACT_LABELS[group.act]}</td>
-                      <td>{group.gems.map(g => `${g.name} (ур. ${g.level})`).join(', ')}</td>
+                      <td>{group.gems.map(g => `${g.name} (lvl ${g.level})`).join(', ')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -213,7 +213,7 @@ export function BuildProfilePanel({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Открыть планировщик дерева и Атласа ↗
+                Open tree and Atlas planner ↗
               </a>
               <a
                 className="link-btn"
@@ -221,7 +221,7 @@ export function BuildProfilePanel({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Официальный Trade PoE 2 ↗
+                Official PoE 2 Trade ↗
               </a>
             </div>
           </div>

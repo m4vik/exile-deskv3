@@ -1,7 +1,7 @@
 import {materialPrices,type QuoteSource} from '../shared/materialPrices';
 import {read} from './native';
 
-export const materialCategories={Currency:'Валюта',Essences:'Эссенции',Ritual:'Ритуал',Runes:'Руны',SoulCores:'Ядра душ',Delirium:'Liquid Emotions',Breach:'Катализаторы'};
+export const materialCategories={Currency:'Currency',Essences:'Essences',Ritual:'Ritual',Runes:'Runes',SoulCores:'Soul Cores',Delirium:'Liquid Emotions',Breach:'Catalysts'};
 export type MaterialCategory=keyof typeof materialCategories;
 
 export async function loadMaterialMarket(host:string,token:string,category:MaterialCategory,signal:AbortSignal){
@@ -11,7 +11,7 @@ export async function loadMaterialMarket(host:string,token:string,category:Mater
  if(!response.ok)throw Error('HTTP '+response.status);
  const body=await response.json();
  const quotes=materialPrices(body.data);
- if(!quotes.length||!Number.isFinite(body.received))throw Error('В сводке нет цен в Divine.');
+ if(!quotes.length||!Number.isFinite(body.received))throw Error('The snapshot has no Divine prices.');
  const source:QuoteSource={league,received:body.received,stale:body.stale===true};
  return {quotes,source};
 }

@@ -41,31 +41,31 @@ export function TradeSearch({raw}:{raw:string}){
  }
  async function save(){
   const official=await call<string>('trade_link',{url,open:false});
-  if(links.some(link=>link.url===official))throw Error('Эта ссылка уже сохранена.');
+  if(links.some(link=>link.url===official))throw Error('This link is already saved.');
   const next=[{id:crypto.randomUUID(),title:title.trim(),url:official},...links];
-  await write(key,next);setLinks(next);setUrl('');setTitle('');setStatus('Поиск сохранён.');
+  await write(key,next);setLinks(next);setUrl('');setTitle('');setStatus('Search saved.');
  }
  function open(url:string){void run(()=>call('trade_link',{url,open:true}))}
  async function openPrepared(copy:boolean){
-  if(filters?.unique&&!name.trim())throw Error('Укажи английское название уникального предмета.');
+  if(filters?.unique&&!name.trim())throw Error('Enter the English name of the unique item.');
   const parse=(value:string|undefined)=>value?.trim()?Number(value.replace(',','.')):undefined;
   const checked=Object.entries(bounds).map(([id,{min,max}])=>({id,min:parse(min),max:parse(max)}));
   const url=await itemTradeUrl(league,{base,name,rare:filters?.rare,maxPrice:parse(budget),stats:checked});
-  if(copy){await navigator.clipboard.writeText(url);setStatus('Ссылка на поиск скопирована.')}
+  if(copy){await navigator.clipboard.writeText(url);setStatus('Search link copied.')}
   else await call('trade_link',{url,open:true});
  }
  function copyFilters(){
-  const lines=[...heading,league,budget.trim()?'До '+budget.trim()+' Divine':'',
+  const lines=[...heading,league,budget.trim()?'Up to '+budget.trim()+' Divine':'',
    ...stats.filter(stat=>selected.includes(stat.key)).map(stat=>[stat.after,stat.percent?'%':'',' ',stat.label].join(''))];
-  void run(async()=>{await navigator.clipboard.writeText(lines.filter(Boolean).join('\n'));setStatus('Ориентиры скопированы.')});
+  void run(async()=>{await navigator.clipboard.writeText(lines.filter(Boolean).join('\n'));setStatus('Reference stats copied.')});
  }
- return <><section><details><summary>Поиск улучшения и ссылки Trade</summary>
-  <p>Лига {league} · объявления с мгновенной покупкой. Ссылка открывает официальный Trade с выбранными фильтрами.</p>
+ return <><section><details><summary>Upgrade search and Trade links</summary>
+  <p>League {league} · instant buyout listings. The link opens the official Trade site with the selected filters.</p>
   {filters&&<fieldset disabled={!ready||busy} style={{border:0,padding:0}}>
    <div className="fields">
-    <label>База в Trade (англ.)<input value={base} onChange={event=>setBase(event.target.value)} /></label>
-    {filters.unique&&<label>Уникальное название (англ.)<input value={name} onChange={event=>setName(event.target.value)} /></label>}
-    <label>До, Divine<input inputMode="decimal" value={budget} onChange={event=>setBudget(event.target.value)}/></label>
+    <label>Trade base type (English)<input value={base} onChange={event=>setBase(event.target.value)} /></label>
+    {filters.unique&&<label>Unique name (English)<input value={name} onChange={event=>setName(event.target.value)} /></label>}
+    <label>Up to, Divine<input inputMode="decimal" value={budget} onChange={event=>setBudget(event.target.value)}/></label>
    </div>
    {filters.stats.map(stat=><div className="fields" key={stat.id}>
     <label className="checkrow">
@@ -76,40 +76,40 @@ export function TradeSearch({raw}:{raw:string}){
      }}/>
      {stat.label} · {stat.value}{stat.unit}
     </label>
-    {bounds[stat.id]&&(['min','max'] as const).map(field=><label key={field}>{field==='min'?'От':'До'} · {stat.label}
+    {bounds[stat.id]&&(['min','max'] as const).map(field=><label key={field}>{field==='min'?'Min':'Max'} · {stat.label}
      <input inputMode="decimal" value={bounds[stat.id][field]} onChange={event=>setBounds(current=>({
       ...current,[stat.id]:{...current[stat.id],[field]:event.target.value},
      }))}/></label>)}
    </div>)}
-   {filters.stats.length===0&&<p>Для этого предмета доступен поиск по базе и бюджету.</p>}
+   {filters.stats.length===0&&<p>For this item you can search by base type and budget.</p>}
    <div className="actions">
-    <button className="primary" disabled={!base.trim()||(filters.unique&&!name.trim())} onClick={()=>void run(()=>openPrepared(false))}>Открыть поиск ↗</button>
-    <button disabled={!base.trim()||(filters.unique&&!name.trim())} onClick={()=>void run(()=>openPrepared(true))}>Копировать ссылку Trade</button>
+    <button className="primary" disabled={!base.trim()||(filters.unique&&!name.trim())} onClick={()=>void run(()=>openPrepared(false))}>Open search ↗</button>
+    <button disabled={!base.trim()||(filters.unique&&!name.trim())} onClick={()=>void run(()=>openPrepared(true))}>Copy Trade link</button>
    </div>
   </fieldset>}
   {stats.length>0&&<>
    {heading.length>0&&<p>{heading.join(' · ')}</p>}
-   <details><summary>Остальные свойства для ручного поиска</summary><fieldset disabled={busy} style={{border:0,padding:0}}>
+   <details><summary>Other stats for manual search</summary><fieldset disabled={busy} style={{border:0,padding:0}}>
     {stats.map(stat=><div className="checkrow" key={stat.key}><label>
      <input type="checkbox" checked={selected.includes(stat.key)} onChange={e=>setSelected(e.target.checked?[...selected,stat.key]:selected.filter(id=>id!==stat.key))}/>
      {stat.after}{stat.percent?'%':''} {stat.label}
     </label></div>)}
-    <button disabled={!selected.length} onClick={copyFilters}>Копировать ориентиры</button>
+    <button disabled={!selected.length} onClick={copyFilters}>Copy reference stats</button>
    </fieldset></details>
   </>}
-  <button disabled={busy||!ready} onClick={()=>open(tradeHome(league))}>Открыть Trade без фильтров ↗</button>
+  <button disabled={busy||!ready} onClick={()=>open(tradeHome(league))}>Open Trade without filters ↗</button>
   <form onSubmit={e=>{e.preventDefault();if(title.trim()&&url.trim())void run(save)}}>
    <div className="fields">
-    <label>Название поиска<input value={title} onChange={e=>setTitle(e.target.value)}/></label>
-    <label>Ссылка поисковой выдачи Trade<input type="url" value={url} onChange={e=>setUrl(e.target.value)}/></label>
+    <label>Search name<input value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    <label>Trade search results link<input type="url" value={url} onChange={e=>setUrl(e.target.value)}/></label>
    </div>
-   <button disabled={!ready||busy||!title.trim()||!url.trim()}>Сохранить поиск</button>
+   <button disabled={!ready||busy||!title.trim()||!url.trim()}>Save search</button>
   </form>
   {links.map(link=><p key={link.id}><button disabled={busy} onClick={()=>open(link.url)}>{link.title} ↗</button> <button disabled={busy} onClick={()=>{
-   if(confirm('Удалить сохранённый поиск «'+link.title+'»?'))void run(async()=>{
+   if(confirm('Delete saved search "'+link.title+'"?'))void run(async()=>{
     const next=links.filter(row=>row.id!==link.id);await write(key,next);setLinks(next);
    });
-  }}>Удалить</button></p>)}
+  }}>Delete</button></p>)}
   {status&&<p role="status">{status}</p>}
  </details></section><UniqueRolls key={heading.join("|")} baseline={raw}/></>;
 }

@@ -5,7 +5,7 @@ use tauri::{AppHandle,Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt,Shortcut,ShortcutState};
 
 const DEFAULTS:[(&str,&str);11]=[
- ("dashboard","Shift+Space"),("price","Control+Shift+E"),("split","Control+Shift+F9"),
+ ("dashboard","Shift+Space"),("price","Control+D"),("split","Control+Shift+F9"),
  ("toggle","Control+Shift+F10"),("edit","Control+Shift+F8"),("help-bars","Control+Shift+F7"),
 
  ("regex-menu","Control+Shift+R"),("regex-quick","Control+Shift+Y"),
@@ -28,7 +28,13 @@ fn register(app:&AppHandle,key:Shortcut,command:String)->Result<(),String>{
    return
   }
   if command=="price"{
-   let _=super::overlay::open_overlay(app.clone(),"price".into());
+   // One key, like Awakened PoE Trade: copy the hovered item from the game ourselves, then open.
+   let app=app.clone();
+   tauri::async_runtime::spawn_blocking(move||{
+    super::item_clipboard::copy_item_from_game();
+    let handle=app.clone();
+    let _=app.run_on_main_thread(move||{let _=super::overlay::open_overlay(handle,"price".into());});
+   });
    return
   }
   if command.starts_with("regex-"){
@@ -76,19 +82,19 @@ pub async fn hotkey_settings(app:AppHandle)->Result<serde_json::Value,String>{
 
 #[tauri::command]
 pub async fn set_hotkey(app:AppHandle,command:String,key:String)->Result<(),String>{
- let default=DEFAULTS.iter().find(|(name,_)|*name==command).map(|(_,key)|*key).ok_or("Неизвестное действие")?;
+ let default=DEFAULTS.iter().find(|(name,_)|*name==command).map(|(_,key)|*key).ok_or("Unknown action")?;
  let key=if key.trim().is_empty(){default.to_owned()}else{key.trim().to_owned()};
- let next=if key.is_empty(){None}else{Some(key.parse::<Shortcut>().map_err(|_|"Формат сочетания: Control+Shift+F9")?)};
- if next.is_some_and(|key|key.mods.is_empty()){return Err("Добавь Ctrl, Alt, Shift или Win.".into())}
+ let next=if key.is_empty(){None}else{Some(key.parse::<Shortcut>().map_err(|_|"Shortcut format: Control+Shift+F9")?)};
+ if next.is_some_and(|key|key.mods.is_empty()){return Err("Add Ctrl, Alt, Shift or Win.".into())}
  let state=app.state::<Bindings>();
  let mut bindings=state.lock().map_err(err)?;
- let old=bindings.get(&command).ok_or("Настройки ещё не загружены")?.clone();
+ let old=bindings.get(&command).ok_or("Settings haven't loaded yet")?.clone();
  let previous=old.key.parse::<Shortcut>().ok().filter(|_|old.error.is_none());
  if previous==next&&old.key==key{return Ok(())}
  if previous.is_some()&&previous==next{return Ok(())}
  if let Some(key)=next{
-  if app.global_shortcut().is_registered(key)||super::regex_shortcuts::conflicts_with_scoped(key){return Err("Это сочетание уже назначено другому действию.".into())}
-  register(&app,key,command.clone()).map_err(|e|format!("Сочетание недоступно. {e}"))?;
+  if app.global_shortcut().is_registered(key)||super::regex_shortcuts::conflicts_with_scoped(key){return Err("This shortcut is already assigned to another action.".into())}
+  register(&app,key,command.clone()).map_err(|e|format!("Shortcut unavailable. {e}"))?;
  }
  if let Some(prior)=previous{
   if let Err(error)=app.global_shortcut().unregister(prior){

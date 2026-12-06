@@ -9,8 +9,9 @@ const common = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exa
   'Orb of Annulment', 'Greater Essence of Abrasion', 'Greater Essence of Opulence',
   'Perfect Exalted Orb', 'Omen of Greater Exaltation', 'Omen of Whittling', 'Vaal Orb', "Artificer's Orb"];
 const priceCategories: MaterialCategory[] = ['Currency', 'Essences', 'Ritual', 'Breach'];
-const format = (value: number) => value.toLocaleString('ru', {maximumFractionDigits: 5});
+const format = (value: number) => value.toLocaleString('en', {maximumFractionDigits: 5});
 const key = (value: string) => value.trim().replace(/’/g, "'").toLowerCase();
+const LOADING = 'Loading prices…';
 
 export function CraftBudget({rows, onChange, host, token, title}: {
   rows: BudgetRow[]; onChange: (rows: BudgetRow[]) => void; host: string; token: string; title?: string;
@@ -26,12 +27,12 @@ export function CraftBudget({rows, onChange, host, token, title}: {
   useEffect(() => {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]);
-    setMarketStatus('Загружаю цены…');
+    setMarketStatus(LOADING);
     void Promise.allSettled(priceCategories.map(category => loadMaterialMarket(host, token, category, signal))).then(results => {
       if (controller.signal.aborted) return;
       const available = results.flatMap(result => result.status === 'fulfilled' ? result.value.quotes : []);
       setQuotes(available);
-      setMarketStatus(available.length ? '' : 'Цены недоступны. Список покупок можно собрать без них.');
+      setMarketStatus(available.length ? '' : 'Prices are unavailable. You can still build the shopping list without them.');
     });
     return () => controller.abort();
   }, [request, host, token]);
@@ -63,54 +64,54 @@ export function CraftBudget({rows, onChange, host, token, title}: {
   }
 
   return <section className="catalog">
-    <div className="sectionhead"><div><h2>{title ?? 'Список покупок'}</h2><small>Материалы для крафта · цены в Divine</small></div>
-      <button disabled={marketStatus === 'Загружаю цены…'} onClick={() => setRequest(n => n + 1)}>Обновить цены</button></div>
+    <div className="sectionhead"><div><h2>{title ?? 'Shopping list'}</h2><small>Crafting materials · prices in Divine</small></div>
+      <button disabled={marketStatus === LOADING} onClick={() => setRequest(n => n + 1)}>Refresh prices</button></div>
     <div className="craft-budget-layout">
       <div>
-        <label>Добавить расходник<input value={search} placeholder="Найти сферу, эссенцию или Omen" onChange={event => setSearch(event.target.value)}/></label>
-        <div className="craft-base-grid">{choices.map(name => <button key={name} onClick={() => add(name)} aria-label={'Добавить ' + name}>
+        <label>Add a consumable<input value={search} placeholder="Find an orb, essence or Omen" onChange={event => setSearch(event.target.value)}/></label>
+        <div className="craft-base-grid">{choices.map(name => <button key={name} onClick={() => add(name)} aria-label={'Add ' + name}>
           <CurrencyIcon id={name} size={34}/><span><strong>{name}</strong>
-            <small>{prices.has(key(name)) ? format(prices.get(key(name))!) + ' Divine' : '＋ Добавить'}</small></span>
+            <small>{prices.has(key(name)) ? format(prices.get(key(name))!) + ' Divine' : '＋ Add'}</small></span>
         </button>)}</div>
-        {!choices.length && <small>В сводке нет подходящих материалов.</small>}
+        {!choices.length && <small>No matching materials in the price list.</small>}
       </div>
       <article className="catalog-item">
-        <h3>Материалы <small>· {rows.length}</small></h3>
-        {!rows.length && <p>Выбери расходники или открой список из готового крафта.</p>}
+        <h3>Materials <small>· {rows.length}</small></h3>
+        {!rows.length && <p>Pick consumables or open the list from a ready craft.</p>}
         {pricedRows.map(row => <div className="budget-material" key={row.id}>
           <CurrencyIcon id={row.name} size={36}/>
-          <div><strong>{row.name}</strong><small>{row.price === null ? 'Без цены' : format(row.quantity * row.price) + ' Divine'}</small></div>
+          <div><strong>{row.name}</strong><small>{row.price === null ? 'No price' : format(row.quantity * row.price) + ' Divine'}</small></div>
           <div className="budget-quantity">
-            <button aria-label={'Уменьшить ' + row.name} onClick={() => adjust(row, -1)}>−</button>
+            <button aria-label={'Decrease ' + row.name} onClick={() => adjust(row, -1)}>−</button>
             <span>{row.quantity}</span>
-            <button aria-label={'Увеличить ' + row.name} onClick={() => adjust(row, 1)}>+</button>
+            <button aria-label={'Increase ' + row.name} onClick={() => adjust(row, 1)}>+</button>
           </div>
         </div>)}
         {rows.length > 0 && <>
-          <p>{missing.length === rows.length ? 'Пока нет цен для этих позиций.' : <>
-            Известная стоимость <strong>{format(total)} Divine</strong>{missing.length > 0 && <small> · без цены: {missing.length}</small>}
+          <p>{missing.length === rows.length ? 'No prices for these items yet.' : <>
+            Known cost <strong>{format(total)} Divine</strong>{missing.length > 0 && <small> · without price: {missing.length}</small>}
           </>}</p>
           <button className="primary" onClick={() => void navigator.clipboard.writeText(rows.map(row => row.name + ' × ' + row.quantity).join('\n'))
-            .then(() => setNotice('Список скопирован')).catch(() => setNotice('Буфер обмена недоступен'))}>Копировать список</button>
+            .then(() => setNotice('List copied')).catch(() => setNotice('Clipboard is unavailable'))}>Copy list</button>
         </>}
         {(marketStatus || notice) && <p role="status">{notice || marketStatus}</p>}
       </article>
     </div>
     <details className="craft-advanced">
-      <summary>Добавить свою позицию и цену</summary>
+      <summary>Add your own item and price</summary>
       <form className="actions" onSubmit={event => {
         event.preventDefault();
         const value = manualCost.trim() ? Number(manualCost.replace(',', '.')) : null;
         if (!manualName.trim() || (value !== null && (!Number.isFinite(value) || value < 0))) {
-          setNotice('Укажи название и цену от нуля или оставь цену пустой.');
+          setNotice('Enter a name and a price of zero or more, or leave the price empty.');
           return;
         }
         add(manualName.trim(), value);
         setManualName(''); setManualCost('');
       }}>
-        <label>Название<input value={manualName} onChange={event => setManualName(event.target.value)}/></label>
-        <label>Цена в Divine<input value={manualCost} inputMode="decimal" onChange={event => setManualCost(event.target.value)}/></label>
-        <button disabled={!manualName.trim()}>Добавить</button>
+        <label>Name<input value={manualName} onChange={event => setManualName(event.target.value)}/></label>
+        <label>Price in Divine<input value={manualCost} inputMode="decimal" onChange={event => setManualCost(event.target.value)}/></label>
+        <button disabled={!manualName.trim()}>Add</button>
       </form>
     </details>
   </section>;

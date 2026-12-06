@@ -25,7 +25,7 @@ export function Library({craft,host,token,regex,bindings,onBindings,preview}:{bi
  const [guides,setGuides]=useState<Guide[]>([]),[g,setG]=useState<Guide>(blank),[selected,select]=useState(-1);
  const [msg,setMsg]=useState('');
  const [regexDraft,setRegexDraft]=useState<RegexEntry>({id:'',title:'',category:unfiledRegex,query:''});
- const views=[{id:'saved',label:'Мои regex',icon:'gold'},{id:'build',label:'Собрать regex',icon:'alchemy'},{id:'keys',label:'Клавиши в игре',icon:'divine'}] as const;
+ const views=[{id:'saved',label:'My regex',icon:'gold'},{id:'build',label:'Build regex',icon:'alchemy'},{id:'keys',label:'In-game keys',icon:'divine'}] as const;
  const [view,setView]=useState<typeof views[number]['id']>('saved');
  const [builderKind,setBuilderKind]=useState<BuilderKind>('waystones');
  const searchInput=useRef<HTMLTextAreaElement>(null);
@@ -37,43 +37,43 @@ export function Library({craft,host,token,regex,bindings,onBindings,preview}:{bi
  function useSearch(query:string,category=unfiledRegex,title=''){setView('saved');setRegexDraft({id:'',title,category,query});searchInput.current?.focus();}
  useEffect(()=>{guard(async()=>{setGuides(await read('guides',[]))})},[]);
  async function save(guide:Guide){
-   if(!guide.title.trim()||!guide.steps.some(s=>s.trim()))throw Error('Нужны название и хотя бы один шаг');
-   const items=[...guides];const i=selected>=0?selected:items.length;items[i]=guide;await write('guides',items);setGuides(items);setG(guide);select(i);setMsg('Сохранено');
+   if(!guide.title.trim()||!guide.steps.some(s=>s.trim()))throw Error('A name and at least one step are required');
+   const items=[...guides];const i=selected>=0?selected:items.length;items[i]=guide;await write('guides',items);setGuides(items);setG(guide);select(i);setMsg('Saved');
  }
  function branch(){
-  select(-1);setG({...g,title:g.title+" — вариант",branchFrom:{title:g.title,step:g.pos+1}});setMsg("Вариант открыт. Нажми «Сохранить», чтобы добавить отдельный рецепт.");
+  select(-1);setG({...g,title:g.title+" — variant",branchFrom:{title:g.title,step:g.pos+1}});setMsg("Variant opened. Press “Save” to add it as a separate recipe.");
  }
  const videoId=youtubeVideoId(g.source),seconds=craftTimestamp(g.steps[g.pos]??'');
  const savedGuide=guides[selected];
  const stepText=savedGuide?.steps[g.pos];
  const recipeStep=savedGuide&&stepText?.trim() ? {title:savedGuide.title,position:g.pos,text:stepText} : undefined;
  return <>{msg&&<p role="status">{msg}</p>}{craft?<>
- <div className="market-views" role="tablist" aria-label="Разделы крафта">
-   <button type="button" aria-pressed={craftTab==='ready'} onClick={()=>setCraftTab('ready')}><CurrencyIcon id="Gold Ring" size={20}/> Готовые крафты</button>
+ <div className="market-views" role="tablist" aria-label="Crafting sections">
+   <button type="button" aria-pressed={craftTab==='ready'} onClick={()=>setCraftTab('ready')}><CurrencyIcon id="Gold Ring" size={20}/> Ready crafts</button>
    <button type="button" aria-pressed={craftTab==='sim'} onClick={()=>setCraftTab('sim')}>
-     <CurrencyIcon id="regal" size={20}/> Тренировка
+     <CurrencyIcon id="regal" size={20}/> Practice
    </button>
    <button type="button" aria-pressed={craftTab==='budget'} onClick={()=>setCraftTab('budget')}>
-     <CurrencyIcon id="divine" size={20}/> Список покупок
+     <CurrencyIcon id="divine" size={20}/> Shopping list
    </button>
    <button type="button" aria-pressed={craftTab==='recipes'} onClick={()=>setCraftTab('recipes')}>
-     <CurrencyIcon id="alchemy" size={20}/> Мои рецепты{guides.length?` (${guides.length})`:''}
+     <CurrencyIcon id="alchemy" size={20}/> My recipes{guides.length?` (${guides.length})`:''}
    </button>
    <button type="button" aria-pressed={craftTab==='items'} onClick={()=>setCraftTab('items')}>
-     <CurrencyIcon id="mirror" size={20}/> Сравнение и сундук
+     <CurrencyIcon id="mirror" size={20}/> Compare and stash
    </button>
  </div>
  {craftTab==='ready'&&<ReadyCrafts onBudget={(title,items)=>{setRecipeBudget({title,rows:items.map(item=>({...item,id:crypto.randomUUID(),price:null}))});setCraftTab('budget')}}/>}
  {craftTab==='sim'&&<CraftSimulator recipe={recipeStep} jump={craftJump}/>}
- {craftTab==='budget'&&<>{recipeBudget&&<div className="actions"><button onClick={()=>setRecipeBudget(undefined)}>Мой список покупок</button></div>}<CraftBudget host={host} token={token} key={selected+":"+String(g.branchFrom?.step??0)} title={recipeBudget?.title} rows={recipeBudget?.rows??g.budget??[]} onChange={budget=>recipeBudget?setRecipeBudget({...recipeBudget,rows:budget}):setG({...g,budget})}/></>}
+ {craftTab==='budget'&&<>{recipeBudget&&<div className="actions"><button onClick={()=>setRecipeBudget(undefined)}>My shopping list</button></div>}<CraftBudget host={host} token={token} key={selected+":"+String(g.branchFrom?.step??0)} title={recipeBudget?.title} rows={recipeBudget?.rows??g.budget??[]} onChange={budget=>recipeBudget?setRecipeBudget({...recipeBudget,rows:budget}):setG({...g,budget})}/></>}
  {craftTab==='items'&&<Items host={host} token={token} preview={preview}/>}
- {craftTab==='recipes'&&<><section><div className="sectionhead"><h2>Мои рецепты</h2><button onClick={()=>{select(-1);setG(blank())}}>Новый рецепт</button></div>
- <select value={selected} onChange={e=>{const i=Number(e.target.value);select(i);setG(i<0?blank():guides[i])}}><option value="-1">Новый рецепт</option>{guides.map((v,i)=><option key={i} value={i}>{v.title}</option>)}</select>
- <label>Название<input value={g.title} onChange={e=>setG({...g,title:e.target.value})}/></label><label>Источник<input value={g.source} onChange={e=>setG({...g,source:e.target.value})}/></label><label>Материалы<textarea value={g.materials} onChange={e=>setG({...g,materials:e.target.value})}/></label>
- <label>Шаги · по одному на строку, таймкод в начале строки, например 02:35<textarea rows={5} value={g.steps.join('\n')} onChange={e=>setG({...g,steps:e.target.value.split('\n'),pos:0})}/></label><div className="actions"><button className="primary" onClick={()=>guard(()=>save(g))}>Сохранить</button>
- <label className="file">Импорт JSON<input type="file" accept=".json" onChange={e=>{const file=e.target.files?.[0];if(!file)return;guard(async()=>{const raw=JSON.parse(await file.text());if(typeof raw.title!=='string'||!Array.isArray(raw.steps)||!raw.steps.length)throw Error('Неверный формат рецепта');
- const steps=raw.steps.map((s:unknown)=>{if(typeof s==='string')return s;if(s&&typeof s==='object'&&'text' in s&&typeof s.text==='string')return importedStep(s.text,'time' in s?s.time:undefined);throw Error('Неверный шаг')});select(-1);setG({title:raw.title,steps,source:String(raw.source??''),materials:String(raw.materials??''),pos:0});setMsg('Рецепт открыт. Сохрани его в библиотеку.')})}}/></label></div></section>
- {g.steps.length>0&&<section><small>Текущий шаг</small>{g.branchFrom&&<p>Вариант рецепта «{g.branchFrom.title}» с шага {g.branchFrom.step}</p>}<h2>{g.steps[g.pos]}</h2>{videoId&&seconds!==null&&<div className="actions"><button onClick={()=>guard(()=>call<void>("open_craft_video",{videoId,seconds}))}>Открыть видео на этом шаге ↗</button></div>}<select aria-label="Перейти к шагу" value={g.pos} onChange={e=>guard(()=>save({...g,pos:Number(e.target.value)}))}>{g.steps.map((_,i)=><option value={i} key={i}>Шаг {i+1} / {g.steps.length}</option>)}</select> <button disabled={g.pos>=g.steps.length-1} onClick={()=>guard(()=>save({...g,pos:g.pos+1}))}>Далее</button> <button disabled={selected<0} onClick={branch}>Создать вариант с этого шага</button> {recipeStep&&<button onClick={()=>{setCraftJump({...recipeStep});setCraftTab('sim')}}>Открыть состояние в симуляторе</button>}</section>}</>}
+ {craftTab==='recipes'&&<><section><div className="sectionhead"><h2>My recipes</h2><button onClick={()=>{select(-1);setG(blank())}}>New recipe</button></div>
+ <select value={selected} onChange={e=>{const i=Number(e.target.value);select(i);setG(i<0?blank():guides[i])}}><option value="-1">New recipe</option>{guides.map((v,i)=><option key={i} value={i}>{v.title}</option>)}</select>
+ <label>Name<input value={g.title} onChange={e=>setG({...g,title:e.target.value})}/></label><label>Source<input value={g.source} onChange={e=>setG({...g,source:e.target.value})}/></label><label>Materials<textarea value={g.materials} onChange={e=>setG({...g,materials:e.target.value})}/></label>
+ <label>Steps · one per line, timestamp at the start of the line, e.g. 02:35<textarea rows={5} value={g.steps.join('\n')} onChange={e=>setG({...g,steps:e.target.value.split('\n'),pos:0})}/></label><div className="actions"><button className="primary" onClick={()=>guard(()=>save(g))}>Save</button>
+ <label className="file">Import JSON<input type="file" accept=".json" onChange={e=>{const file=e.target.files?.[0];if(!file)return;guard(async()=>{const raw=JSON.parse(await file.text());if(typeof raw.title!=='string'||!Array.isArray(raw.steps)||!raw.steps.length)throw Error('Invalid recipe format');
+ const steps=raw.steps.map((s:unknown)=>{if(typeof s==='string')return s;if(s&&typeof s==='object'&&'text' in s&&typeof s.text==='string')return importedStep(s.text,'time' in s?s.time:undefined);throw Error('Invalid step')});select(-1);setG({title:raw.title,steps,source:String(raw.source??''),materials:String(raw.materials??''),pos:0});setMsg('Recipe opened. Save it to your library.')})}}/></label></div></section>
+ {g.steps.length>0&&<section><small>Current step</small>{g.branchFrom&&<p>Variant of recipe “{g.branchFrom.title}” from step {g.branchFrom.step}</p>}<h2>{g.steps[g.pos]}</h2>{videoId&&seconds!==null&&<div className="actions"><button onClick={()=>guard(()=>call<void>("open_craft_video",{videoId,seconds}))}>Open video at this step ↗</button></div>}<select aria-label="Go to step" value={g.pos} onChange={e=>guard(()=>save({...g,pos:Number(e.target.value)}))}>{g.steps.map((_,i)=><option value={i} key={i}>Step {i+1} / {g.steps.length}</option>)}</select> <button disabled={g.pos>=g.steps.length-1} onClick={()=>guard(()=>save({...g,pos:g.pos+1}))}>Next</button> <button disabled={selected<0} onClick={branch}>Create a variant from this step</button> {recipeStep&&<button onClick={()=>{setCraftJump({...recipeStep});setCraftTab('sim')}}>Open this state in the simulator</button>}</section>}</>}
  </>:<>
  <nav className="market-views rx-tabs" aria-label="Regex">{views.map(item=><button key={item.id} type="button" aria-pressed={item.id===view} onClick={()=>setView(item.id)}><CurrencyIcon id={item.icon} size={20}/>{item.label}{item.id==='saved'&&<small>{regex.library.entries.length}</small>}</button>)}</nav>
  {regex.error&&<p role="alert">{regex.error}</p>}
@@ -87,8 +87,8 @@ export function Notes(){
  const [note,setNote]=useState(''),[msg,setMsg]=useState('');
  const [legacy,setLegacy]=useState<Record<string,string>>({}),[entry,setEntry]=useState('');
  useEffect(()=>{void (async()=>{setNote(await read('notes',''));setLegacy(await read('legacy-files',{}))})().catch(e=>setMsg(String(e)))},[]);
- return <>{msg&&<p role="status">{msg}</p>}<Checklist/><section><h2>Заметки</h2><textarea rows={5} value={note} onChange={e=>setNote(e.target.value)}/><button onClick={()=>{setMsg('');write('notes',note).then(()=>setMsg('Заметка сохранена')).catch(e=>setMsg(String(e)))}}>Сохранить заметку</button></section>
- {Object.keys(legacy).length>0&&<section><h2>Архив прежней версии</h2><select value={entry} onChange={e=>setEntry(e.target.value)}><option value="">Выбери запись</option>{Object.keys(legacy).map(k=><option key={k}>{k}</option>)}</select><pre>{legacy[entry]}</pre></section>}</>
+ return <>{msg&&<p role="status">{msg}</p>}<Checklist/><section><h2>Notes</h2><textarea rows={5} value={note} onChange={e=>setNote(e.target.value)}/><button onClick={()=>{setMsg('');write('notes',note).then(()=>setMsg('Note saved')).catch(e=>setMsg(String(e)))}}>Save note</button></section>
+ {Object.keys(legacy).length>0&&<section><h2>Previous version archive</h2><select value={entry} onChange={e=>setEntry(e.target.value)}><option value="">Pick an entry</option>{Object.keys(legacy).map(k=><option key={k}>{k}</option>)}</select><pre>{legacy[entry]}</pre></section>}</>
 }
 export function Items({host,token,preview}:{host:string;token:string;preview?:{raw:string}}){
  const [raw,setRaw]=useState(preview?.raw??''),[pin,setPin]=useState(''),[recent,setRecent]=useState<string[]>([]),[msg,setMsg]=useState('');
@@ -99,6 +99,6 @@ export function Items({host,token,preview}:{host:string;token:string;preview?:{r
    const header=sections[0].split(/\r?\n/);const parsed=parseItemPreview(input);return <article><small>{header.filter(s=>s.includes(':')).join('　')}</small><h2>{parsed&&<CurrencyIcon id={parsed.name} fallbackId={parsed.base} size={50}/>} {header.filter(s=>!s.includes(':')).join(' · ')}</h2>
    {sections.slice(1).map((s,i)=><pre key={i}>{s}</pre>)}</article>
  }
- return <><section><h2>Сравнить предмет с экипировкой</h2><p>Наведи курсор на предмет в игре, нажми Ctrl+C и вставь текст ниже. Выбери слот в панели PoB2 или импортируй туда сборку.</p><textarea rows={5} placeholder="Скопируй предмет в игре и вставь сюда" value={raw} onChange={e=>setRaw(e.target.value)}/><div className="actions"><button disabled={!raw.trim()} onClick={()=>setPin(raw)}>Закрепить для сравнения</button>
- <button disabled={!raw.trim()} onClick={()=>{const next=[raw,...recent.filter(x=>x!==raw)].slice(0,10);write('item-history',next).then(()=>setRecent(next)).catch(e=>setMsg(String(e)))}}>В историю</button></div>{msg}</section><PobGearPanel candidate={raw}/><TradeSearch raw={raw}/><Stash host={host} token={token}/><Appraisal host={host} token={token} raw={raw}/><div className="marketgrid">{raw.trim()&&card(raw)}{pin&&card(pin)}</div>{pin&&raw.trim()&&<ItemComparison baseline={pin} candidate={raw}/>}{recent.length>0&&<section><h2>История</h2>{recent.map((r,i)=><button key={i} onClick={()=>setRaw(r)}>{r.split(/\r?\n/).filter(l=>!l.includes(':'))[0]||'Предмет'}</button>)}</section>}</>
+ return <><section><h2>Compare an item with your gear</h2><p>Hover an item in game, press Ctrl+C and paste the text below. Pick a slot in the PoB2 panel or import a build there.</p><textarea rows={5} placeholder="Copy an item in game and paste it here" value={raw} onChange={e=>setRaw(e.target.value)}/><div className="actions"><button disabled={!raw.trim()} onClick={()=>setPin(raw)}>Pin for comparison</button>
+ <button disabled={!raw.trim()} onClick={()=>{const next=[raw,...recent.filter(x=>x!==raw)].slice(0,10);write('item-history',next).then(()=>setRecent(next)).catch(e=>setMsg(String(e)))}}>Add to history</button></div>{msg}</section><PobGearPanel candidate={raw}/><TradeSearch raw={raw}/><Stash host={host} token={token}/><Appraisal host={host} token={token} raw={raw}/><div className="marketgrid">{raw.trim()&&card(raw)}{pin&&card(pin)}</div>{pin&&raw.trim()&&<ItemComparison baseline={pin} candidate={raw}/>}{recent.length>0&&<section><h2>History</h2>{recent.map((r,i)=><button key={i} onClick={()=>setRaw(r)}>{r.split(/\r?\n/).filter(l=>!l.includes(':'))[0]||'Item'}</button>)}</section>}</>
 }

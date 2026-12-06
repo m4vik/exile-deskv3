@@ -218,7 +218,7 @@ export function StashConveyor({
     setState(res.state);
     setSelectedId(prev => (ids.includes(prev) ? '' : prev));
     setUndo({items: res.removed, label});
-    setStatusMsg(`${label} · Ctrl+Z — вернуть`);
+    setStatusMsg(`${label} · Ctrl+Z to undo`);
   }, []);
 
   const undoRemoval = useCallback(() => {
@@ -230,8 +230,8 @@ export function StashConveyor({
     setUndo(null);
     setStatusMsg(
       restored === undo.items.length
-        ? `Возвращено: ${restored}`
-        : `Возвращено ${restored} из ${undo.items.length} (остальные ячейки уже заняты).`,
+        ? `Restored: ${restored}`
+        : `Restored ${restored} of ${undo.items.length} (the other cells are already taken).`,
     );
   }, [undo]);
 
@@ -239,7 +239,7 @@ export function StashConveyor({
     cancelQueueRef.current = true;
     setProgress(null);
     const ids = stateRef.current.items.map(item => item.id);
-    removeItems(ids, `Партия очищена (${ids.length})`);
+    removeItems(ids, `Batch cleared (${ids.length})`);
   }, [removeItems]);
 
   // Keyboard on the Conveyor tab: Delete — remove the selected item, Shift+Delete — clear the
@@ -256,7 +256,7 @@ export function StashConveyor({
         const current = stateRef.current.items.find(item => item.id === selectedIdRef.current);
         if (!current) return;
         event.preventDefault();
-        removeItems([current.id], `Удалён «${current.name}»`);
+        removeItems([current.id], `Removed "${current.name}"`);
       } else if ((event.key === 'z' || event.key === 'Z' || event.code === 'KeyZ') && event.ctrlKey && !event.shiftKey && !event.altKey) {
         if (!undo) return;
         event.preventDefault();
@@ -284,7 +284,7 @@ export function StashConveyor({
     const trimmed = raw.trim();
     if (!trimmed) return;
     if (!trimmed.includes('Item Class:') && !trimmed.includes('Класс предмета:')) {
-      if (!fromCapture) setStatusMsg('В буфере не карточка предмета PoE 2 (скопируй предмет в игре через Ctrl+C).');
+      if (!fromCapture) setStatusMsg('The clipboard does not hold a PoE 2 item (copy an item in game with Ctrl+C).');
       return;
     }
     // Computed synchronously against the ref so several copies arriving before a re-render
@@ -301,7 +301,7 @@ export function StashConveyor({
         capture.added += 1;
         setCapturedCount(capture.added);
       }
-      setStatusMsg(`Добавлен «${item.name}» (${item.col + 1}:${item.row + 1}) · ${item.roll.verdictLabel}`);
+      setStatusMsg(`Added "${item.name}" (${item.col + 1}:${item.row + 1}) · ${item.roll.verdictLabel}`);
     } else if (res.reason) {
       setStatusMsg(res.reason);
     }
@@ -439,7 +439,7 @@ export function StashConveyor({
                 medianEx,
                 listingsCount: data.total ?? summary.count,
                 priceFixerWarning: Boolean(summary.priceFixerWarning),
-                priceSource: data.cached ? 'trade2 (кеш)' : 'trade2',
+                priceSource: data.cached ? 'trade2 (cache)' : 'trade2',
               }),
             );
           } else {
@@ -451,7 +451,7 @@ export function StashConveyor({
                 medianEx: item.roll.estimatedEx,
                 listingsCount: 0,
                 priceFixerWarning: false,
-                priceSource: 'нет точных лотов · ориентир ролла',
+                priceSource: 'no exact listings · roll estimate',
               }),
             );
           }
@@ -465,7 +465,7 @@ export function StashConveyor({
               medianEx: item.roll.estimatedEx,
               listingsCount: 0,
               priceFixerWarning: false,
-              priceSource: 'ориентир ролла (офлайн)',
+              priceSource: 'roll estimate (offline)',
             }),
           );
           await new Promise(resolve => window.setTimeout(resolve, 90));
@@ -480,8 +480,8 @@ export function StashConveyor({
       if (done > 0) {
         setStatusMsg(
           liveHits > 0
-            ? `Оценено ${done}/${queue.length} (живых ответов trade2: ${liveHits}).`
-            : `Оценено ${done}/${queue.length} по профилю ролла (локальный сервер рынка недоступен).`,
+            ? `Priced ${done}/${queue.length} (live trade2 responses: ${liveHits}).`
+            : `Priced ${done}/${queue.length} from the roll profile (local market server unavailable).`,
         );
       }
     },
@@ -533,9 +533,9 @@ export function StashConveyor({
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setStatusMsg(`Скопировано: ${label}`);
+      setStatusMsg(`Copied: ${label}`);
     } catch {
-      setStatusMsg(`Готово (${label}) — выдели и скопируй вручную.`);
+      setStatusMsg(`Ready (${label}) — select and copy it manually.`);
     }
   }
 
@@ -556,8 +556,8 @@ export function StashConveyor({
     if (lastAddedId) setSelectedId(lastAddedId);
     setStatusMsg(
       addedCount > 0
-        ? `Загружено ${addedCount} примеров Waystones & Tablets в «${next.tabName}»${autoPrice ? ' — оцениваю в фоне…' : ''}`
-        : `Все ${CONVEYOR_DEMO_BATCH.length} тестовых предметов уже в сетке.`,
+        ? `Loaded ${addedCount} sample Waystones & Tablets into "${next.tabName}"${autoPrice ? ' — pricing in the background…' : ''}`
+        : `All ${CONVEYOR_DEMO_BATCH.length} sample items are already in the grid.`,
     );
   }
 
@@ -594,7 +594,7 @@ export function StashConveyor({
 
   return (
     <div className="conveyor-shell">
-      <div className="market-views" role="tablist" aria-label="Инструменты пакетной оценки и роллинга">
+      <div className="market-views" role="tablist" aria-label="Batch pricing and rolling tools">
         <button
           type="button"
           role="tab"
@@ -602,7 +602,7 @@ export function StashConveyor({
           aria-pressed={subtab === 'conveyor'}
           onClick={() => setSubtab('conveyor')}
         >
-          <CurrencyIcon id="divine" size={20} /> Конвейер тайника ({state.items.length})
+          <CurrencyIcon id="divine" size={20} /> Stash conveyor ({state.items.length})
         </button>
         <button
           type="button"
@@ -611,16 +611,16 @@ export function StashConveyor({
           aria-pressed={subtab === 'roller'}
           onClick={() => setSubtab('roller')}
         >
-          <CurrencyIcon id="chaos" size={20} /> Помощник роллинга
+          <CurrencyIcon id="chaos" size={20} /> Rolling helper
         </button>
         {onSimulateWhisper && (
           <button
             type="button"
             className="conveyor-whisper-test"
             onClick={onSimulateWhisper}
-            title="Показать пример карточки входящего торгового шёпота (@From)"
+            title="Show a sample incoming trade whisper card (@From)"
           >
-            Тест шёпота @From
+            Test @From whisper
           </button>
         )}
       </div>
@@ -630,7 +630,7 @@ export function StashConveyor({
           {statusMsg}
           {undo && (
             <button type="button" className="conv-undo" onClick={undoRemoval} title="Ctrl+Z">
-              Вернуть ({undo.items.length})
+              Undo ({undo.items.length})
             </button>
           )}
         </p>
@@ -641,9 +641,9 @@ export function StashConveyor({
           <section className="conveyor-controls">
             <div className="sectionhead">
               <div>
-                <h2>Конвейер · {state.tabName}</h2>
+                <h2>Conveyor · {state.tabName}</h2>
                 <small className="muted">
-                  Включи захват и просто жми <strong>Ctrl+C</strong> по предметам в тайнике PoE 2 (или <strong>Ctrl+V</strong> здесь) — предметы сами добавятся и оценятся в фоне.
+                  Turn on capture and just press <strong>Ctrl+C</strong> on items in your PoE 2 stash (or <strong>Ctrl+V</strong> here) — items are added and priced in the background.
                 </small>
               </div>
               <div className="actions">
@@ -651,26 +651,26 @@ export function StashConveyor({
                   type="button"
                   className={capturing ? 'primary conv-capture on' : 'conv-capture'}
                   aria-pressed={capturing}
-                  title="Пока включено, каждый Ctrl+C по предмету в PoE 2 сразу добавляет его сюда, даже если окно Exile Desk свёрнуто"
+                  title="While on, every Ctrl+C on an item in PoE 2 adds it here right away, even if the Exile Desk window is minimized"
                   onClick={() => {
                     const next = !capturing;
                     setCapturing(next);
                     setStatusMsg(
                       next
-                        ? 'Слушаю Ctrl+C — переключись в PoE 2, наведи на предмет и жми Ctrl+C. Каждое нажатие = новый предмет.'
-                        : `Захват остановлен · добавлено ${capture.added}.`,
+                        ? 'Listening for Ctrl+C — switch to PoE 2, hover an item and press Ctrl+C. Each press adds a new item.'
+                        : `Capture stopped · added ${capture.added}.`,
                     );
                   }}
                 >
-                  {capturing ? `● Слушаю Ctrl+C · добавлено ${capturedCount}` : 'Слушать Ctrl+C из PoE 2'}
+                  {capturing ? `● Listening for Ctrl+C · added ${capturedCount}` : 'Listen for Ctrl+C in PoE 2'}
                 </button>
                 <button
                   type="button"
                   aria-pressed={autoPrice}
                   onClick={() => setAutoPrice(prev => !prev)}
-                  title="Автоматически отправлять новые предметы в фоновую очередь Trade 2"
+                  title="Automatically send new items to the background Trade 2 queue"
                 >
-                  Авто-оценка: {autoPrice ? 'Вкл' : 'Выкл'}
+                  Auto-price: {autoPrice ? 'On' : 'Off'}
                 </button>
                 {pricingBusy ? (
                   <button
@@ -679,7 +679,7 @@ export function StashConveyor({
                       cancelQueueRef.current = true;
                     }}
                   >
-                    Стоп ({progress ? `${progress.done}/${progress.total}` : '…'})
+                    Stop ({progress ? `${progress.done}/${progress.total}` : '…'})
                   </button>
                 ) : (
                   <button
@@ -687,7 +687,7 @@ export function StashConveyor({
                     disabled={state.items.length === 0}
                     onClick={() => void priceItems()}
                   >
-                    Переоценить всё
+                    Reprice all
                   </button>
                 )}
                 <button
@@ -696,27 +696,27 @@ export function StashConveyor({
                   aria-expanded={showSettings}
                   onClick={() => setShowSettings(prev => !prev)}
                 >
-                  Настройки / Вставка
+                  Settings / Paste
                 </button>
                 <button
                   type="button"
                   className={showRules ? 'primary' : ''}
                   aria-expanded={showRules}
                   onClick={() => setShowRules(prev => !prev)}
-                  title="Какие моды подсвечиваются как ценные или опасные и сколько они весят"
+                  title="Which mods are highlighted as valuable or dangerous, and how much they weigh"
                 >
-                  Ценные моды
+                  Valuable mods
                 </button>
                 <button type="button" onClick={loadDemoBatch}>
-                  Демо ({CONVEYOR_DEMO_BATCH.length} шт.)
+                  Demo ({CONVEYOR_DEMO_BATCH.length} items)
                 </button>
                 <button
                   type="button"
                   disabled={state.items.length === 0}
                   onClick={clearAll}
-                  title="Очистить всю партию (Shift+Delete). Вернуть — Ctrl+Z"
+                  title="Clear the whole batch (Shift+Delete). Undo with Ctrl+Z"
                 >
-                  Очистить · Shift+Del
+                  Clear · Shift+Del
                 </button>
               </div>
             </div>
@@ -725,7 +725,7 @@ export function StashConveyor({
               <div className="conveyor-settings-drawer">
                 <div className="conveyor-config-row">
                   <label>
-                    Вкладка тайника
+                    Stash tab
                     <input
                       value={state.tabName}
                       maxLength={40}
@@ -733,19 +733,19 @@ export function StashConveyor({
                     />
                   </label>
                   <label>
-                    Сетка
+                    Grid
                     <select
                       value={state.gridSize}
                       onChange={e =>
                         setState(prev => ({...prev, gridSize: Number(e.target.value) === 24 ? 24 : 12}))
                       }
                     >
-                      <option value={12}>Обычная (12×12)</option>
+                      <option value={12}>Normal (12×12)</option>
                       <option value={24}>Quad (24×24)</option>
                     </select>
                   </label>
                   <label>
-                    Профиль ролла
+                    Roll profile
                     <select
                       value={state.profileId}
                       onChange={e => setState(prev => rescoreConveyor(prev, e.target.value, ruleSettings))}
@@ -761,7 +761,7 @@ export function StashConveyor({
                 <div className="conveyor-paste-inner">
                   <textarea
                     rows={3}
-                    placeholder="Ручная вставка текста предмета (или просто нажми Ctrl+V в любом месте этой вкладки)…"
+                    placeholder="Paste item text manually (or just press Ctrl+V anywhere on this tab)…"
                     value={pasteDraft}
                     onChange={e => setPasteDraft(e.target.value)}
                   />
@@ -772,7 +772,7 @@ export function StashConveyor({
                       disabled={!pasteDraft.trim()}
                       onClick={() => ingestRawItem(pasteDraft)}
                     >
-                      Добавить в сетку
+                      Add to grid
                     </button>
                   </div>
                 </div>
@@ -790,24 +790,24 @@ export function StashConveyor({
 
             <div className="conveyor-kpi-grid">
               <div className="conveyor-kpi">
-                <small>Предметов в партии</small>
+                <small>Items in batch</small>
                 <strong>{summary.totalItems}</strong>
-                <span>Оценено: {summary.pricedCount}</span>
+                <span>Priced: {summary.pricedCount}</span>
               </div>
               <div className="conveyor-kpi">
-                <small>Оценка партии</small>
+                <small>Batch value</small>
                 <strong>{summary.totalEx} ex</strong>
                 <span>≈ {summary.totalDiv} div</span>
               </div>
               <div className="conveyor-kpi conv-kpi-sell">
-                <small>На продажу / Топ-ролл</small>
+                <small>To sell / Top roll</small>
                 <strong>{summary.sellCount}</strong>
-                <span>Рабочих: {summary.runCount}</span>
+                <span>Runnable: {summary.runCount}</span>
               </div>
               <div className="conveyor-kpi conv-kpi-danger">
-                <small>Опасные / Реролл</small>
+                <small>Dangerous / Reroll</small>
                 <strong>{summary.dangerCount} / {summary.rerollCount}</strong>
-                <span>Проверь перед запуском</span>
+                <span>Check before running</span>
               </div>
             </div>
           </section>
@@ -815,14 +815,14 @@ export function StashConveyor({
           <section className="conveyor-workspace">
             <div className="conveyor-left">
               <div className="conveyor-filter-row">
-                <div className="farm-chip-row" role="group" aria-label="Фильтр вердиктов">
+                <div className="farm-chip-row" role="group" aria-label="Verdict filter">
                   {(
                     [
-                      ['all', `Все (${summary.totalItems})`],
-                      ['sell', `Продавать (${summary.sellCount})`],
-                      ['run', `Бежать (${summary.runCount})`],
-                      ['reroll', `Реролл (${summary.rerollCount})`],
-                      ['danger', `Опасно (${summary.dangerCount})`],
+                      ['all', `All (${summary.totalItems})`],
+                      ['sell', `Sell (${summary.sellCount})`],
+                      ['run', `Run (${summary.runCount})`],
+                      ['reroll', `Reroll (${summary.rerollCount})`],
+                      ['danger', `Dangerous (${summary.dangerCount})`],
                     ] as const
                   ).map(([key, label]) => (
                     <button
@@ -838,24 +838,24 @@ export function StashConveyor({
                 </div>
                 <div className="conveyor-sell-bar">
                   <label className="conveyor-inline-label">
-                    Порог
+                    Threshold
                     <select
                       value={sellThreshold}
                       onChange={e => setSellThreshold(Number(e.target.value))}
                     >
-                      <option value={10}>от 10 ex</option>
-                      <option value={15}>от 15 ex</option>
-                      <option value={25}>от 25 ex</option>
-                      <option value={50}>от 50 ex</option>
+                      <option value={10}>10+ ex</option>
+                      <option value={15}>15+ ex</option>
+                      <option value={25}>25+ ex</option>
+                      <option value={50}>50+ ex</option>
                     </select>
                   </label>
                   <button
                     type="button"
                     className={sellRegex ? 'primary' : ''}
                     disabled={!sellRegex}
-                    onClick={() => void copyText(sellRegex, 'regex «На продажу»')}
+                    onClick={() => void copyText(sellRegex, '"To sell" regex')}
                   >
-                    Копировать regex «На продажу»
+                    Copy "To sell" regex
                   </button>
                 </div>
               </div>
@@ -864,7 +864,7 @@ export function StashConveyor({
                 className="conveyor-stash-grid"
                 style={{gridTemplateColumns: `repeat(${visibleCols}, minmax(0, 1fr))`}}
                 role="grid"
-                aria-label={`Сетка вкладки ${state.tabName}`}
+                aria-label={`Tab grid ${state.tabName}`}
               >
                 {Array.from({length: visibleRows}).map((_, row) =>
                   Array.from({length: visibleCols}).map((__, col) => {
@@ -877,7 +877,7 @@ export function StashConveyor({
                         <div
                           key={`${col}:${row}`}
                           className="conveyor-cell empty"
-                          title={`Свободная ячейка ${col + 1}:${row + 1}`}
+                          title={`Empty cell ${col + 1}:${row + 1}`}
                         />
                       );
                     }
@@ -892,14 +892,14 @@ export function StashConveyor({
                         onClick={() => setSelectedId(item.id)}
                         onContextMenu={event => {
                           event.preventDefault();
-                          removeItems([item.id], `Удалён «${item.name}»`);
+                          removeItems([item.id], `Removed "${item.name}"`);
                         }}
                         title={`${item.name} · ${item.roll.verdictLabel} · ${formatExOrDiv(ex)}${
                           topModLabel(item) ? ` · ★ ${topModLabel(item)}` : ''
                         }
-ПКМ — удалить`}
+Right-click to remove`}
                       >
-                        {topModLabel(item) && <span className="conv-cell-star" aria-label="Топ-мод">★</span>}
+                        {topModLabel(item) && <span className="conv-cell-star" aria-label="Top mod">★</span>}
                         <CurrencyIcon id={itemIconId(item)} fallbackId="waystone" size={22} />
                         <span className="conveyor-cell-price">
                           {item.status === 'pricing' ? '…' : formatExOrDiv(ex)}
@@ -912,7 +912,7 @@ export function StashConveyor({
               </div>
             </div>
 
-            <aside className="conveyor-inspector" aria-label="Инспектор выбранного предмета">
+            <aside className="conveyor-inspector" aria-label="Selected item inspector">
               {selectedItem ? (
                 <>
                   <div className="conveyor-ins-head">
@@ -920,7 +920,7 @@ export function StashConveyor({
                     <div className="conveyor-ins-title">
                       <strong>{selectedItem.name}</strong>
                       <small>
-                        {selectedItem.base} · ячейка {selectedItem.col + 1}:{selectedItem.row + 1}
+                        {selectedItem.base} · cell {selectedItem.col + 1}:{selectedItem.row + 1}
                         {selectedItem.tier ? ` · T${selectedItem.tier}` : ''}
                       </small>
                     </div>
@@ -931,21 +931,21 @@ export function StashConveyor({
 
                   <div className="conveyor-ins-metrics">
                     <div>
-                      <small>Цена ({selectedItem.priceSource})</small>
+                      <small>Price ({selectedItem.priceSource})</small>
                       <strong>
                         {formatExOrDiv(effectiveItemEx(selectedItem))}
-                        {selectedItem.listingsCount > 0 ? ` (${selectedItem.listingsCount} лотов)` : ''}
+                        {selectedItem.listingsCount > 0 ? ` (${selectedItem.listingsCount} listings)` : ''}
                       </strong>
                     </div>
                     <div>
-                      <small>Скор ролла</small>
+                      <small>Roll score</small>
                       <strong>{selectedItem.roll.score} / 100</strong>
                     </div>
                   </div>
 
                   {selectedItem.priceFixerWarning && (
                     <p className="qp-fixer-warn">
-                      Внимание: нижний лот сильно ниже медианы — возможен прайс-фиксер.
+                      Warning: the cheapest listing is far below the median — possible price fixer.
                     </p>
                   )}
 
@@ -968,23 +968,23 @@ export function StashConveyor({
                             event.preventDefault();
                             toggleModOverride(selectedItem, mod, 'danger');
                           }}
-                          title={`${mod.reason ?? 'Не подсвечивается'}
-ЛКМ — ценный / снять, ПКМ — опасный / снять`}
+                          title={`${mod.reason ?? 'Not highlighted'}
+Left-click: valuable / clear, right-click: dangerous / clear`}
                         >
                           <span>{mod.raw}</span>
-                          {mod.kind === 'danger' && <em>{mod.manual ? 'Опасно · вручную' : 'Опасно'}</em>}
+                          {mod.kind === 'danger' && <em>{mod.manual ? 'Dangerous · manual' : 'Dangerous'}</em>}
                           {mod.kind === 'valuable' && (
                             <em>
-                              {mod.manual ? 'Ценно · вручную' : `${TIER_LABEL[mod.tier ?? 'high']} +${mod.weight}`}
+                              {mod.manual ? 'Valuable · manual' : `${TIER_LABEL[mod.tier ?? 'high']} +${mod.weight}`}
                             </em>
                           )}
-                          {mod.kind === 'neutral' && mod.manual && <em className="conv-mod-off">снято</em>}
+                          {mod.kind === 'neutral' && mod.manual && <em className="conv-mod-off">cleared</em>}
                         </button>
                       </li>
                     ))}
                   </ul>
                   <small className="muted conv-mods-hint">
-                    Подсветка неверная? ЛКМ по моду — ценный/снять, ПКМ — опасный/снять. Общие правила — «Ценные моды».
+                    Wrong highlight? Left-click a mod for valuable/clear, right-click for dangerous/clear. Shared rules live in "Valuable mods".
                   </small>
 
                   <div className="actions">
@@ -995,7 +995,7 @@ export function StashConveyor({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Открыть Trade ↗
+                        Open Trade ↗
                       </a>
                     )}
                     <button
@@ -1003,7 +1003,7 @@ export function StashConveyor({
                       disabled={pricingBusy}
                       onClick={() => void priceItems([selectedItem.id])}
                     >
-                      Обновить цену
+                      Refresh price
                     </button>
                     <button
                       type="button"
@@ -1012,22 +1012,22 @@ export function StashConveyor({
                         setSubtab('roller');
                       }}
                     >
-                      В роллер
+                      To roller
                     </button>
                     <button
                       type="button"
-                      onClick={() => removeItems([selectedItem.id], `Удалён «${selectedItem.name}»`)}
-                      title="Delete или ПКМ по ячейке"
+                      onClick={() => removeItems([selectedItem.id], `Removed "${selectedItem.name}"`)}
+                      title="Delete, or right-click the cell"
                     >
-                      Удалить · Del
+                      Remove · Del
                     </button>
                   </div>
                 </>
               ) : (
                 <div className="conveyor-empty-inspector">
-                  <strong>Сетка пуста</strong>
+                  <strong>The grid is empty</strong>
                   <p className="muted">
-                    Нажми «Слушать Ctrl+C из PoE 2» и пройдись по табличкам/вейстоунам в тайнике (или просто нажми Ctrl+V здесь / «Демо»).
+                    Click "Listen for Ctrl+C in PoE 2" and go through the tablets/waystones in your stash (or just press Ctrl+V here / "Demo").
                   </p>
                 </div>
               )}
@@ -1038,14 +1038,14 @@ export function StashConveyor({
         <section className="roller-panel">
           <div className="sectionhead">
             <div>
-              <h2>Помощник роллинга Tablets & Waystones</h2>
+              <h2>Tablets & Waystones rolling helper</h2>
               <small className="muted">
-                Патч {activeProfile.patch} · проверено {activeProfile.verifiedAt} · готовый regex для тайника и скоринг ролла
+                Patch {activeProfile.patch} · verified {activeProfile.verifiedAt} · ready-made stash regex and roll scoring
               </small>
             </div>
           </div>
 
-          <div className="roller-profiles" role="group" aria-label="Профили роллинга">
+          <div className="roller-profiles" role="group" aria-label="Rolling profiles">
             {ROLL_PROFILES.map(profile => (
               <button
                 key={profile.id}
@@ -1068,18 +1068,18 @@ export function StashConveyor({
                   checked={excludeDanger}
                   onChange={e => setExcludeDanger(e.target.checked)}
                 />
-                <span>Исключать опасные моды (!reflect / !no regen)</span>
+                <span>Exclude dangerous mods (!reflect / !no regen)</span>
               </label>
               <label className="conveyor-inline-label">
-                Мин. Rarity %
+                Min. Rarity %
                 <select value={minRarity} onChange={e => setMinRarity(Number(e.target.value))}>
-                  <option value={0}>Не ограничивать</option>
-                  <option value={50}>от 50%</option>
-                  <option value={60}>от 60%</option>
-                  <option value={80}>от 80%</option>
+                  <option value={0}>No limit</option>
+                  <option value={50}>50%+</option>
+                  <option value={60}>60%+</option>
+                  <option value={80}>80%+</option>
                 </select>
               </label>
-              <small className="muted mono">{rollerRegex.length} / 250 симв.</small>
+              <small className="muted mono">{rollerRegex.length} / 250 chars</small>
             </div>
 
             <div className="roller-regex-box">
@@ -1087,9 +1087,9 @@ export function StashConveyor({
               <button
                 type="button"
                 className="primary"
-                onClick={() => void copyText(rollerRegex, 'regex для роллинга')}
+                onClick={() => void copyText(rollerRegex, 'rolling regex')}
               >
-                Копировать regex
+                Copy regex
               </button>
             </div>
           </div>
@@ -1097,23 +1097,23 @@ export function StashConveyor({
           <div className="roller-eval-grid">
             <div className="roller-eval-input">
               <div className="sectionhead">
-                <h3>Проверка ролла</h3>
+                <h3>Roll check</h3>
                 <div className="actions">
                   <button type="button" onClick={() => setRollerInput(CONVEYOR_DEMO_BATCH[0])}>
-                    Пример: Топ Waystone
+                    Sample: Top Waystone
                   </button>
                   <button type="button" onClick={() => setRollerInput(CONVEYOR_DEMO_BATCH[1])}>
-                    Пример: Abyss Tablet
+                    Sample: Abyss Tablet
                   </button>
                   <button type="button" onClick={() => setRollerInput(CONVEYOR_DEMO_BATCH[2])}>
-                    Пример: Опасный Reflect
+                    Sample: Dangerous Reflect
                   </button>
                 </div>
               </div>
               <textarea
                 rows={7}
                 value={rollerInput}
-                placeholder="Вставь скопированный предмет (Ctrl+C) для оценки ролла…"
+                placeholder="Paste a copied item (Ctrl+C) to score its roll…"
                 onChange={e => setRollerInput(e.target.value)}
               />
             </div>
@@ -1123,7 +1123,7 @@ export function StashConveyor({
                 <>
                   <div className="roller-score-head">
                     <div>
-                      <small className="muted">Оценка ролла</small>
+                      <small className="muted">Roll score</small>
                       <strong className="roller-score-num">{rollerEval.score} / 100</strong>
                     </div>
                     <span className={`conveyor-verdict-pill ${verdictClass(rollerEval.verdict)}`}>
@@ -1152,12 +1152,12 @@ export function StashConveyor({
                         setSubtab('conveyor');
                       }}
                     >
-                      Добавить в Конвейер →
+                      Add to Conveyor →
                     </button>
                   </div>
                 </>
               ) : (
-                <p className="muted">Вставь текст предмета слева или выбери один из примеров.</p>
+                <p className="muted">Paste item text on the left or pick one of the samples.</p>
               )}
             </div>
           </div>
@@ -1168,10 +1168,10 @@ export function StashConveyor({
 }
 
 const TIER_OPTIONS: {value: ModValueTier | 'off'; label: string}[] = [
-  {value: 'top', label: 'Топ'},
-  {value: 'high', label: 'Ценно'},
-  {value: 'medium', label: 'Плюс'},
-  {value: 'off', label: 'Выкл'},
+  {value: 'top', label: 'Top'},
+  {value: 'high', label: 'Valuable'},
+  {value: 'medium', label: 'Bonus'},
+  {value: 'off', label: 'Off'},
 ];
 
 /** Rules panel: retune built-in mod tiers, switch rules off, add own text rules. */
@@ -1187,8 +1187,8 @@ function ModRulesPanel({
   onChange: (next: WaystoneRuleSettings) => void;
 }) {
   const groups: {title: string; kind: 'valuable' | 'danger'}[] = [
-    {title: 'Ценные моды (по убыванию ценности)', kind: 'valuable'},
-    {title: 'Опасные моды', kind: 'danger'},
+    {title: 'Valuable mods (most valuable first)', kind: 'valuable'},
+    {title: 'Dangerous mods', kind: 'danger'},
   ];
   const changed = Object.keys(settings.tierOverrides).length > 0 || settings.custom.length > 0;
 
@@ -1207,16 +1207,16 @@ function ModRulesPanel({
   }
 
   return (
-    <div className="conv-rules" aria-label="Правила подсветки модов">
+    <div className="conv-rules" aria-label="Mod highlight rules">
       <div className="conv-rules-head">
         <div>
-          <strong>Ценные моды</strong>
+          <strong>Valuable mods</strong>
           <small className="muted">
-            Топ = карта на продажу сама по себе. Правила общие для конвейера и прайс-чека. Изменения сразу пересчитывают партию.
+            Top = the map sells on its own. Rules are shared by the conveyor and price check. Changes rescore the batch right away.
           </small>
         </div>
         <button type="button" disabled={!changed} onClick={() => onChange({tierOverrides: {}, custom: []})}>
-          Сбросить
+          Reset
         </button>
       </div>
 
@@ -1224,27 +1224,27 @@ function ModRulesPanel({
         <input
           value={draft.text}
           maxLength={200}
-          placeholder="Свой мод: часть текста (# = число) или /regex/"
+          placeholder="Custom mod: part of the text (# = number) or /regex/"
           onChange={e => onDraft({...draft, text: e.target.value})}
           onKeyDown={e => {
             if (e.key === 'Enter') addCustom();
           }}
         />
         <select value={draft.kind} onChange={e => onDraft({...draft, kind: e.target.value === 'danger' ? 'danger' : 'valuable'})}>
-          <option value="valuable">Ценный</option>
-          <option value="danger">Опасный</option>
+          <option value="valuable">Valuable</option>
+          <option value="danger">Dangerous</option>
         </select>
         <select
           value={draft.tier}
           disabled={draft.kind === 'danger'}
           onChange={e => onDraft({...draft, tier: e.target.value as ModValueTier})}
         >
-          <option value="top">Топ</option>
-          <option value="high">Ценно</option>
-          <option value="medium">Плюс</option>
+          <option value="top">Top</option>
+          <option value="high">Valuable</option>
+          <option value="medium">Bonus</option>
         </select>
         <button type="button" className="primary" disabled={!draft.text.trim()} onClick={addCustom}>
-          Добавить
+          Add
         </button>
       </div>
 
@@ -1253,12 +1253,12 @@ function ModRulesPanel({
           {settings.custom.map(rule => (
             <li key={rule.id} className={rule.kind === 'danger' ? 'is-danger' : 'is-valuable'}>
               <span className="conv-rule-name">{rule.text}</span>
-              <small className="muted">{rule.kind === 'danger' ? 'Опасный' : TIER_LABEL[rule.tier]} · своё</small>
+              <small className="muted">{rule.kind === 'danger' ? 'Dangerous' : TIER_LABEL[rule.tier]} · custom</small>
               <button
                 type="button"
                 onClick={() => onChange({...settings, custom: settings.custom.filter(item => item.id !== rule.id)})}
               >
-                Удалить
+                Delete
               </button>
             </li>
           ))}
@@ -1295,7 +1295,7 @@ function ModRulesPanel({
                         checked={current !== 'off'}
                         onChange={e => setTier(rule.id, rule.tier, e.target.checked ? rule.tier : 'off')}
                       />
-                      <span>Вкл</span>
+                      <span>On</span>
                     </label>
                   )}
                 </li>

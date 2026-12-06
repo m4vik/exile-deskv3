@@ -36,13 +36,13 @@ export function RewardChips({items, mode, detailed = false}: {items: CampaignRew
       <span className="reward-icon" aria-hidden="true"><RewardIcon item={item}/></span>
       <span className="reward-body">
         <span className="reward-main">
-          {item.kind === 'league' && <span className="reward-tag">Механика</span>}
-          {item.kind === 'chest' && <span className="reward-tag">Сундук</span>}
+          {item.kind === 'league' && <span className="reward-tag">Mechanic</span>}
+          {item.kind === 'chest' && <span className="reward-tag">Chest</span>}
           {item.detour && <span className="reward-detour">{item.detour} ·</span>}
           <b>{item.reward}</b>
           {mode === 'speed' && <span className="reward-pick">{pickLabels[item.pick].short}</span>}
         </span>
-        {detailed && item.source && <a href={item.source} target="_blank" rel="noreferrer">Источник</a>}
+        {detailed && item.source && <a href={item.source} target="_blank" rel="noreferrer">Source</a>}
         {detailed && <small>{item.task}{(mode === 'speed' || item.kind === 'league') && item.note ? ' — ' + item.note : ''}</small>}
       </span>
     </li>)}
@@ -54,11 +54,11 @@ export function TrickList({items, mode, detailed = false}: {items: CampaignTrick
   if (mode === 'off' || !items.length) return null;
   return <ul className="trick-list" data-detailed={detailed}>
     {items.map(item => <li key={item.zone + item.title} className="trick" data-type={item.type} title={detailed ? undefined : item.how}>
-      <span className="trick-mark">{item.type === 'skip' ? '⚡ Скип' : '➜ Путь'}</span>
+      <span className="trick-mark">{item.type === 'skip' ? '⚡ Skip' : '➜ Route'}</span>
       <span className="reward-body">
         <span className="reward-main"><b>{item.title}</b>{item.saves && <span className="trick-saves">{item.saves}</span>}</span>
         {detailed && <small>{item.how}</small>}
-        {detailed && item.source && <a href={item.source} target="_blank" rel="noreferrer">Источник</a>}
+        {detailed && item.source && <a href={item.source} target="_blank" rel="noreferrer">Source</a>}
         {detailed && item.risk && <small className="trick-risk">⚠ {item.risk}</small>}
       </span>
     </li>)}

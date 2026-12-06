@@ -10,7 +10,7 @@ function readRoute(input:unknown):Route{
  const data=input as Partial<Route>|null;
  if(typeof data?.build!=='string'||!data.build.trim()||!Array.isArray(data.steps)||!data.steps.length||
   data.steps.some(step=>typeof step?.name!=='string'||!step.name.trim()||typeof step.zone!=='string'||typeof step.hint!=='string')){
-  throw Error('Нужен билд и список этапов с полями name, zone и hint.');
+  throw Error('A build name and a list of steps with name, zone and hint fields are required.');
  }
  return {build:data.build,steps:data.steps.map(({name,zone,hint})=>({name,zone,hint}))};
 }
@@ -30,7 +30,7 @@ export function RouteLibrary({current,onSelect}:{current:Route;onSelect:(route:R
   void Promise.all([read<SavedRoute[]>(key,[]),read<Route[]>('legacy-routes',[])]).then(([own,previous])=>{
    if(!live)return;
    const imported=previous.flatMap((value,index)=>{
-    try{return [{...readRoute(value),id:'legacy-'+index,title:value.build+' · архив #'+(index+1),patch:''}]}catch{return []}
+    try{return [{...readRoute(value),id:'legacy-'+index,title:value.build+' · archive #'+(index+1),patch:''}]}catch{return []}
    });
    setSaved(own);setLegacy(imported);setSelected(own[0]?.id??imported[0]?.id??'');setReady(true);
   },e=>{if(live)setMessage(String(e))});
@@ -48,7 +48,7 @@ export function RouteLibrary({current,onSelect}:{current:Route;onSelect:(route:R
  async function store(value:Route,title:string,patch:string){
   const record={...readRoute(value),title,patch,id:crypto.randomUUID()};
   const next=[record,...saved];
-  await write(key,next);setSaved(next);setSelected(record.id);setMessage('Маршрут сохранён в библиотеке.');
+  await write(key,next);setSaved(next);setSelected(record.id);setMessage('Route saved to the library.');
  }
  function download(value:SavedRoute){
   const {id:_,...data}=value;
@@ -58,28 +58,28 @@ export function RouteLibrary({current,onSelect}:{current:Route;onSelect:(route:R
   setTimeout(()=>URL.revokeObjectURL(blob),30000);
  }
 
- return <section><details><summary>Библиотека маршрутов</summary>
+ return <section><details><summary>Route library</summary>
   <fieldset disabled={!ready||busy} style={{border:0,padding:0,margin:0}}>
    <div className="fields">
-    <label>Название копии<input placeholder={current.build} value={title} onChange={e=>setTitle(e.target.value)}/></label>
-    <label>Версия игры<input placeholder="Необязательно" value={patch} onChange={e=>setPatch(e.target.value)}/></label>
+    <label>Copy name<input placeholder={current.build} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    <label>Game version<input placeholder="Optional" value={patch} onChange={e=>setPatch(e.target.value)}/></label>
    </div>
    <div className="actions">
-    <button onClick={()=>void perform(()=>store(current,title.trim()||current.build,patch.trim()))}>Сохранить текущий маршрут как копию</button>
-    <label className="file">Импорт маршрута JSON<input type="file" accept=".json" onChange={e=>{
+    <button onClick={()=>void perform(()=>store(current,title.trim()||current.build,patch.trim()))}>Save current route as a copy</button>
+    <label className="file">Import route JSON<input type="file" accept=".json" onChange={e=>{
      const file=e.target.files?.[0];e.target.value='';
      if(file)void perform(async()=>{
       const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
-      if(data?.format!==format)throw Error('Нужен JSON, экспортированный из библиотеки маршрутов.');
+      if(data?.format!==format)throw Error('Expected a JSON file exported from the route library.');
       const r=readRoute(data);
       await store(r,typeof data.title==='string'&&data.title.trim()?data.title.trim():r.build,typeof data.patch==='string'?data.patch.trim():'');
      });
     }}/></label>
    </div>
    {route&&<>
-    <label>Сохранённый маршрут<select value={selected} onChange={e=>setSelected(e.target.value)}>{list.map(r=><option key={r.id} value={r.id}>{r.title}{r.patch?' · '+r.patch:''}</option>)}</select></label>
-    <p>{route.build} · этапов {route.steps.length}</p>
-    <button onClick={()=>void perform(async()=>{await onSelect(route);setMessage('Маршрут загружен для следующей попытки.')})}>Загрузить маршрут</button> <button onClick={()=>download(route)}>Экспорт маршрута JSON</button>
+    <label>Saved route<select value={selected} onChange={e=>setSelected(e.target.value)}>{list.map(r=><option key={r.id} value={r.id}>{r.title}{r.patch?' · '+r.patch:''}</option>)}</select></label>
+    <p>{route.build} · {route.steps.length} steps</p>
+    <button onClick={()=>void perform(async()=>{await onSelect(route);setMessage('Route loaded for your next attempt.')})}>Load route</button> <button onClick={()=>download(route)}>Export route JSON</button>
    </>}
   </fieldset>
   {message&&<p role="status">{message}</p>}

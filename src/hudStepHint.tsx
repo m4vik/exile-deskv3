@@ -7,7 +7,7 @@ import {Gem} from './gemChip';
 import type {Run} from './native';
 import './gemHud.css';
 
-function Chain({a}:{a:GemAction}){return <div className="gem-chain"><small>{a.source}{a.replace && ' · вместо '+a.replace}</small><div>
+function Chain({a}:{a:GemAction}){return <div className="gem-chain"><small>{a.source}{a.replace && ' · replaces '+a.replace}</small><div>
  {a.from ? <Gem name={a.from}/> : <span className="gem-chip"><img width="22" height="22" alt="" src={'/icons/uncut-'+a.kind+'.png'}/>{a.kind}{a.level && ' '+a.level}</span>}
  <i>→</i><Gem name={a.gem}/>{a.target && <><i>→</i><Gem name={a.target}/></>}</div></div>}
 export function SkillPlan({run}:{run?:Run}) {

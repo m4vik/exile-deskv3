@@ -52,17 +52,17 @@ export function StepKindIcon({kind, size = 18}: {kind: StepKind; size?: number})
 export function StepKindLabel(kind: StepKind): string {
   switch (kind) {
     case 'boss':
-      return 'Босс';
+      return 'Boss';
     case 'town':
-      return 'Город';
+      return 'Town';
     case 'waypoint':
-      return 'Переход';
+      return 'Waypoint';
     case 'trial':
-      return 'Испытание';
+      return 'Trial';
     case 'quest':
-      return 'Цель';
+      return 'Objective';
     default:
-      return 'Локация';
+      return 'Zone';
   }
 }
 

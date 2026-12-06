@@ -30,7 +30,7 @@ export type FlipScenario = {
 
 type SavedScenario = FlipScenario & {id: string; updated: number};
 const capacity = 3;
-const number = (value: number) => value.toLocaleString('ru', {maximumFractionDigits: 4});
+const number = (value: number) => value.toLocaleString('en-US',{maximumFractionDigits: 4});
 
 export function FlipComparison({storageKey, current, quote, chaosQuote = null, onLoad}: {
   storageKey: string;
@@ -48,7 +48,7 @@ export function FlipComparison({storageKey, current, quote, chaosQuote = null, o
     let active = true;
     void read<SavedScenario[]>(storageKey, []).then(items => {
       if (active) setScenarios(items.slice(0, capacity));
-    }).catch(() => {if (active) setError('Не удалось открыть сохранённые сценарии.');});
+    }).catch(() => {if (active) setError('Could not open saved scenarios.');});
     return () => {active = false;};
   }, [storageKey]);
 
@@ -59,7 +59,7 @@ export function FlipComparison({storageKey, current, quote, chaosQuote = null, o
       await write(storageKey, next);
       setScenarios(next);
     } catch {
-      setError('Не удалось сохранить сценарии.');
+      setError('Could not save scenarios.');
     } finally {
       setSaving(false);
     }
@@ -69,55 +69,55 @@ export function FlipComparison({storageKey, current, quote, chaosQuote = null, o
   const amount = (value: number | null, source: string, signed = false) => {
     if (value === null) return '—';
     const converted = basis === 'native' ? value : comparableFlipAmount(value, source, basis, {divine: quote?.rate, chaos: chaosQuote?.rate});
-    if (converted === null) return <small>{number(value)} {currencyShortName(source)} · без пересчёта</small>;
+    if (converted === null) return <small>{number(value)} {currencyShortName(source)} · not converted</small>;
     return `${signed && converted > 0 ? '+' : ''}${number(converted)} ${currencyShortName(basis === 'native' ? source : basis)}`;
   };
-  return <section className="flip-comparison" aria-label="Сравнение флипов">
+  return <section className="flip-comparison" aria-label="Flip comparison">
     <div className="sectionhead">
-      <div><h3>Сравнение флипов</h3><small>{scenarios?.length ?? 0}/{capacity} сценария</small></div>
+      <div><h3>Flip comparison</h3><small>{scenarios?.length ?? 0}/{capacity} scenarios</small></div>
       <button type="button" disabled={!current || !scenarios || saving || scenarios.length === capacity || !!duplicate}
         onClick={() => current && scenarios && void save([...scenarios, {...current, id: crypto.randomUUID(), updated: Date.now()}])}>
-        Добавить к сравнению
+        Add to comparison
       </button>
     </div>
     {!!scenarios?.length && <>
       <div className="flip-comparison-controls">
-        <div className="segmented" aria-label="Валюта сравнения">
+        <div className="segmented" aria-label="Comparison currency">
           {(['native', 'Exalted Orb', 'Chaos Orb', 'Divine Orb'] as const).map(item => <button key={item} type="button"
             className="seg" aria-pressed={basis === item} onClick={() => setBasis(item)}>
-            {item === 'native' ? 'Исходная валюта' : <><CurrencyIcon id={item} size={19}/>{currencyShortName(item)}</>}
+            {item === 'native' ? 'Original currency' : <><CurrencyIcon id={item} size={19}/>{currencyShortName(item)}</>}
           </button>)}
         </div>
         {basis !== 'native' && <small>{[
-          quote ? `1 Divine = ${number(quote.rate)} Exalted` : 'Курс Exalted / Divine пока недоступен',
-          chaosQuote ? `1 Chaos = ${number(chaosQuote.rate)} Exalted` : 'Курс Chaos пока недоступен',
-          quote ? new Date(quote.hour * 1000).toLocaleString('ru', {dateStyle: 'short', timeStyle: 'short'}) : '',
+          quote ? `1 Divine = ${number(quote.rate)} Exalted` : 'Exalted / Divine rate not available yet',
+          chaosQuote ? `1 Chaos = ${number(chaosQuote.rate)} Exalted` : 'Chaos rate not available yet',
+          quote ? new Date(quote.hour * 1000).toLocaleString('en-US', {dateStyle: 'short', timeStyle: 'short'}) : '',
         ].filter(Boolean).join(' · ')}</small>}
       </div>
       <div className="flip-comparison-grid">
       {scenarios.map(scenario => <article key={scenario.id} className="flip-scenario">
         <div className="flip-scenario-item"><CurrencyIcon id={scenario.item} size={38}/><div>
           <strong>{currencyName(scenario.item)} ×{number(scenario.quantity)}</strong>
-          <small>{scenario.inputs.origin ?? new Date(scenario.updated).toLocaleString('ru', {dateStyle: 'short', timeStyle: 'short'})}</small>
+          <small>{scenario.inputs.origin ?? new Date(scenario.updated).toLocaleString('en-US', {dateStyle: 'short', timeStyle: 'short'})}</small>
         </div></div>
         <dl>
-          <dt>Вложение</dt><dd>{amount(scenario.capital, scenario.buyCurrency)}</dd>
-          <dt>Прибыль за всю партию</dt><dd className={scenario.profit >= 0 ? 'delta-pos' : 'delta-neg'}>
+          <dt>Investment</dt><dd>{amount(scenario.capital, scenario.buyCurrency)}</dd>
+          <dt>Profit on full batch</dt><dd className={scenario.profit >= 0 ? 'delta-pos' : 'delta-neg'}>
             {amount(scenario.profit, scenario.sellCurrency, true)}
           </dd>
           <dt>ROI</dt><dd>{number(scenario.roi * 100)}%</dd>
-          <dt>За 10 000 золота на закупку</dt><dd>{amount(scenario.profitPerGold, scenario.sellCurrency)}</dd>
-          <dt>Спрос</dt><dd>{scenario.filled === null ? 'Не указан' : `${scenario.filled}/${scenario.quantity} шт.`}</dd>
+          <dt>Per 10,000 gold spent buying</dt><dd>{amount(scenario.profitPerGold, scenario.sellCurrency)}</dd>
+          <dt>Demand</dt><dd>{scenario.filled === null ? 'Not set' : `${scenario.filled}/${scenario.quantity}`}</dd>
           {scenario.filled !== null && <>
-            <dt>Прибыль проданной части</dt><dd>{amount(scenario.profit * (scenario.filled / scenario.quantity), scenario.sellCurrency, true)}</dd>
-            <dt>Баланс после закупки и продажи</dt><dd>{amount(scenario.cashAfterSale, scenario.sellCurrency, true)}</dd>
+            <dt>Profit on sold part</dt><dd>{amount(scenario.profit * (scenario.filled / scenario.quantity), scenario.sellCurrency, true)}</dd>
+            <dt>Balance after buying and selling</dt><dd>{amount(scenario.cashAfterSale, scenario.sellCurrency, true)}</dd>
           </>}
         </dl>
-        {scenario.overBudget && <small className="delta-neg">Выше лимита закупки</small>}
+        {scenario.overBudget && <small className="delta-neg">Over the buy limit</small>}
         <div className="actions">
-          <button type="button" onClick={() => onLoad(scenario.inputs)}>На верстак</button>
-          <button type="button" aria-label={'Убрать сценарий ' + currencyName(scenario.item)} disabled={saving}
-            onClick={() => void save(scenarios.filter(item => item.id !== scenario.id))}>Убрать</button>
+          <button type="button" onClick={() => onLoad(scenario.inputs)}>Load into workbench</button>
+          <button type="button" aria-label={'Remove scenario ' + currencyName(scenario.item)} disabled={saving}
+            onClick={() => void save(scenarios.filter(item => item.id !== scenario.id))}>Remove</button>
         </div>
       </article>)}
     </div></>}

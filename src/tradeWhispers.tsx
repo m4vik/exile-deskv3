@@ -68,7 +68,7 @@ export function TradeWhisperTray({
   }
 
   return (
-    <aside className="whisper-tray" aria-label="Входящие торговые шёпоты">
+    <aside className="whisper-tray" aria-label="Incoming trade whispers">
       {whispers.map(whisper => {
         const replies = buildWhisperReplies(whisper);
         return (
@@ -81,7 +81,7 @@ export function TradeWhisperTray({
               <button
                 type="button"
                 className="whisper-close"
-                aria-label={`Скрыть шёпот от ${whisper.player}`}
+                aria-label={`Dismiss whisper from ${whisper.player}`}
                 onClick={() => onDismiss(whisper.id)}
               >
                 ×
@@ -93,7 +93,7 @@ export function TradeWhisperTray({
             </div>
             {whisper.stashTab && (
               <div className="whisper-stash">
-                Вкладка «{whisper.stashTab}»
+                Tab "{whisper.stashTab}"
                 {typeof whisper.left === 'number' && typeof whisper.top === 'number'
                   ? ` · X:${whisper.left} Y:${whisper.top}`
                   : ''}
@@ -107,10 +107,10 @@ export function TradeWhisperTray({
                     key={reply.id}
                     type="button"
                     className={copiedId === key ? 'primary' : ''}
-                    title={`Скопировать: ${reply.command}`}
+                    title={`Copy: ${reply.command}`}
                     onClick={() => void copyCommand(key, reply.command)}
                   >
-                    {copiedId === key ? 'Скопировано' : reply.label}
+                    {copiedId === key ? 'Copied' : reply.label}
                   </button>
                 );
               })}

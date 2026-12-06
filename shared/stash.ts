@@ -13,7 +13,7 @@ export function parseHoldings(text:string):Omit<Holding,'id'>[]{
   const quantity=Number(count),price=cost?Number(cost.replace(',','.')):null;
   if(!name||extras.length||!Number.isSafeInteger(quantity)||quantity<=0||
     (price!==null&&(!Number.isFinite(price*quantity)||price<0))){
-   throw Error('Проверь название, количество и цену в строке '+(index+1)+'.');
+   throw Error('Check the name, quantity and price on line '+(index+1)+'.');
   }
   return [{name,quantity,price}];
  });

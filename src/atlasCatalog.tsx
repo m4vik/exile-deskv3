@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {buildAtlasSearch, searchLimit, type SearchCondition} from '../shared/searchQuery';
 import {encodeTradeQuery, withTradePrice, type TradePriceCurrency} from '../shared/tradeQuery';
-import {unfiledRegex} from '../shared/regexLibrary';
+import {mapsRegexCategory, relicsRegexCategory, tabletsRegexCategory, unfiledRegex, vendorRegexCategory} from '../shared/regexLibrary';
 import {CurrencyIcon} from './currencyArt';
 import {call, read} from './native';
 import catalog from './poe2Catalog.json';
@@ -24,15 +24,15 @@ export function minimumRoll(value:number) {
 }
 
 type Mod = {text: string; regex: string; tags: string[]; tradeId?: string};
-const categories = {tablets: 'Таблетки', waystones: 'Карты', relics: 'Реликвии'} as const;
+const categories = {tablets: tabletsRegexCategory, waystones: mapsRegexCategory, relics: relicsRegexCategory} as const;
 type Category = keyof typeof categories;
 type Kind = Category | 'custom' | 'vendor';
 const kinds: {id: Kind; label: string; hint: string; icon: string}[] = [
-  {id: 'vendor', label: 'Торговцы', hint: 'Шмот под билд', icon: 'gold'},
-  {id: 'waystones', label: 'Карты', hint: 'Отсеять опасные моды', icon: 'waystone'},
-  {id: 'tablets', label: 'Таблетки', hint: 'Лут и механики атласа', icon: 'Ritual Tablet'},
-  {id: 'relics', label: 'Реликвии', hint: 'Испытание Сехем', icon: 'chaos'},
-  {id: 'custom', label: 'Свой текст', hint: 'Любые фразы и гемы', icon: 'alchemy'},
+  {id: 'vendor', label: 'Vendors', hint: 'Gear for your build', icon: 'gold'},
+  {id: 'waystones', label: 'Waystones', hint: 'Filter out dangerous mods', icon: 'waystone'},
+  {id: 'tablets', label: 'Tablets', hint: 'Loot and Atlas mechanics', icon: 'Ritual Tablet'},
+  {id: 'relics', label: 'Relics', hint: 'Trial of the Sekhemas', icon: 'chaos'},
+  {id: 'custom', label: 'Custom text', hint: 'Any phrases and gems', icon: 'alchemy'},
 ];
 const tabletTags: Record<string, string> = {
   'Abyss Tablet': 'abyss', 'Breach Tablet': 'breach', 'Delirium Tablet': 'delirium',
@@ -43,23 +43,23 @@ const modes = ['required', 'any', 'exclude'] as const;
 type Roll = {id: string; label: string; pattern: (value: number) => string};
 const rolls: Record<Category, Roll[]> = {
   waystones: [
-    {id: 'rarity', label: 'Редкость предметов', pattern: value => 'item rarity: [ +]*' + minimumRoll(value) + '%'},
-    {id: 'pack', label: 'Размер групп', pattern: value => 'pack size: [ +]*' + minimumRoll(value) + '%'},
-    {id: 'drop', label: 'Шанс вейстоунов', pattern: value => 'drop chance: [ +]*' + minimumRoll(value) + '%'},
+    {id: 'rarity', label: 'Item rarity', pattern: value => 'item rarity: [ +]*' + minimumRoll(value) + '%'},
+    {id: 'pack', label: 'Pack size', pattern: value => 'pack size: [ +]*' + minimumRoll(value) + '%'},
+    {id: 'drop', label: 'Waystone drop chance', pattern: value => 'drop chance: [ +]*' + minimumRoll(value) + '%'},
   ],
-  tablets: [{id: 'rarity', label: 'Редкость предметов', pattern: value => '^' + minimumRoll(value) + '% increased rarity of items found'}],
+  tablets: [{id: 'rarity', label: 'Item rarity', pattern: value => '^' + minimumRoll(value) + '% increased rarity of items found'}],
   relics: [],
 };
 const quickStarts: Record<Category, {label: string; pattern: RegExp; mode: SearchCondition}[]> = {
   waystones: [
-    {label: 'Без проклятий', pattern: /periodically Cursed/i, mode: 'exclude'},
-    {label: 'Без доп. урона хаосом', pattern: /Monsters deal .*Extra Chaos/i, mode: 'exclude'},
-    {label: 'Без −макс. сопротивлений', pattern: /maximum Player Resistances/i, mode: 'exclude'},
+    {label: 'No curses', pattern: /periodically Cursed/i, mode: 'exclude'},
+    {label: 'No extra chaos damage', pattern: /Monsters deal .*Extra Chaos/i, mode: 'exclude'},
+    {label: 'No −max resistances', pattern: /maximum Player Resistances/i, mode: 'exclude'},
   ],
   tablets: [
-    {label: 'Дроп вейстоунов', pattern: /Quantity of Waystones found in Map/i, mode: 'required'},
-    {label: 'Редкость предметов', pattern: /Rarity\] of Items found in Map/i, mode: 'required'},
-    {label: 'Фарм · любой из трёх', pattern: /Rarity\] of Items found in Map|Pack Size in Map|Quantity of Waystones found in Map/i, mode: 'any'},
+    {label: 'Waystone drops', pattern: /Quantity of Waystones found in Map/i, mode: 'required'},
+    {label: 'Item rarity', pattern: /Rarity\] of Items found in Map/i, mode: 'required'},
+    {label: 'Farming · any of three', pattern:/Rarity\] of Items found in Map|Pack Size in Map|Quantity of Waystones found in Map/i, mode: 'any'},
   ],
   relics: [],
 };
@@ -81,12 +81,12 @@ function ModRow({mod, group, mode, onToggle}: {mod: Mod; group: Category; mode?:
     <div className="rx-mod-text">
       <span>{mod.text.replace(/[[\]]/g, '')}</span>
       {affix && <div className="rx-mod-meta">
-        <span className="rx-badge" data-side={affix.side}>{affix.side === 'Prefix' ? 'Префикс' : 'Суффикс'}</span>
+        <span className="rx-badge" data-side={affix.side}>{affix.side === 'Prefix' ? 'Prefix' : 'Suffix'}</span>
         {affix.name && <small>{affix.name}</small>}
         {affix.perks.map(perk => <span key={perk} className="rx-perk">{perk}</span>)}
       </div>}
     </div>
-    <div className="rx-mode-seg" role="group" aria-label={'Условие: ' + mod.text}>
+    <div className="rx-mode-seg" role="group" aria-label={'Condition: ' + mod.text}>
       {modes.map(item => <button key={item} type="button" data-mode={item} title={modeLabels[item].long}
         aria-label={modeLabels[item].long + ': ' + mod.text} aria-pressed={mode === item}
         onClick={() => onToggle(item)}>{modeLabels[item].short}</button>)}
@@ -161,10 +161,10 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
 
   function reset() {setSide('');setRollValues({});setSelected({}); setFilter(''); setMessage('');}
   function suggestedTitle() {
-    const subject = category === 'waystones' ? (tier ? 'Карты T' + tier : 'Карты') : category === 'tablets' ? tablet : 'Реликвии';
+    const subject = category === 'waystones' ? (tier ? 'Waystones T' + tier : 'Waystones') : category === 'tablets' ? tablet : 'Relics';
     const wanted = active.filter(mod => mod.mode !== 'exclude').length;
     const avoided = active.filter(mod => mod.mode === 'exclude').length;
-    return [subject, wanted && wanted + ' нужн.', avoided && 'без ' + avoided].filter(Boolean).join(' · ');
+    return [subject, wanted && wanted + ' wanted', avoided && avoided + ' avoided'].filter(Boolean).join(' · ');
   }
   async function open(query: object, copy = false) {
     if (!validPrice) return;
@@ -174,7 +174,7 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
       const request = withTradePrice(query, priceCurrency, priceText.trim() ? priceAmount : undefined);
       const url = await encodeTradeQuery(tradeLeague, request);
       await call('trade_link', {url, open: !copy});
-      if (copy) {await navigator.clipboard.writeText(url); setMessage('Ссылка на поиск скопирована');}
+      if (copy) {await navigator.clipboard.writeText(url); setMessage('Search link copied');}
     } catch (error) {setMessage(String(error));}
     finally {setPending(false);}
   }
@@ -183,15 +183,15 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
   return <section className="catalog rx-builder">
     <div className="rx-intro">
       <div>
-        <h2>{onUse ? 'Собрать regex' : 'Gamble · атлас'}</h2>
-        <p>{onUse ? 'Выбери, что ищешь, и отметь моды — строка для поиска в игре соберётся сама.'
-          : 'Отметь моды, и поиск на Trade откроется с этими фильтрами.'}</p>
+        <h2>{onUse ? 'Build a regex' : 'Gamble · Atlas'}</h2>
+        <p>{onUse ? 'Pick what you are looking for and mark mods — the in-game search string builds itself.'
+          : 'Mark mods and the Trade search opens with those filters.'}</p>
       </div>
-      <small>Префиксы и суффиксы: PoE2DB</small>
+      <small>Prefixes and suffixes: PoE2DB</small>
     </div>
 
-    <Step n={1} title="Что ищем">
-      <div className="rx-type-grid" role="group" aria-label="Тип предмета">
+    <Step n={1} title="What are you looking for">
+      <div className="rx-type-grid" role="group" aria-label="Item type">
         {typeTiles.map(item => <button key={item.id} type="button" aria-pressed={kind === item.id}
           onClick={() => {if (kind !== item.id) {setKind(item.id); reset();}}}>
           <CurrencyIcon id={item.icon} size={34}/><strong>{item.label}</strong><small>{item.hint}</small>
@@ -199,96 +199,96 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
       </div>
     </Step>
 
-    {kind === 'vendor' && onUse ? <VendorBuilder onUse={(query, title) => onUse(query, 'Вендоры', title)}/> :
+    {kind === 'vendor' && onUse ? <VendorBuilder onUse={(query, title) => onUse(query, vendorRegexCategory, title)}/> :
      kind === 'custom' && onUse ? <SearchBuilder onUse={query => onUse(query, unfiledRegex)}/> : <>
-    {category === 'tablets' && <Step n={2} title="Тип таблетки" hint="Общие моды есть на всех таблетках, а моды механики — только на своём типе">
-      <div className="rx-tablet-row" role="group" aria-label="Тип таблетки">{catalog.tabletBases.map(name =>
+    {category === 'tablets' && <Step n={2} title="Tablet type" hint="Common mods appear on every tablet; mechanic mods only on their own type">
+      <div className="rx-tablet-row" role="group" aria-label="Tablet type">{catalog.tabletBases.map(name =>
         <button key={name} type="button" aria-pressed={tablet === name} onClick={() => {
           if (tablet !== name) {setTablet(name); reset();}
         }}><ItemArt name={name} size={30}/>{name.replace(' Tablet', '')}</button>)}</div>
       <label className="atlas-base-scope">
-        <input type="checkbox" checked={tabletScope} onChange={event => setTabletScope(event.target.checked)}/> Подсвечивать только {tablet}, остальные таблетки игнорировать
+        <input type="checkbox" checked={tabletScope} onChange={event => setTabletScope(event.target.checked)}/> Highlight only {tablet}, ignore other tablets
       </label>
     </Step>}
-    {category === 'waystones' && <Step n={2} title="Тир карты" hint={onUse ? 'Можно не указывать — тогда подойдёт любой тир' : undefined}>
-      <div className="rx-tier-row" role="group" aria-label="Тир карты">
-        {onUse && <button type="button" aria-pressed={tier === 0} onClick={() => setTier(0)}>Любой</button>}
+    {category === 'waystones' && <Step n={2} title="Waystone tier" hint={onUse ? 'Optional — leave it empty to match any tier' : undefined}>
+      <div className="rx-tier-row" role="group" aria-label="Waystone tier">
+        {onUse && <button type="button" aria-pressed={tier === 0} onClick={() => setTier(0)}>Any</button>}
         {Array.from({length:16},(_,i)=><button type="button" key={i} aria-pressed={tier === i + 1} onClick={() => setTier(i + 1)}>{i+1}</button>)}
       </div>
       {!onUse && catalog.presets.some(preset => preset.query.type === base) && <details>
-        <summary>Готовые поиски Trade для T{tier}</summary>
+        <summary>Ready-made Trade searches for T{tier}</summary>
         <div className="catalog-grid">{catalog.presets.filter(preset => preset.query.type === base).map(preset =>
           <button key={preset.title} disabled={pending || !tradeLeague || !validPrice} onClick={() => void open(preset.query)}><ItemArt name={base}/>{preset.title} ↗</button>)}</div>
       </details>}
     </Step>}
 
-    {rollRows.length > 0 && <Step n={category === 'relics' ? 2 : 3} title="Минимальные значения" hint="Впиши число — regex найдёт его и всё, что выше">
+    {rollRows.length > 0 && <Step n={category === 'relics' ? 2 : 3} title="Minimum values" hint="Enter a number — the regex matches it and anything higher">
       <div className="rx-roll-row">{rollRows.map(roll => {
         const value = rollValues[roll.id] ?? '';
         const bad = !!value && !/^[1-9][0-9]{0,2}$/.test(value);
         return <label key={roll.id}>{roll.label}
-          <span className="rx-roll-input"><input type="text" inputMode="numeric" placeholder="любая" value={value} aria-invalid={bad}
+          <span className="rx-roll-input"><input type="text" inputMode="numeric" placeholder="any" value={value} aria-invalid={bad}
             onChange={event => setRollValues(previous => ({...previous, [roll.id]: event.target.value.trim()}))}/><span>%</span></span>
-          {bad && <small role="alert">Целое число от 1 до 999</small>}
+          {bad && <small role="alert">Whole number from 1 to 999</small>}
         </label>;
       })}</div>
     </Step>}
 
-    <Step n={category === 'relics' ? 2 : rollRows.length ? 4 : 3} title="Моды">
+    <Step n={category === 'relics' ? 2 : rollRows.length ? 4 : 3} title="Mods">
       <div className="rx-mod-toolbar">
-        <input aria-label="Поиск модов" placeholder="Английское название, мод или механика" value={filter} onChange={event => setFilter(event.target.value)}/>
-        {category !== 'relics' && <div className="segmented" role="group" aria-label="Тип модификатора">{[['','Все'],['Prefix','Префиксы'],['Suffix','Суффиксы']].map(([value,label]) =>
+        <input aria-label="Search mods" placeholder="English name, mod or mechanic" value={filter} onChange={event => setFilter(event.target.value)}/>
+        {category !== 'relics' && <div className="segmented" role="group" aria-label="Modifier type">{[['','All'],['Prefix','Prefixes'],['Suffix','Suffixes']].map(([value,label]) =>
           <button key={value} type="button" className="seg" aria-pressed={side===value} onClick={()=>setSide(value)}>{label}</button>)}</div>}
       </div>
       {quickStarts[category].length > 0 && <div className="rx-quick">
-        <small>Быстрый старт:</small>
+        <small>Quick start:</small>
         {quickStarts[category].map(item => <button key={item.label} type="button" onClick={() => applyPreset(item.pattern, item.mode)}>{item.label}</button>)}
       </div>}
       <p className="rx-legend">
-        <span data-mode="required">Нужен</span> — обязательно на предмете ·{' '}
-        <span data-mode="any">Любой</span> — хватит одного из отмеченных ·{' '}
-        <span data-mode="exclude">Без</span> — предмет с этим модом не подсветится
+        <span data-mode="required">{modeLabels.required.short}</span> — must be on the item ·{' '}
+        <span data-mode="any">{modeLabels.any.short}</span> — any one of the marked mods is enough ·{' '}
+        <span data-mode="exclude">{modeLabels.exclude.short}</span> — items with this mod won't highlight
       </p>
       {sections.map(({theme, rows}) => <div key={theme} className="rx-mod-group">
-        <h4>{theme === 'mechanic' ? 'Только на ' + tablet : theme}<small>{rows.length}</small></h4>
+        <h4>{theme === 'mechanic' ? 'Only on ' + tablet : theme}<small>{rows.length}</small></h4>
         {rows.map(mod => <ModRow key={mod.text} mod={mod} group={category} mode={selected[mod.text]} onToggle={mode => toggleCondition(mod.text, mode)}/>)}
       </div>)}
-      {!visibleMods.length && <p className="rx-empty">Ничего не найдено. Попробуй другое слово или сбрось фильтр «Префиксы/Суффиксы».</p>}
+      {!visibleMods.length && <p className="rx-empty">Nothing found. Try another word or clear the Prefixes/Suffixes filter.</p>}
     </Step>
 
     <div className="rx-result" aria-live="polite">
-      {dirty && <div className="rx-chosen" aria-label="Выбранные моды">
+      {dirty && <div className="rx-chosen" aria-label="Selected mods">
         {active.map(mod => <button key={mod.text} type="button" data-mode={mod.mode} onClick={() => toggleCondition(mod.text, mod.mode)}
-          aria-label={'Убрать условие: ' + mod.text}><b>{modeLabels[mod.mode].short}</b><i title={mod.text.replace(/[[\]]/g, '')}>{mod.text.replace(/[[\]]/g, '')}</i><span aria-hidden="true">×</span></button>)}
-        <button type="button" className="rx-reset" onClick={reset}>Сбросить всё</button>
+          aria-label={'Remove condition: ' + mod.text}><b>{modeLabels[mod.mode].short}</b><i title={mod.text.replace(/[[\]]/g, '')}>{mod.text.replace(/[[\]]/g, '')}</i><span aria-hidden="true">×</span></button>)}
+        <button type="button" className="rx-reset" onClick={reset}>Reset all</button>
       </div>}
       <div className="rx-result-main">
-        <code className={gameQuery ? '' : 'rx-placeholder'}>{gameQuery || 'Отметь моды — здесь появится строка'}</code>
+        <code className={gameQuery ? '' : 'rx-placeholder'}>{gameQuery || 'Mark mods — the search string appears here'}</code>
         <span className={overLimit ? 'rx-count over' : 'rx-count'}>{gameQuery.length}/{searchLimit}</span>
         <button type="button" disabled={!gameQuery || overLimit}
-          onClick={() => void navigator.clipboard.writeText(gameQuery).then(() => setMessage('Скопировано — вставь в поиск в игре (Ctrl+F)')).catch(e => setMessage(String(e)))}>Копировать</button>
+          onClick={() => void navigator.clipboard.writeText(gameQuery).then(() => setMessage('Copied — paste it into the in-game search (Ctrl+F)')).catch(e => setMessage(String(e)))}>Copy</button>
         {onUse && <button type="button" className="primary" disabled={!gameQuery || overLimit}
-          onClick={() => onUse(gameQuery, categories[category], suggestedTitle())}>Сохранить в мои regex</button>}
+          onClick={() => onUse(gameQuery, categories[category], suggestedTitle())}>Save to my regexes</button>}
         {!onUse && category !== 'relics' && <button type="button" className="primary" disabled={!tradeReady || pending || !tradeLeague || !validPrice} onClick={() => void open(tradeQuery)}>Trade ↗</button>}
       </div>
       {!onUse && category !== 'relics' && <div className="atlas-trade-budget">
-        <label>Цена на Trade до<input inputMode="decimal" value={priceText} placeholder="Без лимита"
+        <label>Trade price up to<input inputMode="decimal" value={priceText} placeholder="No limit"
           aria-invalid={!validPrice} onChange={event => setPriceText(event.target.value)}/></label>
-        <div className="segmented" aria-label="Валюта цены на Trade">
+        <div className="segmented" aria-label="Trade price currency">
           {(['exalted', 'chaos', 'divine'] as const).map(currency => <button key={currency} type="button" className="seg"
             aria-pressed={currency === priceCurrency} onClick={() => setPriceCurrency(currency)}>
             <ItemArt name={currency} size={19}/>{currency === 'exalted' ? 'Exalted' : currency === 'chaos' ? 'Chaos' : 'Divine'}
           </button>)}
         </div>
-        <div className="actions" aria-label="Быстрые лимиты цены">
+        <div className="actions" aria-label="Quick price limits">
           {(priceCurrency === 'exalted' ? [5, 10, 25, 100] : priceCurrency === 'chaos' ? [1, 5, 10, 25] : [1, 2, 5, 10]).map(amount =>
             <button type="button" key={amount} aria-pressed={priceAmount === amount} onClick={() => setPriceText(priceAmount === amount ? '' : String(amount))}>{amount}</button>)}
         </div>
-        <button type="button" disabled={!tradeReady || pending || !tradeLeague || !validPrice} onClick={() => void open(tradeQuery, true)}>Копировать ссылку</button>
-        {!validPrice && <small role="status" className="delta-neg">Укажи положительную цену или оставь поле пустым.</small>}
+        <button type="button" disabled={!tradeReady || pending || !tradeLeague || !validPrice} onClick={() => void open(tradeQuery, true)}>Copy link</button>
+        {!validPrice && <small role="status" className="delta-neg">Enter a positive price or leave the field empty.</small>}
       </div>}
-      {overLimit && <small className="atlas-limit-over" role="status">Игра принимает до {searchLimit} символов — убери {gameQuery.length - searchLimit}.</small>}
-      {!onUse && category !== 'relics' && active.length > 0 && !tradeReady && <small>Часть выбранных модов не найдена в каталоге Trade.</small>}
+      {overLimit && <small className="atlas-limit-over" role="status">The game accepts up to {searchLimit} characters — remove {gameQuery.length - searchLimit}.</small>}
+      {!onUse && category !== 'relics' && active.length > 0 && !tradeReady && <small>Some selected mods aren’t in the Trade catalog.</small>}
       {message && <small role="status">{message}</small>}
     </div>
     </>}

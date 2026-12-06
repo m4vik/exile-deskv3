@@ -38,10 +38,10 @@ import {MarketTargetEditor, MarketTargetList} from './marketTargets';
 import {MarketQuoteImport} from './marketQuoteImport';
 import './flip.css';
 
-const fmt = (n: number, digits = 4) => n.toLocaleString('ru', {maximumFractionDigits: digits});
+const fmt = (n: number, digits = 4) => n.toLocaleString('en-US', {maximumFractionDigits: digits});
 const pairKey = (p: Pick<Pair, 'base' | 'quote'>) => p.base + '|' + p.quote;
 const favoritePair = (pair: string) => pair.split('|').sort().join('|');
-const snapshotDate = (hour: number) => new Date(hour * 1000).toLocaleString('ru', {dateStyle: 'short', timeStyle: 'short'});
+const snapshotDate = (hour: number) => new Date(hour * 1000).toLocaleString('en-US', {dateStyle: 'short', timeStyle: 'short'});
 
 async function retryDelay(signal: AbortSignal) {
   if (signal.aborted) return;
@@ -98,7 +98,7 @@ function MiniSparkline({values, positive}: {values: number[]; positive: boolean}
 }
 
 function TrendBadge({pct}: {pct: number | null}) {
-  if (pct === null || !Number.isFinite(pct)) return <span className="trend-flat" title="Нет данных за соседний час">—</span>;
+  if (pct === null || !Number.isFinite(pct)) return <span className="trend-flat" title="No data for the adjacent hour">—</span>;
   const up = pct > 0.01;
   const down = pct < -0.01;
   return (
@@ -110,12 +110,12 @@ function TrendBadge({pct}: {pct: number | null}) {
 }
 
 const marketViews = [
-  {id: 'overview', name: 'Курсы', icon: 'divine'},
-  {id: 'flip', name: 'Флип', icon: 'exalted'},
-  {id: 'signals', name: 'Движение цен', icon: 'chaos'},
-  {id: 'investments', name: 'Инвестиции', icon: 'divine'},
-  {id: 'gamble', name: 'Атлас / Trade', icon: 'waystone'},
-  {id: 'journal', name: 'Журнал сделок', icon: 'artificers'},
+  {id: 'overview', name: 'Rates', icon: 'divine'},
+  {id: 'flip', name: 'Flip', icon: 'exalted'},
+  {id: 'signals', name: 'Price moves', icon: 'chaos'},
+  {id: 'investments', name: 'Investments', icon: 'divine'},
+  {id: 'gamble', name: 'Atlas / Trade', icon: 'waystone'},
+  {id: 'journal', name: 'Trade journal', icon: 'artificers'},
 ] as const;
 
 const flipModes: readonly {id: string; label: string; currency: readonly [FlipCurrency, FlipCurrency]}[] = [
@@ -141,7 +141,7 @@ const marketRefreshMs = 60_000;
 function Chart({day, baseName, quoteName}: {day: ReturnType<typeof marketDay>; baseName: string; quoteName: string}) {
   const [hovered, setHovered] = useState<number | null>(null);
   const points = day.groups.flat();
-  if (!points.length) return <p>В последних 24 снимках лиги нет записей по этой паре.</p>;
+  if (!points.length) return <p>No entries for this pair in the league's last 24 snapshots.</p>;
 
   const lo = Math.min(...points.map(p => p.rate));
   const hi = Math.max(...points.map(p => p.rate));
@@ -161,10 +161,10 @@ function Chart({day, baseName, quoteName}: {day: ReturnType<typeof marketDay>; b
         <span>
           {snapshotDate(selected.hour)}
           {' · '}
-          {activePoint ? <><strong className="mono">{fmt(activePoint.rate)}</strong> {quoteName} за 1 {baseName}</> : 'Нет записи о паре'}
+          {activePoint ? <><strong className="mono">{fmt(activePoint.rate)}</strong> {quoteName} per 1 {baseName}</> : 'No entry for this pair'}
         </span>
         <span className="mono muted">
-          {activePoint ? `Объём часа: ${fmt(activePoint.baseVolume, 0)} ${currencyShortName(baseName)}` : `${points.length}/24 ч с данными`}
+          {activePoint ? `Hour volume: ${fmt(activePoint.baseVolume, 0)} ${currencyShortName(baseName)}` : `${points.length}/24h with data`}
         </span>
       </div>
 
@@ -175,8 +175,8 @@ function Chart({day, baseName, quoteName}: {day: ReturnType<typeof marketDay>; b
         aria-valuemin={1}
         aria-valuemax={24}
         aria-valuenow={selectedIndex+1}
-        aria-valuetext={snapshotDate(selected.hour) + (activePoint ? `, ${fmt(activePoint.rate)} ${quoteName}` : ', нет записи о паре')}
-        aria-label="Почасовой курс и проторгованный объём"
+        aria-valuetext={snapshotDate(selected.hour) + (activePoint ? `, ${fmt(activePoint.rate)} ${quoteName}` : ', no entry for this pair')}
+        aria-label="Hourly rate and traded volume"
         onMouseLeave={() => setHovered(null)}
         onKeyDown={event => {
           const next = event.key === 'Home' ? 0 : event.key === 'End' ? 23 : event.key === 'ArrowLeft' || event.key === 'ArrowDown'
@@ -233,10 +233,10 @@ function Chart({day, baseName, quoteName}: {day: ReturnType<typeof marketDay>; b
       </svg>
 
       <div className="chart-axis-meta">
-        <span>Мин: <strong className="mono">{fmt(lo)}</strong></span>
-        {day.average !== null && <span>Средняя по объёму: <strong className="mono">{fmt(day.average)}</strong></span>}
-        <span>Макс: <strong className="mono">{fmt(hi)}</strong></span>
-        <span>{points.length}/24 ч с данными</span>
+        <span>Min: <strong className="mono">{fmt(lo)}</strong></span>
+        {day.average !== null && <span>Volume-weighted avg: <strong className="mono">{fmt(day.average)}</strong></span>}
+        <span>Max: <strong className="mono">{fmt(hi)}</strong></span>
+        <span>{points.length}/24h with data</span>
       </div>
     </div>
   );
@@ -311,7 +311,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     void Promise.all([read<MarketTarget[]>('market-targets', []), read<string[]>('watch', []), read<string[]>('trades', [])])
       .then(([entries, favorites, history]) => {
         if (active) {setTargets(entries); setFav(favorites); setRecords(history);}
-      }).catch(() => {if (active) setMsg('Не удалось открыть локальные настройки рынка.');});
+      }).catch(() => {if (active) setMsg('Could not open local market settings.');});
     return () => {active = false;};
   }, []);
 
@@ -350,7 +350,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
       if (demoMode) {
         setLeagues(DEMO_LEAGUES);
         setActiveLeague(DEMO_LEAGUES[0]);
-        setMsg('Демо · пример курсов и расчёта');
+        setMsg('Demo · sample rates and calculations');
         return;
       }
       lastRefresh.current = Date.now();
@@ -369,13 +369,13 @@ function MarketContent({host, token}: {host: string; token: string}) {
             setMsg('');
             break;
           }
-          setMsg('Рынок загружает историю GGG…');
+          setMsg('The market is loading GGG history…');
         } catch (e) {
           if (signal.aborted) return;
           const status =
             attempt < attempts
-              ? 'Проверяю подключение к локальному рынку…'
-              : String(e) + (ls.length ? ' · последняя локальная копия' : ' · доступна демо-сводка');
+              ? 'Checking connection to the local market…'
+              : String(e) + (ls.length ? ' · last local copy' : ' · demo snapshot available');
           setMsg(status);
         }
         if (attempt < attempts) await retryDelay(signal);
@@ -439,7 +439,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
         if (signal.aborted) return;
         const cache = await read<Market | null>(key, null);
         if (signal.aborted) return;
-        setMsg(String(e) + (cache ? ' · сохранённый снимок' : ' · нет соединения'));
+        setMsg(String(e) + (cache ? ' · saved snapshot' : ' · no connection'));
         if (!cache) {
           setData(undefined);
           setSnapshotOrigin(undefined);
@@ -475,7 +475,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
   const currentSnapshot = Boolean(data && data.league === league && snapshotOrigin?.host === host && (snapshotOrigin.source === 'demo') === demoMode);
   const snapshotHour = currentSnapshot ? data?.latest : undefined;
   const oldSnapshot = !!snapshotHour && Date.now() / 1000 - snapshotHour >= 3 * 3600;
-  const snapshotLabel = demoMode ? 'Демо · вымышленные цены' : snapshotOrigin?.source === 'cache' ? 'Сохранённая копия' : oldSnapshot ? 'Архив GGG' : 'Обмены GGG';
+  const snapshotLabel = demoMode ? 'Demo · made-up prices' : snapshotOrigin?.source === 'cache' ? 'Saved copy' : oldSnapshot ? 'GGG archive' : 'GGG exchanges';
   const liquidityQuote = signalsCurrency === 'Exalted Orb' ? 'exalted' : signalsCurrency === 'Chaos Orb' ? 'chaos' : 'divine';
   const liquidityKey = `${host}|${league}|${liquidityQuote}|${snapshotHour}`;
   const liquidity = liquidityReport?.key === liquidityKey ? liquidityReport : undefined;
@@ -541,7 +541,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     const sellVal = Number((rate * (1 + factor)).toPrecision(8));
     if (!Number.isFinite(buyVal) || !Number.isFinite(sellVal) || buyVal <= 0 || sellVal <= 0) return;
     setActiveSpread(spreadPct);
-    setScenarioOrigin('Сценарий от архивного курса');
+    setScenarioOrigin('Scenario from archived rate');
     setScenarioPrices({buy: true, sell: true});
     setJournalToast('');
     setJournalError('');
@@ -717,7 +717,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
   async function saveTarget(buy?: number, sell?: number) {
     if (!targets || !league || demoMode || !baseId || !quoteId) return;
-    if (savingTarget.current) throw Error('Предыдущее сохранение ещё выполняется.');
+    if (savingTarget.current) throw Error('The previous save is still in progress.');
     const next = targets.filter(target => target !== activeTarget);
     if (buy !== undefined || sell !== undefined) next.push({league, base: baseId, quote: quoteId, buy, sell});
     savingTarget.current = true;
@@ -746,7 +746,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     setExaltedRate(input.conversion);
     setRateReference(undefined);
     setScenarioPrices({buy: true, sell: true});
-    setScenarioOrigin(input.origin ?? 'Сохранённый сценарий');
+    setScenarioOrigin(input.origin ?? 'Saved scenario');
   }
 
   async function recordDealToJournal() {
@@ -755,7 +755,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     const purchaseTime = purchaseTimeInput.current?.value;
     const at = purchaseTime ? new Date(purchaseTime).getTime() : now;
     if (!Number.isFinite(at) || at <= 0 || at > now) {
-      setJournalError('Укажи время покупки в прошлом или оставь поле пустым.');
+      setJournalError('Enter a purchase time in the past, or leave the field empty.');
       return;
     }
     setSavingTrade(true);
@@ -765,9 +765,9 @@ function MarketContent({host, token}: {host: string; token: string}) {
       const existing = await read<TradePosition[]>('trade-positions', []);
       const position = {...draft, id: crypto.randomUUID(), at, sales: []};
       await write('trade-positions', [position, ...existing]);
-      setJournalToast('Покупка записана в журнал позиций');
+      setJournalToast('Purchase recorded in the positions journal');
     } catch (error) {
-      setJournalError('Запись покупки не сохранилась. ' + String(error));
+      setJournalError('The purchase was not saved. ' + String(error));
     } finally {
       setSavingTrade(false);
     }
@@ -779,7 +779,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     <div className="market-shell">
       {/* Top Toolbar */}
       <div className="market-top-row">
-        <nav className="market-views" aria-label="Режимы рынка">
+        <nav className="market-views" aria-label="Market views">
           {marketViews.map(item => (
             <button
               key={item.id}
@@ -795,7 +795,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
         <div className="market-toolbar">
           <select
-            aria-label="Лига"
+            aria-label="League"
             value={league}
             onChange={e => chooseLeague(e.target.value)}
           >
@@ -811,7 +811,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
               setRetry(r => r + 1);
             }}
           >
-            {demoMode ? 'Повторить live' : 'Обновить'}
+            {demoMode ? 'Retry live' : 'Refresh'}
           </button>
           {!demoMode && (
             <button
@@ -823,7 +823,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 setDemoMode(true);
               }}
             >
-              Демо-сводка
+              Demo snapshot
             </button>
           )}
         </div>
@@ -838,9 +838,9 @@ function MarketContent({host, token}: {host: string; token: string}) {
         <div className={`market-snapshot ${demoMode || oldSnapshot || snapshotOrigin?.source === 'cache' ? 'market-snapshot-caution' : ''}`} role="status">
           <strong>{snapshotLabel}</strong>
           {!demoMode && !!snapshotHour && <time dateTime={new Date(snapshotHour * 1000).toISOString()}>{snapshotDate(snapshotHour)}</time>}
-          {!demoMode && <small>Завершённые сделки Currency Exchange</small>}
+          {!demoMode && <small>Completed Currency Exchange trades</small>}
           {!demoMode && snapshotOrigin?.source === 'ggg' && checkedAt > 0 && <small>
-            Проверено <time dateTime={new Date(checkedAt).toISOString()}>{new Date(checkedAt).toLocaleTimeString('ru', {hour:'2-digit', minute:'2-digit'})}</time>
+            Checked <time dateTime={new Date(checkedAt).toISOString()}>{new Date(checkedAt).toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'})}</time>
           </small>}
         </div>
       )}
@@ -850,19 +850,19 @@ function MarketContent({host, token}: {host: string; token: string}) {
         <div className="market-overview-grid">
           <section className="market-shelf-panel">
             <div className="sectionhead">
-              <h2>Валютные пары</h2>
+              <h2>Currency pairs</h2>
               <small className="mono">{shown.length}</small>
             </div>
 
-            <div className="segmented" role="tablist" aria-label="Фильтр пар">
+            <div className="segmented" role="tablist" aria-label="Pair filter">
               {(
                 [
-                  ['all', 'Все'],
-                  ['exalted', 'За Exalted'],
-                  ['chaos', 'За Chaos'],
-                  ['divine', 'За Divine'],
+                  ['all', 'All'],
+                  ['exalted', 'vs Exalted'],
+                  ['chaos', 'vs Chaos'],
+                  ['divine', 'vs Divine'],
                   ['fav', `★ (${favoriteKeys.size})`],
-                  ['targets', `Цели (${leagueTargets.length})`],
+                  ['targets', `Targets (${leagueTargets.length})`],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -878,14 +878,14 @@ function MarketContent({host, token}: {host: string; token: string}) {
             </div>
 
             {shelfTab === 'targets' ? <MarketTargetList targets={leagueTargets} market={targetMarket} onOpen={openTarget}/> : <><input
-              aria-label="Найти валютную пару"
-              placeholder="Быстрый фильтр валюты…"
+              aria-label="Find a currency pair"
+              placeholder="Quick currency filter…"
               value={filter}
               onChange={e => {setFilter(e.target.value); setVisiblePairs(60);}}
             />
 
             <div className="pair-cards-list">
-              {!shown.length && !missingFavorites.length && <p className="muted">Пары не найдены</p>}
+              {!shown.length && !missingFavorites.length && <p className="muted">No pairs found</p>}
               {shown.slice(0, visiblePairs).map(item => {
                 const key = pairKey(item);
                 const selectedRow = key === pair;
@@ -914,7 +914,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                     <span className="pair-card-info">
                       <strong>
                         {currencyShortName(item.base)} / {currencyShortName(item.quote)}
-                        {isFav && <span className="fav-star" aria-label="В избранном"> ★</span>}
+                        {isFav && <span className="fav-star" aria-label="Favorite"> ★</span>}
                       </strong>
                       <small className="mono">
                         1 → {fmt(item.rate, item.rate >= 10 ? 2 : 3)} {currencyShortName(item.quote)}
@@ -931,9 +931,9 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 aria-pressed={favoritePair(pair) === pairKey(item)} onClick={() => selectPair(item)}>
                 <PairIcons base={item.base} quote={item.quote} size={38}/>
                 <span className="pair-card-info"><strong>{currencyShortName(item.base)} / {currencyShortName(item.quote)} ★</strong>
-                  <small>Нет обменов в последнем снимке</small></span>
+                  <small>No exchanges in the latest snapshot</small></span>
               </button>)}
-              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 60)}>Показать ещё · {shown.length - visiblePairs}</button>}
+              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 60)}>Show more · {shown.length - visiblePairs}</button>}
             </div></>}
           </section>
 
@@ -950,13 +950,13 @@ function MarketContent({host, token}: {host: string; token: string}) {
                     </div>
                   </>
                 ) : (
-                  <h2>Выбери пару слева</h2>
+                  <h2>Pick a pair on the left</h2>
                 )}
               </div>
 
               <div className="actions" style={{margin: 0}}>
                 <button type="button" disabled={!pair} onClick={reversePair}>
-                  ⇄ Направление
+                  ⇄ Reverse
                 </button>
                 <button
                   type="button"
@@ -969,7 +969,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                     save('watch', v);
                   }}
                 >
-                  {favoriteSelected ? '★ В избранном' : '☆ В избранное'}
+                  {favoriteSelected ? '★ Favorite' : '☆ Add to favorites'}
                 </button>
                 <button
                   type="button"
@@ -977,11 +977,11 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   className="primary"
                   onClick={() => setView('flip')}
                 >
-                  В флип-верстак →
+                  To flip workbench →
                 </button>
                 {activeTarget && <button type="button" onClick={() =>
-                  openFlipScenario(activeTarget.base, activeTarget.quote, activeTarget.buy, activeTarget.sell, 'Ценовые цели')}>
-                  Цели во флип →
+                  openFlipScenario(activeTarget.base, activeTarget.quote, activeTarget.buy, activeTarget.sell, 'Price targets')}>
+                  Targets to flip →
                 </button>}
               </div>
             </div>
@@ -992,34 +992,34 @@ function MarketContent({host, token}: {host: string; token: string}) {
             {/* 4 KPI Strip */}
             <div className="kpi-strip-4">
               <div className="kpi-tile">
-                <small>{directedTicker ? 'Курс из последнего снимка' : 'Последний известный курс'}</small>
+                <small>{directedTicker ? 'Rate from latest snapshot' : 'Last known rate'}</small>
                 <strong className="mono accent-val">{p ? fmt(p.rate) : '—'}</strong>
                 <small>{quote ? `${currencyShortName(quote)} / 1 ${currencyShortName(base)}` : ''}</small>
               </div>
               <div className="kpi-tile">
-                <small>Сдвиг за час</small>
+                <small>1h change</small>
                 <strong><TrendBadge pct={pairChangePct} /></strong>
-                <small>{previousRate ? `было ${fmt(previousRate)}` : 'Нет данных за час'}</small>
+                <small>{previousRate ? `was ${fmt(previousRate)}` : 'No data for the hour'}</small>
               </div>
               <div className="kpi-tile">
-                <small>Оборот 24ч</small>
+                <small>24h volume</small>
                 <strong className="mono">{covered ? fmt(day.baseVolume, 0) : '—'}</strong>
-                <small>{covered ? `${currencyShortName(base)} · ${covered}/24 ч данных` : ''}</small>
+                <small>{covered ? `${currencyShortName(base)} · ${covered}/24h of data` : ''}</small>
               </div>
               <div className="kpi-tile">
-                <small>Обменяно за час</small>
+                <small>Traded in the hour</small>
                 <strong className="mono">{p ? fmt(p.baseVolume, 0) : '—'}</strong>
                 <small>{p ? snapshotDate(p.hour) : '—'}</small>
               </div>
             </div>
 
-            {loadingPair && !history.length ? <p role="status">Загружаю график обменов…</p> :
+            {loadingPair && !history.length ? <p role="status">Loading exchange chart…</p> :
               <Chart key={`${baseId}|${quoteId}`} day={day} baseName={base} quoteName={quote}/>}
 
             {/* Visual Quick Converter (clickable amount chips, minimal typing) */}
             <div className="converter-card">
               <div className="converter-chips">
-                <small>Быстрый расчёт:</small>
+                <small>Quick convert:</small>
                 {['1', '5', '10', '25', '100'].map(preset => (
                   <button
                     key={preset}
@@ -1036,7 +1036,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <div className="converter-side">
                   <CurrencyIcon id={baseId} size={28} />
                   <input
-                    aria-label={pair ? `Сумма в ${base}` : 'Сумма'}
+                    aria-label={pair ? `Amount in ${base}` : 'Amount'}
                     disabled={!p}
                     inputMode="decimal"
                     value={amount}
@@ -1061,7 +1061,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
         <div className="flip-workbench-grid">
           {/* Compact visual pair picker on the left */}
           <section className="flip-picker-col">
-            <h2>Выбор пары</h2>
+            <h2>Pick a pair</h2>
             <div
               className={'flip-slot' + (dragging ? ' ready' : '')}
               onDragOver={e => {
@@ -1077,15 +1077,15 @@ function MarketContent({host, token}: {host: string; token: string}) {
               {pair ? (
                 <PairName base={baseId} quote={quoteId} compact />
               ) : (
-                <strong>Перетащи или выбери пару</strong>
+                <strong>Drag or pick a pair</strong>
               )}
               {p && <small className="mono">{fmt(p.rate)}</small>}
             </div>
 
-            <input aria-label="Найти пару для флипа" placeholder="Найти предмет или валюту" value={filter}
+            <input aria-label="Find a pair to flip" placeholder="Find an item or currency" value={filter}
               onChange={event => {setFilter(event.target.value); setVisiblePairs(60);}}/>
             <div className="pair-cards-list compact">
-              {!shown.length && <p className="muted">Пары не найдены</p>}
+              {!shown.length && <p className="muted">No pairs found</p>}
               {shown.slice(0, visiblePairs).map(item => {
                 const key = pairKey(item);
                 const activeCard = key === pair;
@@ -1111,7 +1111,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   </button>
                 );
               })}
-              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 60)}>Показать ещё · {shown.length - visiblePairs}</button>}
+              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 60)}>Show more · {shown.length - visiblePairs}</button>}
             </div>
           </section>
 
@@ -1119,12 +1119,12 @@ function MarketContent({host, token}: {host: string; token: string}) {
           <section className="flip-calc-col">
             <div className="sectionhead">
               <div>
-                <h2>Флип-верстак</h2>
-                <small>Введи цены заявок за 1 предмет. Пресеты от курса показывают сценарий.</small>
+                <h2>Flip workbench</h2>
+                <small>Enter order prices per 1 item. Rate presets show a scenario.</small>
                 {simulated && scenarioOrigin && <div className="flip-scenario-source">{scenarioOrigin}</div>}
               </div>
               <button type="button" disabled={!pair} onClick={reversePair}>
-                ⇄ Направление
+                ⇄ Reverse
               </button>
             </div>
 
@@ -1134,7 +1134,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <div className="deal-node">
                   <CurrencyIcon id={buyCurrency} size={32} />
                   <div>
-                    <small>Покупка за 1</small>
+                    <small>Buy per 1</small>
                     <strong className="mono">{buy > 0 ? fmt(buy) : '—'} {currencyShortName(buyCurrency)}</strong>
                   </div>
                 </div>
@@ -1145,7 +1145,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <div className="deal-node">
                   <CurrencyIcon id={sellCurrency} size={32} />
                   <div>
-                    <small>Продажа за 1</small>
+                    <small>Sell per 1</small>
                     <strong className="mono">{sell > 0 ? fmt(sell) : '—'} {currencyShortName(sellCurrency)}</strong>
                   </div>
                 </div>
@@ -1155,7 +1155,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
             {/* Quick Visual Presets: Spread, Quantity, Gold, Stress */}
             <div className="flip-preset-panel">
               <div className="flip-preset-row">
-                <span className="flip-preset-label">Сценарий от курса</span>
+                <span className="flip-preset-label">Scenario from rate</span>
                 <div className="segmented" style={{margin: 0}}>
                   {[3, 5, 8, 12].map(sp => (
                     <button
@@ -1172,7 +1172,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
               </div>
 
               <div className="flip-preset-row">
-                <span className="flip-preset-label">Количество</span>
+                <span className="flip-preset-label">Quantity</span>
                 <div className="segmented" style={{margin: 0}}>
                   {['1', '5', '10', '25', '50', '100'].map(q => (
                     <button
@@ -1189,7 +1189,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
               <div className="flip-preset-row">
                 <span className="flip-preset-label">
-                  <GoldIcon size={15} /> Золото
+                  <GoldIcon size={15} /> Gold
                 </span>
                 <div className="segmented" style={{margin: 0}}>
                   {[
@@ -1212,7 +1212,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
               </div>
 
               <div className="flip-preset-row">
-                <span className="flip-preset-label">Стресс падения</span>
+                <span className="flip-preset-label">Price drop stress</span>
                 <div className="segmented" style={{margin: 0}}>
                   {['0', '5', '10', '15'].map(dr => (
                     <button
@@ -1230,7 +1230,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
             {/* Currency Mode Selector with Game Icons */}
             <fieldset className="deal-modes">
-              <legend>Валюта сделки (покупка → продажа)</legend>
+              <legend>Trade currency (buy → sell)</legend>
               <button
                 type="button"
                 aria-pressed={flipMode === 'pair'}
@@ -1241,7 +1241,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   }
                 }}
               >
-                По паре
+                Pair currency
               </button>
               {flipModes.map(item => (
                 <button
@@ -1265,7 +1265,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
             {crossCurrency && (
               <div className="cross-rate-bar">
                 <label style={{margin: 0, flex: 1}}>
-                  Курс: {currencyShortName(rateCheaper)} за 1 {currencyShortName(ratePricier)}
+                  Rate: {currencyShortName(rateCheaper)} per 1 {currencyShortName(ratePricier)}
                   <input
                     inputMode="decimal"
                     value={exaltedRate ?? ''}
@@ -1276,7 +1276,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                     }}
                   />
                   {rateReference && (
-                    <small>{rateReference.source === 'demo' ? 'Демо' : 'GGG'} · {new Date(rateReference.hour * 1000).toLocaleString('ru')}</small>
+                    <small>{rateReference.source === 'demo' ? 'Demo' : 'GGG'} · {new Date(rateReference.hour * 1000).toLocaleString('en-US')}</small>
                   )}
                 </label>
                 {referenceQuote && (
@@ -1288,7 +1288,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                       setJournalToast('');
                     }}
                   >
-                    Взять курс ({fmt(referenceQuote.rate, 1)})
+                    Use rate ({fmt(referenceQuote.rate, 1)})
                   </button>
                 )}
               </div>
@@ -1297,10 +1297,10 @@ function MarketContent({host, token}: {host: string; token: string}) {
             {/* Fine-tune compact numeric inputs */}
             <div className="fields flip-compact-fields">
               {[
-                {idx: 0, label: `Покупка (${currencyShortName(buyCurrency)})`},
-                {idx: 1, label: `Продажа (${currencyShortName(sellCurrency)})`},
-                {idx: 2, label: 'Количество'},
-                {idx: 6, label: 'Золото'},
+                {idx: 0, label: `Buy (${currencyShortName(buyCurrency)})`},
+                {idx: 1, label: `Sell (${currencyShortName(sellCurrency)})`},
+                {idx: 2, label: 'Quantity'},
+                {idx: 6, label: 'Gold'},
               ].map(field => (
                 <label key={field.idx}>
                   {field.label}
@@ -1327,14 +1327,14 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   index === 1 ? String(sale) : index === 5 ? String(demand) : value));
               }}/>}
             <details className="flip-advanced-details">
-              <summary>Бюджет, расходы и спрос</summary>
+              <summary>Budget, costs and demand</summary>
               <div className="fields">
                 <label>
-                  Лимит закупки ({currencyShortName(buyCurrency)})
-                  <input type="number" step="any" min="0" placeholder="Без лимита" value={budget} onChange={e => setBudget(e.target.value)}/>
+                  Buy limit ({currencyShortName(buyCurrency)})
+                  <input type="number" step="any" min="0" placeholder="No limit" value={budget} onChange={e => setBudget(e.target.value)}/>
                 </label>
                 <label>
-                  Доп. расходы ({currencyShortName(buyCurrency)})
+                  Extra costs ({currencyShortName(buyCurrency)})
                   <input
                     type="number"
                     step="any"
@@ -1344,78 +1344,78 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   />
                 </label>
                 <label>
-                  Спрос по цене продажи (шт.)
+                  Demand at sell price (items)
                   <input
                     type="number"
                     step="1"
                     min="0"
-                    placeholder="Неизвестно"
+                    placeholder="Unknown"
                     value={values[5]}
                     onChange={e => updateFlipValue(5, e.target.value)}
                   />
                 </label>
               </div>
               {affordable !== null && <div className="actions flip-budget-action">
-                <small className={overBudget ? 'delta-neg' : ''}>В пределах бюджета · {fmt(affordable, 0)} шт.</small>
+                <small className={overBudget ? 'delta-neg' : ''}>Within budget · ×{fmt(affordable, 0)}</small>
                 <button type="button" disabled={affordable === 0 || affordable === qty} onClick={() => updateFlipValue(2, String(affordable))}>
-                  Установить количество
+                  Set quantity
                 </button>
               </div>}
             </details>
 
             {/* Visual Profit & Risk Dashboard */}
             {pair && buy > 0 && sell > 0 && !calc &&
-              <small role="status">Для расчёта проверь цены, курс, целое количество и неотрицательные расходы и спрос.</small>}
+              <small role="status">To calculate, check the prices, rate, a whole quantity, and non-negative costs and demand.</small>}
             {calc && (
               <div className="flip-result-dashboard">
                 <div className="market-results">
                   <div>
-                    <small>Вложение с расходами</small>
+                    <small>Investment incl. costs</small>
                     <strong className="mono">{fmt(calc.capital)} {currencyShortName(buyCurrency)}</strong>
                   </div>
                   <div className={calc.net >= 0 ? 'res-good' : 'res-bad'}>
-                    <small>Чистая прибыль за всю партию</small>
+                    <small>Net profit on full batch</small>
                     <strong className="mono">
                       {calc.net >= 0 ? '+' : ''}
                       {fmt(calc.net, 2)} {currencyShortName(sellCurrency)}
                     </strong>
                     {roiPct !== null && (
-                      <small className="mono">ROI {roiPct >= 0 ? '+' : ''}{fmt(roiPct, 1)}% · маржа {fmt(calc.margin * 100, 1)}%</small>
+                      <small className="mono">ROI {roiPct >= 0 ? '+' : ''}{fmt(roiPct, 1)}% · margin {fmt(calc.margin * 100, 1)}%</small>
                     )}
                   </div>
                   <div>
-                    <small>Безубыточность / шт.</small>
+                    <small>Break-even / item</small>
                     <strong className="mono">{fmt(calc.breakEven, 3)} {currencyShortName(sellCurrency)}</strong>
-                    <small>Мин. цена продажи</small>
+                    <small>Min. sell price</small>
                   </div>
                   <div className={calc.stress >= 0 ? 'res-good' : 'res-bad'}>
-                    <small>Стресс (−{drop}%)</small>
+                    <small>Stress (−{drop}%)</small>
                     <strong className="mono">
                       {calc.stress >= 0 ? '+' : ''}
                       {fmt(calc.stress, 2)} {currencyShortName(sellCurrency)}
                     </strong>
-                    <small>{calc.stress >= 0 ? 'Остаётся в плюсе' : 'Уйдёт в минус'}</small>
+                    <small>{calc.stress >= 0 ? 'Still profitable' : 'Goes into loss'}</small>
                   </div>
                   <div>
-                    <small>За 10 000 золота на закупку</small>
+                    <small>Per 10,000 gold spent buying</small>
                     <strong className="mono">
                       {profitPerGold !== null ? `${fmt(profitPerGold, 2)} ${currencyShortName(sellCurrency)}` : '—'}
                     </strong>
-                    <small>Потрачено {fmt(gold, 0)} золота</small>
+                    <small>{fmt(gold, 0)} gold spent</small>
                   </div>
                 </div>
 
-                <div className="flip-fill-summary" aria-label="Сценарий выхода">
+                <div className="flip-fill-summary" aria-label="Exit scenario">
                   {calc.filled === null || calc.cashAfterSale === null ? (
-                    <small>Спрос не указан. Прибыль рассчитана при продаже всех {fmt(qty, 0)} шт.</small>
+                    <small>Demand not set. Profit assumes selling all {fmt(qty, 0)} items.</small>
                   ) : (
                     <>
-                      <span>Продажа <strong>{fmt(calc.filled, 0)} / {fmt(qty, 0)} шт.</strong></span>
-                      <span>Остаток <strong>{fmt(calc.remaining ?? 0, 0)} шт.</strong></span>
-                      {calc.profitOnFilled !== null && <span>Прибыль проданной части <strong className={calc.profitOnFilled < 0 ? 'delta-neg' : 'delta-pos'}>
+                      <span>Sold <strong>{fmt(calc.filled, 0)} / {fmt(qty, 0)}</strong></span>
+                      <span>Remaining <strong>{fmt(calc.remaining ?? 0, 0)}</strong></span>
+                      {calc.profitOnFilled !== null && <span>Profit on sold part <strong className={calc.profitOnFilled < 0 ? 'delta-neg' : 'delta-pos'}>
                         {calc.profitOnFilled > 0 ? '+' : ''}{fmt(calc.profitOnFilled)} {currencyShortName(sellCurrency)}
                       </strong></span>}
-                      <span>Баланс после закупки и этой продажи <strong className={calc.cashAfterSale < 0 ? 'delta-neg' : 'delta-pos'}>
+                      <span>Balance after buying and this sale <strong className={calc.cashAfterSale < 0 ? 'delta-neg' : 'delta-pos'}>
                         {calc.cashAfterSale >= 0 ? '+' : ''}{fmt(calc.cashAfterSale)} {currencyShortName(sellCurrency)}
                       </strong></span>
                     </>
@@ -1425,9 +1425,9 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 {/* Visual Margin Gauge */}
                 <div className="margin-gauge-bar">
                   <div className="margin-gauge-labels">
-                    <span>Безубыток: {fmt(calc.breakEven, 2)}</span>
-                    <span>Маржа: {fmt(calc.margin * 100, 1)}%</span>
-                    <span>Цель: {fmt(sell, 2)}</span>
+                    <span>Break-even: {fmt(calc.breakEven, 2)}</span>
+                    <span>Margin: {fmt(calc.margin * 100, 1)}%</span>
+                    <span>Target: {fmt(sell, 2)}</span>
                   </div>
                   <div className="exile-progress-track">
                     <div
@@ -1438,7 +1438,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 </div>
 
                 <div className="actions">
-                  {!demoMode && <label className="flip-purchase-time">Время покупки <small>По умолчанию сейчас</small>
+                  {!demoMode && <label className="flip-purchase-time">Purchase time <small>Defaults to now</small>
                     <input type="datetime-local" step={1} ref={purchaseTimeInput} onInput={() => setJournalError('')}/>
                   </label>}
                   <button
@@ -1447,17 +1447,17 @@ function MarketContent({host, token}: {host: string; token: string}) {
                     disabled={!draft || savingTrade || !!journalToast}
                     onClick={() => void recordDealToJournal()}
                   >
-                    {savingTrade ? 'Сохраняю…' : 'Записать покупку'}
+                    {savingTrade ? 'Saving…' : 'Record purchase'}
                   </button>
                   <button type="button" onClick={() => setView('journal')}>
-                    Открыть журнал позиций
+                    Open positions journal
                   </button>
                   {journalToast && <small role="status" className="delta-pos">{journalToast}</small>}
                   {journalError && <small role="alert" className="delta-neg">{journalError}</small>}
                 </div>
-                {demoMode ? <small className="muted">Демо-расчёты доступны в сценариях сравнения.</small> : simulated &&
-                  <small className="muted">Цены из сценария. Для записи покупки укажи обе цены вручную.</small>}
-                {overBudget && <small className="delta-neg">Закупка превышает заданный лимит.</small>}
+                {demoMode ? <small className="muted">Demo calculations are available in comparison scenarios.</small> : simulated &&
+                  <small className="muted">Prices come from a scenario. To record a purchase, enter both prices yourself.</small>}
+                {overBudget && <small className="delta-neg">The purchase exceeds the buy limit.</small>}
               </div>
             )}
             {league && <FlipComparison key={comparisonKey} storageKey={comparisonKey} current={comparisonScenario} quote={divineReference} chaosQuote={chaosReference} onLoad={loadFlip}/>}
@@ -1471,10 +1471,10 @@ function MarketContent({host, token}: {host: string; token: string}) {
           <section className="market-signals">
             <div className="sectionhead">
               <div>
-                <h2>Монитор рынка</h2>
-                <small>Курс и оборот завершённых обменов GGG</small>
+                <h2>Market monitor</h2>
+                <small>Rates and volume of completed GGG exchanges</small>
               </div>
-              <div className="segmented" aria-label="Валюта оборота">
+              <div className="segmented" aria-label="Volume currency">
                 {(['Exalted Orb', 'Chaos Orb', 'Divine Orb'] as const).map(currency => (
                   <button type="button" className="seg" aria-pressed={signalsCurrency === currency}
                     key={currency} onClick={() => setSignalsCurrency(currency)}>{currencyShortName(currency)}</button>
@@ -1483,30 +1483,30 @@ function MarketContent({host, token}: {host: string; token: string}) {
             </div>
 
             <div className="market-signal-controls">
-              <div className="segmented" aria-label="Период оборота">
-                <button type="button" className="seg" disabled={demoMode} aria-pressed={dailySignals} onClick={() => setSignalsPeriod('day')}>За 24 ч</button>
-                <button type="button" className="seg" aria-pressed={!dailySignals} onClick={() => setSignalsPeriod('hour')}>За час</button>
+              <div className="segmented" aria-label="Volume period">
+                <button type="button" className="seg" disabled={demoMode} aria-pressed={dailySignals} onClick={() => setSignalsPeriod('day')}>24h</button>
+                <button type="button" className="seg" aria-pressed={!dailySignals} onClick={() => setSignalsPeriod('hour')}>1h</button>
               </div>
-              {dailyReport && <label>Часов с обменами<select value={minimumTradeHours} onChange={event => setMinimumTradeHours(Number(event.target.value))}>
-                <option value="0">Любое количество</option><option value="12">12 и больше</option><option value="20">20 и больше</option>
+              {dailyReport && <label>Hours with trades<select value={minimumTradeHours} onChange={event => setMinimumTradeHours(Number(event.target.value))}>
+                <option value="0">Any</option><option value="12">12 or more</option><option value="20">20 or more</option>
               </select></label>}
-              {dailyReport && <small>Архив: {dailyReport.snapshotHours} из 24 часов</small>}
-              {demoMode && <small>Демо содержит только почасовые примеры</small>}
+              {dailyReport && <small>Archive: {dailyReport.snapshotHours} of 24 hours</small>}
+              {demoMode && <small>The demo only has hourly samples</small>}
               {dailySignals && snapshotHour && !dailyReport && <small role="status">{liquidity?.failed
-                ? 'Суточный архив недоступен. Ниже оборот за последний час.'
-                : 'Загружаю суточный архив. Ниже оборот за последний час.'}</small>}
-              {dailySignals && liquidity?.failed && <button type="button" onClick={() => setRetry(value => value + 1)}>Повторить загрузку</button>}
+                ? 'Daily archive unavailable. Showing last-hour volume below.'
+                : 'Loading the daily archive. Showing last-hour volume below.'}</small>}
+              {dailySignals && liquidity?.failed && <button type="button" onClick={() => setRetry(value => value + 1)}>Retry loading</button>}
             </div>
             {signalsAvailable &&
               <div className="market-watch-filters">
-                <div className="segmented" aria-label="Тип сигнала">
-                  <button type="button" className="seg" aria-pressed={watchFilter === 'all'} onClick={() => setWatchFilter('all')}>По обороту</button>
-                  <button type="button" className="seg" aria-pressed={watchFilter === 'drops'} onClick={() => setWatchFilter('drops')}>Падения с оборотом</button>
-                  <button type="button" className="seg" aria-pressed={watchFilter === 'rallies'} onClick={() => setWatchFilter('rallies')}>Рост с оборотом</button>
+                <div className="segmented" aria-label="Signal type">
+                  <button type="button" className="seg" aria-pressed={watchFilter === 'all'} onClick={() => setWatchFilter('all')}>By volume</button>
+                  <button type="button" className="seg" aria-pressed={watchFilter === 'drops'} onClick={() => setWatchFilter('drops')}>Drops with volume</button>
+                  <button type="button" className="seg" aria-pressed={watchFilter === 'rallies'} onClick={() => setWatchFilter('rallies')}>Rallies with volume</button>
                 </div>
-                {watchFilter !== 'all' && <small>Сдвиг от 10% к среднему предыдущих часов и оборот от 1,5× обычного активного часа</small>}
+                {watchFilter !== 'all' && <small>A move of 10%+ against the previous hours' average, with volume at least 1.5× a typical active hour</small>}
               </div>}
-            <input className="market-signal-search" aria-label="Найти пару по обороту" placeholder="Например, Chaos Orb"
+            <input className="market-signal-search" aria-label="Find a pair by volume" placeholder="For example, Chaos Orb"
               value={signalsFilter} onChange={event => setSignalsFilter(event.target.value)}/>
 
             {candidates.length > 0 ? (
@@ -1517,24 +1517,24 @@ function MarketContent({host, token}: {host: string; token: string}) {
                       <PairIcons base={c.pair.base} quote={c.pair.quote} size={32} />
                       <div>
                         <strong>{currencyShortName(c.pair.base)} / {currencyShortName(c.pair.quote)}</strong>
-                        <small className="mono">{fmt(c.quotePerItem)} {currencyShortName(signalsCurrency)} за 1 {currencyShortName(name(c.pair.base) === signalsCurrency ? c.pair.quote : c.pair.base)}</small>
+                        <small className="mono">{fmt(c.quotePerItem)} {currencyShortName(signalsCurrency)} per 1 {currencyShortName(name(c.pair.base) === signalsCurrency ? c.pair.quote : c.pair.base)}</small>
                       </div>
                       <TrendBadge pct={c.hourlyChangePct} />
                     </div>
 
                     <div className="opp-meter">
                       <div className="opp-meter-meta">
-                        <span>{c.day ? 'Оборот за 24 ч' : 'Оборот за час'}</span>
+                        <span>{c.day ? '24h volume' : '1h volume'}</span>
                         <span className="mono">{fmt(c.day?.turnover ?? c.turnover, 0)} {currencyShortName(signalsCurrency)}</span>
                       </div>
                       <div className="exile-progress-track">
                         <div className="exile-progress-fill" style={{width: `${Math.round(c.volumeScore * 100)}%`}} />
                       </div>
                     </div>
-                    {c.day && <small>{c.day.activeHours} из {liquidity?.report?.snapshotHours} ч с обменами пары · последний час {fmt(c.turnover,0)} {currencyShortName(signalsCurrency)}</small>}
+                    {c.day && <small>{c.day.activeHours} of {liquidity?.report?.snapshotHours}h with trades for this pair · last hour {fmt(c.turnover,0)} {currencyShortName(signalsCurrency)}</small>}
                     {c.signal && <div className="market-watch-detail">
-                      <strong>{c.signal.changePct < 0 ? 'Падение' : 'Рост'} {fmt(Math.abs(c.signal.changePct), 1)}% · оборот {fmt(c.signal.turnoverMultiple, 1)}×</strong>
-                      <small>Средний курс до последнего часа {fmt(c.signal.reference)} {currencyShortName(signalsCurrency)}</small>
+                      <strong>{c.signal.changePct < 0 ? 'Drop' : 'Rally'} {fmt(Math.abs(c.signal.changePct), 1)}% · volume {fmt(c.signal.turnoverMultiple, 1)}×</strong>
+                      <small>Average rate before the last hour {fmt(c.signal.reference)} {currencyShortName(signalsCurrency)}</small>
                     </div>}
 
                     <div className="actions" style={{margin: '8px 0 0'}}>
@@ -1542,32 +1542,32 @@ function MarketContent({host, token}: {host: string; token: string}) {
                         openPair(c.pair, 'flip');
                         setRev(name(c.pair.base) === signalsCurrency);
                       }}>
-                        Флип →
+                        Flip →
                       </button>
                       {c.signal && c.signal.changePct < 0 && <button type="button" onClick={() =>
                         openFlipScenario(c.item, investmentQuotes[liquidityQuote],
                           Number(c.quotePerItem.toPrecision(8)), Number(c.signal!.reference.toPrecision(8)),
-                          'Сценарий возврата к среднему курсу GGG. Проверь обе цены в игре.')
-                      }>Если цена восстановится</button>}
+                          'Scenario of a return to the average GGG rate. Check both prices in game.')
+                      }>If the price recovers</button>}
                       <button type="button" onClick={() => {
                         openPair(c.pair, 'overview');
                         setRev(name(c.pair.base) === signalsCurrency);
                       }}>
-                        График
+                        Chart
                       </button>
                     </div>
                   </article>
                 ))}
               </div>
             ) : (
-              <p>{!snapshotHour ? 'Нет загруженных данных пар.' : 'Нет пар по выбранным условиям.'}</p>
+              <p>{!snapshotHour ? 'No pair data loaded.' : 'No pairs match the selected filters.'}</p>
             )}
           </section>
 
           <section>
             <div className="sectionhead">
-              <h2>Тепловая карта · изменение за час</h2>
-              <small>Цены в Exalted, Chaos или Divine. Пары, где за час прошло меньше {MOVER_MIN_UNITS} шт. или 20 ex оборота, не учитываются</small>
+              <h2>Heatmap · 1h change</h2>
+              <small>Prices in Exalted, Chaos or Divine. Pairs with fewer than {MOVER_MIN_UNITS} items or 20 ex of volume in the hour are excluded</small>
             </div>
             <div className="heatmap">
               {movers.map(({pair: mp, change}) => (
@@ -1586,14 +1586,14 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   </div>
                   <span>{currencyShortName(mp.base)} / {currencyShortName(mp.quote)}</span>
                   <small className="mono">
-                    {fmt(mp.previousRate!, 4)} → {fmt(mp.rate, 4)} {currencyShortName(mp.quote)} за 1 {currencyShortName(mp.base)}
+                    {fmt(mp.previousRate!, 4)} → {fmt(mp.rate, 4)} {currencyShortName(mp.quote)} per 1 {currencyShortName(mp.base)}
                     <br/>{league} · {new Date((mp.hour-3600)*1000).toLocaleTimeString()} → {new Date(mp.hour*1000).toLocaleTimeString()}
-                    <br/>Объём {currencyShortName(mp.base)}: {mp.previousBaseVolume ?? "—"} → {mp.baseVolume}
+                    <br/>Volume {currencyShortName(mp.base)}: {mp.previousBaseVolume ?? "—"} → {mp.baseVolume}
                   </small>
                 </button>
               ))}
             </div>
-            {!movers.length && <p>Нет пар с достаточным объёмом в двух соседних часах.</p>}
+            {!movers.length && <p>No pairs with enough volume in two adjacent hours.</p>}
           </section>
         </>
       )}
@@ -1609,7 +1609,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
           <TradeJournal league={league} />
           {records.length > 0 && (
             <section>
-              <h2>История расчётов</h2>
+              <h2>Calculation history</h2>
               {records.slice(0, 30).map((r, i) => (
                 <p key={i} className="journal-record-row">{r}</p>
               ))}

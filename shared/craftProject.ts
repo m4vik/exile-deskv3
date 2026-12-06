@@ -17,7 +17,7 @@ export type CraftLibrary = {active: string; projects: SavedCraftProject[]};
 const FORMAT = 'exile-desk-craft-project-v1';
 export const MAX_CRAFT_EXPORT_BYTES = 8 * 1024 * 1024;
 export const CRAFT_MECHANICS_VERSION = '0.5.5';
-const bad = (path: string): never => {throw Error('Некорректный проект крафта · ' + path + '.');};
+const bad = (path: string): never => {throw Error('Invalid craft project · ' + path + '.');};
 const object = (value: unknown, path: string) =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : bad(path);
 const array = (value: unknown, path: string) => Array.isArray(value) ? value : bad(path);
@@ -61,8 +61,8 @@ function craftItem(value: unknown, path: string): CraftItem {
 }
 
 export function readCraftProject(text: string): Omit<SavedCraftProject, 'id'> {
-  const data = object(JSON.parse(text.replace(/^\uFEFF/, '')), 'файл');
-  if (data.format !== FORMAT) return bad('ожидается ' + FORMAT);
+  const data = object(JSON.parse(text.replace(/^\uFEFF/, '')), 'file');
+  if (data.format !== FORMAT) return bad('expected ' + FORMAT);
   const src = object(data.project, 'project');
   const pool = array(src.pool, 'pool').map((raw, i) => {
     const path = 'pool[' + i + ']';

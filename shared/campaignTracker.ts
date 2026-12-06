@@ -168,18 +168,18 @@ export function detectStepAct(step: CampaignStep, fallback: ActId = 'act1'): Act
   }
   const combined = `${step.name} ${step.hint}`.toLowerCase();
   if (/акт\s*[56]|act\s*[56]/.test(combined)) return 'act56';
-  if (/интерлюд|mount kriar|khari bazaar|ориат|oriath|атлас/.test(combined)) return 'interlude';
+  if (/интерлюд|interlude|mount kriar|khari bazaar|ориат|oriath|атлас|atlas/.test(combined)) return 'interlude';
   return fallback;
 }
 
 export const ACT_META: Record<ActId, {shortLabel: string; label: string}> = {
-  act1: {shortLabel: 'Акт 1', label: 'Акт 1 · Огам'},
-  act2: {shortLabel: 'Акт 2', label: 'Акт 2 · Вастири'},
-  act3: {shortLabel: 'Акт 3', label: 'Акт 3 · Зиккурат'},
-  act4: {shortLabel: 'Акт 4', label: 'Акт 4 · Картуи'},
-  interlude: {shortLabel: 'Интерлюдии', label: 'Интерлюдии → Атлас'},
-  act56: {shortLabel: 'Акты 5–6', label: 'Акты 5–6 · шаблон 1.0'},
-  custom: {shortLabel: 'Маршрут', label: 'Свой маршрут'},
+  act1: {shortLabel: 'Act 1', label: 'Act 1 · Ogham'},
+  act2: {shortLabel: 'Act 2', label: 'Act 2 · Vastiri'},
+  act3: {shortLabel: 'Act 3', label: 'Act 3 · Ziggurat'},
+  act4: {shortLabel: 'Act 4', label: 'Act 4 · Kingsmarch'},
+  interlude: {shortLabel: 'Interludes', label: 'Interludes → Atlas'},
+  act56: {shortLabel: 'Acts 5–6', label: 'Acts 5–6 · 1.0 template'},
+  custom: {shortLabel: 'Route', label: 'Custom route'},
 };
 
 const ACT_ORDER: Record<ActId, number> = {
@@ -267,10 +267,10 @@ export function summarizeActs(
 export function classifyStepKind(step: CampaignStep): StepKind {
   if (step.zone && isTownZone(step.zone)) return 'town';
   const text = `${step.name} ${step.hint}`.toLowerCase();
-  if (/побед|геонор|jamanra|doryani|tavakai|босс|boss/.test(text) && !step.zone) return 'boss';
+  if (/побед|геонор|jamanra|doryani|tavakai|босс|boss|defeat|\bkill\b|geonor/.test(text) && !step.zone) return 'boss';
   if (/trial|испытан|восхожд|ascend/.test(text)) return 'trial';
-  if (/бонус|spirit|сопротивл|очк|ключ|алтар|дерево душ|сдать|квест/.test(text) && !step.zone) return 'quest';
-  if (/точк.*переход|waypoint|вернуться в/.test(text)) return 'waypoint';
-  if (/побед/.test(text)) return 'boss';
+  if (/бонус|spirit|сопротивл|очк|ключ|алтар|дерево душ|сдать|квест|bonus|resist|point|\bkey\b|altar|tree of souls|turn in|hand in|quest/.test(text) && !step.zone) return 'quest';
+  if (/точк.*переход|waypoint|вернуться в|return to|go back to/.test(text)) return 'waypoint';
+  if (/побед|defeat/.test(text)) return 'boss';
   return 'zone';
 }

@@ -70,7 +70,7 @@ export function FloatingHudPreview({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       role="region"
-      aria-label="Игровой HUD Exile Desk"
+      aria-label="Exile Desk game HUD"
     >
       <div className="hud-progress-rail">
         <div className="hud-progress-fill" style={{width: `${pct}%`}} />
@@ -78,7 +78,7 @@ export function FloatingHudPreview({
 
       <div className="hudtop">
         <b>{actLabel} · EXILE DESK</b>
-        <span>{edit ? 'Настройка' : displayZone(zone) || (totalSteps ? `${doneSteps}/${totalSteps}` : 'Оверлей')}</span>
+        <span>{edit ? 'Setup' : displayZone(zone) || (totalSteps ? `${doneSteps}/${totalSteps}` : 'Overlay')}</span>
       </div>
 
       <div className="hudtime">
@@ -88,7 +88,7 @@ export function FloatingHudPreview({
 
       <div className="hud-current-row">
         <StepKindIcon kind={kind} size={17} />
-        <strong>{current?.name || (run?.finished ? 'Финиш!' : 'Ожидание входа в зону')}</strong>
+        <strong>{current?.name || (run?.finished ? 'Finished!' : 'Waiting for zone entry')}</strong>
       </div>
 
       <CampaignRewardHint zone={zone || (run ? stepLocations(run.steps)[run.times.length] : undefined)} />
@@ -96,7 +96,7 @@ export function FloatingHudPreview({
 
       {nextStep && !run?.finished && (
         <div className="hud-next-line">
-          <span>Далее →</span>
+          <span>Next →</span>
           <span>{nextStep.name}</span>
         </div>
       )}
@@ -109,17 +109,17 @@ export function FloatingHudPreview({
         )}
         {run?.running && (
           <button type="button" onClick={onSplit}>
-            Сплит
+            Split
           </button>
         )}
         <button type="button" onClick={onToggleEdit}>
-          {edit ? 'Закрепить' : 'Пресеты'}
+          {edit ? 'Lock' : 'Presets'}
         </button>
-        <button type="button" aria-label="Скрыть HUD" onClick={onClose}>
+        <button type="button" aria-label="Hide HUD" onClick={onClose}>
           ×
         </button>
       </div>
-      <button onClick={()=>showSkills(!skills)}>Связки</button>{edit && <HudPresets onLock={onToggleEdit} />}
+      <button onClick={()=>showSkills(!skills)}>Links</button>{edit && <HudPresets onLock={onToggleEdit} />}
     </div></>
   );
 }

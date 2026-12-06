@@ -55,9 +55,9 @@ export interface RollEvaluation {
 export const ROLL_PROFILES: readonly RollProfile[] = [
   {
     id: 'waystone-loot',
-    title: 'Waystones T15+ · Лутовый фарм',
+    title: 'Waystones T15+ · Loot farming',
     kind: 'waystone',
-    description: 'Ищет высокую Rarity, Pack Size, Rare Monsters и Quantity для juiced карт T15–T16.',
+    description: 'Looks for high Rarity, Pack Size, Rare Monsters and Quantity for juiced T15–T16 maps.',
     source: 'Exile Desk 0.5.5 Endgame Research (docs/team/research/endgame-0.5.5.md)',
     patch: '0.5.5',
     verifiedAt: '2026-12-06',
@@ -75,7 +75,7 @@ export const ROLL_PROFILES: readonly RollProfile[] = [
     id: 'tablet-abyss',
     title: 'Abyss Tablet · Abyssal Chests & Pits',
     kind: 'tablet',
-    description: 'Приоритет на дополнительные Abyss, Abyssal Chests, Rarity и Pack Size.',
+    description: 'Prioritises additional Abysses, Abyssal Chests, Rarity and Pack Size.',
     source: 'Exile Desk 0.5.5 Endgame Research (docs/team/research/endgame-0.5.5.md)',
     patch: '0.5.5',
     verifiedAt: '2026-12-06',
@@ -92,7 +92,7 @@ export const ROLL_PROFILES: readonly RollProfile[] = [
     id: 'tablet-breach-delirium',
     title: 'Breach / Delirium Tablet · Density & Splinters',
     kind: 'tablet',
-    description: 'Для карт с высокой плотностью: дополнительные Breach, Splinters, Delirium Mirrors и Pack Size.',
+    description: 'For high-density maps: additional Breaches, Splinters, Delirium Mirrors and Pack Size.',
     source: 'Exile Desk 0.5.5 Endgame Research (docs/team/research/endgame-0.5.5.md)',
     patch: '0.5.5',
     verifiedAt: '2026-12-06',
@@ -109,7 +109,7 @@ export const ROLL_PROFILES: readonly RollProfile[] = [
     id: 'tablet-expedition-ritual',
     title: 'Expedition / Ritual Tablet · Logbooks & Tribute',
     kind: 'tablet',
-    description: 'Ловит Logbooks, Runic Monsters, дополнительный Ritual Tribute и рероллы алтаря.',
+    description: 'Catches Logbooks, Runic Monsters, additional Ritual Tribute and altar rerolls.',
     source: 'Exile Desk 0.5.5 Endgame Research (docs/team/research/endgame-0.5.5.md)',
     patch: '0.5.5',
     verifiedAt: '2026-12-06',
@@ -123,9 +123,9 @@ export const ROLL_PROFILES: readonly RollProfile[] = [
   },
   {
     id: 'waystone-safe',
-    title: 'Безопасные Waystones (без Rip-модов)',
+    title: 'Safe Waystones (no rip mods)',
     kind: 'waystone',
-    description: 'Отсекает Reflect, No Regen, −Max Res и криты монстров для спокойного кача XP и боссов.',
+    description: 'Filters out Reflect, No Regen, −Max Res and monster crits for safe XP and bossing.',
     source: 'Exile Desk 0.5.5 Endgame Research (docs/team/research/endgame-0.5.5.md)',
     patch: '0.5.5',
     verifiedAt: '2026-12-06',
@@ -211,9 +211,9 @@ export function scoreRolledItem(rawText: string, profileId?: string, options: Ro
       return {index, raw, kind: auto.kind, tier: auto.tier, weight: auto.weight ?? 0, reason: auto.reason, label: auto.label, manual: false};
     }
     if (override === 'valuable') {
-      return {index, raw, kind: 'valuable', tier: 'high', weight: MANUAL_VALUABLE_WEIGHT, reason: 'Отмечено вручную', label: raw, manual: true};
+      return {index, raw, kind: 'valuable', tier: 'high', weight: MANUAL_VALUABLE_WEIGHT, reason: 'Marked manually', label: raw, manual: true};
     }
-    return {index, raw, kind: override, weight: 0, reason: override === 'danger' ? 'Отмечено вручную как опасное' : 'Подсветка снята вручную', label: raw, manual: true};
+    return {index, raw, kind: override, weight: 0, reason: override === 'danger' ? 'Manually marked as dangerous' : 'Highlight removed manually', label: raw, manual: true};
   });
 
   let rawScore = 0;
@@ -265,22 +265,22 @@ export function scoreRolledItem(rawText: string, profileId?: string, options: Ro
 
   if (matchedDanger.length > 0 && score < 60 && !hasTop) {
     verdict = 'danger';
-    verdictLabel = 'Опасно — реролл';
-    reason = `Обнаружен опасный мод (${matchedDanger[0]}). Лучше перероллить или продать другому билду.`;
+    verdictLabel = 'Dangerous — reroll';
+    reason = `Dangerous mod found (${matchedDanger[0]}). Better reroll it or sell it to another build.`;
   } else if (score >= 70) {
     verdict = 'sell';
-    verdictLabel = 'Продавать';
-    reason = `Сильная комбинация (${matchedTargets.slice(0, 3).join(' + ')}). Выгодно выставить на продажу или бежать в топ-джусе.`;
+    verdictLabel = 'Sell';
+    reason = `Strong combination (${matchedTargets.slice(0, 3).join(' + ')}). Worth listing for sale or running fully juiced.`;
   } else if (score >= 40) {
     verdict = 'run';
-    verdictLabel = 'Бежать';
+    verdictLabel = 'Run';
     reason = matchedTargets.length > 0
-      ? `Хороший рабочий ролл (${matchedTargets.slice(0, 2).join(', ')}).`
-      : 'Безопасный базовый ролл для закрытия Атласа.';
+      ? `Good working roll (${matchedTargets.slice(0, 2).join(', ')}).`
+      : 'Safe basic roll for Atlas completion.';
   } else {
     verdict = 'reroll';
-    verdictLabel = 'Реролл';
-    reason = 'Слабые моды под выбранный профиль — стоит перероллить или объединить 3-в-1.';
+    verdictLabel = 'Reroll';
+    reason = 'Weak mods for the chosen profile — reroll it or combine 3-to-1.';
   }
 
   return {

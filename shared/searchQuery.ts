@@ -11,12 +11,12 @@ export function testStashSearch(query: string, item: string) {
  let closed = false;
  for (let index = 0; index < query.length; index++) {
   const char = query[index];
-  if (closed && !/\s/.test(char)) throw Error('Разделяй условия в кавычках пробелом. Для ИЛИ используй | внутри кавычек.');
+  if (closed && !/\s/.test(char)) throw Error('Separate quoted terms with a space. For OR, use | inside the quotes.');
   if (char === '\\' && index + 1 < query.length) {
    current += char + query[++index];
   } else if (char === '"') {
-   if (!quoted && current) throw Error('Кавычки должны охватывать условие целиком.');
-   if (quoted && !current) throw Error('Условие в кавычках пустое.');
+   if (!quoted && current) throw Error('Quotes must wrap the whole term.');
+   if (quoted && !current) throw Error('The quoted term is empty.');
    quoted = !quoted;
    closed = !quoted;
   } else if (!quoted && /\s/.test(char)) {
@@ -27,18 +27,18 @@ export function testStashSearch(query: string, item: string) {
    current += char;
   }
  }
- if (quoted) throw Error('Закрой двойные кавычки.');
+ if (quoted) throw Error('Close the double quotes.');
  if (current) terms.push(current);
- if (!terms.length) throw Error('Добавь условие поиска.');
+ if (!terms.length) throw Error('Add a search term.');
 
  const lines = item.split(/\r?\n/).map(line => line.trim()).filter(line => line && !/^-{4,}$/.test(line));
  const rules: StashRuleResult[] = terms.map(term => {
   const excluded = term.startsWith('!');
   const pattern = excluded ? term.slice(1) : term;
-  if (!pattern) throw Error('Добавь выражение после !.');
+  if (!pattern) throw Error('Add an expression after !.');
   let regex: RegExp;
   try {regex = new RegExp(pattern, 'i');}
-  catch {throw Error(`Ошибка в шаблоне «${pattern}».`);}
+  catch {throw Error(`Invalid pattern "${pattern}".`);}
   const matchedLine = lines.find(line => regex.test(line));
   return {pattern, excluded, passed: excluded ? matchedLine === undefined : matchedLine !== undefined, matchedLine};
  });
@@ -77,7 +77,7 @@ export function buildSearchQuery(wanted: string, avoided: string, mode: 'any' | 
  const include = phrases(wanted);
  const exclude = phrases(avoided);
  if ([...include, ...exclude].some(phrase => phrase.includes('"'))) {
-  throw Error('Убери двойные кавычки из фраз.');
+  throw Error('Remove double quotes from phrases.');
  }
  const escape = (phrase: string) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  const positive = include.map(escape).map(phrase => phrase.startsWith('!') ? '[!]'+phrase.slice(1) : phrase);

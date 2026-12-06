@@ -15,7 +15,7 @@ export function importReference(text:string):Run {
  if(r?.format!=='exile-desk-splits-v1'||typeof r.build!=='string'||!r.build.trim()||
     !Array.isArray(r.steps)||!r.steps.length||r.steps.some((s:Step)=>!s||typeof s.name!=='string'||!s.name.trim()||typeof s.zone!=='string'||typeof s.hint!=='string')||
     !Array.isArray(r.times)||r.times.length!==r.steps.length||
-    r.times.some((v:number,i:number)=>!Number.isSafeInteger(v)||v<0||(i>0&&v<r.times[i-1])))throw Error('Нужен экспорт завершённого забега Exile Desk с накопительными сплитами');
+    r.times.some((v:number,i:number)=>!Number.isSafeInteger(v)||v<0||(i>0&&v<r.times[i-1])))throw Error('Expected an Exile Desk export of a finished run with cumulative splits');
  return {steps:r.steps,build:r.build,times:r.times,elapsed:r.times.at(-1),running:false,finished:true};
 }
 export function exportReference(run:Run){

@@ -4,7 +4,7 @@ import {CurrencyIcon} from './currencyArt';
 import {loadMaterialMarket} from './materialMarket';
 
 const normalize = (s: string) => s.trim().toLowerCase();
-const format = (n: number) => n.toLocaleString('ru', {maximumFractionDigits: 6});
+const format = (n: number) => n.toLocaleString('en', {maximumFractionDigits: 6});
 
 const QUICK_RITUAL_ITEMS: Array<{name: string; icon: string; tribute: number; quantity: number; demoPrice: number}> = [
   {name: 'Omen of Whittling', icon: 'whittling', tribute: 4200, quantity: 1, demoPrice: 4.8},
@@ -32,12 +32,12 @@ export function Ritual({host, token}: {host: string; token: string}) {
     const controller = new AbortController();
     setSnapshot(undefined);
     setResult(undefined);
-    setMessage('Загрузка цен…');
+    setMessage('Loading prices…');
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]);
     void Promise.allSettled((['Ritual', 'Currency'] as const).map(category => loadMaterialMarket(host, token, category, signal))).then(results => {
       if (controller.signal.aborted) return;
       const loaded = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
-      if (!loaded.length) {setMessage('Цены недоступны. Можно открыть пример расчёта.'); return;}
+      if (!loaded.length) {setMessage('Prices unavailable. You can open an example calculation.'); return;}
       setSnapshot({quotes: loaded.flatMap(data => data.quotes), source: loaded[0].source});
       setMessage('');
     });
@@ -72,7 +72,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
     setResult(undefined);
     const budgetNum = Number(budgetStr);
     if (!Number.isSafeInteger(budgetNum) || budgetNum <= 0) {
-      setMessage('Укажи доступный Tribute.');
+      setMessage('Enter your available Tribute.');
       return;
     }
     if (!sourceItems.length && raw.trim()) {
@@ -80,11 +80,11 @@ export function Ritual({host, token}: {host: string; token: string}) {
       return;
     }
     if (!sourceItems.length) {
-      setMessage('Нажми на иконки наград выше, чтобы добавить лоты алтаря.');
+      setMessage('Click the reward icons above to add altar offers.');
       return;
     }
     if (sourceItems.some(item => item.tribute === null)) {
-      setMessage('Укажи Tribute на карточке каждого лота.');
+      setMessage('Enter the Tribute on every offer.');
       return;
     }
     const rewards: RitualReward[] = sourceItems.map(item => ({
@@ -120,14 +120,14 @@ export function Ritual({host, token}: {host: string; token: string}) {
           quantity < 1 ||
           (price !== null && (!Number.isFinite(price * quantity) || price < 0))
         ) {
-          throw Error('Проверь название, Tribute, количество и цену в строке ' + (index + 1) + '.');
+          throw Error('Check the name, Tribute, quantity and price on line ' + (index + 1) + '.');
         }
         if (!priceText && estimate !== undefined) market = true;
         return [{name, tribute, quantity, price}];
       });
-      if (!budget.trim() || !rewards.length) throw Error('Укажи доступный Tribute и добавь награды.');
+      if (!budget.trim() || !rewards.length) throw Error('Enter your available Tribute and add rewards.');
       if (!Number.isFinite(rewards.reduce((sum, r) => sum + (r.price ?? 0) * r.quantity, 0))) {
-        throw Error('Сумма цен слишком велика.');
+        throw Error('The price total is too large.');
       }
       setResult({rewards, plan: bestRitualPlan(rewards, Number(budget)), market});
     } catch (e) {
@@ -139,27 +139,27 @@ export function Ritual({host, token}: {host: string; token: string}) {
     <section>
       <div className="sectionhead">
         <div>
-          <h2>Алтарь Ritual · подбор покупок</h2>
-          <small>Выбери награды с алтаря и укажи их Tribute. Расчёт подберёт лоты с наибольшей суммарной оценкой.</small>
+          <h2>Ritual altar · purchase planner</h2>
+          <small>Pick rewards from the altar and enter their Tribute. The planner picks the offers with the highest total value.</small>
         </div>
         <button type="button" onClick={() => setRequest(n => n + 1)}>
-          Обновить цены poe.ninja
+          Refresh poe.ninja prices
         </button>
       </div>
 
-      {!items.length && <div className="actions"><button type="button" onClick={showExample}>Показать пример алтаря</button></div>}
-      {demo && <p role="status">Пример · значения Tribute и цены условные.</p>}
+      {!items.length && <div className="actions"><button type="button" onClick={showExample}>Show example altar</button></div>}
+      {demo && <p role="status">Example · Tribute values and prices are made up.</p>}
       {snapshot && (
         <small className="muted">
-          poe.ninja · {snapshot.source.league} · {new Date(snapshot.source.received).toLocaleString('ru')}
-          {snapshot.source.stale ? ' · архивная сводка' : ''}
+          poe.ninja · {snapshot.source.league} · {new Date(snapshot.source.received).toLocaleString('en')}
+          {snapshot.source.stale ? ' · archived snapshot' : ''}
         </small>
       )}
 
       {/* Tribute Budget Presets */}
       <div className="flip-preset-panel">
         <div className="flip-preset-row">
-          <span className="flip-preset-label">Доступный Tribute</span>
+          <span className="flip-preset-label">Available Tribute</span>
           <div className="segmented" style={{margin: 0}}>
             {['2000', '3500', '5000', '7500', '10000'].map(val => (
               <button
@@ -171,12 +171,12 @@ export function Ritual({host, token}: {host: string; token: string}) {
                   setResult(undefined);
                 }}
               >
-                {Number(val).toLocaleString('ru')}
+                {Number(val).toLocaleString('en')}
               </button>
             ))}
           </div>
           <input
-            aria-label="Доступный Tribute"
+            aria-label="Available Tribute"
             inputMode="numeric"
             style={{maxWidth: 130}}
             value={budget}
@@ -189,7 +189,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
       </div>
 
       {/* Visual Quick-Add Grid */}
-      <h3>Добавить лот с алтаря</h3>
+      <h3>Add an altar offer</h3>
       <div className="ritual-quick-grid">
         {QUICK_RITUAL_ITEMS.map(preset => (
           <button
@@ -201,7 +201,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
             <CurrencyIcon id={preset.icon} size={30} />
             <span>
               <strong>{preset.name}</strong>
-              <small className="mono">{marketPrices.has(normalize(preset.name)) ? format(marketPrices.get(normalize(preset.name))!) + ' Divine' : '＋ Добавить лот'}</small>
+              <small className="mono">{marketPrices.has(normalize(preset.name)) ? format(marketPrices.get(normalize(preset.name))!) + ' Divine' : '＋ Add offer'}</small>
             </span>
           </button>
         ))}
@@ -210,18 +210,18 @@ export function Ritual({host, token}: {host: string; token: string}) {
       {items.length > 0 && (
         <div className="ritual-basket">
           <div className="sectionhead">
-            <h3>Лоты на алтаре ({items.length})</h3>
+            <h3>Altar offers ({items.length})</h3>
             <button type="button" onClick={() => {setItems([]); setResult(undefined); setDemo(false);}}>
-              Очистить
+              Clear
             </button>
           </div>
           <table className="item-differences">
             <thead>
               <tr>
-                <th>Награда</th>
+                <th>Reward</th>
                 <th>Tribute</th>
-                <th>Кол-во</th>
-                <th>Цена / шт., Div</th>
+                <th>Qty</th>
+                <th>Price / each, Div</th>
                 <th></th>
               </tr>
             </thead>
@@ -236,12 +236,12 @@ export function Ritual({host, token}: {host: string; token: string}) {
                   </td>
                   <td>
                     <input
-                      aria-label={`Tribute для ${item.name}`}
+                      aria-label={`Tribute for ${item.name}`}
                       type="number"
                       min="0"
                       style={{maxWidth: 110}}
                       value={item.tribute ?? ''}
-                      placeholder="С алтаря"
+                      placeholder="From altar"
                       onChange={e => {
                         const val = e.target.value === '' ? null : Math.max(0, Math.floor(Number(e.target.value) || 0));
                         setItems(prev => prev.map((r, i) => (i === idx ? {...r, tribute: val} : r)));
@@ -251,7 +251,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
                   </td>
                   <td>
                     <input
-                      aria-label={`Количество ${item.name}`}
+                      aria-label={`Quantity of ${item.name}`}
                       type="number"
                       min="1"
                       style={{maxWidth: 80}}
@@ -265,7 +265,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
                   </td>
                   <td>
                     <input
-                      aria-label={`Цена Divine для ${item.name}`}
+                      aria-label={`Divine price for ${item.name}`}
                       type="number"
                       step="any"
                       min="0"
@@ -282,7 +282,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
                   <td>
                     <button
                       type="button"
-                      aria-label={`Удалить ${item.name}`}
+                      aria-label={`Remove ${item.name}`}
                       onClick={() => {
                         setItems(prev => prev.filter((_, i) => i !== idx));
                         setResult(undefined);
@@ -300,7 +300,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
 
       <div className="actions">
         <button type="button" className="primary" onClick={() => calculateFromVisual()}>
-          Подобрать лучшие покупки
+          Find the best purchases
         </button>
       </div>
 
@@ -310,19 +310,19 @@ export function Ritual({host, token}: {host: string; token: string}) {
         <div className="flip-result-dashboard">
           <div className="market-results">
             <div className="res-good">
-              <small>Итоговая ценность</small>
+              <small>Total value</small>
               <strong className="mono">{format(result.plan.value)} Divine</strong>
             </div>
             <div>
-              <small>Потрачено Tribute</small>
+              <small>Tribute spent</small>
               <strong className="mono">
-                {format(result.plan.tribute)} / {Number(budget).toLocaleString('ru')}
+                {format(result.plan.tribute)} / {Number(budget).toLocaleString('en')}
               </strong>
             </div>
             <div>
-              <small>Взять лотов</small>
+              <small>Offers to take</small>
               <strong className="mono">
-                {result.plan.indices.length} из {result.rewards.length}
+                {result.plan.indices.length} of {result.rewards.length}
               </strong>
             </div>
           </div>
@@ -330,10 +330,10 @@ export function Ritual({host, token}: {host: string; token: string}) {
           <table className="item-differences">
             <thead>
               <tr>
-                <th>Награда</th>
+                <th>Reward</th>
                 <th>Tribute</th>
-                <th>Стоимость, Divine</th>
-                <th>Решение</th>
+                <th>Value, Divine</th>
+                <th>Decision</th>
               </tr>
             </thead>
             <tbody>
@@ -349,9 +349,9 @@ export function Ritual({host, token}: {host: string; token: string}) {
                     </td>
                     <td className="mono">{format(reward.tribute)}</td>
                     <td className="mono">
-                      {reward.price === null ? 'Нет оценки' : format(reward.price * reward.quantity)}
+                      {reward.price === null ? 'No estimate' : format(reward.price * reward.quantity)}
                     </td>
-                    <td className={picked ? 'delta-pos' : 'muted'}>{picked ? '✓ Забрать' : 'Пропустить'}</td>
+                    <td className={picked ? 'delta-pos' : 'muted'}>{picked ? '✓ Take' : 'Skip'}</td>
                   </tr>
                 );
               })}
@@ -361,10 +361,10 @@ export function Ritual({host, token}: {host: string; token: string}) {
       )}
 
       <details style={{marginTop: 14}}>
-        <summary>Текстовый ввод списком (для копирования)</summary>
-        <p>Формат строки: «имя | Tribute за лот | количество | цена в Divine».</p>
+        <summary>Text list input (for pasting)</summary>
+        <p>Line format: “name | Tribute per offer | quantity | price in Divine”.</p>
         <label>
-          Список наград
+          Reward list
           <textarea
             rows={5}
             placeholder="Omen of Whittling | 4000 | 1"
@@ -376,7 +376,7 @@ export function Ritual({host, token}: {host: string; token: string}) {
           />
         </label>
         <button type="button" onClick={calculateFromRaw}>
-          Рассчитать из текста
+          Calculate from text
         </button>
       </details>
     </section>

@@ -95,12 +95,12 @@ export function addConveyorItem(
 ): {state: ConveyorState; added: ConveyorItem | null; reason?: string} {
   const analysis = analyzeItemForPriceCheck(rawText);
   if (!analysis) {
-    return {state, added: null, reason: 'Не удалось распознать текст предмета PoE 2.'};
+    return {state, added: null, reason: 'Could not read this as PoE 2 item text.'};
   }
 
   const fingerprint = itemFingerprint(rawText);
   if (!options.allowDuplicate && state.items.some(item => item.fingerprint === fingerprint)) {
-    return {state, added: null, reason: 'Этот предмет уже есть в конвейере.'};
+    return {state, added: null, reason: 'This item is already in the conveyor.'};
   }
 
   const occupied = new Set(state.items.map(item => `${item.col}:${item.row}`));
@@ -120,7 +120,7 @@ export function addConveyorItem(
   }
 
   if (!slot) {
-    return {state, added: null, reason: `Сетка ${state.gridSize}×${state.gridSize} заполнена.`};
+    return {state, added: null, reason: `The ${state.gridSize}×${state.gridSize} grid is full.`};
   }
 
   const activeProfile = options.profileId || state.profileId;
@@ -145,7 +145,7 @@ export function addConveyorItem(
     medianEx: roll.estimatedEx,
     listingsCount: 0,
     priceFixerWarning: false,
-    priceSource: 'оценка ролла',
+    priceSource: 'roll estimate',
   };
 
   return {

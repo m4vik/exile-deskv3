@@ -6,8 +6,8 @@ type Tool = {id: string; icon: string};
 
 /** In-game actions shown as full rows above the section grid. */
 const ACTIONS: Record<string, {title: string; hint: string}> = {
-  Regex: {title: 'Вставить regex', hint: 'Строка поиска в тайник или у торговца'},
-  'Проверка': {title: 'Проверить предмет', hint: 'Скопируй предмет в игре по Ctrl+C'},
+  Regex: {title: 'Paste regex', hint: 'Search string for your stash or a vendor'},
+  'Price check': {title: 'Price check item', hint: 'Hover an item in game and press Ctrl+D'},
 };
 
 /** Compact launcher opened at the cursor in game: quick actions first, then every section. */
@@ -39,11 +39,11 @@ export function QuickWheel({
   }
 
   return (
-    <div ref={root} className="ov-panel launcher" role="menu" aria-label="Быстрый выбор" onKeyDown={move}>
+    <div ref={root} className="ov-panel launcher" role="menu" aria-label="Quick pick" onKeyDown={move}>
       <div className="ov-title">
         <CurrencyIcon id="waystone" size={16} />
         <span>Exile Desk</span>
-        <button type="button" className="ov-close" onClick={onClose} aria-label="Закрыть оверлей">Esc</button>
+        <button type="button" className="ov-close" onClick={onClose} aria-label="Close overlay">Esc</button>
       </div>
       <div className="launcher-actions">
         {actions.map(tool => (
@@ -56,7 +56,7 @@ export function QuickWheel({
           </button>
         ))}
       </div>
-      <div className="ov-label">Открыть раздел</div>
+      <div className="ov-label">Open section</div>
       <div className="launcher-grid">
         {sections.map(tool => (
           <button type="button" role="menuitem" data-launch key={tool.id} onClick={() => open(tool.id)}>
@@ -64,9 +64,9 @@ export function QuickWheel({
             <span>{tool.id}</span>
           </button>
         ))}
-        <button type="button" role="menuitem" data-launch onClick={() => open('Инструменты')}>
+        <button type="button" role="menuitem" data-launch onClick={() => open('Tools')}>
           <span className="launcher-more" aria-hidden="true">⋯</span>
-          <span>Все разделы</span>
+          <span>All sections</span>
         </button>
       </div>
     </div>

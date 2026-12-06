@@ -4,20 +4,20 @@
     "stage": 1,
     "tierRange": "T1–T5",
     "name": "Waystone Sustain & Core Atlas",
-    "titleRu": "Вход в Атлас и сустейн Waystones",
-    "goalRu": "Закрыть резисты 75/75/75, выйти на стабильный сустейн карт и собрать первые очки Атласа.",
+    "titleRu": "Entering the Atlas and Waystone sustain",
+    "goalRu": "Cap resistances at 75/75/75, reach stable map sustain and collect your first Atlas points.",
     "actionsRu": [
-      "Беги карты в режиме boss-rush — полная зачистка без дерева Атласа невыгодна",
-      "Скупай недостающие тиры у Doryani и объединяй 3-в-1 на Reforging Bench",
-      "Ищи первые Nexus of Corruption и Fortress Towers ради очков Атласа"
+      "Run maps boss-rush style — full clears without the Atlas tree aren't worth it",
+      "Buy missing tiers from Doryani and combine 3-to-1 at the Reforging Bench",
+      "Look for your first Nexus of Corruption and Fortress Towers for Atlas points"
     ],
     "atlasFocus": ["Pathkeepers", "Atop the World", "Mighty Prey"],
     "recommendedStrategies": ["Tablet Farming", "Abyssal Boxes"],
     "checklist": [
-      {"id": "s1-res-cap", "labelRu": "Кап резистов 75/75/75 (Chaos ≥ 0%)", "enTerm": "Elemental Resistances 75%"},
-      {"id": "s1-hideout", "labelRu": "Открыть Hideout и Map Device у Doryani", "enTerm": "Hideout / Doryani"},
-      {"id": "s1-nexus", "labelRu": "Закрыть первый Nexus of Corruption (Crystalline Core)", "enTerm": "Nexus of Corruption"},
-      {"id": "s1-t5", "labelRu": "Выйти на стабильные Waystones T5+", "enTerm": "Tier 5 Waystones"}
+      {"id": "s1-res-cap", "labelRu": "Resistance cap 75/75/75 (Chaos ≥ 0%)", "enTerm": "Elemental Resistances 75%"},
+      {"id": "s1-hideout", "labelRu": "Unlock the Hideout and Map Device at Doryani", "enTerm": "Hideout / Doryani"},
+      {"id": "s1-nexus", "labelRu": "Complete your first Nexus of Corruption (Crystalline Core)", "enTerm": "Nexus of Corruption"},
+      {"id": "s1-t5", "labelRu": "Reach stable T5+ Waystones", "enTerm": "Tier 5 Waystones"}
     ],
     "source": "https://maxroll.gg/poe2",
     "patch": "0.5.5",
@@ -28,20 +28,20 @@
     "stage": 2,
     "tierRange": "T6–T14",
     "name": "Core Atlas & First Farming Mechanic",
-    "titleRu": "Базовый Атлас и первая механика заработка",
-    "goalRu": "Добрать базовые очки Атласа (Towers / Gateways / Origin Core) и закрыть первую ветку заработка.",
+    "titleRu": "Core Atlas and your first farming mechanic",
+    "goalRu": "Collect the core Atlas points (Towers / Gateways / Origin Core) and finish your first farming branch.",
     "actionsRu": [
-      "Закрывай Fortress Towers, Gateways и Enigma Chambers по пути вглубь Атласа",
-      "Сначала закрой ветку Abyss (Large Abyssal Ravines / Well of Souls) или Ritual — затем иди в Citadels",
-      "Ставь дешёвые Tablets с нужными базовыми модами, не трать дорогие на пустые проходные карты"
+      "Clear Fortress Towers, Gateways and Enigma Chambers as you push deeper into the Atlas",
+      "Finish the Abyss branch (Large Abyssal Ravines / Well of Souls) or Ritual first — then go for Citadels",
+      "Use cheap Tablets with the core mods you need; don't waste expensive ones on throwaway maps"
     ],
     "atlasFocus": ["Abyss (Amanamu)", "Ritual Altars", "Fortress Towers / Origin Core"],
     "recommendedStrategies": ["Abyssal Boxes", "Aldurs Saga Hunting", "Breach Hiveblood Rush"],
     "checklist": [
-      {"id": "s2-towers", "labelRu": "Очки с Fortress Towers и Gateways", "enTerm": "Fortress Towers / Gateways / Enigma Chambers"},
-      {"id": "s2-origin-core", "labelRu": "Свободное дерево (Origin Core)", "enTerm": "Precursor Fortress / Origin Core"},
-      {"id": "s2-first-mechanic", "labelRu": "Первая ветка фарма (Abyss / Ritual)", "enTerm": "Large Abyssal Ravines / Well of Souls"},
-      {"id": "s2-t15-ready", "labelRu": "Подготовить билд и запас T15", "enTerm": "Tier 15 Waystones"}
+      {"id": "s2-towers", "labelRu": "Points from Fortress Towers and Gateways", "enTerm": "Fortress Towers / Gateways / Enigma Chambers"},
+      {"id": "s2-origin-core", "labelRu": "Free tree (Origin Core)", "enTerm": "Precursor Fortress / Origin Core"},
+      {"id": "s2-first-mechanic", "labelRu": "First farming branch (Abyss / Ritual)", "enTerm": "Large Abyssal Ravines / Well of Souls"},
+      {"id": "s2-t15-ready", "labelRu": "Prepare your build and a T15 supply", "enTerm": "Tier 15 Waystones"}
     ],
     "source": "https://fextralife.com/",
     "patch": "0.5.5",
@@ -52,20 +52,20 @@
     "stage": 3,
     "tierRange": "T15–T16",
     "name": "Citadels, Halls & Map Bosses (lvl 79+)",
-    "titleRu": "Цитадели, залы и боссы карт T15–T16",
-    "goalRu": "Закрывать T15 (6-mod corrupted / T16), фармить Citadels / Halls и добрать очки Map Bosses и Мастеров.",
+    "titleRu": "Citadels, halls and T15–T16 map bosses",
+    "goalRu": "Clear T15 (6-mod corrupted / T16), farm Citadels / Halls and collect Map Boss and Master points.",
     "actionsRu": [
-      "Беги T15 6-mod corrupted ради дропа дорогих Omens (area level 79+) и очков Map Bosses",
-      "Открывай Citadels, Matriarch / Patriarch Halls и собирай фрагменты на Pinnacle-боссов",
-      "Прокачай Мастера Атласа Jado (Partial Translations) под усиление Tablets"
+      "Run T15 6-mod corrupted for expensive Omen drops (area level 79+) and Map Boss points",
+      "Open Citadels and Matriarch / Patriarch Halls and collect fragments for Pinnacle bosses",
+      "Level the Atlas Master Jado (Partial Translations) to boost Tablets"
     ],
     "atlasFocus": ["Map Bosses (lvl 79+)", "Jado · Partial Translations", "Citadels / Halls"],
     "recommendedStrategies": ["Grand Expedition Farming", "200% Delirium Splinter Farming", "Tablet Farming"],
     "checklist": [
-      {"id": "s3-boss-points", "labelRu": "Очки Map Bosses (area level 79+)", "enTerm": "Map Bosses lvl 79+"},
-      {"id": "s3-jado", "labelRu": "Jado и Partial Translations под Tablets", "enTerm": "Jado / Partial Translations"},
-      {"id": "s3-citadels", "labelRu": "Закрыть Citadels и Pinnacle-боссов", "enTerm": "Citadels / Abyss Citadel"},
-      {"id": "s3-waystones", "labelRu": "Regex и пул T15 6-mod corrupted", "enTerm": "T15 6-mod Corrupted Waystones"}
+      {"id": "s3-boss-points", "labelRu": "Map Boss points (area level 79+)", "enTerm": "Map Bosses lvl 79+"},
+      {"id": "s3-jado", "labelRu": "Jado and Partial Translations for Tablets", "enTerm": "Jado / Partial Translations"},
+      {"id": "s3-citadels", "labelRu": "Clear Citadels and Pinnacle bosses", "enTerm": "Citadels / Abyss Citadel"},
+      {"id": "s3-waystones", "labelRu": "Regex and a T15 6-mod corrupted pool", "enTerm": "T15 6-mod Corrupted Waystones"}
     ],
     "source": "https://poe2db.tw/",
     "patch": "0.5.5",
@@ -76,20 +76,20 @@
     "stage": 4,
     "tierRange": "T15–T16 Juice",
     "name": "High-Investment Juicing (City / 200% Delirium)",
-    "titleRu": "Максимальный фарм (City / 200% Delirium / Ritual)",
-    "goalRu": "Максимизировать Divine/час на готовом билде через 4-слотовые City-биомы и целевые Tablets.",
+    "titleRu": "Maximum farming (City / 200% Delirium / Ritual)",
+    "goalRu": "Maximise Divines per hour on a finished build with 4-slot City biomes and targeted Tablets.",
     "actionsRu": [
-      "Готовь City-биомы через Grand Mirror (200% Delirium) или Head of the King для 4 слотов Tablets",
-      "Используй премиальные Tablets только на подготовленных картах, дешёвые — на проходных",
-      "Сверяй цену Simulacrum / Omens / Hiveblood на рынке перед закупкой таблеток"
+      "Prepare City biomes with the Grand Mirror (200% Delirium) or Head of the King for 4 Tablet slots",
+      "Use premium Tablets only on prepared maps, cheap ones on throwaway maps",
+      "Check Simulacrum / Omen / Hiveblood prices on the market before buying tablets"
     ],
     "atlasFocus": ["City Biome (4 Tablets)", "Delirium 200% / Breach", "Rite of the Nameless"],
     "recommendedStrategies": ["Delirium + Breach Farming", "Rite of the Nameless Ritual Farming", "Delirium Fracturing Mirror Farm"],
     "checklist": [
-      {"id": "s4-full-atlas", "labelRu": "Полное дерево Атласа и ветка фарма", "enTerm": "Full Atlas Passive Tree"},
-      {"id": "s4-city-setup", "labelRu": "City-биом (Grand Mirror / Head of the King)", "enTerm": "City Biome / Grand Mirror"},
-      {"id": "s4-tablets", "labelRu": "Комплект целевых 3–4-модовых Tablets", "enTerm": "3-4 Mod Tablets"},
-      {"id": "s4-filter", "labelRu": "Строгий лут-фильтр (и фильтр Ritual)", "enTerm": "Strict Loot Filter"}
+      {"id": "s4-full-atlas", "labelRu": "Full Atlas tree and a farming branch", "enTerm": "Full Atlas Passive Tree"},
+      {"id": "s4-city-setup", "labelRu": "City biome (Grand Mirror / Head of the King)", "enTerm": "City Biome / Grand Mirror"},
+      {"id": "s4-tablets", "labelRu": "A set of targeted 3–4 mod Tablets", "enTerm": "3-4 Mod Tablets"},
+      {"id": "s4-filter", "labelRu": "Strict loot filter (and a Ritual filter)", "enTerm": "Strict Loot Filter"}
     ],
     "source": "https://mobalytics.gg/poe-2",
     "patch": "0.5.5",

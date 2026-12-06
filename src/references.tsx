@@ -16,12 +16,12 @@ const HIDEOUT_KEY = 'hideout-library';
 const LINKS_KEY = 'personal-links';
 
 const BONUS_CATEGORIES: Array<{id: 'all' | PermanentBonus['category']; label: string}> = [
-  {id: 'all', label: 'Все награды'},
+  {id: 'all', label: 'All rewards'},
   {id: 'spirit', label: 'Spirit (+100)'},
-  {id: 'resist', label: 'Сопротивления'},
-  {id: 'points', label: 'Очки специализации'},
-  {id: 'life_attr', label: 'Здоровье и зелья'},
-  {id: 'rune_well', label: 'Руны и Well of Souls'},
+  {id: 'resist', label: 'Resistances'},
+  {id: 'points', label: 'Skill points'},
+  {id: 'life_attr', label: 'Life and flasks'},
+  {id: 'rune_well', label: 'Runes and Well of Souls'},
 ];
 
 export function ReferencesPage() {
@@ -72,22 +72,22 @@ export function ReferencesPage() {
   function resetBonuses() {
     setCheckedBonuses([]);
     void write(BONUS_KEY, []);
-    setStatus('Отметки постоянных бонусов сброшены для нового персонажа.');
+    setStatus('Permanent bonus checkmarks reset for a new character.');
   }
 
   async function copyRegex(query: string, name: string) {
     try {
       await navigator.clipboard.writeText(query);
-      setStatus(`Строка «${name}» скопирована в буфер обмена.`);
+      setStatus(`“${name}” copied to the clipboard.`);
     } catch {
-      setStatus('Не удалось получить доступ к буферу обмена.');
+      setStatus('Could not access the clipboard.');
     }
   }
 
   async function saveRegexToPresets(name: string, query: string) {
     const current = await read<Record<string, string>>('presets', {});
     await write('presets', {...current, [name]: query});
-    setStatus(`Пресет «${name}» добавлен в Библиотеку и HUD.`);
+    setStatus(`Preset “${name}” added to the Library and HUD.`);
   }
 
   function importHideoutFile(file: File) {
@@ -95,7 +95,7 @@ export function ReferencesPage() {
       const entry: HideoutEntry = {
         id: crypto.randomUUID(),
         name: hideoutName.trim() || file.name.replace(/\.hideout$/i, ''),
-        base: hideoutBase.trim() || 'Файл .hideout',
+        base: hideoutBase.trim() || '.hideout file',
         notes: hideoutNotes.trim(),
         content,
         addedAt: Date.now(),
@@ -106,7 +106,7 @@ export function ReferencesPage() {
       setHideoutName('');
       setHideoutBase('');
       setHideoutNotes('');
-      setStatus(`Убежище «${entry.name}» сохранено в локальной библиотеке.`);
+      setStatus(`Hideout “${entry.name}” saved to the local library.`);
     });
   }
 
@@ -124,7 +124,7 @@ export function ReferencesPage() {
     try {
       const parsed = new URL(linkUrl.trim());
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-        throw Error('Поддерживаются только ссылки http/https.');
+        throw Error('Only http/https links are supported.');
       }
       const next: PersonalLink[] = [
         {id: crypto.randomUUID(), title: linkTitle.trim(), url: parsed.toString(), note: linkNote.trim()},
@@ -135,9 +135,9 @@ export function ReferencesPage() {
       setLinkTitle('');
       setLinkUrl('');
       setLinkNote('');
-      setStatus('Ссылка сохранена.');
+      setStatus('Link saved.');
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : 'Проверь формат URL.');
+      setStatus(err instanceof Error ? err.message : 'Check the URL format.');
     }
   }
 
@@ -152,7 +152,7 @@ export function ReferencesPage() {
 
       <section>
         <div className="sectionhead">
-          <h2>Классы и восхождения PoE 2</h2>
+          <h2>PoE 2 classes and ascendancies</h2>
           <small>
             {selectedClass.attributes} · {selectedClass.startingWeapon}
           </small>
@@ -182,9 +182,9 @@ export function ReferencesPage() {
 
       <section>
         <div className="sectionhead">
-          <h2>Постоянные бонусы кампании, Руны и Well of Souls</h2>
+          <h2>Permanent campaign bonuses, Runes and Well of Souls</h2>
           <small>
-            Собрано {completedCount} / {PERMANENT_BONUSES.length}
+            Collected {completedCount} / {PERMANENT_BONUSES.length}
           </small>
         </div>
         <div className="actions">
@@ -201,7 +201,7 @@ export function ReferencesPage() {
             ))}
           </div>
           <button type="button" onClick={resetBonuses}>
-            Сбросить для нового забега
+            Reset for a new run
           </button>
         </div>
 
@@ -228,7 +228,7 @@ export function ReferencesPage() {
 
       <section>
         <div className="sectionhead">
-          <h2>Пресеты поиска: Waystones, Tablets и Relics</h2>
+          <h2>Search presets: Waystones, Tablets and Relics</h2>
           <div className="segmented">
             {(['all', 'Waystones', 'Tablets', 'Relics'] as const).map(grp => (
               <button
@@ -237,7 +237,7 @@ export function ReferencesPage() {
                 className={regexGroup === grp ? 'seg on' : 'seg'}
                 onClick={() => setRegexGroup(grp)}
               >
-                {grp === 'all' ? 'Все' : grp}
+                {grp === 'all' ? 'All' : grp}
               </button>
             ))}
           </div>
@@ -251,10 +251,10 @@ export function ReferencesPage() {
             </div>
             <div className="actions">
               <button type="button" onClick={() => void copyRegex(preset.query, preset.name)}>
-                Копировать
+                Copy
               </button>
               <button type="button" onClick={() => void saveRegexToPresets(preset.name, preset.query)}>
-                В HUD-пресеты
+                Add to HUD presets
               </button>
             </div>
           </div>
@@ -263,25 +263,25 @@ export function ReferencesPage() {
 
       <div className="marketgrid">
         <section>
-          <h2>Локальная библиотека убежищ (.hideout)</h2>
-          <p>Храни собственные файлы убежищ локально с заметками о базе и раскладке NPC/сундука.</p>
+          <h2>Local hideout library (.hideout)</h2>
+          <p>Keep your own hideout files locally with notes on the base and NPC/stash layout.</p>
           <div className="fields">
             <label>
-              Название убежища
-              <input value={hideoutName} onChange={e => setHideoutName(e.target.value)} placeholder="Моё быстрое убежище" />
+              Hideout name
+              <input value={hideoutName} onChange={e => setHideoutName(e.target.value)} placeholder="My fast hideout" />
             </label>
             <label>
-              База убежища
+              Hideout base
               <input value={hideoutBase} onChange={e => setHideoutBase(e.target.value)} placeholder="Dreadnought / Canal / Limestone" />
             </label>
           </div>
           <label>
-            Заметка
-            <input value={hideoutNotes} onChange={e => setHideoutNotes(e.target.value)} placeholder="Компактный сундук рядом с картой" />
+            Note
+            <input value={hideoutNotes} onChange={e => setHideoutNotes(e.target.value)} placeholder="Compact stash next to the map device" />
           </label>
           <div className="actions">
             <label className="file">
-              Импорт файла .hideout
+              Import .hideout file
               <input
                 type="file"
                 accept=".hideout,text/plain"
@@ -294,7 +294,7 @@ export function ReferencesPage() {
             </label>
           </div>
           {hideouts.length === 0 ? (
-            <p>Пока нет сохранённых файлов убежищ.</p>
+            <p>No saved hideout files yet.</p>
           ) : (
             hideouts.map(h => (
               <div className="checkrow" key={h.id}>
@@ -302,15 +302,15 @@ export function ReferencesPage() {
                   <strong>{h.name}</strong> · {h.base}
                   {h.notes ? ` · ${h.notes}` : ''}
                   <br />
-                  <small>{(h.content.length / 1024).toFixed(1)} КБ · {new Date(h.addedAt).toLocaleDateString('ru')}</small>
+                  <small>{(h.content.length / 1024).toFixed(1)} KB · {new Date(h.addedAt).toLocaleDateString('en')}</small>
                 </p>
                 <div className="actions">
                   <button type="button" onClick={() => downloadHideout(h)}>
-                    Скачать
+                    Download
                   </button>
                   <button
                     type="button"
-                    aria-label={`Удалить убежище ${h.name}`}
+                    aria-label={`Delete hideout ${h.name}`}
                     onClick={() => {
                       const next = hideouts.filter(item => item.id !== h.id);
                       setHideouts(next);
@@ -326,7 +326,7 @@ export function ReferencesPage() {
         </section>
 
         <section>
-          <h2>Планирование Атласа и личные ссылки</h2>
+          <h2>Atlas planning and personal links</h2>
           <div className="link-list">
             {OFFICIAL_LINKS.map(item => (
               <div className="checkrow" key={item.url}>
@@ -336,18 +336,18 @@ export function ReferencesPage() {
                   <small>{item.note}</small>
                 </p>
                 <a className="link-btn" href={item.url} target="_blank" rel="noopener noreferrer">
-                  Открыть ↗
+                  Open ↗
                 </a>
               </div>
             ))}
           </div>
 
-          <h3>Мои гайды и закладки</h3>
+          <h3>My guides and bookmarks</h3>
           <form onSubmit={addPersonalLink}>
             <div className="fields">
               <label>
-                Название
-                <input value={linkTitle} onChange={e => setLinkTitle(e.target.value)} placeholder="Мой гайд на лигу" />
+                Title
+                <input value={linkTitle} onChange={e => setLinkTitle(e.target.value)} placeholder="My league start guide" />
               </label>
               <label>
                 URL
@@ -355,10 +355,10 @@ export function ReferencesPage() {
               </label>
             </div>
             <label>
-              Комментарий
-              <input value={linkNote} onChange={e => setLinkNote(e.target.value)} placeholder="Таймкод / заметка" />
+              Comment
+              <input value={linkNote} onChange={e => setLinkNote(e.target.value)} placeholder="Timestamp / note" />
             </label>
-            <button disabled={!linkTitle.trim() || !linkUrl.trim()}>Добавить ссылку</button>
+            <button disabled={!linkTitle.trim() || !linkUrl.trim()}>Add link</button>
           </form>
 
           {links.map(l => (
@@ -369,11 +369,11 @@ export function ReferencesPage() {
               </p>
               <div className="actions">
                 <a className="link-btn" href={l.url} target="_blank" rel="noopener noreferrer">
-                  Открыть ↗
+                  Open ↗
                 </a>
                 <button
                   type="button"
-                  aria-label={`Удалить ссылку ${l.title}`}
+                  aria-label={`Delete link ${l.title}`}
                   onClick={() => {
                     const next = links.filter(item => item.id !== l.id);
                     setLinks(next);

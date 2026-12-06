@@ -1,10 +1,10 @@
 #[tauri::command]
 pub async fn read_market_screenshot(request: tauri::ipc::Request<'_>) -> Result<String, String> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("Вставь PNG или JPEG.".into());
+        return Err("Paste a PNG or JPEG.".into());
     };
     if bytes.is_empty() || bytes.len() > 5 * 1024 * 1024 {
-        return Err("Выдели область Market Ratio размером до 5 МБ.".into());
+        return Err("Select the Market Ratio area, up to 5 MB.".into());
     }
     let bytes = bytes.clone();
     tauri::async_runtime::spawn_blocking(move || recognize(bytes))
@@ -30,7 +30,7 @@ fn recognize(bytes: Vec<u8>) -> Result<String, String> {
     unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.map_err(|error| error.to_string())?;
     let _runtime = Runtime;
     let engine = OcrEngine::TryCreateFromUserProfileLanguages()
-        .map_err(|_| "Windows OCR не нашёл установленный язык распознавания.".to_string())?;
+        .map_err(|_| "Windows OCR found no installed recognition language.".to_string())?;
     let recognized = || -> windows::core::Result<String> {
         let stream = InMemoryRandomAccessStream::new()?;
         let writer = DataWriter::CreateDataWriter(&stream)?;
@@ -54,12 +54,12 @@ fn recognize(bytes: Vec<u8>) -> Result<String, String> {
     };
     let text = recognized().map_err(|error| format!("Windows OCR: {error}"))?;
     if text.trim().is_empty() {
-        return Err("Текст не распознан. Попробуй выделить только таблицу Market Ratio.".into());
+        return Err("No text recognized. Try selecting only the Market Ratio table.".into());
     }
     Ok(text)
 }
 
 #[cfg(not(windows))]
 fn recognize(_: Vec<u8>) -> Result<String, String> {
-    Err("Распознавание снимка доступно в Windows.".into())
+    Err("Screenshot recognition is only available on Windows.".into())
 }

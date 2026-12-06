@@ -3,9 +3,9 @@ import {parseItemPreview} from './itemPreview.ts';
 // Only exact single-stat templates with known PoE2 trade IDs. Tagged rune and
 // implicit lines and hybrid modifiers are deliberately outside this lookup.
 const tradeStats = [
-  {id: 'explicit.stat_3299347043', label: 'Максимум здоровья', unit: '', pattern: /^([+-]?\d+) (?:to maximum Life|к максимуму здоровья)$/i},
-  {id: 'explicit.stat_3372524247', label: 'Сопротивление огню', unit: '%', pattern: /^([+-]?\d+)% (?:to Fire Resistance|к сопротивлению огню)$/i},
-  {id: 'explicit.stat_1671376347', label: 'Сопротивление молнии', unit: '%', pattern: /^([+-]?\d+)% (?:to Lightning Resistance|к сопротивлению молнии)$/i},
+  {id: 'explicit.stat_3299347043', label: 'Maximum Life', unit: '', pattern: /^([+-]?\d+) (?:to maximum Life|к максимуму здоровья)$/i},
+  {id: 'explicit.stat_3372524247', label: 'Fire Resistance', unit: '%', pattern: /^([+-]?\d+)% (?:to Fire Resistance|к сопротивлению огню)$/i},
+  {id: 'explicit.stat_1671376347', label: 'Lightning Resistance', unit: '%', pattern: /^([+-]?\d+)% (?:to Lightning Resistance|к сопротивлению молнии)$/i},
 ] as const;
 
 export function itemTradeFilters(raw: string) {
@@ -36,7 +36,7 @@ type PriceQuery = {
 
 export function withTradePrice<T extends object>(query: T & PriceQuery, currency: TradePriceCurrency, max?: number) {
   if (max === undefined) return query;
-  if (!Number.isFinite(max) || max <= 0) throw Error('Укажи положительный предел цены.');
+  if (!Number.isFinite(max) || max <= 0) throw Error('Enter a positive price limit.');
   const filters = query.filters;
   return {...query, filters: {...filters, trade_filters: {...filters?.trade_filters, filters: {
     ...filters?.trade_filters?.filters, price: {option: currency, max},
@@ -44,14 +44,14 @@ export function withTradePrice<T extends object>(query: T & PriceQuery, currency
 }
 
 export function tradeQuery({base, name, rare, maxPrice, stats = []}: Request) {
-  if (!base.trim()) throw Error('Укажи английское название базы в Trade.');
+  if (!base.trim()) throw Error('Enter the English base type name used on Trade.');
   if (maxPrice !== undefined && (!Number.isFinite(maxPrice) || maxPrice <= 0))
-    throw Error('Укажи бюджет больше нуля в Divine.');
+    throw Error('Enter a budget above zero in Divine.');
   const allowed = new Set<string>(tradeStats.map(stat => stat.id));
   if (stats.some(({id, min, max}) => !allowed.has(id) || (min === undefined && max === undefined) ||
       (min !== undefined && !Number.isFinite(min)) || (max !== undefined && !Number.isFinite(max)) ||
       (min !== undefined && max !== undefined && min > max))) {
-    throw Error('Проверь минимумы и максимумы свойств.');
+    throw Error('Check the stat minimums and maximums.');
   }
   return withTradePrice({
     status: {option: 'securable'},
@@ -64,7 +64,7 @@ export function tradeQuery({base, name, rare, maxPrice, stats = []}: Request) {
 
 export function tradeHome(league: string) {
   const name = league.trim();
-  if (!name || name === '.' || name === '..' || /[\/\\]/.test(name)) throw Error('Проверь название лиги.');
+  if (!name || name === '.' || name === '..' || /[\/\\]/.test(name)) throw Error('Check the league name.');
   return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(name);
 }
 

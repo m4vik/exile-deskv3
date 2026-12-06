@@ -10,9 +10,9 @@ const BOARD_KEY = 'route-board-notes';
 
 const MARKER_META: Record<MarkerKind, {short: string; color: string; title: string}> = {
   waypoint: {short: 'WP', color: '#78c5f0', title: 'Waypoint'},
-  boss: {short: 'BOSS', color: '#e88b76', title: 'Босс'},
-  exit: {short: 'EXIT', color: '#b6e7ae', title: 'Выход'},
-  town: {short: 'TP', color: '#e6ca7a', title: 'Портал'},
+  boss: {short: 'BOSS', color: '#e88b76', title: 'Boss'},
+  exit: {short: 'EXIT', color: '#b6e7ae', title: 'Exit'},
+  town: {short: 'TP', color: '#e6ca7a', title: 'Portal'},
 };
 
 const EMPTY_BOARD: BoardData = {strokes: [], markers: [], note: ''};
@@ -135,7 +135,7 @@ export function RouteBoard({steps, activeIndex}: {steps: Step[]; activeIndex: nu
         ...current,
         markers: [...current.markers, {x: pt.x, y: pt.y, kind: tool, label: MARKER_META[tool].title}],
       };
-      persist(next, `Метка «${MARKER_META[tool].title}» добавлена.`);
+      persist(next, `Marker “${MARKER_META[tool].title}” added.`);
       return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -160,12 +160,12 @@ export function RouteBoard({steps, activeIndex}: {steps: Step[]; activeIndex: nu
   return (
     <section>
       <details>
-        <summary>Доска разметки маршрута и ориентиров зон</summary>
-        <p>Наметь схему развилок, точки перехода и выходы для любого этапа маршрута. Разметка сохраняется локально по зоне.</p>
+        <summary>Route and zone landmark board</summary>
+        <p>Sketch forks, waypoints and exits for any route step. Markup is saved locally per zone.</p>
 
         {steps.length > 0 && (
           <label>
-            Этап маршрута
+            Route step
             <select value={selectedIdx} onChange={e => setSelectedIdx(Number(e.target.value))}>
               {steps.map((s, idx) => (
                 <option key={idx} value={idx}>
@@ -183,7 +183,7 @@ export function RouteBoard({steps, activeIndex}: {steps: Step[]; activeIndex: nu
             className={tool === 'pen' ? 'primary' : ''}
             onClick={() => setTool('pen')}
           >
-            Линия пути
+            Path line
           </button>
           {(Object.keys(MARKER_META) as MarkerKind[]).map(kind => (
             <button
@@ -192,7 +192,7 @@ export function RouteBoard({steps, activeIndex}: {steps: Step[]; activeIndex: nu
               className={tool === kind ? 'primary' : ''}
               onClick={() => setTool(kind)}
             >
-              Метка: {MARKER_META[kind].title}
+              Marker: {MARKER_META[kind].title}
             </button>
           ))}
           <button
@@ -200,20 +200,20 @@ export function RouteBoard({steps, activeIndex}: {steps: Step[]; activeIndex: nu
             disabled={!current.strokes.length && !current.markers.length}
             onClick={() => {
               if (current.markers.length) {
-                persist({...current, markers: current.markers.slice(0, -1)}, 'Последняя метка убрана.');
+                persist({...current, markers: current.markers.slice(0, -1)}, 'Last marker removed.');
               } else {
-                persist({...current, strokes: current.strokes.slice(0, -1)}, 'Последняя линия убрана.');
+                persist({...current, strokes: current.strokes.slice(0, -1)}, 'Last line removed.');
               }
             }}
           >
-            Отменить шаг
+            Undo
           </button>
           <button
             type="button"
             disabled={!current.strokes.length && !current.markers.length}
-            onClick={() => persist({...current, strokes: [], markers: []}, 'Холст очищен.')}
+            onClick={() => persist({...current, strokes: [], markers: []}, 'Canvas cleared.')}
           >
-            Очистить холст
+            Clear canvas
           </button>
         </div>
 
@@ -222,18 +222,18 @@ export function RouteBoard({steps, activeIndex}: {steps: Step[]; activeIndex: nu
           width={640}
           height={260}
           className="route-canvas"
-          aria-label="Холст разметки зоны"
+          aria-label="Zone markup canvas"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
         />
 
         <label>
-          Текстовая памятка по планировке зоны
+          Text note about the zone layout
           <input
             value={current.note}
             onChange={e => persist({...current, note: e.target.value})}
-            placeholder="Например: река ведёт к Red Vale, 3-й алтарь часто в центре"
+            placeholder="E.g. the river leads to the Red Vale, the 3rd altar is often in the middle"
           />
         </label>
         {status && <p role="status">{status}</p>}

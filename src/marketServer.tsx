@@ -38,11 +38,11 @@ export function MarketServerGate({children}: {children: (revision: number) => Re
 
   if (!state.enabled) {
     return <section className="market-server-off">
-      <h2>Сервер рынка выключен</h2>
-      <p>Курсы, история цен и инвестиции не обновляются, и сервер не нагружает систему и сеть.
-        Включи его, когда понадобится рынок. Выбор сохранится после перезапуска.</p>
+      <h2>Market server is off</h2>
+      <p>Rates, price history and investments are not updating, and the server uses no CPU or network.
+        Turn it on when you need the market. Your choice is kept after restart.</p>
       <button type="button" className="primary" disabled={busy} onClick={() => void toggle(true)}>
-        {busy ? 'Запускаю…' : 'Включить сервер рынка'}
+        {busy ? 'Starting…' : 'Turn on market server'}
       </button>
       {error && <p role="alert">{error}</p>}
     </section>;
@@ -51,11 +51,11 @@ export function MarketServerGate({children}: {children: (revision: number) => Re
   return <>
     <div className="market-server-bar">
       <span className="market-server-dot" aria-hidden="true"/>
-      <span>Сервер рынка {state.running ? 'работает' : 'включён'}</span>
-      <small>Догружает архив GGG по одному файлу с паузами, с пониженным приоритетом.</small>
+      <span>Market server {state.running ? 'running' : 'enabled'}</span>
+      <small>Downloads the GGG archive one file at a time, with pauses and low priority.</small>
       <button type="button" disabled={busy} onClick={() => void toggle(false)}
-        title="Остановить локальный сервер рынка, чтобы он не нагружал систему и сеть">
-        {busy ? 'Останавливаю…' : 'Выключить сервер'}
+        title="Stop the local market server so it uses no CPU or network">
+        {busy ? 'Stopping…' : 'Turn off server'}
       </button>
     </div>
     {error && <p role="alert">{error}</p>}

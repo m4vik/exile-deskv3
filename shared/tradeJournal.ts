@@ -68,20 +68,20 @@ export function positionTurnover(position:TradePosition, result=positionResult(p
 export function addSale(position:TradePosition,sale:TradeSale):TradePosition {
  const {quantity,price,cost}=sale;
  if(!Number.isSafeInteger(quantity)||quantity<=0||quantity>positionResult(position).remaining) {
-  throw Error('Количество должно быть целым и не превышать остаток.');
+  throw Error('Quantity must be a whole number no greater than what is left.');
  }
  if(!Number.isFinite(price)||price<=0||!Number.isFinite(cost)||cost<0||!Number.isFinite(price*quantity)) {
-  throw Error('Укажи положительную цену и расходы от нуля.');
+  throw Error('Enter a positive price and costs of zero or more.');
  }
- if(sale.gold!==undefined&&!validGold(sale.gold))throw Error('Укажи целое число золота от нуля или оставь поле пустым.');
- if(!Number.isFinite(sale.at)||sale.at<position.at)throw Error('Продажа должна быть датирована моментом открытия позиции или позже.');
+ if(sale.gold!==undefined&&!validGold(sale.gold))throw Error('Enter a whole amount of gold from zero, or leave the field empty.');
+ if(!Number.isFinite(sale.at)||sale.at<position.at)throw Error('A sale cannot be dated before the position was opened.');
  const updated={...position,sales:[...position.sales,sale]};
- if(!Number.isFinite(positionResult(updated).realized))throw Error('Сумма продаж слишком велика.');
+ if(!Number.isFinite(positionResult(updated).realized))throw Error('Sales total is too large.');
  return updated;
 }
 
 export function replaceSale(position:TradePosition,index:number,sale:TradeSale):TradePosition {
- if(!Number.isSafeInteger(index)||index<0||index>=position.sales.length)throw Error('Продажа для исправления не найдена.');
+ if(!Number.isSafeInteger(index)||index<0||index>=position.sales.length)throw Error('Sale to correct was not found.');
  const remaining=position.sales.filter((_,saleIndex)=>saleIndex!==index);
  addSale({...position,sales:remaining},sale);
  const sales=[...position.sales];

@@ -20,16 +20,16 @@ export function Checklist(){
  function update(tasks:Task[],after?:()=>void){
    void save(lists.map(list=>list.id===selected?{...list,tasks}:list),after);
  }
- return <section><h2>Чек-листы</h2><fieldset disabled={!ready||busy} style={{border:0,padding:0,margin:0}}>
+ return <section><h2>Checklists</h2><fieldset disabled={!ready||busy} style={{border:0,padding:0,margin:0}}>
  <form className="actions" onSubmit={e=>{e.preventDefault();if(!title.trim())return;
  const list={id:crypto.randomUUID(),name:title.trim(),tasks:[]};void save([...lists,list],()=>{setSelected(list.id);setTitle('');setDraft('')})}}>
- <input aria-label="Название нового списка" placeholder="Название списка, например «Закупка в акте 1»" value={title} onChange={e=>setTitle(e.target.value)}/><button disabled={!title.trim()}>Создать список</button></form>
- {current&&<><select aria-label="Чек-лист" value={selected} onChange={e=>{setSelected(e.target.value);setDraft('')}}>{lists.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>
- <p>Выполнено {current.tasks.filter(t=>t.done).length} из {current.tasks.length}</p>
+ <input aria-label="New list name" placeholder="List name, e.g. “Act 1 shopping”" value={title} onChange={e=>setTitle(e.target.value)}/><button disabled={!title.trim()}>Create list</button></form>
+ {current&&<><select aria-label="Checklist" value={selected} onChange={e=>{setSelected(e.target.value);setDraft('')}}>{lists.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>
+ <p>Done {current.tasks.filter(t=>t.done).length} of {current.tasks.length}</p>
  {current.tasks.map(task=><div key={task.id} className="checkrow"><label><input type="checkbox" checked={task.done} onChange={()=>update(current.tasks.map(t=>t.id===task.id?{...t,done:!t.done}:t))}/>{task.text}</label>
- <button aria-label={'Удалить пункт '+task.text} onClick={()=>update(current.tasks.filter(t=>t.id!==task.id))}>×</button></div>)}
+ <button aria-label={'Delete item '+task.text} onClick={()=>update(current.tasks.filter(t=>t.id!==task.id))}>×</button></div>)}
  <form className="actions" onSubmit={e=>{e.preventDefault();if(draft.trim())update([...current.tasks,{id:crypto.randomUUID(),text:draft.trim(),done:false}],()=>setDraft(''))}}>
- <input aria-label="Новый пункт" placeholder="Что сделать?" value={draft} onChange={e=>setDraft(e.target.value)}/><button disabled={!draft.trim()}>Добавить пункт</button></form>
- <button disabled={!current.tasks.some(t=>t.done)} onClick={()=>update(current.tasks.map(t=>({...t,done:false})))}>Снять отметки</button> <button onClick={()=>{if(confirm('Удалить список «'+current.name+'»?')){const next=lists.filter(l=>l.id!==selected);void save(next,()=>{setSelected(next[0]?.id??'');setDraft('')})}}}>Удалить список</button></>}
+ <input aria-label="New item" placeholder="What to do?" value={draft} onChange={e=>setDraft(e.target.value)}/><button disabled={!draft.trim()}>Add item</button></form>
+ <button disabled={!current.tasks.some(t=>t.done)} onClick={()=>update(current.tasks.map(t=>({...t,done:false})))}>Uncheck all</button> <button onClick={()=>{if(confirm('Delete list “'+current.name+'”?')){const next=lists.filter(l=>l.id!==selected);void save(next,()=>{setSelected(next[0]?.id??'');setDraft('')})}}}>Delete list</button></>}
  </fieldset>{error&&<p role="alert">{error}</p>}</section>
 }

@@ -4,7 +4,6 @@ import {ItemArt} from './atlasCatalog';
 import {encodeTradeQuery} from '../shared/tradeQuery';
 import {call, read} from './native';
 
-const recipeCountLabel = {one: 'рецепт', few: 'рецепта', many: 'рецептов', other: 'рецепта', zero: 'рецептов', two: 'рецепта'};
 
 export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name: string; quantity: number}[]) => void}) {
   const [selected, setSelected] = useState(0);
@@ -26,8 +25,8 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
     catch (error) {setMessage(String(error));}
   };
   return <section className="catalog">
-    <div className="sectionhead"><h2>Готовые крафты</h2><small>{craftRecipes.length} {recipeCountLabel[new Intl.PluralRules('ru').select(craftRecipes.length)]} · до 1.0</small></div>
-    <div className="craft-category-grid" aria-label="Категории готовых крафтов">
+    <div className="sectionhead"><h2>Ready crafts</h2><small>{craftRecipes.length} {craftRecipes.length === 1 ? 'recipe' : 'recipes'} · up to 1.0</small></div>
+    <div className="craft-category-grid" aria-label="Ready craft categories">
       {craftCategories.map(group => <button key={group.id} aria-pressed={category === group.id} onClick={() => {
         if (group.id === category) return;
         setCategory(group.id);
@@ -45,29 +44,29 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
     <div className="ready-craft-layout">
       <article className="catalog-item craft-recipe-card">
         <div className="craft-base-art"><ItemArt name={recipe.base} size={110}/></div><h3>{recipe.base}</h3><div className="craft-recipe-name">{recipe.title}</div><small>{recipe.requirement}</small>
-        <details open><summary>Цель рецепта</summary>{recipe.base === "Solar Amulet" && <p>Implicit · +(10–15) to Spirit</p>}<ul>{recipe.steps.map((stage,i) => <li key={i}>{stage.mod}</li>)}</ul></details>
+        <details open><summary>Recipe goal</summary>{recipe.base === "Solar Amulet" && <p>Implicit · +(10–15) to Spirit</p>}<ul>{recipe.steps.map((stage,i) => <li key={i}>{stage.mod}</li>)}</ul></details>
         <div className="actions">
-          <button disabled={!league} onClick={() => void openBase()}>База на Trade ↗</button>
-          <a href={'https://poe2db.tw/us/' + recipe.base.replaceAll(' ', '_')} target="_blank" rel="noreferrer">База и свойства ↗</a>
+          <button disabled={!league} onClick={() => void openBase()}>Base on Trade ↗</button>
+          <a href={'https://poe2db.tw/us/' + recipe.base.replaceAll(' ', '_')} target="_blank" rel="noreferrer">Base and modifiers ↗</a>
         </div>
-        <button onClick={() => onBudget(recipe.title, [...materials].map(([name,quantity]) => ({name,quantity})))}>Открыть список покупок →</button>
+        <button onClick={() => onBudget(recipe.title, [...materials].map(([name,quantity]) => ({name,quantity})))}>Open shopping list →</button>
       </article>
       <article className="catalog-item craft-recipe-card">
-        <div className="craft-timeline" aria-label="Шаг крафта">{recipe.steps.map((item, index) =>
+        <div className="craft-timeline" aria-label="Craft step">{recipe.steps.map((item, index) =>
           <button key={index} aria-label={item.item} aria-current={position === index ? 'step' : undefined}
-            aria-pressed={position === index} onClick={() => setPosition(index)}><ItemArt name={item.item} size={33}/><small>Шаг {index + 1}</small></button>)}</div>
+            aria-pressed={position === index} onClick={() => setPosition(index)}><ItemArt name={item.item} size={33}/><small>Step {index + 1}</small></button>)}</div>
         <div className="actions">{[step.item, ...(step.extra ?? [])].map(item =>
           <span key={item}><ItemArt name={item} size={30}/> {item}</span>)}</div>
-        <p>{step.text}</p><details open><summary>До операции · план</summary><p>{recipe.requirement}</p>{recipe.steps.slice(0,position).map((prior,i) => <p key={i}>{prior.mod}</p>)}</details>
-        <div className="catalog-item"><strong>После операции · целевой исход</strong><p>{recipe.base}</p>{recipe.steps.slice(0,position).map((prior,i) => <p key={i}>{prior.mod}</p>)}<p className="craft-affix">+ {step.mod}</p></div><small>Проверь результат на предмете перед следующим шагом.</small>
+        <p>{step.text}</p><details open><summary>Before the operation · plan</summary><p>{recipe.requirement}</p>{recipe.steps.slice(0,position).map((prior,i) => <p key={i}>{prior.mod}</p>)}</details>
+        <div className="catalog-item"><strong>After the operation · target outcome</strong><p>{recipe.base}</p>{recipe.steps.slice(0,position).map((prior,i) => <p key={i}>{prior.mod}</p>)}<p className="craft-affix">+ {step.mod}</p></div><small>Check the result on the item before the next step.</small>
         <div className="actions">
-          <button disabled={!position} onClick={() => setPosition(position - 1)}>← Назад</button>
-          <button className="primary" disabled={position === recipe.steps.length - 1} onClick={() => setPosition(position + 1)}>Далее →</button>
+          <button disabled={!position} onClick={() => setPosition(position - 1)}>← Back</button>
+          <button className="primary" disabled={position === recipe.steps.length - 1} onClick={() => setPosition(position + 1)}>Next →</button>
         </div>
       </article>
     </div>
     <div className="craft-shopping-strip">
-      <div><strong>Базовый список ресурсов</strong><div className="craft-shopping-icons">
+      <div><strong>Base materials list</strong><div className="craft-shopping-icons">
         {[...materials].map(([name, count]) => <span key={name} title={name + ' × ' + count}><ItemArt name={name} size={35}/><small>×{count}</small></span>)}
       </div></div>
 

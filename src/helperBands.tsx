@@ -45,7 +45,7 @@ const MAP_SESSION_KEY = 'endgame-map-session';
 const STAGES: Record<string, LevelingStage[]> = {'ice-nova-stormweaver': iceNovaStages, 'glacial-cascade-monk': monkStages};
 const ACT_NO: Record<ActId, number> = {act1: 1, act2: 2, act3: 3, act4: 4, interlude: 5, act56: 6, custom: 9};
 /** PERMANENT_BONUSES label their act in Russian. */
-const BONUS_ACT: Record<ActId, RegExp> = {act1: /^Акт 1/, act2: /^Акт 2/, act3: /^Акт 3/, act4: /^Акт 4/, interlude: /^Интерлюдия/, act56: /^$/, custom: /^$/};
+const BONUS_ACT: Record<ActId, RegExp> = {act1: /^(?:Act|Акт) 1/, act2: /^(?:Act|Акт) 2/, act3: /^(?:Act|Акт) 3/, act4: /^(?:Act|Акт) 4/, interlude: /^(?:Interlude|Интерлюдия)/, act56: /^$/, custom: /^$/};
 
 function previewModeParam(): BandMode | null {
   if (isTauri()) return null;
@@ -157,7 +157,7 @@ function useBandData() {
 
 function Metric({label, value, target, suffix = '', icon}: {label: string; value?: number; target: number; suffix?: string; icon?: string}) {
   const state: Verdict = verdict(value, target);
-  return <div className={'hb-metric hb-' + state} title={`Цель на этом этапе: ${target}${suffix}`}>
+  return <div className={'hb-metric hb-' + state} title={`Target at this stage: ${target}${suffix}`}>
     <span className="hb-label">{icon && <i aria-hidden>{icon}</i>}{label}</span>
     <span className="hb-value">{value ?? '—'}{value !== undefined && suffix}<small>/ {target}{suffix}</small></span>
     <span className="hb-meter" aria-hidden><span style={{width: value === undefined ? 0 : `${Math.max(4, Math.min(100, target > 0 ? value / target * 100 : value >= 0 ? 100 : 30))}%`}}/></span>
@@ -165,7 +165,7 @@ function Metric({label, value, target, suffix = '', icon}: {label: string; value
 }
 
 const FIELDS: {key: 'fire' | 'cold' | 'lightning' | 'chaos' | 'life' | 'es' | 'armour' | 'evasion'; label: string}[] = [
-  {key: 'fire', label: 'Огонь %'}, {key: 'cold', label: 'Холод %'}, {key: 'lightning', label: 'Молния %'}, {key: 'chaos', label: 'Хаос %'},
+  {key: 'fire', label: 'Fire %'}, {key: 'cold', label: 'Cold %'}, {key: 'lightning', label: 'Lightning %'}, {key: 'chaos', label: 'Chaos %'},
   {key: 'life', label: 'Life'}, {key: 'es', label: 'ES'}, {key: 'armour', label: 'Armour'}, {key: 'evasion', label: 'Evasion'},
 ];
 
@@ -182,12 +182,12 @@ function StatsEditor({stats, level, onDone}: {stats: CharacterStats; level: numb
     onDone(next);
   }
   return <form className="hb-editor" onSubmit={save} onKeyDown={e => {if (e.key === 'Escape') onDone();}}>
-    <span className="hb-editor-hint">Цифры из окна персонажа <kbd>C</kbd> → Defences</span>
+    <span className="hb-editor-hint">Numbers from the character window <kbd>C</kbd> → Defences</span>
     {FIELDS.map((f, i) => <label key={f.key}>{f.label}
       <input autoFocus={i === 0} inputMode="numeric" value={draft[f.key]} onChange={e => setDraft({...draft, [f.key]: e.target.value.replace(/[^\d-]/g, '')})}/>
     </label>)}
-    <button className="hb-primary">Сохранить</button>
-    <button type="button" onClick={() => onDone()}>Отмена</button>
+    <button className="hb-primary">Save</button>
+    <button type="button" onClick={() => onDone()}>Cancel</button>
   </form>;
 }
 
@@ -202,21 +202,21 @@ function CharacterRow({data}: {data: ReturnType<typeof useBandData>}) {
   return <div className="hb-char-block">
     <div className="hb-row">
       <div className="hb-who">
-        <b>{level ? `Ур. ${level}` : 'Ур. —'}</b>
-        <span>{who ? `${who.name}${who.class ? ` · ${who.class}` : ''}` : starter?.title ?? 'Персонаж'}</span>
-        <small>{zone ? displayZone(zone) : 'Зона из Client.txt'}{area ? ` · зона ${area}` : ''}</small>
-        {xp && <small className={xp.percent < 100 ? 'hb-warn' : ''}>Опыт {xp.percent}%{xp.percent < 100 ? (xp.delta > 0 ? ' · ты перекачан, иди дальше' : ' · отстаёшь, добери на паках') : ''}</small>}
+        <b>{level ? `Lv ${level}` : 'Lv —'}</b>
+        <span>{who ? `${who.name}${who.class ? ` · ${who.class}` : ''}` : starter?.title ?? 'Character'}</span>
+        <small>{zone ? displayZone(zone) : 'Zone from Client.txt'}{area ? ` · area ${area}` : ''}</small>
+        {xp && <small className={xp.percent < 100 ? 'hb-warn' : ''}>XP {xp.percent}%{xp.percent < 100 ? (xp.delta > 0 ? ' · overleveled, move on' : ' · underleveled, kill some packs') : ''}</small>}
       </div>
       <div className="hb-side">
         <span className="hb-buttons">
-          <span className="hb-mode-switch" role="group" aria-label="Режим полосы">
+          <span className="hb-mode-switch" role="group" aria-label="Bar mode">
             <button type="button" className={mode === 'campaign' ? 'hb-primary' : ''} aria-pressed={mode === 'campaign'}
-              onClick={() => void setMode('campaign')}>Кампания</button>
+              onClick={() => void setMode('campaign')}>Campaign</button>
             <button type="button" className={mode === 'endgame' ? 'hb-primary' : ''} aria-pressed={mode === 'endgame'}
-              onClick={() => void setMode('endgame')}>Эндгейм</button>
+              onClick={() => void setMode('endgame')}>Endgame</button>
           </span>
         </span>
-        <small>{mode === 'endgame' ? 'Эндгейм' : ACT_META[act].shortLabel}</small>
+        <small>{mode === 'endgame' ? 'Endgame' : ACT_META[act].shortLabel}</small>
       </div>
     </div>
   </div>;
@@ -256,26 +256,26 @@ function LevelingRow({data}: {data: ReturnType<typeof useBandData>}) {
     await broadcast('character-stats-changed');
   }
   return <div className="hb-cards">
-    <Card kicker={now ? 'Вендор · сейчас' : 'Вендор'} tone={now ? 'now' : undefined}>
+    <Card kicker={now ? 'Vendor · now' : 'Vendor'} tone={now ? 'now' : undefined}>
       {now ? <>
         <h3>{now.title}</h3><p>{now.detail}</p>
-        <button onClick={() => void tickVendor(now.id)}>✓ Проверил</button>
-      </> : next ? <><h3>С ур. {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>Все проверки для этого этапа пройдены.</p>}
+        <button onClick={() => void tickVendor(now.id)}>✓ Checked</button>
+      </> : next ? <><h3>From lv {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>All checks for this stage are done.</p>}
     </Card>
-    <Card kicker={stage ? `Билд · ${stage.title}` : 'Билд'}>
-      {stage ? <><h3>{starter?.title}</h3><p>{stage.summary}</p></> : <p>Примени стартер на вкладке «Кампания» — здесь появится план по акту.</p>}
+    <Card kicker={stage ? `Build · ${stage.title}` : 'Build'}>
+      {stage ? <><h3>{starter?.title}</h3><p>{stage.summary}</p></> : <p>Apply a starter on the Campaign tab — the per-act plan will show up here.</p>}
     </Card>
-    <Card kicker={`Награды · ${ACT_META[act].shortLabel}${actBonuses.length ? ` · собрано ${actBonuses.length - missing.length}/${actBonuses.length}` : ''}`}>
+    <Card kicker={`Rewards · ${ACT_META[act].shortLabel}${actBonuses.length ? ` · collected ${actBonuses.length - missing.length}/${actBonuses.length}` : ''}`}>
       {missing.length ? <ul>{missing.slice(0, 3).map(b => <li key={b.id}>
-        <button onClick={() => void tickBonus(b.id)} title="Отметить как полученную">
+        <button onClick={() => void tickBonus(b.id)} title="Mark as collected">
           <span>{b.reward}</span><small>{b.bossOrNpc} · {b.zone}</small>
         </button></li>)}</ul>
-        : <p className={actBonuses.length ? 'hb-good-text' : ''}>{actBonuses.length ? 'Все постоянные награды акта собраны.' : 'В этой части нет постоянных наград.'}</p>}
-      {missing.length > 3 && <small>ещё {missing.length - 3} — в «Справочниках»</small>}
+        : <p className={actBonuses.length ? 'hb-good-text' : ''}>{actBonuses.length ? 'All permanent rewards for this act are collected.' : 'No permanent rewards in this part.'}</p>}
+      {missing.length > 3 && <small>{missing.length - 3} more — see References</small>}
     </Card>
-    <Card kicker={zone ? `Здесь · ${displayZone(zone)}` : 'Здесь'}>
+    <Card kicker={zone ? `Here · ${displayZone(zone)}` : 'Here'}>
       {here.length ? <ul className="hb-plain">{here.slice(0, 3).map((r, i) => <li key={i}><b>{r.reward}</b> — {r.task}</li>)}</ul>
-        : <p>{zone ? 'В этой зоне нет обязательных наград — проходи дальше.' : 'Жду вход в зону из Client.txt.'}</p>}
+        : <p>{zone ? 'No required rewards in this zone — keep moving.' : 'Waiting for a zone entry in Client.txt.'}</p>}
     </Card>
   </div>;
 }
@@ -286,7 +286,7 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [marketBar, setMarketBar] = useState<MarketBarState>({
     league: '',
-    source: 'офлайн-сводка',
+    source: 'offline summary',
     received: 0,
     stale: true,
     items: OFFLINE_MARKET_ITEMS,
@@ -330,7 +330,7 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
           setMarketBar(prev => ({
             ...prev,
             league: savedLeague || 'Runes of Aldur',
-            source: prev.received > 0 ? prev.source : 'офлайн-сводка',
+            source: prev.received > 0 ? prev.source : 'offline summary',
             stale: true,
           }));
         }
@@ -383,8 +383,8 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
   const ageMin = marketBar.received > 0 ? Math.max(0, Math.round((nowMs - marketBar.received) / 60000)) : null;
 
   return <div className="hb-endgame-wrap">
-    <div className="hb-market-strip" role="region" aria-label="Рыночная полоса">
-      <span className="hb-market-tag">Рынок · {marketBar.league || '0.5.5'}</span>
+    <div className="hb-market-strip" role="region" aria-label="Market bar">
+      <span className="hb-market-tag">Market · {marketBar.league || '0.5.5'}</span>
       <ul className="hb-market-items">
         {marketBar.items.slice(0, 5).map(item => (
           <li key={item.id}>
@@ -394,14 +394,14 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
         ))}
       </ul>
       <small className="hb-market-meta">
-        {marketBar.source}{ageMin !== null ? ` · ${ageMin}м назад` : ''}
+        {marketBar.source}{ageMin !== null ? ` · ${ageMin}m ago` : ''}
       </small>
     </div>
-    <div className="hb-cards hb-cards-endgame" aria-label="Эндгейм-полоса">
+    <div className="hb-cards hb-cards-endgame" aria-label="Endgame bar">
     <Card
-      kicker={`Этап ${stage.stage} · ${stage.tierRange}`}
+      kicker={`Stage ${stage.stage} · ${stage.tierRange}`}
       tone="now"
-      headerAction={<span className="hb-stage-tabs" role="group" aria-label="Этап Атласа">
+      headerAction={<span className="hb-stage-tabs" role="group" aria-label="Atlas stage">
         {ENDGAME_STAGES.map(item => (
           <button key={item.id} type="button" className={item.stage === stage.stage ? 'hb-primary' : ''}
             aria-pressed={item.stage === stage.stage} title={`${item.tierRange}: ${item.titleRu}`}
@@ -417,7 +417,7 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
       </ul>
     </Card>
 
-    <Card kicker={`Чек-лист Атласа · ${progress.done}/${progress.total}`}>
+    <Card kicker={`Atlas checklist · ${progress.done}/${progress.total}`}>
       <ul>
         {stage.checklist.map(item => {
           const done = endgameDone.includes(item.id);
@@ -432,7 +432,7 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
       </ul>
     </Card>
 
-    <Card kicker={`Фарм сейчас · ${stage.tierRange}`}>
+    <Card kicker={`Farm now · ${stage.tierRange}`}>
       <ul className="hb-farm-list">
         {recommended.map(item => <li key={item.name} className="hb-farm-item">
           <div className="hb-farm-name">
@@ -441,21 +441,21 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
           </div>
           <span className="hb-farm-links">
             {item.atlas && <a href={item.atlas} target="_blank" rel="noreferrer">Atlas ↗</a>}
-            {item.video && <a href={item.video} target="_blank" rel="noreferrer">Видео ↗</a>}
+            {item.video && <a href={item.video} target="_blank" rel="noreferrer">Video ↗</a>}
           </span>
         </li>)}
       </ul>
-      <small className="hb-atlas-focus">Фокус: {stage.atlasFocus.join(' · ')}</small>
+      <small className="hb-atlas-focus">Focus: {stage.atlasFocus.join(' · ')}</small>
     </Card>
 
     <Card
-      kicker="Сессия карт"
-      headerAction={<button type="button" className="hb-mini-btn" onClick={() => void resetSession()}>Сброс</button>}
+      kicker="Map session"
+      headerAction={<button type="button" className="hb-mini-btn" onClick={() => void resetSession()}>Reset</button>}
     >
       <div className="hb-session-grid">
-        <div><small>Карт</small><strong>{stats.mapsCompleted}</strong></div>
-        <div><small>Карт/час</small><strong>{stats.mapsPerHour || '—'}</strong></div>
-        <div><small>Ср. карта</small><strong>{formatShortDuration(stats.avgMapMs)}</strong></div>
+        <div><small>Maps</small><strong>{stats.mapsCompleted}</strong></div>
+        <div><small>Maps/hr</small><strong>{stats.mapsPerHour || '—'}</strong></div>
+        <div><small>Avg map</small><strong>{formatShortDuration(stats.avgMapMs)}</strong></div>
         <div><small>Hideout</small><strong>{stats.totalElapsedMs > 0 ? `${stats.hideoutSharePct}%` : '—'}</strong></div>
       </div>
       <small className="hb-session-zone">
@@ -463,9 +463,9 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
           ? inHideout
             ? `Hideout: ${displayZone(zone)}`
             : inEndgameMap
-              ? `Карта: ${displayZone(zone)}${stats.currentMapMs > 0 ? ` · ${formatShortDuration(stats.currentMapMs)}` : ''}`
-              : `Зона: ${displayZone(zone)} (вне Атласа)`
-          : 'Жду переход карты из Client.txt'}
+              ? `Map: ${displayZone(zone)}${stats.currentMapMs > 0 ? ` · ${formatShortDuration(stats.currentMapMs)}` : ''}`
+              : `Zone: ${displayZone(zone)} (outside the Atlas)`
+          : 'Waiting for a map change in Client.txt'}
       </small>
     </Card>
   </div>
@@ -487,13 +487,13 @@ export function BandSettings() {
   if (!isTauri()) return null;
   const guard = (f: () => Promise<unknown>) => {setError(''); void f().catch(e => setError(String(e)));};
   return <fieldset className="band-settings">
-    <legend>Поверх игры</legend>
+    <legend>On top of the game</legend>
     <label><input type="checkbox" checked={state?.follow ?? true}
       onChange={e => {const follow = e.target.checked; guard(() => call('set_panels_follow_game', {enabled: follow}));}}/>
-      Скрывать HUD, мини-гид и полосы, когда игра свёрнута или не в фокусе (Alt+Tab)</label>
+      Hide the HUD, mini guide and bars when the game is minimized or unfocused (Alt+Tab)</label>
     <label><input type="checkbox" checked={state?.enabled ?? false}
       onChange={e => {const enabled = e.target.checked; guard(() => call('set_help_bars', {enabled}));}}/>
-      Инфо-полосы в свободном месте широкого режима. Включаются отдельно: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F7</kbd> (F2 их больше не открывает)</label>
+      Info bars in the free space of widescreen mode. Toggled separately: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F7</kbd> (F2 no longer opens them)</label>
     {error && <small role="alert">{error}</small>}
   </fieldset>;
 }
@@ -512,7 +512,7 @@ export function HelperBand({position}: {position: 'top' | 'bottom'}) {
     return () => {live = false; void sub.then(stop => stop());};
   }, []);
   if (!role) return null;
-  return <div role="complementary" className={`helper-band hb-${position} hb-role-${role}`} aria-label="Инфо-полоса Exile Desk">
+  return <div role="complementary" className={`helper-band hb-${position} hb-role-${role}`} aria-label="Exile Desk info bar">
     <div className="hb-inner">
       {role !== 'leveling' && <CharacterRow data={data}/>}
       {role !== 'character' && (data.mode === 'endgame' ? <EndgameRow data={data}/> : <LevelingRow data={data}/>)}

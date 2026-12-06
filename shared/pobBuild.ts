@@ -53,7 +53,7 @@ export function parsePobBuildXml(xml: string): PobBuildProfile {
   const trimmed = xml.trim();
   const buildTagMatch = trimmed.match(/<Build\b[^>]*>/);
   if (!trimmed.includes('<PathOfBuilding') || !buildTagMatch) {
-    throw Error('Нужен корректный XML или код экспорта из Path of Building 2.');
+    throw Error('Paste valid XML or an export code from Path of Building 2.');
   }
   const buildTag = buildTagMatch[0];
   const className = attr(buildTag, 'className') ?? 'Exile';
@@ -77,7 +77,7 @@ export function parsePobBuildXml(xml: string): PobBuildProfile {
   }
 
   let passiveNodeCount = 0;
-  let treeTitle = 'Основное дерево';
+  let treeTitle = 'Main tree';
   const specMatch = trimmed.match(/<Spec\b[^>]*>/);
   if (specMatch) {
     const nodesAttr = attr(specMatch[0], 'nodes') ?? '';
@@ -103,7 +103,7 @@ export function parsePobBuildXml(xml: string): PobBuildProfile {
   while ((skillMatch = skillRegex.exec(activeSkillsChunk)) !== null) {
     const skillTag = skillMatch[0];
     const enabled = attr(skillTag, 'enabled') !== 'false';
-    const slot = attr(skillTag, 'slot') ?? 'Умение';
+    const slot = attr(skillTag, 'slot') ?? 'Skill';
     const label = attr(skillTag, 'label') ?? '';
     const inner = skillMatch[1];
     const gems: PobGem[] = [];

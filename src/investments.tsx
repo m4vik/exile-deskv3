@@ -3,20 +3,20 @@ import {openingLiquidityTrial, investmentDay, investmentDays, projectInvestment,
 import {CurrencyIcon, currencyName} from './currencyArt';
 
 const presets = [
-  {label: 'Д1 → Д3', buy: 1, sell: 3}, {label: 'Д1 → Д5', buy: 1, sell: 5},
-  {label: 'Д2 → Д7', buy: 2, sell: 7}, {label: 'Д1 → Д14', buy: 1, sell: 14},
-  {label: 'Д2 → Д30', buy: 2, sell: 30}, {label: 'Д7 → Д45', buy: 7, sell: 45},
+  {label: 'D1 → D3', buy: 1, sell: 3}, {label: 'D1 → D5', buy: 1, sell: 5},
+  {label: 'D2 → D7', buy: 2, sell: 7}, {label: 'D1 → D14', buy: 1, sell: 14},
+  {label: 'D2 → D30', buy: 2, sell: 30}, {label: 'D7 → D45', buy: 7, sell: 45},
 ];
 const watchlist = ['CurrencyRerollRare', 'OmenOnChaosLowestLevelMod', 'OmenOnAnnulRemoveAbyssMod',
   'OmenOnAnnulRemovePrefixes', 'OmenOnAnnulRemoveSuffixes', 'OmenOnAbyssAddSuffixes', 'OmenOnAbyssAddPrefixes'];
 const itemCode = (id: string) => id.split('/').at(-1) ?? id;
-const format = (value: number, digits = 4) => value.toLocaleString('ru', {maximumFractionDigits: digits});
+const format = (value: number, digits = 4) => value.toLocaleString('en-US', {maximumFractionDigits: digits});
 const growth = (value: number) => (value > 0 ? '+' : '') + format(value * 100, 1) + '%';
 const groups = [
-  {label: 'Лучшие по истории', icon: 'divine', filter: () => true},
-  {label: 'Омэны и Abyss', icon: 'whittling', filter: (id: string) => /omen|abyss|jawbone|preserved rib/i.test(id + currencyName(id))},
-  {label: 'Сферы', icon: 'chaos', filter: (id: string) => /orb|whetstone|scrap|jeweller/i.test(currencyName(id))},
-  {label: 'Эссенции', icon: 'Greater Essence of Abrasion', filter: (id: string) => /essence/i.test(id + currencyName(id))},
+  {label: 'Best by history', icon: 'divine', filter: () => true},
+  {label: 'Omens and Abyss', icon: 'whittling', filter: (id: string) => /omen|abyss|jawbone|preserved rib/i.test(id + currencyName(id))},
+  {label: 'Orbs', icon: 'chaos', filter: (id: string) => /orb|whetstone|scrap|jeweller/i.test(currencyName(id))},
+  {label: 'Essences', icon: 'Greater Essence of Abrasion', filter: (id: string) => /essence/i.test(id + currencyName(id))},
 ];
 
 const QUOTE_NAME: Record<InvestmentQuote, string> = {exalted: 'Exalted', chaos: 'Chaos', divine: 'Divine'};
@@ -90,8 +90,8 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
       headers: token ? {Authorization: 'Bearer ' + token} : {},
     }).then(async response => {
-      if (response.status === 404) throw Error('Этой версии рыночного сервера нужна перезагрузка с обновлённым кодом.');
-      if (!response.ok) throw Error('Рыночный сервер · HTTP ' + response.status);
+      if (response.status === 404) throw Error('This market server version needs a restart with the updated code.');
+      if (!response.ok) throw Error('Market server · HTTP ' + response.status);
       const data = await response.json() as InvestmentTimeline;
       if (!controller.signal.aborted) setReport(data);
     }).catch(error => {
@@ -99,7 +99,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
         const msg = error instanceof Error ? error.message : String(error);
         setError(
           /failed to fetch|networkerror|load failed/i.test(msg)
-            ? 'Локальный сервер рынка не отвечает (проверь, запущен ли он, и нажми «Обновить историю»).'
+            ? 'The local market server is not responding (check that it is running, then click "Refresh history").'
             : msg,
         );
       }
@@ -182,74 +182,74 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
   const chartMax = Math.max(0, ...chartDays.map(day => pointFor(day)?.price ?? 0));
   const archive = report?.anchor === 'archive';
   const archiveWindow = (day: number) => report?.start && new Date((report.start + (day - 1) * investmentDay) * 1000)
-    .toLocaleString('ru', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    .toLocaleString('en-US', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 
   return <section className="catalog investment-page">
     <div className="sectionhead">
-      <div><h2>{archive ? 'Инвестиции по архиву' : 'Инвестиции на старте'}</h2><small>{league || 'Выбери лигу'}</small></div>
-      <button disabled={busy || demo || !league} onClick={() => setRevision(value => value + 1)}>Обновить историю</button>
+      <div><h2>{archive ? 'Investments from archive' : 'League-start investments'}</h2><small>{league || 'Pick a league'}</small></div>
+      <button disabled={busy || demo || !league} onClick={() => setRevision(value => value + 1)}>Refresh history</button>
     </div>
-    {demo ? <p>Выбери реальную лигу для сравнения исполненных обменов.</p> : <>
+    {demo ? <p>Pick a real league to compare completed exchanges.</p> : <>
       {[report,other].map(history => {
         if (!history) return null;
         const trial = openingLiquidityTrial(history);
-        return trial && <details key={history.league}><summary>{history.league} · проверка лидера оборота первого дня</summary>
-          <p>Выбор по обороту Д1 среди предметов с данными за 3 часа и более. Вход по средней цене Д2, выход по средней цене Д7.</p>
-          <p>{currencyName(trial.item)} · {trial.gain === null ? "Недостаточно данных" : growth(trial.gain)} · {quoteName}</p>
-          <small>Д1 {format(trial.first.price)} · Д2 {trial.buy ? format(trial.buy.price) : "—"} · Д7 {trial.sell ? format(trial.sell.price) : "—"}</small></details>;
+        return trial && <details key={history.league}><summary>{history.league} · day-one volume leader check</summary>
+          <p>Picked by D1 volume among items with 3+ hours of data. Entry at the D2 average price, exit at the D7 average price.</p>
+          <p>{currencyName(trial.item)} · {trial.gain === null ? "Not enough data" : growth(trial.gain)} · {quoteName}</p>
+          <small>D1 {format(trial.first.price)} · D2 {trial.buy ? format(trial.buy.price) : "—"} · D7 {trial.sell ? format(trial.sell.price) : "—"}</small></details>;
       })}
       <div className="investment-controls">
-        <div className="actions" aria-label="История стартов лиг">
+        <div className="actions" aria-label="League start history">
           {['Forbidden Rites', 'Runes of Aldur', 'Conquerors of Wraeclast'].filter(name => availableLeagues.includes(name)).map(name =>
             <button key={name} type="button" aria-pressed={name === league} onClick={() => {onLeague(name); setSelected('');}}>{name}</button>)}
         </div>
-        {!archive && <div className="actions" aria-label="Готовые периоды">{presets.map(preset => <button key={preset.label}
+        {!archive && <div className="actions" aria-label="Preset periods">{presets.map(preset => <button key={preset.label}
           aria-pressed={preset.buy === buy && preset.sell === sell} onClick={() => {setBuy(preset.buy); setSell(preset.sell);}}>
           {preset.label}
         </button>)}</div>}
         <div className="actions">
-          <label>День покупки<select value={buy} onChange={event => {
+          <label>Buy day<select value={buy} onChange={event => {
             const day = Number(event.target.value);
             setBuy(day);
             if (sell <= day) setSell(investmentDays.find(next => next > day)!);
-          }}>{investmentDays.slice(0, -1).map(day => <option key={day} value={day}>{archive ? archiveWindow(day) : `День ${day}`}</option>)}</select></label>
-          <label>День продажи<select value={sell} onChange={event => setSell(Number(event.target.value))}>
-            {investmentDays.filter(day => day > buy).map(day => <option key={day} value={day}>{archive ? archiveWindow(day) : `День ${day}`}</option>)}
+          }}>{investmentDays.slice(0, -1).map(day => <option key={day} value={day}>{archive ? archiveWindow(day) : `Day ${day}`}</option>)}</select></label>
+          <label>Sell day<select value={sell} onChange={event => setSell(Number(event.target.value))}>
+            {investmentDays.filter(day => day > buy).map(day => <option key={day} value={day}>{archive ? archiveWindow(day) : `Day ${day}`}</option>)}
           </select></label>
-          <div className="actions" aria-label="Валюта расчёта">{(['exalted','chaos','divine'] as const).map(id => <button key={id}
+          <div className="actions" aria-label="Pricing currency">{(['exalted','chaos','divine'] as const).map(id => <button key={id}
             aria-pressed={quote === id} onClick={() => setQuote(id)}>
             <CurrencyIcon id={id} size={25}/> {QUOTE_NAME[id]}
           </button>)}</div>
         </div>
-        {otherLeague && <div className="actions"><button aria-pressed={repeat} onClick={() => {setRepeat(value => !value); setSelected('');}}>Рост в обеих лигах</button>
+        {otherLeague && <div className="actions"><button aria-pressed={repeat} onClick={() => {setRepeat(value => !value); setSelected('');}}>Growth in both leagues</button>
           {repeat && <small>{league} · {otherLeague}</small>}</div>}
-        {report?.start && <small>{report.anchor === 'launch' ? 'От старта лиги' : 'От первой записи в архиве GGG'} · {new Date(report.start * 1000).toLocaleString('ru')}
-          {' · '}покрытие Д{buy} {coverage(buy)}/24 ч, Д{sell} {coverage(sell)}/24 ч</small>}
-        {archive && <small>Окна начинаются с первой доступной записи. При догрузке более ранних обменов даты окон могут сдвинуться.</small>}
+        {report?.start && <small>{report.anchor === 'launch' ? 'From league start' : 'From the first GGG archive entry'} · {new Date(report.start * 1000).toLocaleString('en-US')}
+          {' · '}coverage D{buy} {coverage(buy)}/24h, D{sell} {coverage(sell)}/24h</small>}
+        {archive && <small>Windows start at the first available entry. As earlier exchanges load, window dates may shift.</small>}
       </div>
       {historyLoading && status && <p role="status" className="investment-history-progress">
-        Догружаю историю стартов лиг из архива GGG: {status.history.saved} из {status.history.total} часов
-        {' '}({Math.round(status.history.saved / Math.max(1, status.history.total) * 100)}%). Сначала по 3 часа на каждый день,
-        потом остальные. Результаты обновятся сами.{status.history.error ? ` Последняя ошибка: ${status.history.error}` : ''}
+        Loading league-start history from the GGG archive: {status.history.saved} of {status.history.total} hours
+        {' '}({Math.round(status.history.saved / Math.max(1, status.history.total) * 100)}%). First 3 hours for each day,
+        then the rest. Results update automatically.{status.history.error ? ` Last error: ${status.history.error}` : ''}
         <progress max={status.history.total} value={status.history.saved}/>
       </p>}
-      {busy && <p role="status">Загружаю историю Currency Exchange…</p>}
+      {busy && <p role="status">Loading Currency Exchange history…</p>}
       {error && <p role="alert">{error}</p>}
       {report && <>
         <div className="investment-budget">
-          <label>Бюджет в {quoteName}<input inputMode="decimal" value={budgets[quote]} placeholder="Без бюджета"
+          <label>Budget in {quoteName}<input inputMode="decimal" value={budgets[quote]} placeholder="No budget"
             onChange={event => {setBudgets(values => ({...values, [quote]: event.target.value})); setSelected('');}}/></label>
-          <div className="actions" aria-label="Пресеты бюджета">
+          <div className="actions" aria-label="Budget presets">
             {BUDGET_PRESETS[quote].map(value =>
               <button key={value} type="button" aria-pressed={budget === value} onClick={() => {
                 setBudgets(values => ({...values, [quote]: budget === value ? '' : String(value)})); setSelected('');
               }}>{format(value)} {quoteName}</button>)}
           </div>
           <label className="investment-budget-limit"><input type="checkbox" checked={limitVolume} disabled={!budgetActive}
-            onChange={event => {setLimitVolume(event.target.checked); setSelected('');}}/> До 1% наблюдаемого объёма</label>
-          {budgets[quote].trim() && !budgetActive && <small role="status">Укажи положительный бюджет.</small>}
+            onChange={event => {setLimitVolume(event.target.checked); setSelected('');}}/> Up to 1% of observed volume</label>
+          {budgets[quote].trim() && !budgetActive && <small role="status">Enter a positive budget.</small>}
         </div>
-        {!!tracked.length && <div className="investment-watch actions" aria-label="Предметы для наблюдения">
+        {!!tracked.length && <div className="investment-watch actions" aria-label="Watchlist">
           {tracked.map(row => {
             const result = ranking.find(entry => entry.item === row.item);
             return <button key={row.item} aria-pressed={row.item === selectedRow?.item} onClick={() => setSelected(row.item)}>
@@ -263,7 +263,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
             <div className="actions">{groups.map((item, index) => <button key={item.label} aria-pressed={index === group} onClick={() => {setGroup(index); setSelected('');}}>
               <CurrencyIcon id={item.icon} size={23}/> {item.label}
             </button>)}</div>
-            <input aria-label="Найти инвестицию" placeholder="Например, Chaos Orb" value={search} onChange={event => {setSearch(event.target.value); setSelected('');}}/>
+            <input aria-label="Find an investment" placeholder="For example, Chaos Orb" value={search} onChange={event => {setSearch(event.target.value); setSelected('');}}/>
             <div className="investment-ranking">
               {visible.slice(0, 20).map(row => {
                 const projection = planFor(row);
@@ -276,47 +276,47 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
                 </span>
               </button>;})}
               {!visible.length && <p>{coverage(buy) < 3 || coverage(sell) < 3 ?
-                'Пока мало сделок в выбранных окнах. Архив пополняется при работе рыночного сервера.' :
-                compareLeagues && !other ? otherStatus === 'loading' ? 'Загружаю вторую лигу…' : 'Данные второй лиги пока недоступны.' : budgetActive && rankedVisible.length ?
-                  'Нет целых предметов в рамках бюджета и лимита объёма.' : 'Нет подходящих позиций с достаточным оборотом в выбранном периоде.'}</p>}
+                'Too few trades in the selected windows so far. The archive grows while the market server runs.' :
+                compareLeagues && !other ? otherStatus === 'loading' ? 'Loading the second league…' : 'Second league data is not available yet.' : budgetActive && rankedVisible.length ?
+                  'No whole items fit within the budget and volume limit.' : 'No items with enough volume in the selected period.'}</p>}
             </div>
-            {budgetActive && <small>Порядок по расчётной прибыли{compareLeagues && ' по более слабому результату двух лиг'}.</small>}
-            <small>В топе положительная динамика с оборотом от {investmentMinTurnover[quote]} {quoteName} в обоих окнах и минимум тремя часами торгов предметом в каждом.</small>
+            {budgetActive && <small>Sorted by projected profit{compareLeagues && ', using the weaker result of the two leagues'}.</small>}
+            <small>The top list shows rising items with at least {investmentMinTurnover[quote]} {quoteName} volume in both windows and at least three hours of trading in each.</small>
           </div>
           {selectedRow && <article className="catalog-item investment-detail">
             <div className="instil-summary"><CurrencyIcon id={selectedRow.item} size={55}/><div>
               <h3>{currencyName(selectedRow.item)}</h3>
-              <small>{comparison ? growth(comparison.gain) + ' · Д' + buy + ' → Д' + sell : 'Не хватает прямых обменов для сравнения'}</small>
+              <small>{comparison ? growth(comparison.gain) + ' · D' + buy + ' → D' + sell : 'Not enough direct exchanges to compare'}</small>
             </div></div>
-            <div className="investment-chart" aria-label={'Цены по дням в ' + quoteName}>
+            <div className="investment-chart" aria-label={'Daily prices in ' + quoteName}>
               {chartDays.map(day => {
                 const point = pointFor(day);
                 return <div key={day} className={day === buy || day === sell ? 'investment-checkpoint' : ''}>
-                  <span title={archive ? archiveWindow(day) || undefined : undefined}>Д{day}</span><div className="investment-bar">
+                  <span title={archive ? archiveWindow(day) || undefined : undefined}>D{day}</span><div className="investment-bar">
                     {point && <i style={{width: Math.max(1, point.price / chartMax * 100) + '%'}}/>}
                   </div><strong>{point ? format(point.price) : '—'}</strong>
-                  <small>{point ? point.hours + ' ч · ' + format(point.turnover,1) + ' ' + quoteName : '—'}</small>
+                  <small>{point ? point.hours + 'h · ' + format(point.turnover,1) + ' ' + quoteName : '—'}</small>
                 </div>;
               })}
             </div>
-            <small>Цена за 1 в {quoteName} · взвешена по объёму прямых обменов. Часы справа показывают покрытие.</small>
-            {compareLeagues && <p>{otherLeague} · {reference ? <><strong>{growth(reference.gain)}</strong> за тот же период</> :
-              other ? `мало обменов · Д${buy} ${referenceBuyHours} ч / Д${sell} ${referenceSellHours} ч` :
-                otherStatus === 'failed' ? 'история недоступна' : 'загрузка истории'}</p>}
-            {comparison && <p>Оборот Д{buy} / Д{sell} · {format(comparison.buy.turnover,1)} / {format(comparison.sell.turnover,1)} {quoteName}</p>}
+            <small>Price per 1 in {quoteName} · weighted by direct exchange volume. Hours on the right show coverage.</small>
+            {compareLeagues && <p>{otherLeague} · {reference ? <><strong>{growth(reference.gain)}</strong> over the same period</> :
+              other ? `few exchanges · D${buy} ${referenceBuyHours}h / D${sell} ${referenceSellHours}h` :
+                otherStatus === 'failed' ? 'history unavailable' : 'loading history'}</p>}
+            {comparison && <p>Volume D{buy} / D{sell} · {format(comparison.buy.turnover,1)} / {format(comparison.sell.turnover,1)} {quoteName}</p>}
             {plan && <div className="investment-budget-result">
               {plan.quantity ? <>
-                <strong>{format(plan.quantity, 0)} шт. · {plan.profit > 0 ? '+' : ''}{format(plan.profit)} {quoteName}</strong>
-                <small>Вложение {format(plan.spent)} → возврат {format(plan.proceeds)} {quoteName}</small>
-                <small>Доля в обменах Д{buy} / Д{sell} · {format(plan.buyShare * 100, 2)}% / {format(plan.sellShare * 100, 2)}%</small>
-                {referencePlan && <small>{otherLeague} · расчёт на {format(referencePlan.quantity, 0)} шт. · {referencePlan.profit > 0 ? '+' : ''}{format(referencePlan.profit)} {quoteName}</small>}
-                <small>{plan.limitedByVolume ? 'Размер ограничен наблюдаемым объёмом. ' : ''}Расчёт по историческим средним ценам без расходов сделки.</small>
-              </> : <strong>Бюджета или лимита объёма не хватает на одну штуку.</strong>}
+                <strong>×{format(plan.quantity, 0)} · {plan.profit > 0 ? '+' : ''}{format(plan.profit)} {quoteName}</strong>
+                <small>Invest {format(plan.spent)} → return {format(plan.proceeds)} {quoteName}</small>
+                <small>Share of exchanges D{buy} / D{sell} · {format(plan.buyShare * 100, 2)}% / {format(plan.sellShare * 100, 2)}%</small>
+                {referencePlan && <small>{otherLeague} · projected ×{format(referencePlan.quantity, 0)} · {referencePlan.profit > 0 ? '+' : ''}{format(referencePlan.profit)} {quoteName}</small>}
+                <small>{plan.limitedByVolume ? 'Size limited by observed volume. ' : ''}Based on historical average prices, without trade costs.</small>
+              </> : <strong>The budget or volume limit doesn't cover a single item.</strong>}
             </div>}
-            {comparison && <button disabled={league !== activeLeague || (!!plan && !plan.quantity)} title={league !== activeLeague ? "Расчёт сделки доступен в выбранной лиге приложения" : undefined} onClick={() => onFlip(selectedRow.item, quote,
+            {comparison && <button disabled={league !== activeLeague || (!!plan && !plan.quantity)} title={league !== activeLeague ? "Trade calculation is available in the app's selected league" : undefined} onClick={() => onFlip(selectedRow.item, quote,
               comparison.buy.price, comparison.sell.price,
-              `${league} · ${archive ? `${archiveWindow(buy)} → ${archiveWindow(sell)}` : `Д${buy} → Д${sell}`} · Исторические цены`,
-              plan?.quantity, budgetActive ? budget : undefined)}>Посчитать сценарий во флипе →</button>}
+              `${league} · ${archive ? `${archiveWindow(buy)} → ${archiveWindow(sell)}` : `D${buy} → D${sell}`} · Historical prices`,
+              plan?.quantity, budgetActive ? budget : undefined)}>Run this scenario in Flip →</button>}
           </article>}
         </div>
       </>}

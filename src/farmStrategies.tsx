@@ -6,6 +6,7 @@ import {
   EMPTY_FARM_STORE,
   FARM_MECHANICS,
   budgetLabelRu,
+  DEFAULT_FARM_CATEGORY,
   farmCategory,
   farmDifficulty,
   farmOverview,
@@ -48,7 +49,7 @@ function Rich({text}: {text: string}) {
 }
 
 function Pips({value, max = 5, label, kind}: {value: number; max?: number; label: string; kind: 'budget' | 'difficulty'}) {
-  return <span className={'fm-pips fm-pips-' + kind} role="img" aria-label={`${label}: ${value} из ${max}`} title={`${label}: ${value} из ${max}`}>
+  return <span className={'fm-pips fm-pips-' + kind} role="img" aria-label={`${label}: ${value} of ${max}`} title={`${label}: ${value} of ${max}`}>
     {Array.from({length: max}, (_, i) => <i key={i} className={i < value ? 'on' : ''}/>)}
   </span>;
 }
@@ -110,10 +111,10 @@ function FarmCard({farm, active, onSelect}: {farm: Farm; active: boolean; onSele
     style={{'--fm-tone': artOf(category).tone} as React.CSSProperties}>
     <CurrencyIcon id={artOf(category).icon} fallbackId="waystone" size={34} className="fm-card-icon"/>
     <span className="fm-card-body">
-      <span className="fm-card-title"><strong>{farm.name}</strong><TierBadge tier={farmTier(farm)}/>{farm.custom && <span className="fm-own">мой</span>}</span>
+      <span className="fm-card-title"><strong>{farm.name}</strong><TierBadge tier={farmTier(farm)}/>{farm.custom && <span className="fm-own">mine</span>}</span>
       <span className="fm-card-meta">
-        <span title={`Бюджет: ${budgetLabelRu(budget)}`}><span className="fm-meta-label">Бюджет</span><Pips value={BUDGET_LEVEL[budget]} label="Бюджет" kind="budget"/></span>
-        {difficulty && <span><span className="fm-meta-label">Сложность</span><Pips value={difficulty} label="Сложность" kind="difficulty"/></span>}
+        <span title={`Budget: ${budgetLabelRu(budget)}`}><span className="fm-meta-label">Budget</span><Pips value={BUDGET_LEVEL[budget]} label="Budget" kind="budget"/></span>
+        {difficulty && <span><span className="fm-meta-label">Difficulty</span><Pips value={difficulty} label="Difficulty" kind="difficulty"/></span>}
       </span>
       {profit && <span className="fm-card-profit"><CurrencyIcon id="divine" size={14}/>{profit}</span>}
     </span>
@@ -139,22 +140,22 @@ function FarmDetail({farm, onEdit, onDelete}: {farm: Farm; onEdit?: () => void; 
     <header className="fm-hero">
       <CurrencyIcon id={art.icon} fallbackId="waystone" size={56} className="fm-hero-icon"/>
       <div className="fm-hero-text">
-        <span className="fm-kicker">{art.label}{farm.custom ? ' · свой фарм' : ''}</span>
+        <span className="fm-kicker">{art.label}{farm.custom ? ' · custom farm' : ''}</span>
         <h2>{farm.name} <TierBadge tier={farmTier(farm)}/></h2>
         <div className="fm-hero-facts">
-          <span><span className="fm-meta-label">Бюджет</span><Pips value={BUDGET_LEVEL[budget]} label="Бюджет" kind="budget"/>
+          <span><span className="fm-meta-label">Budget</span><Pips value={BUDGET_LEVEL[budget]} label="Budget" kind="budget"/>
             <b className={'fm-budget-' + budget}>{farm.investment && !/[✦✧]/.test(farm.investment) && !/^(low|medium|high)$/i.test(farm.investment) ? farm.investment : budgetLabelRu(budget)}</b></span>
-          {difficulty && <span><span className="fm-meta-label">Сложность</span><Pips value={difficulty} label="Сложность" kind="difficulty"/></span>}
+          {difficulty && <span><span className="fm-meta-label">Difficulty</span><Pips value={difficulty} label="Difficulty" kind="difficulty"/></span>}
           {profit && <span className="fm-hero-profit"><CurrencyIcon id="divine" size={16}/><span><Rich text={profit}/></span></span>}
         </div>
       </div>
       <div className="fm-hero-actions">
-        {farm.atlas && <a className="link-btn" target="_blank" rel="noreferrer" href={farm.atlas}><Glyph name="compass"/>Атлас</a>}
-        {farm.video && <a className="link-btn" target="_blank" rel="noreferrer" href={farm.video}><Glyph name="play"/>Видео</a>}
-        {onEdit && <button type="button" onClick={onEdit}>Изменить</button>}
+        {farm.atlas && <a className="link-btn" target="_blank" rel="noreferrer" href={farm.atlas}><Glyph name="compass"/>Atlas</a>}
+        {farm.video && <a className="link-btn" target="_blank" rel="noreferrer" href={farm.video}><Glyph name="play"/>Video</a>}
+        {onEdit && <button type="button" onClick={onEdit}>Edit</button>}
         {onDelete && (confirming
-          ? <span className="fm-confirm">Удалить?<button type="button" className="fm-danger" onClick={onDelete}>Да</button><button type="button" onClick={() => setConfirming(false)}>Нет</button></span>
-          : <button type="button" onClick={() => setConfirming(true)}>Удалить</button>)}
+          ? <span className="fm-confirm">Delete?<button type="button" className="fm-danger" onClick={onDelete}>Yes</button><button type="button" onClick={() => setConfirming(false)}>No</button></span>
+          : <button type="button" onClick={() => setConfirming(true)}>Delete</button>)}
       </div>
     </header>
 
@@ -163,7 +164,7 @@ function FarmDetail({farm, onEdit, onDelete}: {farm: Farm; onEdit?: () => void; 
     </dl>}
 
     {lead.length > 0 && <div className="fm-lead">
-      {lead.map(part => <div key={part.title}><h3>{/goal|цель/i.test(part.title) ? "Цель" : "Суть"}</h3><Blocks content={part.content}/></div>)}
+      {lead.map(part => <div key={part.title}><h3>{/goal|цель/i.test(part.title) ? "Goal" : "Core idea"}</h3><Blocks content={part.content}/></div>)}
     </div>}
 
     {rest.length > 0 && <div className="fm-sections">
@@ -176,7 +177,7 @@ function FarmDetail({farm, onEdit, onDelete}: {farm: Farm; onEdit?: () => void; 
       })}
     </div>}
 
-    {!farm.custom && <small className="fm-source">Патч {farm.patch} · проверено {farm.verifiedAt}{farm.source ? <> · <a target="_blank" rel="noreferrer" href={farm.source}>источник</a></> : null} · доход и затраты по условиям исходного гайда</small>}
+    {!farm.custom && <small className="fm-source">Patch {farm.patch} · checked {farm.verifiedAt}{farm.source ? <> · <a target="_blank" rel="noreferrer" href={farm.source}>source</a></> : null} · profit and costs as stated in the original guide</small>}
   </article>;
 }
 
@@ -189,15 +190,15 @@ type Draft = {
 
 const blankDraft = (category: string): Draft => ({
   name: '', category, newCategory: '', investment: 'Medium', tier: '', difficulty: '', atlas: '', video: '',
-  stats: [{label: 'Atlas Master', value: ''}, {label: 'Waystone', value: ''}, {label: 'Доход', value: ''}],
-  sections: [{title: 'Суть', content: ''}, {title: 'Как бегать', content: ''}],
+  stats: [{label: 'Atlas Master', value: ''}, {label: 'Waystone', value: ''}, {label: 'Profit', value: ''}],
+  sections: [{title: 'Core idea', content: ''}, {title: 'How to run', content: ''}],
 });
 
 const draftOf = (farm: CustomFarm): Draft => ({
   id: farm.id, name: farm.name, category: farm.category, newCategory: '', investment: farm.investment ?? 'Medium',
   tier: farm.tier ?? '', difficulty: farm.difficulty ? String(farm.difficulty) : '', atlas: farm.atlas ?? '', video: farm.video ?? '',
   stats: farm.stats?.length ? farm.stats : [{label: '', value: ''}],
-  sections: farm.sections.length ? farm.sections : [{title: 'Суть', content: ''}],
+  sections: farm.sections.length ? farm.sections : [{title: 'Core idea', content: ''}],
 });
 
 const NEW_CATEGORY = '__new__';
@@ -212,8 +213,8 @@ function FarmEditor({initial, categories, onSave, onCancel}: {
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!draft.name.trim()) return setError('Дай фарму название.');
-    if (!category) return setError('Выбери категорию или впиши новую.');
+    if (!draft.name.trim()) return setError('Give the farm a name.');
+    if (!category) return setError('Pick a category or type a new one.');
     onSave({
       id: draft.id ?? 'farm-' + Date.now().toString(36),
       custom: true,
@@ -231,60 +232,60 @@ function FarmEditor({initial, categories, onSave, onCancel}: {
   }
 
   return <form className="fm-editor" onSubmit={submit} onKeyDown={e => {if (e.key === 'Escape') onCancel();}}>
-    <header><h2>{draft.id ? 'Изменить фарм' : 'Новый фарм'}</h2><small>Сохраняется только у тебя, рядом со встроенными стратегиями</small></header>
+    <header><h2>{draft.id ? 'Edit farm' : 'New farm'}</h2><small>Saved only for you, next to the built-in strategies</small></header>
     <div className="fm-form-grid">
-      <label className="fm-span-2">Название<input autoFocus value={draft.name} placeholder="Например: T16 Breach + Ritual" onChange={e => set({name: e.target.value})}/></label>
-      <label>Категория
+      <label className="fm-span-2">Name<input autoFocus value={draft.name} placeholder="For example: T16 Breach + Ritual" onChange={e => set({name: e.target.value})}/></label>
+      <label>Category
         <select value={draft.category} onChange={e => set({category: e.target.value})}>
           {categories.map(item => <option key={item} value={item}>{item}</option>)}
-          <option value={NEW_CATEGORY}>+ Новая категория…</option>
+          <option value={NEW_CATEGORY}>+ New category…</option>
         </select>
       </label>
-      {draft.category === NEW_CATEGORY && <label>Новая категория<input value={draft.newCategory} placeholder="Например: Боссы" onChange={e => set({newCategory: e.target.value})}/></label>}
-      <label>Бюджет
+      {draft.category === NEW_CATEGORY && <label>New category<input value={draft.newCategory} placeholder="For example: Bosses" onChange={e => set({newCategory: e.target.value})}/></label>}
+      <label>Budget
         <select value={draft.investment} onChange={e => set({investment: e.target.value})}>
-          <option value="Low">Низкий</option><option value="Medium">Средний</option><option value="High">Высокий</option>
+          <option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option>
         </select>
       </label>
-      <label>Тир
+      <label>Tier
         <select value={draft.tier} onChange={e => set({tier: e.target.value})}>
           <option value="">—</option>{['S', 'A', 'B', 'C'].map(t => <option key={t}>{t}</option>)}
         </select>
       </label>
-      <label>Сложность
+      <label>Difficulty
         <select value={draft.difficulty} onChange={e => set({difficulty: e.target.value})}>
           <option value="">—</option>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{'★'.repeat(n) + '☆'.repeat(5 - n)}</option>)}
         </select>
       </label>
-      <label>Атлас (ссылка)<input type="url" value={draft.atlas} placeholder="https://maxroll.gg/poe2/atlas-tree/…" onChange={e => set({atlas: e.target.value})}/></label>
-      <label>Видео (ссылка)<input type="url" value={draft.video} placeholder="https://www.youtube.com/…" onChange={e => set({video: e.target.value})}/></label>
+      <label>Atlas (link)<input type="url" value={draft.atlas} placeholder="https://maxroll.gg/poe2/atlas-tree/…" onChange={e => set({atlas: e.target.value})}/></label>
+      <label>Video (link)<input type="url" value={draft.video} placeholder="https://www.youtube.com/…" onChange={e => set({video: e.target.value})}/></label>
     </div>
 
     <fieldset className="fm-fieldset">
-      <legend>Ключевые цифры</legend>
+      <legend>Key numbers</legend>
       {draft.stats.map((stat, i) => <div className="fm-row" key={i}>
-        <input aria-label="Параметр" placeholder="Параметр" value={stat.label} onChange={e => set({stats: draft.stats.map((s, j) => j === i ? {...s, label: e.target.value} : s)})}/>
-        <input aria-label="Значение" placeholder="Значение, например 20 Div/hour" value={stat.value} onChange={e => set({stats: draft.stats.map((s, j) => j === i ? {...s, value: e.target.value} : s)})}/>
-        <button type="button" aria-label="Убрать строку" onClick={() => set({stats: draft.stats.filter((_, j) => j !== i)})}>×</button>
+        <input aria-label="Field" placeholder="Field" value={stat.label} onChange={e => set({stats: draft.stats.map((s, j) => j === i ? {...s, label: e.target.value} : s)})}/>
+        <input aria-label="Value" placeholder="Value, e.g. 20 Div/hour" value={stat.value} onChange={e => set({stats: draft.stats.map((s, j) => j === i ? {...s, value: e.target.value} : s)})}/>
+        <button type="button" aria-label="Remove row" onClick={() => set({stats: draft.stats.filter((_, j) => j !== i)})}>×</button>
       </div>)}
-      <button type="button" onClick={() => set({stats: [...draft.stats, {label: '', value: ''}]})}>+ Строка</button>
+      <button type="button" onClick={() => set({stats: [...draft.stats, {label: '', value: ''}]})}>+ Row</button>
     </fieldset>
 
     <fieldset className="fm-fieldset">
-      <legend>Разделы</legend>
-      <small className="muted">Строки с «- » станут списком, строки вида «| Tablet | Mods |» — таблицей.</small>
+      <legend>Sections</legend>
+      <small className="muted">Lines starting with “- ” become a list, lines like “| Tablet | Mods |” become a table.</small>
       {draft.sections.map((part, i) => <div className="fm-section-edit" key={i}>
         <div className="fm-row">
-          <input aria-label="Заголовок раздела" placeholder="Заголовок, например Tablet setup" value={part.title} onChange={e => set({sections: draft.sections.map((s, j) => j === i ? {...s, title: e.target.value} : s)})}/>
-          <button type="button" aria-label="Убрать раздел" onClick={() => set({sections: draft.sections.filter((_, j) => j !== i)})}>×</button>
+          <input aria-label="Section title" placeholder="Title, e.g. Tablet setup" value={part.title} onChange={e => set({sections: draft.sections.map((s, j) => j === i ? {...s, title: e.target.value} : s)})}/>
+          <button type="button" aria-label="Remove section" onClick={() => set({sections: draft.sections.filter((_, j) => j !== i)})}>×</button>
         </div>
-        <textarea rows={4} aria-label="Текст раздела" value={part.content} onChange={e => set({sections: draft.sections.map((s, j) => j === i ? {...s, content: e.target.value} : s)})}/>
+        <textarea rows={4} aria-label="Section text" value={part.content} onChange={e => set({sections: draft.sections.map((s, j) => j === i ? {...s, content: e.target.value} : s)})}/>
       </div>)}
-      <button type="button" onClick={() => set({sections: [...draft.sections, {title: '', content: ''}]})}>+ Раздел</button>
+      <button type="button" onClick={() => set({sections: [...draft.sections, {title: '', content: ''}]})}>+ Section</button>
     </fieldset>
 
     {error && <p role="alert">{error}</p>}
-    <div className="actions"><button className="primary">Сохранить</button><button type="button" onClick={onCancel}>Отмена</button></div>
+    <div className="actions"><button className="primary">Save</button><button type="button" onClick={onCancel}>Cancel</button></div>
   </form>;
 }
 
@@ -310,7 +311,7 @@ export function FarmStrategies() {
     try {
       await write(STORE_KEY, next);
     } catch (e) {
-      setError('Не удалось сохранить: ' + String(e));
+      setError('Could not save: ' + String(e));
     }
   }
 
@@ -337,16 +338,16 @@ export function FarmStrategies() {
   return <section className="fm-page">
     <div className="fm-head">
       <div>
-        <h2>Фарм-стратегии</h2>
-        <small>PoE 2 · патч {builtIn[0]?.patch ?? '0.5.5'} · {builtIn.length} встроенных{store.farms.length ? ` · ${store.farms.length} своих` : ''}</small>
+        <h2>Farming strategies</h2>
+        <small>PoE 2 · patch {builtIn[0]?.patch ?? '0.5.5'} · {builtIn.length} built-in{store.farms.length ? ` · ${store.farms.length} custom` : ''}</small>
       </div>
-      <button type="button" className="primary" onClick={() => setEditing(blankDraft(mechanic !== 'All' ? mechanic : customCategories[0] ?? 'Мои фармы'))}>+ Свой фарм</button>
+      <button type="button" className="primary" onClick={() => setEditing(blankDraft(mechanic !== 'All' ? mechanic : customCategories[0] ?? DEFAULT_FARM_CATEGORY))}>+ Custom farm</button>
     </div>
 
-    <div className="fm-toolbar" role="region" aria-label="Фильтры фарм-стратегий">
-      <div className="fm-chips" role="group" aria-label="Категория">
+    <div className="fm-toolbar" role="region" aria-label="Farming strategy filters">
+      <div className="fm-chips" role="group" aria-label="Category">
         <button type="button" className={'fm-chip' + (mechanic === 'All' ? ' on' : '')} aria-pressed={mechanic === 'All'} onClick={() => setMechanic('All')}>
-          Все <span className="fm-count">{all.length}</span>
+          All <span className="fm-count">{all.length}</span>
         </button>
         {categories.map(name => {
           const own = customCategories.includes(name);
@@ -355,18 +356,18 @@ export function FarmStrategies() {
               style={{'--fm-tone': artOf(name).tone} as React.CSSProperties} onClick={() => setMechanic(name)}>
               <CurrencyIcon id={artOf(name).icon} fallbackId="waystone" size={18}/>{name}<span className="fm-count">{counts.get(name) ?? 0}</span>
             </button>
-            {own && mechanic === name && <button type="button" className="fm-chip-x" title={`Удалить категорию «${name}» (фармы перейдут в «Мои фармы»)`}
-              aria-label={`Удалить категорию ${name}`} onClick={() => {void persist(removeFarmCategory(store, name)); setMechanic('All');}}>×</button>}
+            {own && mechanic === name && <button type="button" className="fm-chip-x" title={`Delete category “${name}” (its farms move to “${DEFAULT_FARM_CATEGORY}”)`}
+              aria-label={`Delete category ${name}`} onClick={() => {void persist(removeFarmCategory(store, name)); setMechanic('All');}}>×</button>}
           </span>;
         })}
       </div>
       <div className="fm-controls">
-        <label>Бюджет
+        <label>Budget
           <select value={budget} onChange={e => setBudget(e.target.value as FarmBudget)}>
-            <option value="all">Любой</option><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option>
+            <option value="all">Any</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
           </select>
         </label>
-        <label className="fm-search">Поиск
+        <label className="fm-search">Search
           <input type="search" value={query} placeholder="Simulacrum, Jado, T15…" onChange={e => setQuery(e.target.value)}/>
         </label>
       </div>
@@ -374,14 +375,14 @@ export function FarmStrategies() {
 
     {error && <p role="alert">{error}</p>}
 
-    {editing ? <FarmEditor key={editing.id ?? 'new'} initial={editing} categories={[...new Set([...categories, 'Мои фармы'])]}
+    {editing ? <FarmEditor key={editing.id ?? 'new'} initial={editing} categories={[...new Set([...categories, DEFAULT_FARM_CATEGORY])]}
       onSave={save} onCancel={() => setEditing(null)}/>
     : filtered.length === 0 ? <div className="fm-empty">
-      <p>По выбранным фильтрам ничего нет.</p>
-      <button type="button" onClick={() => {setMechanic('All'); setBudget('all'); setQuery('');}}>Сбросить фильтры</button>
+      <p>Nothing matches the selected filters.</p>
+      <button type="button" onClick={() => {setMechanic('All'); setBudget('all'); setQuery('');}}>Reset filters</button>
     </div>
     : <div className="fm-layout">
-      <nav className="fm-list" aria-label="Список стратегий">
+      <nav className="fm-list" aria-label="Strategy list">
         {groups.map(group => <div key={group.name} className="fm-group">
           <h3 className="fm-group-title" style={{'--fm-tone': artOf(group.name).tone} as React.CSSProperties}>{group.name}<span>{group.farms.length}</span></h3>
           {group.farms.map(item => <FarmCard key={keyOf(item)} farm={item} active={farm ? keyOf(farm) === keyOf(item) : false} onSelect={() => setSelected(keyOf(item))}/>)}

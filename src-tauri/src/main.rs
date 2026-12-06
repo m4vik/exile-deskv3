@@ -117,8 +117,8 @@ type Shared=Mutex<Engine>;
 #[tauri::command] fn action(app:tauri::AppHandle,state:State<Shared>,kind:String,build:Option<String>,steps:Option<Vec<Step>>)->Result<(),String>{
  let mut e=state.lock().map_err(err)?;
  match kind.as_str(){
- "start"=>{if !e.run.finished&&!e.run.steps.is_empty(){return Err("Сначала заверши или сбрось текущий забег".into())}
- let steps=steps.unwrap_or_default();if steps.is_empty()||steps.iter().any(|s|s.name.trim().is_empty()){return Err("Добавь этапы маршрута".into())}
+ "start"=>{if !e.run.finished&&!e.run.steps.is_empty(){return Err("Finish or reset the current run first".into())}
+ let steps=steps.unwrap_or_default();if steps.is_empty()||steps.iter().any(|s|s.name.trim().is_empty()){return Err("Add route steps".into())}
  e.align_log();
  e.run=Run{build:build.unwrap_or_default(),steps,running:true,..Default::default()};e.since=Some(Instant::now());
  let zone=e.zone.clone();e.run.enter_location(&zone,0);
@@ -148,7 +148,7 @@ fn find_default_client_log()->Option<String>{
  candidates.iter().find(|p|std::path::Path::new(p).is_file()).map(|p|(*p).to_string())
 }
 #[tauri::command] fn detect_client_log(app:tauri::AppHandle,state:State<Shared>)->Result<String,String>{
- let found=find_default_client_log().ok_or("Client.txt не найден в стандартных папках PoE 2. Укажи путь в Настройках.")?;
+ let found=find_default_client_log().ok_or("Client.txt was not found in the standard PoE 2 folders. Set the path in Settings.")?;
  let mut e=state.lock().map_err(err)?;
  let (offset,zone,awaiting)=log_tail(std::path::Path::new(&found)).map_err(err)?;
  put(&e.db,"log",&found)?;e.log=found.clone();e.offset=offset;e.awaiting_entry=awaiting;e.observe_zone(&zone)?;e.log_error=None;e.pending.clear();
@@ -156,7 +156,7 @@ fn find_default_client_log()->Option<String>{
  Ok(found)
 }
 #[tauri::command] fn set_log(app:tauri::AppHandle,state:State<Shared>,path:String)->Result<(),String>{let mut e=state.lock().map_err(err)?;
- let p=PathBuf::from(&path);if !p.file_name().is_some_and(|n|n.eq_ignore_ascii_case("Client.txt")){return Err("Выбери файл Client.txt".into())}
+ let p=PathBuf::from(&path);if !p.file_name().is_some_and(|n|n.eq_ignore_ascii_case("Client.txt")){return Err("Pick the Client.txt file".into())}
  let (offset,zone,awaiting)=log_tail(&p).map_err(err)?;
  put(&e.db,"log",&path)?;e.log=path;e.offset=offset;e.awaiting_entry=awaiting;e.observe_zone(&zone)?;e.log_error=None;e.pending.clear();
  drop(e);app.emit("changed",()).map_err(err)}
@@ -284,7 +284,7 @@ fn visible_panel(app:&tauri::AppHandle)->bool{
  PANELS.iter().any(|label|app.get_webview_window(label).is_some_and(|w|bands::is_window_visible(&w)))
 }
 fn show_panel(app:&tauri::AppHandle,state:&Shared,label:&str)->Result<(),String>{
- let w=app.get_webview_window(label).ok_or("Окно панели недоступно")?;
+ let w=app.get_webview_window(label).ok_or("Panel window is unavailable")?;
  if !bands::is_window_visible(&w) {
   if let Some(raw)=get(&state.lock().map_err(err)?.db,&format!("panel-position-{label}"))? {
    if let Ok((x,y))=serde_json::from_str::<(i32,i32)>(&raw){
@@ -336,7 +336,7 @@ fn show_panel(app:&tauri::AppHandle,state:&Shared,label:&str)->Result<(),String>
 #[tauri::command]
 fn open_craft_video(video_id: String, seconds: u32) -> Result<(), String> {
  if video_id.len() != 11 || !video_id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') {
-  return Err("Некорректный адрес видео".into());
+  return Err("Invalid video address".into());
  }
  let url = format!("https://www.youtube.com/watch?v={video_id}&t={seconds}s");
  open_in_browser(&url)
@@ -352,14 +352,14 @@ pub fn open_in_browser(url: &str) -> Result<(), String> {
   let code = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), target.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) } as isize;
   if code > 32 { return Ok(()) }
   std::process::Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler", url]).spawn().map(|_| ())
-   .map_err(|e| format!("Не удалось открыть браузер: {e}"))
+   .map_err(|e| format!("Could not open the browser: {e}"))
  }
  #[cfg(not(windows))]
  std::process::Command::new("xdg-open").arg(url).spawn().map(|_| ()).map_err(err)
 }
 #[tauri::command]
 fn trade_link(url: String, open: bool) -> Result<String,String> {
- let parsed=tauri::Url::parse(url.trim()).map_err(|_|"Проверь адрес Trade.")?;
+ let parsed=tauri::Url::parse(url.trim()).map_err(|_|"Check the Trade address.")?;
  let segments:Vec<_>=parsed.path_segments().into_iter().flatten().collect();
  let official=parsed.scheme()=="https" && parsed.host_str()==Some("www.pathofexile.com")
   && parsed.username().is_empty() && parsed.password().is_none() && parsed.port().is_none();
@@ -368,7 +368,7 @@ fn trade_link(url: String, open: bool) -> Result<String,String> {
   ["trade2","search","poe2",league,id]=>!league.is_empty() && !id.is_empty(),
   _=>false,
  };
- if !official||!search{return Err("Нужна ссылка на поиск PoE 2 с www.pathofexile.com.".into())}
+ if !official||!search{return Err("Expected a PoE 2 search link from www.pathofexile.com.".into())}
  let canonical=parsed.to_string();
  if open{open_in_browser(&canonical)?;}
  Ok(canonical)
@@ -389,7 +389,7 @@ async fn set_market_server(app: tauri::AppHandle, enabled: bool) -> Result<serde
 #[tauri::command]
 async fn quit_desktop(window: tauri::WebviewWindow, stop_server: bool) -> Result<(), String> {
     if window.label() != "main" {
-        return Err("Закрой Exile Desk из главного окна.".into());
+        return Err("Close Exile Desk from the main window.".into());
     }
     let app = window.app_handle().clone();
     {

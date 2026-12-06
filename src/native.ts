@@ -19,7 +19,7 @@ const STORAGE_PREFIX = 'exile-desk:';
 
 const DEFAULT_HOTKEYS: Record<string, {key: string; error: string | null}> = {
   dashboard: {key: 'Shift+Space', error: null},
-  price: {key: 'Control+Shift+E', error: null},
+  price: {key: 'Control+D', error: null},
   split: {key: 'Control+Shift+F9', error: null},
   toggle: {key: 'Control+Shift+F10', error: null},
   edit: {key: 'Control+Shift+F8', error: null},
@@ -152,7 +152,7 @@ function webHandleZoneEvent(zone: string): void {
         const saved = JSON.parse(savedRaw) as {build?: string; steps?: Step[]};
         if (saved.steps?.length && shouldAutoStart(saved.steps, clean)) {
           webEngine.run = {
-            build: saved.build || 'Кампания PoE 2',
+            build: saved.build || 'PoE 2 Campaign',
             steps: saved.steps,
             times: [],
             elapsed: 0,
@@ -190,14 +190,14 @@ export async function attachBrowserClientLogFile(): Promise<string> {
     showOpenFilePicker?: (opts: unknown) => Promise<Array<{name: string; getFile: () => Promise<File>}>>;
   }).showOpenFilePicker;
   if (!picker) {
-    throw Error('Твой браузер не поддерживает прямое чтение Client.txt. В Windows-приложении Exile Desk файл находится автоматически.');
+    throw Error('Your browser cannot read Client.txt directly. The Exile Desk Windows app finds the file automatically.');
   }
   const [handle] = await picker({
     multiple: false,
     types: [{description: 'Path of Exile 2 Client.txt', accept: {'text/plain': ['.txt']}}],
   });
   if (!handle.name.toLowerCase().endsWith('client.txt')) {
-    throw Error('Выбери файл Client.txt из папки logs игры.');
+    throw Error('Pick the Client.txt file from the game logs folder.');
   }
   stopBrowserClientLogWatcher();
   const initialFile = await handle.getFile();
@@ -206,7 +206,7 @@ export async function attachBrowserClientLogFile(): Promise<string> {
   const tailText = await tailSlice.text();
   const lines = tailText.split(/\r?\n/).reverse();
   const lastZone = lines.map(parseClientLogLine).find((z): z is string => !!z);
-  webEngine.log = handle.name + ' (живой мониторинг)';
+  webEngine.log = handle.name + ' (live monitoring)';
   webEngine.logError = null;
   if (lastZone) {
     webEngine.zone = lastZone;
@@ -270,11 +270,11 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
       const kind = String(args.kind ?? '');
       if (kind === 'start') {
         if (!webEngine.run.finished && webEngine.run.steps.length > 0) {
-          throw Error('Сначала заверши или сбрось текущий забег');
+          throw Error('Finish or reset the current run first');
         }
         const steps = (args.steps as Step[] | null) ?? [];
         if (!steps.length || steps.some(s => !s.name.trim())) {
-          throw Error('Добавь этапы маршрута');
+          throw Error('Add route steps');
         }
         webEngine.run = {
           build: String(args.build ?? ''),
@@ -318,7 +318,7 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
     case 'set_log': {
       const path = String(args.path ?? '').trim();
       if (!path.toLowerCase().endsWith('client.txt')) {
-        throw Error('Выбери файл Client.txt');
+        throw Error('Pick the Client.txt file');
       }
       webEngine.log = path;
       webEngine.logError = null;
@@ -347,10 +347,10 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
       const command = String(args.command ?? '');
       const key = String(args.key ?? '').trim();
       const current = await webInvoke<Record<string, {key: string; error: string | null}>>('hotkey_settings');
-      if (!(command in DEFAULT_HOTKEYS)) throw Error('Неизвестная команда');
+      if (!(command in DEFAULT_HOTKEYS)) throw Error('Unknown command');
       const nextKey = key || DEFAULT_HOTKEYS[command].key;
       const conflict = nextKey && Object.entries(current).find(([id, b]) => id !== command && b.key.toLowerCase() === nextKey.toLowerCase());
-      if (conflict) throw Error('Это сочетание уже занято другой командой.');
+      if (conflict) throw Error('This shortcut is already used by another command.');
       const next = {...current, [command]: {key: nextKey, error: null}};
       saveRaw('__hotkeys__', JSON.stringify(next));
       return undefined as T;
@@ -358,7 +358,7 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
     case 'open_craft_video': {
       const videoId = String(args.videoId ?? '');
       const seconds = Number(args.seconds ?? 0);
-      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw Error('Некорректный адрес видео');
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw Error('Invalid video address');
       const url = `https://www.youtube.com/watch?v=${videoId}&t=${Math.max(0, Math.floor(seconds))}s`;
       const a = document.createElement('a');
       a.href = url;
@@ -373,7 +373,7 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
       try {
         parsed = new URL(rawUrl);
       } catch {
-        throw Error('Проверь адрес Trade.');
+        throw Error('Check the Trade address.');
       }
       const segments = parsed.pathname.split('/').filter(Boolean);
       const openFlag = Boolean(args.open);
@@ -387,7 +387,7 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
         (segments.length === 4 && segments[0] === 'trade2' && segments[1] === 'search' && segments[2] === 'poe2' && !!segments[3] && (openFlag || !!parsed.search)) ||
         (segments.length === 5 && segments[0] === 'trade2' && segments[1] === 'search' && segments[2] === 'poe2' && !!segments[3] && !!segments[4]);
       if (!official || !validPath) {
-        throw Error('Нужна ссылка на поиск PoE 2 с www.pathofexile.com.');
+        throw Error('Expected a PoE 2 search link from www.pathofexile.com.');
       }
       const canonical = parsed.toString();
       if (openFlag) {
@@ -400,7 +400,7 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
       return canonical as T;
     }
     default:
-      throw Error('Команда недоступна в браузерном режиме: ' + cmd);
+      throw Error('Command not available in browser mode: ' + cmd);
   }
 }
 
@@ -450,21 +450,21 @@ export function clock(ms: number) {
 }
 
 export const route: Step[] = [
-  {name: 'Берег реки', zone: '', hint: 'Подбери стартовое оружие и камень. Отметь сплит после босса.'},
-  {name: 'Лагерь Клирфелл', zone: 'Clearfell Encampment', hint: 'Подготовь список покупок до входа к торговцу.'},
-  {name: 'Выход в Клирфелл', zone: 'Clearfell', hint: 'Проверь активное умение и выйди из лагеря.'},
-  {name: 'Победа над Бейрой', zone: '', hint: 'Возьми награду. Отметь ручной сплит после боя.'},
+  {name: 'Riverbank', zone: '', hint: 'Pick up your starting weapon and gem. Split after the boss.'},
+  {name: 'Clearfell Encampment', zone: 'Clearfell Encampment', hint: 'Plan your shopping list before talking to the vendor.'},
+  {name: 'Leave for Clearfell', zone: 'Clearfell', hint: 'Check your active skill and leave town.'},
+  {name: 'Defeat Beira', zone: '', hint: 'Take the reward. Split manually after the fight.'},
 ];
 
 export const forestDrill: Step[] = [
-  {name: 'Лагерь → Clearfell', zone: 'Clearfell', hint: 'Перед выходом проверь ботинки на скорость и оружие, если пора менять базу. Заверши покупки за один визит.'},
-  {name: 'Clearfell → The Grelwood', zone: 'The Grelwood', hint: 'Возьми точку перехода в лесу. На этой тренировке цель — Red Vale.'},
-  {name: 'The Grelwood → The Red Vale', zone: 'The Red Vale', hint: 'Найди реку и следуй вдоль неё к выходу в Red Vale.'},
-  {name: 'Активировать три алтаря', zone: '', hint: 'Обойди зону петлёй. Проверь центр, если на краях нашлись только два алтаря. Отметь сплит после третьего.'},
-  {name: 'Вернуться в лагерь', zone: 'Clearfell Encampment', hint: 'Вернись к Ренли за квестовыми шипами. Совмести сдачу с проверкой нужной базы.'},
-  {name: 'Вернуться в The Grelwood', zone: 'The Grelwood', hint: 'После сдачи воспользуйся точкой перехода в лес.'},
-  {name: 'Дерево душ', zone: '', hint: 'Следуй вдоль светящихся корней к дереву. Отметь сплит после применения шипов.'},
-  {name: 'Войти в The Grim Tangle', zone: 'The Grim Tangle', hint: 'Ищи скопления оранжевых грибов по пути к Grim Tangle.'},
+  {name: 'Town → Clearfell', zone: 'Clearfell', hint: 'Before leaving, check boots for movement speed and your weapon if it is time for a new base. Finish shopping in one visit.'},
+  {name: 'Clearfell → The Grelwood', zone: 'The Grelwood', hint: 'Grab the forest waypoint. The target of this drill is the Red Vale.'},
+  {name: 'The Grelwood → The Red Vale', zone: 'The Red Vale', hint: 'Find the river and follow it to the Red Vale exit.'},
+  {name: 'Activate three altars', zone: '', hint: 'Loop the zone. Check the middle if the edges only had two altars. Split after the third.'},
+  {name: 'Return to town', zone: 'Clearfell Encampment', hint: 'Go back to Renly for the quest spikes. Combine the turn-in with checking for the base you need.'},
+  {name: 'Return to The Grelwood', zone: 'The Grelwood', hint: 'After turning in, use the waypoint back to the forest.'},
+  {name: 'Tree of Souls', zone: '', hint: 'Follow the glowing roots to the tree. Split after using the spikes.'},
+  {name: 'Enter The Grim Tangle', zone: 'The Grim Tangle', hint: 'Look for clusters of orange mushrooms on the way to the Grim Tangle.'},
 ];
 
 /** In the in-game overlay window, resizes the window to the popup so no invisible area blocks the game. */

@@ -15,10 +15,10 @@ test('Проверка предмета ищет И по разным строк
 });
 
 test('Проверка помечает неверные кавычки, отрицание и синтаксис регулярки', () => {
- assert.throws(() => testStashSearch('"abc', 'abc'), /кавычки/i);
- assert.throws(() => testStashSearch('"a"|"b"', 'a'), /внутри кавычек/);
- assert.throws(() => testStashSearch('"!"', 'abc'), /после !/);
- assert.throws(() => testStashSearch('"abc["', 'abc'), /шаблоне/);
+ assert.throws(() => testStashSearch('"abc', 'abc'), /quotes/i);
+ assert.throws(() => testStashSearch('"a"|"b"', 'a'), /inside the quotes/);
+ assert.throws(() => testStashSearch('"!"', 'abc'), /after !/);
+ assert.throws(() => testStashSearch('"abc["', 'abc'), /pattern/);
 });
 
 test('atlas adds an alternative without replacing a required or excluded mod', () => {

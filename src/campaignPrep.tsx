@@ -9,18 +9,18 @@ import type {Step} from './native';
 export function CampaignPrep() {
   return <section>
     <details>
-      <summary>Подготовка к забегу</summary>
-      <h3>До старта</h3>
+      <summary>Run prep</summary>
+      <h3>Before the start</h3>
       <ul>
-        <li>Проверь Quick Assign для атрибутов и назначение оружия на нужный набор.</li>
-        <li>Проверь настройки вырезания и установки камней. Примени фильтр для прокачки и подготовь вкладку сундука.</li>
-        <li>Сверь покупки по билду. В одном визите в город сдавай задания, проверяй обувь на скорость и меняй оружие, когда нужна новая база.</li>
+        <li>Check Quick Assign for attributes and that your weapon is on the right weapon set.</li>
+        <li>Check your gem cutting and socketing settings. Apply a leveling filter and set up a stash tab.</li>
+        <li>Review your build's shopping list. In one town visit, turn in quests, check boots for movement speed and swap weapons when you need a new base.</li>
       </ul>
-      <h3>На маршруте</h3>
+      <h3>On the route</h3>
       <ul>
-        <li>Если уровень просел, добирай опыт на синих паках по пути.</li>
-        <li>После цели в тупике сравни путь назад с возвратом к ближайшему чекпоинту.</li>
-        <li>Запланируй Trial of Chaos на конец кампании, если вторая награда восхождения не нужна для прокачки.</li>
+        <li>If you fall behind on level, pick up experience from blue packs along the way.</li>
+        <li>After a dead-end objective, compare walking back with returning to the nearest checkpoint.</li>
+        <li>Plan the Trial of Chaos for the end of the campaign if you don't need the second ascendancy for leveling.</li>
       </ul>
     </details>
   </section>;
@@ -44,8 +44,8 @@ export function StarterHints({steps, onApply, editing}: {
     setMessage('');
     try {
       await onApply(keep ? preview.steps : applyCampaignStarter(steps).steps);
-      setMessage((keep ? `Подсказки добавлены на ${preview.placed} этапах.` : 'Подсказки стартера убраны.') +
-        (editing ? ' Сохрани маршрут в редакторе.' : ''));
+      setMessage((keep ? `Hints added to ${preview.placed} steps.` : 'Starter hints removed.') +
+        (editing ? ' Save the route in the editor.' : ''));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -55,10 +55,10 @@ export function StarterHints({steps, onApply, editing}: {
 
   return <section>
     <details>
-      <summary>Стартовые билды · тренировка 0.5.5</summary>
-      <p>Подсказки появятся в оверлее перед указанными переходами. Они добавляются к маршруту и могут использоваться вместе с PoB2.</p>
+      <summary>Starter builds · 0.5.5 practice</summary>
+      <p>Hints show up in the overlay before the listed transitions. They are added to the route and work together with PoB2.</p>
       <label>
-        Стартовый билд
+        Starter build
         <select value={selected} disabled={busy} onChange={event => {
           setSelected(event.target.value);
           setMessage('');
@@ -67,11 +67,11 @@ export function StarterHints({steps, onApply, editing}: {
           {campaignStarters.map(entry => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
         </select>
       </label>
-      <p>Совпало этапов в этом маршруте: {preview.placed} из {starter.checkpoints.length}.</p>
+      <p>Matched steps on this route: {preview.placed} of {starter.checkpoints.length}.</p>
       <div className="actions">
-        <button type="button" className="primary" disabled={busy || !preview.placed} onClick={() => void change(true)}>Добавить подсказки стартера</button>
-        <button type="button" disabled={busy} onClick={() => void change(false)}>Убрать подсказки стартера</button>
-        <a className="link-btn" href={starter.url} target="_blank" rel="noopener noreferrer">Гайд {starter.author} ↗</a>
+        <button type="button" className="primary" disabled={busy || !preview.placed} onClick={() => void change(true)}>Add starter hints</button>
+        <button type="button" disabled={busy} onClick={() => void change(false)}>Remove starter hints</button>
+        <a className="link-btn" href={starter.url} target="_blank" rel="noopener noreferrer">{starter.author} guide ↗</a>
       </div>
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
@@ -85,13 +85,13 @@ const guides: Record<string, LevelingGuide> = {
   'ice-nova-stormweaver': {title: 'Ice Nova Stormweaver', stages: iceNovaStages, buildFile: iceNovaBuildFilename, storageKey: 'ice-nova-guide', treeUrl: iceNovaTreeUrl},
   'glacial-cascade-monk': {title: 'Glacial Cascade Monk', stages: monkStages, buildFile: monkBuildFilename, storageKey: 'monk-guide',
     treeUrl: monkGuideUrl,
-    treeNote: 'Дерево — из экспортов mobalytics: ур. 1–14, 15–28 и финал (с 29-го). Узлы наборов оружия I/II отмечены в планере отдельно.'},
+    treeNote: 'Tree from the mobalytics exports: levels 1–14, 15–28 and final (29+). Weapon set I/II nodes are marked separately in the planner.'},
 };
 
 /** Downloads the plan as a .build whose level ranges don't overlap, so the in-game planner follows the character level. */
 async function downloadPlanner(file: string) {
   const response = await fetch(import.meta.env.BASE_URL + file);
-  if (!response.ok) throw new Error(`Не удалось прочитать ${file}: ${response.status}`);
+  if (!response.ok) throw new Error(`Could not read ${file}: ${response.status}`);
   const build = toProgressiveBuild(await response.json() as PlannerBuild);
   const url = URL.createObjectURL(new Blob([JSON.stringify(build, null, 1)], {type: 'application/json'}));
   const link = document.createElement('a');
@@ -110,9 +110,9 @@ function StarterLeveling({guide}: {guide: LevelingGuide}) {
   const starterId = Object.keys(guides).find(id => guides[id] === guide)!;
 
   return <section>
-    <h3>Прокачка {guide.title}</h3>
+    <h3>Leveling {guide.title}</h3>
     <label>
-      Этап кампании
+      Campaign stage
       <select value={stageIndex} onChange={event => setStageIndex(Number(event.target.value))}>
         {guide.stages.map((entry, index) => <option key={entry.title} value={index}>{entry.title}</option>)}
       </select>
@@ -120,13 +120,13 @@ function StarterLeveling({guide}: {guide: LevelingGuide}) {
     <p><strong>{stage.summary}</strong></p>
     <RandomGemPlan key={stageIndex} build={guide.storageKey} starter={starterId} act={stage.act} />
     <ol>{stage.actions.map(action => <li key={action}>{action}</li>)}</ol>
-    <p><strong>Дерево.</strong> {stage.tree}</p>
+    <p><strong>Tree.</strong> {stage.tree}</p>
     <div className="actions">
-      {guide.treeUrl && <a className="link-btn" href={guide.treeUrl} target="_blank" rel="noopener noreferrer">Порядок узлов ↗</a>}
-      <button type="button" onClick={() => { setError(''); downloadPlanner(guide.buildFile).catch(e => setError(String(e))); }}>Скачать .build для PoE 2</button>
+      {guide.treeUrl && <a className="link-btn" href={guide.treeUrl} target="_blank" rel="noopener noreferrer">Node order ↗</a>}
+      <button type="button" onClick={() => { setError(''); downloadPlanner(guide.buildFile).catch(e => setError(String(e))); }}>Download .build for PoE 2</button>
     </div>
     {error && <p role="alert">{error}</p>}
     {guide.treeNote && <p className="muted">{guide.treeNote}</p>}
-    <p className="muted">Положи файл в <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (старый с тем же именем замени), перезайди персонажем и выбери билд в Build Planner на дереве (P). Узлы и связки в файле разбиты на непересекающиеся диапазоны уровней, поэтому с каждым уровнем планер показывает следующие узлы. Порядок вложения — в подсказке при наведении.</p>
+    <p className="muted">Put the file in <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (replace any old file with the same name), relog your character and pick the build in the Build Planner on the passive tree (P). Nodes and links in the file are split into non-overlapping level ranges, so the planner shows the next nodes as you level. The allocation order is in the hover tooltip.</p>
   </section>;
 }

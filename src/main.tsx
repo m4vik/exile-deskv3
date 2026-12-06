@@ -47,7 +47,7 @@ const StashConveyor = lazy(() => import('./stashConveyor').then(m => ({default: 
 const Library = lazy(() => import('./tools').then(m => ({default: m.Library})));
 const Notes = lazy(() => import('./tools').then(m => ({default: m.Notes})));
 import {TradeWhisperTray, useTradeWhispers} from './tradeWhispers';
-const LoadingFallback = <p className="muted" style={{padding: 16}}>Загрузка раздела…</p>;
+const LoadingFallback = <p className="muted" style={{padding: 16}}>Loading section…</p>;
 
 const guideMode = new URLSearchParams(location.search).has('guide');
 const skillsMode = new URLSearchParams(location.search).has('skills');
@@ -57,25 +57,32 @@ if (hudMode || overlayWindow) document.documentElement.dataset.window = 'overlay
 if (hudMode) document.documentElement.dataset.hud = '1';
 
 const TABS = [
-  {id: 'Кампания', icon: 'waystone', desc: 'Маршрут по актам, отслеживание зон и HUD'},
-  {id: 'Рынок', icon: 'divine', desc: 'История обменов, расчёт перепродажи и поиск на Trade'},
-  {id: 'Конвейер', icon: 'chaos', desc: 'Пакетная оценка тайника и помощник роллинга Tablets/Waystones'},
-  {id: 'Крафт', icon: 'regal', desc: 'Рецепты, тренировка, список покупок и сравнение предметов'},
-  {id: 'Библиотека', icon: 'chaos', desc: 'Regex для поиска в игре: собрать, сохранить и вставить по клавише'},
-  {id: 'Ритуал', icon: 'whittling', desc: 'Визуальный подбор наград за Tribute'},
-  {id: 'Зачарование', icon: 'Solar Amulet', desc: 'Подбор пассивки на амулет и список Liquid Emotions'},
-  {id: 'Справочники', icon: 'exalted', desc: 'Классы, бонусы, руны и убежища'},
-  {id: 'Фарм', icon:'waystone', desc:'Механики, атлас и порядок фарма'},
-  {id: 'Заметки', icon: 'vaal', desc: 'Заметки и чек-листы'},
+  {id: 'Campaign', icon: 'waystone', desc: 'Act route, zone tracking and HUD'},
+  {id: 'Market', icon: 'divine', desc: 'Exchange history, flip math and Trade search'},
+  {id: 'Conveyor', icon: 'chaos', desc: 'Batch stash pricing and a Tablet/Waystone rolling helper'},
+  {id: 'Craft', icon: 'regal', desc: 'Recipes, practice, shopping list and item comparison'},
+  {id: 'Library', icon: 'chaos', desc: 'In-game search regex: build, save and paste with a hotkey'},
+  {id: 'Ritual', icon: 'whittling', desc: 'Visual Tribute reward picker'},
+  {id: 'Instilling', icon: 'Solar Amulet', desc: 'Amulet passive picker and Liquid Emotions list'},
+  {id: 'References', icon: 'exalted', desc: 'Classes, bonuses, runes and hideouts'},
+  {id: 'Farming', icon:'waystone', desc:'Mechanics, atlas and farming order'},
+  {id: 'Notes', icon: 'vaal', desc: 'Notes and checklists'},
 ] as const;
 
 const NAV_GROUPS: {label: string; ids: readonly string[]}[] = [
-  {label: 'В игре', ids: ['Кампания', 'Библиотека']},
-  {label: 'Торговля и крафт', ids: ['Рынок', 'Конвейер', 'Крафт', 'Ритуал', 'Зачарование','Фарм']},
-  {label: 'Справка', ids: ['Справочники', 'Заметки']},
+  {label: 'In game', ids: ['Campaign', 'Library']},
+  {label: 'Trade & craft', ids: ['Market', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
+  {label: 'Reference', ids: ['References', 'Notes']},
 ];
 
-const WHEEL_TOOLS = [{id:'Regex',icon:'alchemy'}, {id:'Проверка',icon:'divine'}, ...TABS.slice(0, 8)];
+/** Old Russian page ids saved in localStorage → current English ids. */
+const LEGACY_PAGES: Record<string, string> = {
+  'Кампания': 'Campaign', 'Рынок': 'Market', 'Конвейер': 'Conveyor', 'Крафт': 'Craft', 'Предметы': 'Craft',
+  'Библиотека': 'Library', 'Ритуал': 'Ritual', 'Зачарование': 'Instilling', 'Справочники': 'References',
+  'Фарм': 'Farming', 'Заметки': 'Notes', 'Инструменты': 'Tools',
+};
+
+const WHEEL_TOOLS = [{id:'Regex',icon:'alchemy'}, {id:'Price check',icon:'divine'}, ...TABS.slice(0, 8)];
 type RegexMenuCommand = 'regex-menu' | typeof regexCategoryCommands[number] | `regex-custom:${string}`;
 type OverlayLayout = 'compact' | 'expand' | 'price' | 'hide' | RegexMenuCommand;
 const isRegexMenu = (layout: string): layout is RegexMenuCommand =>
@@ -90,7 +97,7 @@ function isChord(event: KeyboardEvent, shortcut: string) {
     event.metaKey === parts.some(value => ['super','win','meta','command'].includes(value)));
 }
 
-const DEFAULT_CAMPAIGN_BUILD = 'Кампания до Атласа · 0.5.5';
+const DEFAULT_CAMPAIGN_BUILD = 'Campaign to Atlas · 0.5.5';
 
 function DesktopCloseDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -119,26 +126,26 @@ function DesktopCloseDialog() {
 
   return <dialog ref={dialog} className="desktop-close-dialog" aria-labelledby="desktop-close-title"
     onCancel={event => {if (pending) event.preventDefault();}}>
-    <h2 id="desktop-close-title">Закрыть Exile Desk?</h2>
-    <p>Оверлей и хоткеи выключатся. Сервер рынка можно оставить в фоне.</p>
+    <h2 id="desktop-close-title">Close Exile Desk?</h2>
+    <p>The overlay and hotkeys will stop. The market server can keep running in the background.</p>
     {error && <p role="alert">{error}</p>}
     <div className="actions">
-      <button type="button" className="primary" disabled={pending} onClick={() => void close(true)}>Закрыть вместе с сервером</button>
-      <button type="button" disabled={pending} onClick={() => void close(false)}>Оставить сервер в фоне</button>
-      <button type="button" autoFocus disabled={pending} onClick={() => dialog.current?.close()}>Отмена</button>
+      <button type="button" className="primary" disabled={pending} onClick={() => void close(true)}>Close with server</button>
+      <button type="button" disabled={pending} onClick={() => void close(false)}>Keep server running</button>
+      <button type="button" autoFocus disabled={pending} onClick={() => dialog.current?.close()}>Cancel</button>
     </div>
   </dialog>;
 }
 
 function initialSavedPage(): string {
   try {
-    const saved = window.localStorage.getItem('exile-desk:last-page');
-    if (saved === 'Предметы') return 'Крафт';
-    if (saved && (saved === 'Инструменты' || TABS.some(tab => tab.id === saved))) return saved;
+    const raw = window.localStorage.getItem('exile-desk:last-page');
+    const saved = raw ? LEGACY_PAGES[raw] ?? raw : raw;
+    if (saved && (saved === 'Tools' || TABS.some(tab => tab.id === saved))) return saved;
   } catch {
     // ignore storage errors
   }
-  return 'Кампания';
+  return 'Campaign';
 }
 
 function App() {
@@ -211,7 +218,7 @@ function App() {
   }
 
   function openWheelTool(nextPage: string) {
-    if (nextPage === 'Проверка') overlayLayout('price');
+    if (nextPage === 'Price check') overlayLayout('price');
     else if (nextPage === 'Regex') overlayLayout('regex-menu');
     else overlayLayout('expand', nextPage);
   }
@@ -312,13 +319,14 @@ function App() {
   // In game, clicking anywhere outside a popup returns to the game and hides it,
   // unless a regex paste is currently handing focus back to PoE 2 (A4).
   useEffect(() => {
-    if (!overlayWindow || !isTauri() || !(wheelOpen || regexMenu)) return;
+    // The price check closes the same way (like Awakened PoE Trade), so the next Ctrl+D copies a fresh item.
+    if (!overlayWindow || !isTauri() || !(wheelOpen || regexMenu || priceRequest > 0)) return;
     const onBlur = () => {
       if (!pastingRef.current) overlayLayout('hide');
     };
     window.addEventListener('blur', onBlur);
     return () => window.removeEventListener('blur', onBlur);
-  }, [wheelOpen, regexMenu]);
+  }, [wheelOpen, regexMenu, priceRequest > 0]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -375,11 +383,13 @@ function App() {
         overlayLayout('toggle');
         return;
       }
-      if (!e.ctrlKey || !e.shiftKey) return;
-      if (e.code === 'KeyE') {
+      if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyD') {
         e.preventDefault();
         overlayLayout('price');
-      } else if (e.code === 'F9') {
+        return;
+      }
+      if (!e.ctrlKey || !e.shiftKey) return;
+      if (e.code === 'F9') {
         e.preventDefault();
         void call('action', {kind: 'split'});
       } else if (e.code === 'F10') {
@@ -431,7 +441,7 @@ function App() {
   }
   if(guideMode)return <div className="hud mini-guide" ref={hudRoot} onMouseDown={e=>{
     if(snap?.edit && e.button===0 && !(e.target as HTMLElement).closest('button'))startWindowDrag();
-  }}><Suspense fallback={null}><MiniGuide steps={run?.steps.length&&!run.finished?run.steps:steps} defaults={FULL_CAMPAIGN_STEPS} index={run?.times.length??0} observed={snap?.zone??''} finished={!!run?.finished} logStatus={!snap?'Подключение…':snap.logError?'Не удалось прочитать Client.txt · проверь путь':!snap.log?'Подключи Client.txt в настройках':!snap.zone?'Жду вход в зону из Client.txt':undefined} onSplit={run?.running?()=>act('split'):undefined}/></Suspense>{(regexToast || error)&&<small role="alert" className="ov-toast">{regexToast || error}</small>}</div>;
+  }}><Suspense fallback={null}><MiniGuide steps={run?.steps.length&&!run.finished?run.steps:steps} defaults={FULL_CAMPAIGN_STEPS} index={run?.times.length??0} observed={snap?.zone??''} finished={!!run?.finished} logStatus={!snap?'Connecting…':snap.logError?'Could not read Client.txt · check the path':!snap.log?'Connect Client.txt in Settings':!snap.zone?'Waiting for a zone entry in Client.txt':undefined} onSplit={run?.running?()=>act('split'):undefined}/></Suspense>{(regexToast || error)&&<small role="alert" className="ov-toast">{regexToast || error}</small>}</div>;
   if (skillsMode) return <div ref={hudRoot} className="hud skills-window" style={{width:Math.min(1160,window.screen.availWidth)}} onMouseDown={e=>snap?.edit && !(e.target as HTMLElement).closest("button,select,summary,option,label") && startWindowDrag()}><SkillPlan run={run}/></div>;
   if (hudMode) {
     const totalSteps = run?.steps.length ?? 0;
@@ -455,7 +465,7 @@ function App() {
         </div>
         <div className="hudtop">
           <b>{actLabel} · EXILE DESK</b>
-          <span>{snap?.edit ? 'Перемещение' : displayZone(snap?.zone ?? '') || (totalSteps ? `${doneSteps}/${totalSteps}` : 'Практика')}</span>
+          <span>{snap?.edit ? 'Moving' : displayZone(snap?.zone ?? '') || (totalSteps ? `${doneSteps}/${totalSteps}` : 'Practice')}</span>
         </div>
         <div className="hudtime">
           <span>{clock(elapsed)}</span>
@@ -463,17 +473,17 @@ function App() {
         </div>
         <div className="hud-current-row">
           <StepKindIcon kind={kind} size={17} />
-          <strong>{current?.name || (run?.finished ? 'Финиш' : 'Ожидание входа в зону')}</strong>
+          <strong>{current?.name || (run?.finished ? 'Finish' : 'Waiting for zone entry')}</strong>
         </div>
         <CampaignLevel zone={snap?.zone} edit={!!snap?.edit}/><CampaignRewardHint zone={snap?.zone || (run ? stepLocations(run.steps)[run.times.length] : undefined)} />
         <HudStepHint run={run} hint={current?.hint} />
         {nextStep && !run?.finished && (
           <div className="hud-next-line">
-            <span>Далее →</span>
+            <span>Next →</span>
             <span>{nextStep.name}</span>
           </div>
         )}
-        <div className="hud-panel-tools"><button onClick={()=>panel('guide')}>Мини-гид</button><button onClick={()=>panel('skills')}>Связки</button><button title="Инфо-полосы вкл/выкл (Ctrl+Shift+F7). F2 только сужает окно игры" onClick={()=>guard(()=>call('set_help_bars',{}))}>Инфо-полосы</button></div>
+        <div className="hud-panel-tools"><button onClick={()=>panel('guide')}>Mini guide</button><button onClick={()=>panel('skills')}>Links</button><button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>guard(()=>call('set_help_bars',{}))}>Info bars</button></div>
         <HudPresets editing={!!snap?.edit} onLock={() => showHud('view')} />
         {(regexToast || error) && <small role="alert" className="ov-toast">{regexToast || error}</small>}
       </div>
@@ -486,11 +496,11 @@ function App() {
         key={priceRequest}
         host={host}
         token={token}
-        shortcut={shortcutLabel(bindings.price?.key ?? 'Control+Shift+E')}
+        shortcut={shortcutLabel(bindings.price?.key ?? 'Control+D')}
         onClose={() => overlayLayout('hide')}
         onItems={raw => {
           setItemPreview({raw});
-          overlayLayout('expand', 'Крафт');
+          overlayLayout('expand', 'Craft');
         }}
       />
     </Suspense>
@@ -498,7 +508,7 @@ function App() {
   const regexPopup = regexMenu && <RegexMenu key={regexMenu.revision} library={regex.library} update={regex.update} command={regexMenu.command}
     onPasteStart={() => {pastingRef.current = true;}}
     onPasteEnd={() => {window.setTimeout(() => {pastingRef.current = false;}, 350);}}
-    onClose={() => overlayLayout('hide')} onEdit={() => overlayLayout('expand','Библиотека')}/>;
+    onClose={() => overlayLayout('hide')} onEdit={() => overlayLayout('expand','Library')}/>;
 
   return (
     <>
@@ -516,14 +526,14 @@ function App() {
           <button
             className="brand"
             onClick={() => {
-              setPage('Инструменты');
+              setPage('Tools');
               setConfig(false);
             }}
           >
             <CurrencyIcon id="waystone" size={28} />
             <span>Exile Desk<small>Path of Exile 2</small></span>
           </button>
-          <nav aria-label="Разделы приложения">
+          <nav aria-label="App sections">
             {NAV_GROUPS.map(group => (
               <div className="nav-group" key={group.label}>
                 <small className="nav-label">{group.label}</small>
@@ -546,28 +556,28 @@ function App() {
           </nav>
           <button className={config ? 'settings on' : 'settings'} onClick={() => setConfig(!config)}>
             <span aria-hidden="true">⚙</span>
-            <span>Настройки</span>
+            <span>Settings</span>
           </button>
         </aside>
 
-        <main key={config ? "config" : page === "Рынок" ? "market" : league}>
+        <main key={config ? "config" : page === "Market" ? "market" : league}>
           <header>
             <div>
-              <h1>{config ? 'Настройки' : page}</h1>
+              <h1>{config ? 'Settings' : page}</h1>
               <small className="header-meta">
                 {config
-                  ? 'Подключения, горячие клавиши и инфо-полосы'
+                  ? 'Connections, hotkeys and info bars'
                   : active
-                    ? `Забег: ${run?.build} · ${clock(elapsed)}`
+                    ? `Run: ${run?.build} · ${clock(elapsed)}`
                     : TABS.find(tab => tab.id === page)?.desc}
               </small>
             </div>
             <div className="toolbar">
               {league && (
-                <label className="header-league" title="Единая лига для рынка, прайс-чека, крафта и оверлея">
-                  <span>Лига</span>
+                <label className="header-league" title="One league for the market, price check, crafting and overlay">
+                  <span>League</span>
                   <select
-                    aria-label="Активная лига"
+                    aria-label="Active league"
                     value={league}
                     onChange={e => {
                       const next = e.target.value;
@@ -583,18 +593,18 @@ function App() {
               )}
               {overlayWindow ? (
                 <>
-                  <button onClick={() => overlayLayout('compact')}>Быстрый выбор</button>
-                  <button onClick={() => overlayLayout('hide')} aria-label="Закрыть игровой оверлей">
+                  <button onClick={() => overlayLayout('compact')}>Quick pick</button>
+                  <button onClick={() => overlayLayout('hide')} aria-label="Close game overlay">
                     ×
                   </button>
                 </>
               ) : (
-                <button onClick={() => overlayLayout('toggle')}>Игровой оверлей</button>
+                <button onClick={() => overlayLayout('toggle')}>Game overlay</button>
               )}
-              <button onClick={()=>panel('guide')}>Мини-гид</button>
-              <button onClick={()=>panel('hud')}>HUD таймера</button>
-              <button onClick={()=>panel('skills')}>Связки</button>
-              <button title="Инфо-полосы вкл/выкл (Ctrl+Shift+F7). F2 только сужает окно игры" onClick={()=>isTauri()?guard(()=>call('set_help_bars',{})):window.open('?band=bottom&role=all','exile-band','popup,width=1500,height=280')}>Инфо-полосы</button>
+              <button onClick={()=>panel('guide')}>Mini guide</button>
+              <button onClick={()=>panel('hud')}>Timer HUD</button>
+              <button onClick={()=>panel('skills')}>Links</button>
+              <button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>isTauri()?guard(()=>call('set_help_bars',{})):window.open('?band=bottom&role=all','exile-band','popup,width=1500,height=280')}>Info bars</button>
             </div>
           </header>
 
@@ -602,7 +612,7 @@ function App() {
 
           {config ? (
             <section>
-              <h2>Подключения</h2>
+              <h2>Connections</h2>
               <div className="actions">
                 <button
                   type="button"
@@ -614,26 +624,26 @@ function App() {
                     })
                   }
                 >
-                  {isTauri() ? 'Найти Client.txt автоматически' : 'Выбрать файл Client.txt'}
+                  {isTauri() ? 'Find Client.txt automatically' : 'Choose Client.txt file'}
                 </button>
               </div>
               <label>
-                Журнал игры · полный путь к Client.txt (если установлен в нестандартную папку)
+                Game log · full path to Client.txt (if the game is installed in a non-standard folder)
                 <input
                   value={log}
                   onChange={e => setLog(e.target.value)}
                   placeholder="C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt"
                 />
               </label>
-              <button onClick={() => guard(() => call('set_log', {path: log.trim()}))}>Подключить указанный путь</button>
-              {snap?.log && <p>Подключён: {snap.log}</p>}
+              <button onClick={() => guard(() => call('set_log', {path: log.trim()}))}>Connect this path</button>
+              {snap?.log && <p>Connected: {snap.log}</p>}
 
               <label>
-                Адрес рыночного сервера
+                Market server address
                 <input value={host} onChange={e => setHost(e.target.value)} />
               </label>
               <label>
-                Ключ доступа
+                Access key
                 <input type="password" value={token} onChange={e => setToken(e.target.value)} />
               </label>
               <button
@@ -644,7 +654,7 @@ function App() {
                       u.protocol !== 'https:' &&
                       !(u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname))
                     ) {
-                      throw Error('Для удалённого подключения нужен HTTPS');
+                      throw Error('Remote connections require HTTPS');
                     }
                     await write('connection', {host: u.origin, token});
                     setHost(u.origin);
@@ -652,20 +662,20 @@ function App() {
                   })
                 }
               >
-                Сохранить подключение
+                Save connection
               </button>
-              <CampaignLevel edit/><Suspense fallback={null}><BandSettings/></Suspense><label>Лига приложения<select value={league} onChange={e => {const next = e.target.value; setLeague(next); guard(() => setManualLeague(next));}}>
+              <CampaignLevel edit/><Suspense fallback={null}><BandSettings/></Suspense><label>App league<select value={league} onChange={e => {const next = e.target.value; setLeague(next); guard(() => setManualLeague(next));}}>
                 {[...new Set([league, ...leagueOptions])].filter(Boolean).map(name => <option key={name}>{name}</option>)}
               </select></label>
               <HotkeySettings bindings={bindings} onChange={setBindings} />
               <RegexSettings compact library={regex.library} update={regex.update} bindings={bindings} onBindings={setBindings}/>
             </section>
-          ) : page === 'Фарм' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Инструменты' ? (
+          ) : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
             <section>
               <div className="sectionhead">
-                <h2>Быстрый выбор раздела</h2>
+                <h2>Jump to a section</h2>
                 {bindings.dashboard && !bindings.dashboard.error && (
-                  <small>Игровой оверлей · {shortcutLabel(bindings.dashboard.key)}</small>
+                  <small>Game overlay · {shortcutLabel(bindings.dashboard.key)}</small>
                 )}
               </div>
               <div className="tiles">
@@ -678,13 +688,13 @@ function App() {
                 ))}
               </div>
             </section>
-          ) : page === 'Рынок' ? (
+          ) : page === 'Market' ? (
             <Suspense fallback={LoadingFallback}><MarketPage host={host} token={token} /></Suspense>
-          ) : page === 'Зачарование' ? (
+          ) : page === 'Instilling' ? (
             <Suspense fallback={LoadingFallback}><Instilling host={host} token={token} /></Suspense>
-          ) : page === 'Ритуал' ? (
+          ) : page === 'Ritual' ? (
             <Suspense fallback={LoadingFallback}><Ritual host={host} token={token} /></Suspense>
-          ) : page === 'Конвейер' ? (
+          ) : page === 'Conveyor' ? (
             <Suspense fallback={LoadingFallback}>
               <StashConveyor
                 host={host}
@@ -693,12 +703,12 @@ function App() {
                 onSimulateWhisper={tradeWhispers.simulateDemo}
               />
             </Suspense>
-          ) : page === 'Справочники' ? (
+          ) : page === 'References' ? (
             <Suspense fallback={LoadingFallback}><ReferencesPage /></Suspense>
-          ) : page === 'Заметки' ? (
+          ) : page === 'Notes' ? (
             <Suspense fallback={LoadingFallback}><Notes /></Suspense>
-          ) : page === 'Библиотека' || page === 'Крафт' ? (
-            <Suspense fallback={LoadingFallback}><Library bindings={bindings} onBindings={setBindings} host={host} token={token} key={page} craft={page === 'Крафт'} regex={regex} preview={page === 'Крафт' ? itemPreview : undefined}/></Suspense>
+          ) : page === 'Library' || page === 'Craft' ? (
+            <Suspense fallback={LoadingFallback}><Library bindings={bindings} onBindings={setBindings} host={host} token={token} key={page} craft={page === 'Craft'} regex={regex} preview={page === 'Craft' ? itemPreview : undefined}/></Suspense>
           ) : (
             <CampaignTracker
               snap={snap}

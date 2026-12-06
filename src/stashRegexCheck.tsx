@@ -20,9 +20,9 @@ export function StashRegexCheck({query}: {query: string}) {
     setCheck(undefined);
     let worker: Worker;
     try {worker = new Worker(new URL('./stashRegexWorker.ts', import.meta.url), {type: 'module'});}
-    catch {setCheck({query, item, error: 'Не удалось запустить проверку.'}); return;}
+    catch {setCheck({query, item, error: 'Could not start the check.'}); return;}
     setBusy(true);
-    const timer = window.setTimeout(() => finish({error: 'Проверка заняла слишком долго. Сократи шаблон.'}), 1500);
+    const timer = window.setTimeout(() => finish({error: 'The check took too long. Shorten the pattern.'}), 1500);
     running.current = () => {window.clearTimeout(timer); worker.terminate();};
     function finish(reply: WorkerReply) {
       running.current();
@@ -30,29 +30,29 @@ export function StashRegexCheck({query}: {query: string}) {
       setCheck({query, item, ...reply});
     }
     worker.onmessage = (event: MessageEvent<WorkerReply>) => finish(event.data);
-    worker.onerror = () => finish({error: 'Проверка не запустилась. Попробуй ещё раз.'});
+    worker.onerror = () => finish({error: 'The check did not start. Try again.'});
     worker.postMessage({query, item});
   }
 
   return <div className="stash-regex-check">
-    <label>Текст предмета для проверки<textarea rows={5} value={item} onChange={event => setItem(event.target.value)}
-      placeholder="Скопируй описание предмета из игры"/></label>
+    <label>Item text to test<textarea rows={5} value={item} onChange={event => setItem(event.target.value)}
+      placeholder="Copy the item description from the game"/></label>
     <div className="actions">
-      <button type="button" className="primary" disabled={busy || !item.trim() || !query.trim()} onClick={run}>Проверить на предмете</button>
-      <small>Локальная проверка по вставленным строкам</small>
+      <button type="button" className="primary" disabled={busy || !item.trim() || !query.trim()} onClick={run}>Test on item</button>
+      <small>Local check against the pasted lines</small>
     </div>
     {error && <p role="alert">{error}</p>}
     {result && <div className="stash-regex-result">
       <div className="stash-regex-item">
         {preview && <CurrencyIcon id={preview.name} fallbackId={preview.base} size={38}/>}
         <div>{preview && <strong>{preview.name}</strong>}
-          <div role="status" className={result.matches ? 'delta-pos' : 'delta-neg'}>{result.matches ? 'Предмет подходит' : 'Предмет не проходит фильтр'}</div>
+          <div role="status" className={result.matches ? 'delta-pos' : 'delta-neg'}>{result.matches ? 'Item matches' : 'Item does not pass the filter'}</div>
         </div>
       </div>
       <ul>{result.rules.map((rule, index) => <li key={index}>
-        <strong className={rule.passed ? 'delta-pos' : 'delta-neg'}>{rule.passed ? 'Пройдено' : 'Не пройдено'}</strong>
+        <strong className={rule.passed ? 'delta-pos' : 'delta-neg'}>{rule.passed ? 'Passed' : 'Failed'}</strong>
         <code>{rule.excluded ? '!' : ''}{rule.pattern}</code>
-        <small>{rule.matchedLine ?? 'Строка не найдена'}</small>
+        <small>{rule.matchedLine ?? 'Line not found'}</small>
       </li>)}</ul>
     </div>}
   </div>;

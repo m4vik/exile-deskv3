@@ -10,7 +10,7 @@ const root=process.env.DATA_DIR??'market-data'; mkdirSync(root,{recursive:true})
 // Per-request info logging wrote a line to market.log for every UI poll; keep warnings only.
 const store=new Archive(join(root,'market.sqlite'));const api=Fastify({logger:{level:process.env.MARKET_LOG_LEVEL??'warn'}});
 const host=process.env.HOST??'127.0.0.1',token=process.env.MARKET_TOKEN;
-if(!['127.0.0.1','localhost','::1'].includes(host)&&!token)throw Error('MARKET_TOKEN обязателен для сетевого сервера');
+if(!['127.0.0.1','localhost','::1'].includes(host)&&!token)throw Error('MARKET_TOKEN is required for a network-facing server');
 api.addHook('onRequest',async(req,reply)=>{
   const origin=req.headers.origin;
   if(origin && ['http://tauri.localhost','https://tauri.localhost','tauri://localhost','http://localhost:1420','http://127.0.0.1:1420','http://localhost:3000','http://127.0.0.1:3000',...(process.env.MARKET_DEV_ORIGINS?.split(',')??[])].includes(origin)){
@@ -18,7 +18,7 @@ api.addHook('onRequest',async(req,reply)=>{
   }
   if(req.method==='OPTIONS')return reply.code(204).send();
   if(token){const actual=Buffer.from(req.headers.authorization??''),expected=Buffer.from('Bearer '+token);
-    if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return reply.code(401).send({error:'Требуется ключ сервера'});}
+    if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return reply.code(401).send({error:'Server access key required'});}
 });
 api.options('/*',async()=>{});
 const blockedUntil=new Map<string,number>();
@@ -32,10 +32,10 @@ function isValidLeagueName(name:unknown):name is string{
 
 async function upstream(url:string,etag?:string,init?:RequestInit){
   const site=new URL(url).origin;
-  if((blockedUntil.get(site)??0)>Date.now())throw Error('Источник временно ограничил запросы');
+  if((blockedUntil.get(site)??0)>Date.now())throw Error('The source is temporarily rate-limiting requests');
   const res=await fetch(url,{...init,headers:{'User-Agent':USER_AGENT,...(etag?{'If-None-Match':etag}:{}),...(init?.headers??{})},signal:AbortSignal.timeout(20000)});
   if(res.status===429){const retry=res.headers.get('retry-after')??'300';const end=/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry);blockedUntil.set(site,Number.isFinite(end)?end:Date.now()+300000);}
-  if(res.status!==304&&!res.ok)throw Error('Источник: HTTP '+res.status);return res;
+  if(res.status!==304&&!res.ok)throw Error('Source: HTTP '+res.status);return res;
 }
 // GGG hourly archive: ~80 KB gzip / ~1.4 MB JSON per hour, ~35 ms to ingest. Requests are made one
 // at a time with a pause between them so the server never bursts while the game is running.
@@ -204,11 +204,11 @@ api.get<{Querystring:{league?:string}}>('/v1/market/bar',async(req,reply)=>{
 api.post<{Body:{league?:string;query?:Record<string,unknown>}}>('/v1/price-check',async(req,reply)=>{
   const body=req.body;
   if(!body||typeof body!=='object'||!isValidLeagueName(body.league)||!body.query||typeof body.query!=='object'||Array.isArray(body.query)){
-    return reply.code(400).send({error:'Укажи корректную лигу и объект запроса Trade 2.'});
+    return reply.code(400).send({error:'Provide a valid league and Trade 2 query object.'});
   }
   const league=body.league.trim();
   const payloadJson=JSON.stringify({query:body.query,sort:{price:'asc'}});
-  if(payloadJson.length>8192)return reply.code(400).send({error:'Запрос прайс-чека слишком большой.'});
+  if(payloadJson.length>8192)return reply.code(400).send({error:'Price check request is too large.'});
   const cacheKey=league+'|'+payloadJson;
   const cached=priceCheckCache.get(cacheKey);
   if(cached&&Date.now()-cached.received<180_000){
@@ -263,34 +263,34 @@ api.post<{Body:{league?:string;query?:Record<string,unknown>}}>('/v1/price-check
     priceCheckCache.set(cacheKey,{received:Date.now(),body:result});
     return result;
   }catch(e){
-    return reply.code(503).send({error:'Trade 2 недоступен: '+String(e)});
+    return reply.code(503).send({error:'Trade 2 unavailable: '+String(e)});
   }
 });
 
 api.get<{Querystring:{league:string;base?:string;quote?:string}}>('/v1/market',async(req,reply)=>{
-  if(typeof req.query.league!=='string')return reply.code(400).send({error:'Укажи лигу'});
+  if(typeof req.query.league!=='string')return reply.code(400).send({error:'League is required'});
   return store.market(req.query.league,req.query.base,req.query.quote);
 });
 api.get<{Querystring:{league:string;quote?:string;end?:string}}>('/v1/market/liquidity', async(req,reply)=>{
   const {league,quote='exalted',end}=req.query;
   const epoch=end===undefined?undefined:Number(end);
   if(typeof league!=='string'||!league.trim()||!Object.hasOwn(investmentQuotes,quote))
-    return reply.code(400).send({error:'Укажи лигу и валюту оборота.'});
+    return reply.code(400).send({error:'Provide a league and volume currency.'});
   if(epoch!==undefined&&(!Number.isSafeInteger(epoch)||epoch<=0||epoch%3600!==0||epoch>Date.now()/1000))
-    return reply.code(400).send({error:'Некорректный час снимка.'});
+    return reply.code(400).send({error:'Invalid snapshot hour.'});
   return store.marketLiquidity(league, quote as InvestmentQuote, epoch);
 });
 api.get<{Querystring:{league:string;launch:string}}>('/v1/investments',async(req,reply)=>{
   const {league,launch}=req.query;
   const epoch=Number(launch);
   if(typeof league!=='string'||!league.trim()||typeof launch!=='string'||!Number.isSafeInteger(epoch)||epoch<=0||epoch>Date.now()/1000)
-    return reply.code(400).send({error:'Укажи лигу и прошедшее время старта.'});
+    return reply.code(400).send({error:'Provide a league and a past start time.'});
   return store.investments(league,epoch);
 });
 api.get<{Querystring:{league:string;quote?:string}}>('/v1/investments/timeline',async(req,reply)=>{
   const {league,quote='exalted'}=req.query;
   if(typeof league!=='string'||!league.trim()||!Object.hasOwn(investmentQuotes,quote))
-    return reply.code(400).send({error:'Укажи лигу и валюту сравнения.'});
+    return reply.code(400).send({error:'Provide a league and comparison currency.'});
   return store.investmentTimeline(league, quote as InvestmentQuote);
 });
 const flights=new Map<string,Promise<unknown>>();
@@ -307,7 +307,7 @@ const exchangeCategories=new Set(['Currency','Essences','Ritual','Runes','SoulCo
 const itemCategories=new Set(['UniqueWeapons','UniqueArmours','UniqueAccessories','UniqueJewels','UniqueFlasks','UniqueCharms','UniqueTablets']);
 api.get<{Querystring:{league:string;type:string}}>('/v1/overview',async(req,reply)=>{
   const {league,type}=req.query;
-  if(!isValidLeagueName(league)||(!exchangeCategories.has(type)&&!itemCategories.has(type)))return reply.code(400).send({error:'Неизвестная лига или категория'});
+  if(!isValidLeagueName(league)||(!exchangeCategories.has(type)&&!itemCategories.has(type)))return reply.code(400).send({error:'Unknown league or category'});
   const category=exchangeCategories.has(type)?'exchange/current':'stash/current/item';
   const url='https://poe.ninja/poe2/api/economy/'+category+'/overview?'+new URLSearchParams({league,type});
   if(!flights.has(url))flights.set(url,overview(url).finally(()=>flights.delete(url)));

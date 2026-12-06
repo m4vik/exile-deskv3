@@ -26,12 +26,15 @@ import {call, read} from './native';
 const LIBRARY_KEY = 'craft-project-library-v1';
 
 const catalogSource = 'Пул модов MultiTool / RePoE';
+// Saved projects store the pool source text, so the original value stays the identifier; this is what users see.
+const catalogSourceLabel = 'MultiTool / RePoE mod pool';
+const sourceLabel = (source: string) => source === catalogSource ? catalogSourceLabel : source;
 const catalogBases = basePools.map(({entries, ...base}) => ({...base, entries: entries as Entry[]}));
 const catalogPool = (base: (typeof catalogBases)[number]): CraftPool => ({
   base: base.base, patch: '0.5.5', source: catalogSource, entries: base.entries, weightsVerified: false,
 });
 const initialBase = catalogBases[0];
-const rarityTitle = {normal: 'Обычный', magic: 'Магический', rare: 'Редкий'} as const;
+const rarityTitle = {normal: 'Normal', magic: 'Magic', rare: 'Rare'} as const;
 
 const OPERATION_ICONS: Record<Operation, {icon: string; short: string}> = {
   transmute: {icon: 'transmute', short: 'Transmute'},
@@ -42,10 +45,10 @@ const OPERATION_ICONS: Record<Operation, {icon: string; short: string}> = {
   annul: {icon: 'annul', short: 'Annul'},
   chaos: {icon: 'chaos', short: 'Chaos'},
   omen_whittling: {icon: 'whittling', short: 'Whittling'},
-  omen_sinistral_exalt: {icon: 'Omen of Sinistral Exaltation', short: '+Префикс'},
-  omen_dextral_exalt: {icon: 'Omen of Dextral Exaltation', short: '+Суффикс'},
-  omen_sinistral_annul: {icon: 'Omen of Sinistral Annulment', short: '−Префикс'},
-  omen_dextral_annul: {icon: 'Omen of Dextral Annulment', short: '−Суффикс'},
+  omen_sinistral_exalt: {icon: 'Omen of Sinistral Exaltation', short: '+Prefix'},
+  omen_dextral_exalt: {icon: 'Omen of Dextral Exaltation', short: '+Suffix'},
+  omen_sinistral_annul: {icon: 'Omen of Sinistral Annulment', short: '−Prefix'},
+  omen_dextral_annul: {icon: 'Omen of Dextral Annulment', short: '−Suffix'},
   essence: {icon: 'Greater Essence of Abrasion', short: 'Essence'},
   perfect_essence: {icon: 'Perfect Essence of Abrasion', short: 'Perfect Essence'},
   artificer: {icon: 'artificers', short: 'Artificer'},
@@ -57,7 +60,7 @@ async function loadLibrary(): Promise<{state: CraftLibrary; raw: string | null}>
   if (raw !== null) return {raw, state: JSON.parse(raw) as CraftLibrary};
   const legacy = await read<CraftProject | null>('craft-simulator', null);
   const projects = legacy ? [{
-    id: 'migrated', title: legacy.branches[0]?.steps[0]?.item.name ?? 'Предыдущий проект',
+    id: 'migrated', title: legacy.branches[0]?.steps[0]?.item.name ?? 'Previous project',
     project: {...legacy, mechanicsVersion: CRAFT_MECHANICS_VERSION},
   }] : [];
   return {raw, state: {active: projects[0]?.id ?? '', projects}};
@@ -65,25 +68,25 @@ async function loadLibrary(): Promise<{state: CraftLibrary; raw: string | null}>
 
 const OPERATIONS: Record<Operation, string> = {
   transmute: 'Orb of Transmutation (Normal → Magic)',
-  alchemy: 'Orb of Alchemy (Normal / Magic → Rare, 4 мода)',
+  alchemy: 'Orb of Alchemy (Normal / Magic → Rare, 4 mods)',
   augment: 'Orb of Augmentation (Magic +1)',
   regal: 'Regal Orb (Magic → Rare +1)',
   exalt: 'Exalted Orb (Rare +1)',
-  annul: 'Orb of Annulment (−1 мод)',
-  chaos: 'Chaos Orb (−1 / +1 мод)',
-  omen_whittling: 'Omen of Whittling + Chaos (удалить мин. уровень)',
-  omen_sinistral_exalt: 'Omen of Sinistral Exaltation (+Префикс)',
-  omen_dextral_exalt: 'Omen of Dextral Exaltation (+Суффикс)',
-  omen_sinistral_annul: 'Omen of Sinistral Annulment (−Префикс)',
-  omen_dextral_annul: 'Omen of Dextral Annulment (−Суффикс)',
+  annul: 'Orb of Annulment (−1 mod)',
+  chaos: 'Chaos Orb (−1 / +1 mod)',
+  omen_whittling: 'Omen of Whittling + Chaos (remove lowest level)',
+  omen_sinistral_exalt: 'Omen of Sinistral Exaltation (+Prefix)',
+  omen_dextral_exalt: 'Omen of Dextral Exaltation (+Suffix)',
+  omen_sinistral_annul: 'Omen of Sinistral Annulment (−Prefix)',
+  omen_dextral_annul: 'Omen of Dextral Annulment (−Suffix)',
   essence: 'Lesser / Normal / Greater Essence (Magic → Rare)',
-  perfect_essence: 'Perfect Essence (Rare · замена мода)',
-  artificer: "Artificer's Orb (+1 гнездо)",
-  vaal: 'Vaal Orb (запись исхода осквернения)',
+  perfect_essence: 'Perfect Essence (Rare · replaces a mod)',
+  artificer: "Artificer's Orb (+1 socket)",
+  vaal: 'Vaal Orb (record the corruption outcome)',
 };
 
-const fmtNum = (n: number, digits = 2) => n.toLocaleString('ru', {maximumFractionDigits: digits});
-const fmtPct = (p: number) => p.toLocaleString('ru', {style: 'percent', maximumFractionDigits: 2});
+const fmtNum = (n: number, digits = 2) => n.toLocaleString('en', {maximumFractionDigits: digits});
+const fmtPct = (p: number) => p.toLocaleString('en', {style: 'percent', maximumFractionDigits: 2});
 
 export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?: CraftRecipeStep}) {
   const [library, setLibrary] = useState<CraftLibrary>({active: '', projects: []});
@@ -144,17 +147,17 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
     const found = findCraftRecipeStep(library, jump);
     if (!found) {
       setError('');
-      setMessage('С этим шагом рецепта пока не связано состояние предмета.');
+      setMessage('No item state is linked to this recipe step yet.');
       return;
     }
     if (found.id === library.active && found.branch === project?.branch && found.step === project?.step) {
-      setMessage('Открыто связанное состояние предмета.');
+      setMessage('Opened the linked item state.');
       return;
     }
     const projects = library.projects.map(row => row.id === found.id
       ? {...row, project: {...row.project, branch: found.branch, step: found.step}}
       : row);
-    void saveLibrary({active: found.id, projects}, 'Открыто связанное состояние предмета.');
+    void saveLibrary({active: found.id, projects}, 'Opened the linked item state.');
   }, [jump, ready, busy, library]);
 
   async function saveLibrary(next: CraftLibrary, success = '') {
@@ -169,7 +172,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
         const latest = await loadLibrary();
         rawLibrary.current = latest.raw;
         setLibrary(latest.state);
-        throw Error('Библиотека изменилась в другом окне. Загружена актуальная версия. Повтори действие.');
+        throw Error('The library was changed in another window. The latest version has been loaded. Repeat the action.');
       }
       rawLibrary.current = value;
       setLibrary(next);
@@ -196,10 +199,10 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
   async function importProject(file: File) {
     const expected = rawLibrary.current;
     try {
-      if (file.size > MAX_CRAFT_EXPORT_BYTES) throw Error('Файл проекта должен быть не больше 8 МБ.');
+      if (file.size > MAX_CRAFT_EXPORT_BYTES) throw Error('The project file must be 8 MB or smaller.');
       const importedProject = readCraftProject(await file.text());
-      if (rawLibrary.current !== expected) throw Error('Библиотека изменилась во время импорта. Открой файл ещё раз.');
-      await add(importedProject, 'Проект импортирован отдельной записью.');
+      if (rawLibrary.current !== expected) throw Error('The library changed during import. Open the file again.');
+      await add(importedProject, 'Project imported as a separate entry.');
     } catch (error) {
       setMessage('');
       setError(error instanceof Error ? error.message : String(error));
@@ -210,7 +213,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
     if (!entry) return;
     const data = new Blob([writeCraftProject(entry)], {type: 'application/json'});
     if (data.size > MAX_CRAFT_EXPORT_BYTES) {
-      setError('Проект превышает лимит импорта 8 МБ.');
+      setError('The project exceeds the 8 MB import limit.');
       return;
     }
     const url = URL.createObjectURL(data);
@@ -264,28 +267,28 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
       const limit = rarity === 'normal' ? 0 : rarity === 'magic' ? 1 : rareLimit;
       const affixes = rarity === 'normal' ? [] : isCatalogPool ? pickedMods : readAffixes(mods, false);
       const name = imported?.base ?? base.trim();
-      if (!name) throw Error('Укажи название базы.');
+      if (!name) throw Error('Enter the base name.');
       const itemLevel = level.trim() ? Number(level) : undefined;
       const currentSockets = Number(sockets);
       if (socketLimit && (!sockets.trim() || !Number.isInteger(currentSockets) || currentSockets < 0 || currentSockets > socketLimit)) {
-        throw Error('Укажи текущее число гнёзд от 0 до лимита базы.');
+        throw Error('Enter the current socket count, from 0 up to the base limit.');
       }
       if (
         (imported && itemLevel === undefined) ||
         (itemLevel !== undefined && (!Number.isSafeInteger(itemLevel) || itemLevel < 1 || itemLevel > 100))
       ) {
-        throw Error('Укажи уровень предмета от 1 до 100.');
+        throw Error('Enter an item level from 1 to 100.');
       }
       if (
         new Set(affixes.map(mod => mod.group)).size !== affixes.length ||
         (['prefix', 'suffix'] as const).some(s => affixes.filter(mod => mod.side === s).length > limit)
       ) {
-        throw Error('Проверь лимиты слотов и уникальность групп.');
+        throw Error('Check the slot limits and that mod groups are unique.');
       }
       const initial: CraftStep = {
         item: {name, rarity, limit, rareLimit, level: itemLevel, mods: affixes,
           socketLimit, sockets: socketLimit ? currentSockets : 0},
-        label: 'Исходный предмет',
+        label: 'Starting item',
       };
       const poolInfo = imported ? {base: imported.base, patch: imported.patch, source: imported.source,
         weightsVerified: imported.weightsVerified} : undefined;
@@ -298,10 +301,10 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
         mechanicsVersion: CRAFT_MECHANICS_VERSION,
         pool: entries,
         poolInfo,
-        branches: [{name: 'Основная ветка', steps: [initial]}],
+        branches: [{name: 'Main branch', steps: [initial]}],
         branch: 0,
         step: 0,
-      }}, 'Новый проект сохранён.');
+      }}, 'New project saved.');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -355,7 +358,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
       {item: result.item, label: `${OPERATIONS[operation].split(' (')[0]} · ${change}`, cost: parsedCost}];
     const diverged = project.step < branch.steps.length - 1;
     const branches = diverged
-      ? [...project.branches, {name: 'Вариант ' + (project.branches.length + 1), steps}]
+      ? [...project.branches, {name: 'Variant ' + (project.branches.length + 1), steps}]
       : project.branches.map((b, i) => (i === project.branch ? {...b, steps} : b));
     void save({...project, branches, branch: diverged ? branches.length - 1 : project.branch, step: steps.length - 1});
   }
@@ -368,41 +371,41 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
     if (!project || !branch || !step || !recipe) return;
     const steps = branch.steps.map((entry, index) => index === project.step ? {...entry, recipe} : entry);
     const branches = project.branches.map((entry, index) => index === project.branch ? {...entry, steps} : entry);
-    save({...project, branches}, 'Состояние предмета привязано к шагу рецепта.');
+    save({...project, branches}, 'Item state linked to the recipe step.');
   }
 
   return (
     <section ref={simulator}>
       <details open>
-        <summary>Тренировка крафта</summary>
+        <summary>Crafting practice</summary>
         <p>
-          Выбери базу, добавь стартовые моды и попробуй сферы на виртуальном предмете.
+          Pick a base, add starting mods and try orbs on a virtual item.
         </p>
 
         <fieldset disabled={!ready || busy} style={{border: 0, padding: 0, margin: 0}}>
           <div className="fields">
             <label>
-              Проект крафта
+              Craft project
               <select value={library.active} disabled={!library.projects.length} onChange={event => {
                 setGoalGroups([]);
                 setAttemptCost('');
                 setVaalOutcome('');
                 void saveLibrary({...library, active: event.target.value});
               }}>
-                {!library.projects.length && <option value="">Пока нет проектов</option>}
+                {!library.projects.length && <option value="">No projects yet</option>}
                 {library.projects.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
               </select>
             </label>
-            {entry && <label>Название проекта<input value={title} onChange={event => setTitle(event.target.value)} /></label>}
+            {entry && <label>Project name<input value={title} onChange={event => setTitle(event.target.value)} /></label>}
           </div>
           <div className="actions">
             {entry && <>
               <button type="button" disabled={!title.trim() || title.trim() === entry.title}
                 onClick={() => void saveLibrary({...library, projects: library.projects.map(row =>
-                  row.id === entry.id ? {...row, title: title.trim()} : row)}, 'Название сохранено.')}>Сохранить название</button>
-              <button type="button" onClick={downloadProject}>Экспортировать проект</button>
+                  row.id === entry.id ? {...row, title: title.trim()} : row)}, 'Name saved.')}>Save name</button>
+              <button type="button" onClick={downloadProject}>Export project</button>
             </>}
-            <label className="file">Импорт проекта JSON<input type="file" accept=".json,application/json" onChange={event => {
+            <label className="file">Import project JSON<input type="file" accept=".json,application/json" onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = '';
               if (file) void importProject(file);
@@ -410,9 +413,9 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
           </div>
           {message && <p role="status">{message}</p>}
           <details open={!project}>
-            <summary>Новая заготовка</summary>
+            <summary>New base item</summary>
 
-            <div className="craft-base-grid" aria-label="Базы из игры">
+            <div className="craft-base-grid" aria-label="In-game bases">
               {catalogBases.map(item => <button key={item.id} type="button" onClick={() => chooseBase(item)}
                 aria-pressed={isCatalogPool && imported?.base === item.base}>
                 <CurrencyIcon id={item.id} size={48}/><span><strong>{item.base}</strong><small>{item.label}</small></span>
@@ -420,10 +423,10 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
             </div>
 
             <details className="craft-advanced">
-              <summary>Импорт и ручная настройка пула</summary>
+              <summary>Import and manual pool setup</summary>
             <div className="actions">
               <select
-                aria-label="Встроенный пул PoE 2"
+                aria-label="Built-in PoE 2 pool"
                 value={presetId}
                 onChange={e => setPresetId(e.target.value)}
               >
@@ -434,10 +437,10 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                 ))}
               </select>
               <button type="button" onClick={() => loadBuiltinPool(presetId)}>
-                Загрузить встроенный пул
+                Load built-in pool
               </button>
               <label className="file">
-                Импорт пула JSON
+                Import pool JSON
                 <input
                   type="file"
                   accept=".json"
@@ -459,7 +462,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
               </label>
               {imported && (
                 <button type="button" onClick={() => setImported(undefined)}>
-                  Ручной пул
+                  Manual pool
                 </button>
               )}
             </div>
@@ -468,45 +471,45 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
             {imported && (
               <p>
                 <strong>{imported.base}</strong> · {imported.entries.length}{' '}
-                модификаторов
+                modifiers
               </p>
             )}
 
             <div className="fields">
               <label>
-                Лимит гнёзд базы
+                Base socket limit
                 <select value={socketLimit} onChange={event => {
                   setSocketLimit(Number(event.target.value) as 0 | 1 | 2);
                   setSockets('0');
                 }}>
-                  <option value={0}>Гнёзда не заданы</option>
-                  <option value={1}>1 гнездо</option>
-                  <option value={2}>2 гнезда</option>
+                  <option value={0}>No sockets set</option>
+                  <option value={1}>1 socket</option>
+                  <option value={2}>2 sockets</option>
                 </select>
               </label>
               {socketLimit > 0 && <label>
-                Текущие гнёзда
+                Current sockets
                 <input type="number" min={0} max={socketLimit} value={sockets} onChange={event => setSockets(event.target.value)} />
               </label>}
-              {!imported && <label>База<input value={base} onChange={e => setBase(e.target.value)}/></label>}
+              {!imported && <label>Base<input value={base} onChange={e => setBase(e.target.value)}/></label>}
               <label>
-                Уровень предмета (ilvl)
+                Item level (ilvl)
                 <input type="number" min={1} max={100} value={level} onChange={e => {setLevel(e.target.value); setPickedMods([]);}} />
               </label>
               <label>
-                Редкость и слоты
+                Rarity and slots
                 <select value={kind} onChange={e => {setKind(e.target.value); setPickedMods([]);}}>
-                  <option value="normal">Обычная база (Normal · 0 модов)</option>
-                  <option value="magic">Магическая экипировка · 1 + 1</option>
-                  <option value="rare">Редкая экипировка · 3 + 3</option>
-                  {!isCatalogPool && <option value="magic-jewel">Магический самоцвет · 1 + 1</option>}
-                  {!isCatalogPool && <option value="jewel">Редкий самоцвет · 2 + 2</option>}
+                  <option value="normal">Normal base (0 mods)</option>
+                  <option value="magic">Magic gear · 1 + 1</option>
+                  <option value="rare">Rare gear · 3 + 3</option>
+                  {!isCatalogPool && <option value="magic-jewel">Magic jewel · 1 + 1</option>}
+                  {!isCatalogPool && <option value="jewel">Rare jewel · 2 + 2</option>}
                 </select>
               </label>
             </div>
 
             {kind !== 'normal' && isCatalogPool && <div className="craft-mod-picker">
-              <label>Стартовые моды <input placeholder="Найти мод · Life, Cold Resistance…" value={modSearch} onChange={e => setModSearch(e.target.value)}/></label>
+              <label>Starting mods <input placeholder="Find a mod · Life, Cold Resistance…" value={modSearch} onChange={e => setModSearch(e.target.value)}/></label>
               <div className="actions">{pickedMods.map(mod => <button key={mod.group} type="button"
                 onClick={() => setPickedMods(previous => previous.filter(entry => entry !== mod))}>{mod.name} ×</button>)}</div>
               <div className="craft-affix-columns">
@@ -516,19 +519,19 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   const entries = (imported?.entries ?? []).filter(entry => entry.side === side && (entry.minLevel ?? 1) <= Number(level) &&
                     entry.name.toLowerCase().includes(modSearch.trim().toLowerCase())).sort((a,b) => (b.minLevel ?? 0) - (a.minLevel ?? 0));
                   return <div key={side}>
-                    <h3>{side === 'prefix' ? 'Префиксы' : 'Суффиксы'} <small>{picked} / {limit}</small></h3>
+                    <h3>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} <small>{picked} / {limit}</small></h3>
                     <div className="craft-mod-options">{entries.map((entry, index) => <button
                       type="button" key={entry.group + ':' + index} aria-pressed={pickedMods.includes(entry)}
                       disabled={picked >= limit && !pickedMods.some(mod => mod.group === entry.group)}
                       onClick={() => toggleStartingMod(entry)}>{entry.name}<small>ilvl {entry.minLevel}</small></button>)}</div>
-                    {!entries.length && <small>Подходящих модов нет</small>}
+                    {!entries.length && <small>No matching mods</small>}
                   </div>;
                 })}
               </div>
             </div>}
             {kind !== 'normal' && !isCatalogPool && (
               <label>
-                Стартовые модификаторы · сторона | группа | название | minLevel | lock
+                Starting modifiers · side | group | name | minLevel | lock
                 <textarea
                   rows={3}
                   placeholder="prefix | life | +100 to Maximum Life"
@@ -540,7 +543,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
 
             {!imported && (
               <label>
-                Пул добавления · сторона | группа | название | вес
+                Addition pool · side | group | name | weight
                 <textarea
                   rows={4}
                   placeholder="suffix | cold_res | Cold Resistance | 1000"
@@ -551,14 +554,14 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
             )}
 
             <details>
-              <summary>Формат своего пула JSON</summary>
+              <summary>Custom pool JSON format</summary>
               <pre>
                 {JSON.stringify(
                   {
                     format: 'exile-desk-craft-pool-v1',
                     base: 'Expert Boots',
                     patch: '0.5.5',
-                    source: 'Источник весов',
+                    source: 'Weight source',
                     weightsVerified: false,
                     entries: [{side: 'prefix', group: 'movement_speed', name: '35% Movement Speed', weight: 500, minLevel: 82}],
                   },
@@ -573,7 +576,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
               type="button"
               onClick={create}
             >
-              Начать тренировку
+              Start practice
             </button>
           </details>
 
@@ -585,46 +588,46 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                     <CurrencyIcon id={step.item.name} size={52}/> {step.item.name}
                   </h2>
                   <small>
-                    {step.item.level !== undefined ? `ilvl ${step.item.level}` : 'ilvl не указан'}
-                    {project.mechanicsVersion ? ` · механики ${project.mechanicsVersion}` : ''}
-                    {project.poolInfo ? ` · пул ${project.poolInfo.patch} · ${project.poolInfo.source}` : ''}
-                    {' · '}Префиксы {step.item.mods.filter(m => m.side === 'prefix').length}/{step.item.limit} · Суффиксы{' '}
+                    {step.item.level !== undefined ? `ilvl ${step.item.level}` : 'ilvl not set'}
+                    {project.mechanicsVersion ? ` · mechanics ${project.mechanicsVersion}` : ''}
+                    {project.poolInfo ? ` · pool ${project.poolInfo.patch} · ${sourceLabel(project.poolInfo.source)}` : ''}
+                    {' · '}Prefixes {step.item.mods.filter(m => m.side === 'prefix').length}/{step.item.limit} · Suffixes{' '}
                     {step.item.mods.filter(m => m.side === 'suffix').length}/{step.item.limit}
                   </small>
                 </div>
               </div>
-              {readOnly && <p>История доступна для просмотра. Для новых операций нужны механики {project.mechanicsVersion}.</p>}
-              {step.recipe && <p>Рецепт «{step.recipe.title}», шаг {step.recipe.position + 1} · {step.recipe.text}</p>}
+              {readOnly && <p>History is view-only. New operations require mechanics {project.mechanicsVersion}.</p>}
+              {step.recipe && <p>Recipe “{step.recipe.title}”, step {step.recipe.position + 1} · {step.recipe.text}</p>}
               {recipe && !sameCraftRecipeStep(step.recipe, recipe) && <button type="button" onClick={linkRecipe}>
-                Связать со шагом {recipe.position + 1} рецепта «{recipe.title}»
+                Link to step {recipe.position + 1} of recipe “{recipe.title}”
               </button>}
 
               {unknownWeightEntries.length > 0 && (
                 <p role="status">
-                  Неподтверждённые веса в пуле: {unknownWeightEntries.map(e => e.name).join(', ')}.
+                  Unconfirmed weights in the pool: {unknownWeightEntries.map(e => e.name).join(', ')}.
                 </p>
               )}
 
-              {step.item.implicit && <p>Имплицит: <strong>{step.item.implicit}</strong></p>}
-              {step.item.socketLimit ? <p>Гнёзда для усилителей · {step.item.sockets ?? 0}/{step.item.socketLimit}</p> : null}
-              {step.item.extraSocket && <p>Осквернение · добавлено гнездо</p>}
-              {costHistory.length > 0 && <p>Расход до этого шага · {fmtNum(recordedCost, 3)} Divine учтено
-                {unknownCosts > 0 ? ` · шагов без цены: ${unknownCosts}` : ''}</p>}
+              {step.item.implicit && <p>Implicit: <strong>{step.item.implicit}</strong></p>}
+              {step.item.socketLimit ? <p>Augment sockets · {step.item.sockets ?? 0}/{step.item.socketLimit}</p> : null}
+              {step.item.extraSocket && <p>Corruption · socket added</p>}
+              {costHistory.length > 0 && <p>Spent up to this step · {fmtNum(recordedCost, 3)} Divine recorded
+                {unknownCosts > 0 ? ` · steps without a price: ${unknownCosts}` : ''}</p>}
 
               <div className="craft-affix-columns">
                 {(['prefix','suffix'] as const).map(side => {
                   const affixes = step.item.mods.filter(mod => mod.side === side);
                   return <div key={side} className="craft-affix-panel">
-                    <h3>{side === 'prefix' ? 'Префиксы' : 'Суффиксы'} <small>{affixes.length} / {step.item.limit}</small></h3>
-                    {affixes.map(mod => <p key={mod.group}>{mod.name}{mod.protected && <small> · защищён</small>}</p>)}
-                    {!affixes.length && <small>{step.item.limit ? 'Свободно' : 'Обычная база'}</small>}
+                    <h3>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} <small>{affixes.length} / {step.item.limit}</small></h3>
+                    {affixes.map(mod => <p key={mod.group}>{mod.name}{mod.protected && <small> · protected</small>}</p>)}
+                    {!affixes.length && <small>{step.item.limit ? 'Free' : 'Normal base'}</small>}
                   </div>;
                 })}
               </div>
-              {step.item.rarity === 'normal' && <p>Выбери сферу превращения или алхимии, чтобы добавить первые моды.</p>}
-              {project.poolInfo?.source === catalogSource && <small>Тренировочная модель. Реальные веса выпадения не подтверждены.</small>}
+              {step.item.rarity === 'normal' && <p>Pick a Transmutation or Alchemy orb to add the first mods.</p>}
+              {project.poolInfo?.source === catalogSource && <small>Practice model. Real drop weights are not confirmed.</small>}
 
-              <div className="orb-bench" role="radiogroup" aria-label="Выбор валюты для крафта">
+              <div className="orb-bench" role="radiogroup" aria-label="Choose crafting currency">
                 {(Object.entries(OPERATIONS) as Array<[Operation, string]>).map(([id, label]) => {
                   const meta = OPERATION_ICONS[id];
                   const activeOp = operation === id;
@@ -653,7 +656,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
 
               <div className="fields">
                 <label>
-                  Ветка истории
+                  History branch
                   <select
                     value={project.branch}
                     onChange={e => {
@@ -669,7 +672,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   </select>
                 </label>
                 <label>
-                  Шаг (откат / ветвление)
+                  Step (undo / branch)
                   <select
                     value={project.step}
                     onChange={e => void save({...project, step: Number(e.target.value)})}
@@ -683,7 +686,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                 </label>
                 {isEssence ? (
                   <label>
-                    Целевая группа Essence
+                    Essence target group
                     <select value={activeEssence} onChange={e => setEssenceGroup(e.target.value)}>
                       {poolGroups.map(grp => (
                         <option key={grp} value={grp}>
@@ -694,26 +697,26 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   </label>
                 ) : operation === 'vaal' ? (
                   <label>
-                    Фактический исход осквернения
+                    Actual corruption outcome
                     <select value={vaalOutcome} onChange={event => setVaalOutcome(event.target.value)}>
-                      <option value="">Выбери исход</option>
+                      <option value="">Pick an outcome</option>
                       {outcomes.map(outcome => <option key={outcome.mod.group} value={outcome.mod.group}>{outcome.mod.name}</option>)}
                     </select>
                   </label>
                 ) : ['exalt','transmute','augment','regal','chaos','annul'].includes(operation) ? (
                   <label>
-                    {operation === 'chaos' ? 'Сторона удаления' : 'Ограничение стороны'}
+                    {operation === 'chaos' ? 'Removal side' : 'Side restriction'}
                     <select value={side} onChange={e => setSide(e.target.value as Side | '')}>
-                      <option value="">Обе стороны</option>
-                      <option value="prefix">Только префиксы</option>
-                      <option value="suffix">Только суффиксы</option>
+                      <option value="">Both sides</option>
+                      <option value="prefix">Prefixes only</option>
+                      <option value="suffix">Suffixes only</option>
                     </select>
                   </label>
                 ) : null}
                 <label>
-                  Стоимость операции, Divine
+                  Operation cost, Divine
                   <input inputMode="decimal" value={attemptCost} onChange={e => setAttemptCost(e.target.value)}
-                    aria-invalid={!validCost} placeholder="Необязательно" />
+                    aria-invalid={!validCost} placeholder="Optional" />
                 </label>
               </div>
 
@@ -725,28 +728,28 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   onClick={roll}
                 >
                   {project.step < branch.steps.length - 1
-                    ? 'Применить и создать новую ветку'
-                    : 'Применить операцию'}
+                    ? 'Apply and create a new branch'
+                    : 'Apply operation'}
                 </button>
               </div>
 
-              {operation === 'alchemy' && canApply && <p>Модель последовательно выбирает четыре мода из пула. Вероятность комбинаций в игре пока не рассчитана.</p>}
-              {operation === 'vaal' && outcomes.length > 0 && <p>Запиши наблюдаемый исход. Вес и точные значения осквернения зависят от базы.</p>}
+              {operation === 'alchemy' && canApply && <p>The model picks four mods from the pool one after another. In-game combination odds are not calculated yet.</p>}
+              {operation === 'vaal' && outcomes.length > 0 && <p>Record the outcome you observed. Corruption weights and exact values depend on the base.</p>}
               {!canApply && (operation !== 'vaal' || !outcomes.length) && (
                 <p>{operation === 'omen_whittling'
-                  ? 'Для Whittling нужны известные уровни всех снимаемых модов и допустимые замены.'
-                  : 'Для текущего предмета и пула нет доступного исхода.'}</p>
+                  ? 'Whittling needs known levels for every removable mod and valid replacements.'
+                  : 'No outcome is available for the current item and pool.'}</p>
               )}
 
               {outcomes.length > 0 && operation !== 'vaal' && (
                 <details>
-                  <summary>Исходы в выбранной модели · {outcomes.length}</summary>
+                  <summary>Outcomes in the chosen model · {outcomes.length}</summary>
                   <table className="item-differences">
                     <thead>
                       <tr>
-                        <th>Исход</th>
-                        <th>Примечание</th>
-                        {knownWeights && <th>Шанс в пуле</th>}
+                        <th>Outcome</th>
+                        <th>Note</th>
+                        {knownWeights && <th>Chance in pool</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -766,8 +769,8 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
               )}
 
               {knownWeights && <details open>
-                <summary>Калькулятор цели и ожидаемого бюджета</summary>
-                <p>Отметь целевые группы модов, чтобы рассчитать шанс попадания за 1 попытку, среднее число попыток и бюджет.</p>
+                <summary>Goal and expected budget calculator</summary>
+                <p>Tick target mod groups to calculate the hit chance per attempt, the average number of attempts and the budget.</p>
                 <div className="segmented">
                   {poolGroups.map(grp => (
                     <button
@@ -783,23 +786,23 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                 {goalAnalysis && (
                   <div className="stat-strip">
                     <div>
-                      <small>Шанс за 1 попытку</small>
+                      <small>Chance per attempt</small>
                       <strong>{fmtPct(goalAnalysis.probability)}</strong>
                     </div>
                     <div>
-                      <small>Среднее попыток</small>
+                      <small>Average attempts</small>
                       <strong>
                         {goalAnalysis.expectedAttempts ? `~${fmtNum(goalAnalysis.expectedAttempts, 1)}` : '—'}
                       </strong>
                     </div>
                     <div>
-                      <small>50% / 90% уверенности</small>
+                      <small>50% / 90% confidence</small>
                       <strong>
                         {goalAnalysis.attemptsFor50 ?? '—'} / {goalAnalysis.attemptsFor90 ?? '—'}
                       </strong>
                     </div>
                     <div>
-                      <small>Ожидаемый бюджет</small>
+                      <small>Expected budget</small>
                       <strong>
                         {goalAnalysis.expectedCost !== null ? `${fmtNum(goalAnalysis.expectedCost, 3)} Divine` : '—'}
                       </strong>

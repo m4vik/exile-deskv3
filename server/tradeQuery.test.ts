@@ -19,7 +19,7 @@ test('Лимит Trade сохраняет тир, условия ИЛИ и су�
   assert.deepEqual(payload, {...query, filters: {...query.filters,
     trade_filters: {filters: {indexed: {option: '1day'}, price: {option: 'exalted', max: 25.5}}}}});
   assert.deepEqual(withTradePrice(query, 'divine'), query);
-  assert.throws(() => withTradePrice(query, 'divine', 0), /предел цены/i);
+  assert.throws(() => withTradePrice(query, 'divine', 0), /price limit/i);
 });
 
 test('a trade deeplink contains the base, selected explicit stat and Divine limit', async () => {
@@ -52,6 +52,6 @@ test('unique identity, Russian stat recognition and invalid ranges are handled e
   assert.equal(russian?.base, '');
   assert.equal(russian?.stats[0].id, 'explicit.stat_3372524247');
   assert.equal(itemTradeFilters('Rarity: Magic\nWide Belt of Flame')?.base, '');
-  assert.throws(() => tradeQuery({base: 'Wide Belt', maxPrice: 0}), /бюджет/i);
-  assert.throws(() => tradeQuery({base: 'Wide Belt', stats: [{id: 'explicit.stat_3299347043', min: 100, max: 90}]}), /минимумы/i);
+  assert.throws(() => tradeQuery({base: 'Wide Belt', maxPrice: 0}), /budget/i);
+  assert.throws(() => tradeQuery({base: 'Wide Belt', stats: [{id: 'explicit.stat_3299347043', min: 100, max: 90}]}), /minimums/i);
 });

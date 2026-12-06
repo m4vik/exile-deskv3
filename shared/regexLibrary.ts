@@ -1,12 +1,43 @@
 import {combineSearchPatterns, type SearchCondition} from './searchQuery.ts';
 
 export const regexLibraryKey = 'regex-library-v1';
-export const unfiledRegex = 'Без категории';
+export const unfiledRegex = 'Uncategorized';
 export const regexCategoryCommands = ['regex-category-1', 'regex-category-2', 'regex-category-3'] as const;
 export type RegexCategoryCommand = typeof regexCategoryCommands[number];
-export const vendorRegexCategory = 'Вендоры';
+export const vendorRegexCategory = 'Vendors';
+export const mapsRegexCategory = 'Maps';
+export const tabletsRegexCategory = 'Tablets';
+export const relicsRegexCategory = 'Relics';
 const legacyPresetCategory = 'Готовые пресеты';
-export const standardRegexCategories = [vendorRegexCategory, 'Карты', 'Таблетки', 'Реликвии'];
+export const standardRegexCategories = [vendorRegexCategory, mapsRegexCategory, tabletsRegexCategory, relicsRegexCategory];
+
+/** Folder names saved by the Russian-language versions of the app, renamed to their English names. */
+const LEGACY_CATEGORY_NAMES: Record<string, string> = {
+  'Без категории': unfiledRegex,
+  'Вендоры': vendorRegexCategory,
+  'Карты': mapsRegexCategory,
+  'Таблетки': tabletsRegexCategory,
+  'Реликвии': relicsRegexCategory,
+};
+
+/** Maps a legacy (Russian) built-in folder name to its current English name; other names are kept. */
+export function canonicalRegexCategory(name: string): string {
+  return LEGACY_CATEGORY_NAMES[name] ?? name;
+}
+
+function migrateLegacyCategories(library: RegexLibrary): RegexLibrary {
+  const rename = canonicalRegexCategory;
+  const renameKeys = (record?: Record<string, string>) => record && Object.fromEntries(
+    Object.entries(record).map(([key, value]) => [key === legacyPresetCategory ? key : rename(key), value]));
+  return {
+    ...library,
+    entries: library.entries.map(entry => ({...entry, category: rename(entry.category)})),
+    ...(library.customCategories ? {customCategories: [...new Set(library.customCategories.map(rename))]} : {}),
+    ...(library.categoryKeys ? {categoryKeys: renameKeys(library.categoryKeys)} : {}),
+    menuCategory: rename(library.menuCategory),
+    categoriesByShortcut: Object.fromEntries(Object.entries(library.categoriesByShortcut).map(([command, value]) => [command, rename(value ?? '')])),
+  };
+}
 export type RegexRule = {label: string; pattern: string; mode: SearchCondition};
 export type RegexEntry = {id: string; title: string; category: string; query: string; description?: string; favorite?: boolean; baseQuery?: string; rules?: RegexRule[]};
 
@@ -33,10 +64,10 @@ export function normalizeRegexShortcut(shortcut: string) {
   const modifiers = ['CTRL','ALT','SHIFT'];
   if (!key && !parts.length) return '';
   const functionKey = /^F(?:[1-9]|1\d|2[0-4])$/.test(key);
-  if (!parts.length && key === 'F2') throw Error('F2 переключает широкий экран.');
+  if (!parts.length && key === 'F2') throw Error('F2 toggles widescreen mode.');
   if (new Set(parts).size !== parts.length || parts.some(part => !modifiers.includes(part)) ||
       !(functionKey || (parts.length ? /^(?:[A-Z0-9]|SPACE)$/ : /^\d$/).test(key))) {
-    throw Error('Выбери цифру, F-клавишу или сочетание с Ctrl, Alt, Shift.');
+    throw Error('Pick a digit, an F-key, or a combination with Ctrl, Alt, Shift.');
   }
   const labels = ['Ctrl','Alt','Shift'];
   return [...labels.filter((_,index) => parts.includes(modifiers[index])),key === 'SPACE' ? 'Space' : key].join('+');
@@ -46,18 +77,20 @@ export function assignRegexShortcut(library: RegexLibrary, kind: 'main' | 'favor
   const key = normalizeRegexShortcut(shortcut);
   const favorites = {...library.favoriteKeys};
   const categories = {...library.categoryKeys};
+  if (kind === 'category') target = canonicalRegexCategory(target);
   if (kind === 'favorite') delete favorites[target];
   if (kind === 'category') delete categories[target];
   if (key && ((kind !== 'main' && library.quickKey === key) ||
       Object.values(favorites).includes(key) || Object.values(categories).includes(key))) {
-    throw Error('Эта клавиша уже назначена.');
+    throw Error('This key is already assigned.');
   }
   if (kind === 'favorite' && key) favorites[target] = key;
   if (kind === 'category' && key) categories[target] = key;
   return {...library, quickKey:kind === 'main' ? key : library.quickKey, favoriteKeys:favorites, categoryKeys:categories};
 }
 
-export function organizeRegexLibrary(library: RegexLibrary, vendorPresets: Record<string, string>): RegexLibrary {
+export function organizeRegexLibrary(saved: RegexLibrary, vendorPresets: Record<string, string>): RegexLibrary {
+  const library = migrateLegacyCategories(saved);
   const entries = library.entries.map(entry => entry.category === legacyPresetCategory &&
     entry.id === 'preset:' + entry.title && Object.hasOwn(vendorPresets, entry.title)
     ? {...entry,category:vendorRegexCategory} : entry);
@@ -83,14 +116,14 @@ export function initialRegexLibrary(builtIn: Record<string, string>, saved: Reco
 }
 
 export function regexCategories(library: RegexLibrary) {
-  return [...new Set([...(library.customCategories ?? []), ...library.entries.map(entry => entry.category)])].sort((a,b) => a.localeCompare(b, 'ru'));
+  return [...new Set([...(library.customCategories ?? []), ...library.entries.map(entry => entry.category)])].sort((a,b) => a.localeCompare(b, 'en'));
 }
 
 export function saveRegexEntry(library: RegexLibrary, entry: RegexEntry): RegexLibrary {
   const title = entry.title.trim();
-  const category = entry.category.trim() || unfiledRegex;
-  if (!title || !entry.query.trim()) throw Error('Укажи название и regex.');
-  if (/[\r\n\0]/.test(entry.query)) throw Error('Для поиска в игре нужна одна строка.');
+  const category = canonicalRegexCategory(entry.category.trim()) || unfiledRegex;
+  if (!title || !entry.query.trim()) throw Error('Enter a name and a regex.');
+  if (/[\r\n\0]/.test(entry.query)) throw Error('In-game search needs a single line.');
   const existing = library.entries.some(item => item.id === entry.id);
   const cleaned = {...entry, title, category};
   return {...library, entries: existing ? library.entries.map(item => item.id === entry.id ? cleaned : item) : [...library.entries, cleaned]};
@@ -103,7 +136,7 @@ export function removeRegexEntry(library: RegexLibrary, id: string): RegexLibrar
 
 export function regexCategoryForShortcut(library: RegexLibrary, command: string) {
   if (command.startsWith('regex-custom:')) {
-    const category = command.slice('regex-custom:'.length);
+    const category = canonicalRegexCategory(command.slice('regex-custom:'.length));
     if (category === legacyPresetCategory && library.categoryKeys?.[vendorRegexCategory] &&
         !library.categoryKeys?.[legacyPresetCategory] && !regexCategories(library).includes(legacyPresetCategory)) {
       return vendorRegexCategory;

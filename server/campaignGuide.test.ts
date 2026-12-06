@@ -22,13 +22,13 @@ test('route aliases like "The Azak Bog | Azak Bog" still find rewards', () => {
 test('Clearfell lists the guaranteed gem chest, and the Grim Tangle the Una skip', async () => {
   const {tricksAt} = await import('../shared/campaignGuide.ts');
   assert.ok(rewardsAt('Clearfell').some(item => item.kind === 'chest' && item.task.includes('Mysterious Campsite')));
-  assert.ok(tricksAt('The Grim Tangle').some(item => item.type === 'skip' && item.title.includes('Уну')));
+  assert.ok(tricksAt('The Grim Tangle').some(item => item.type === 'skip' && item.title.includes('Una')));
 });
 
 test('tricks land on the first step played in their area, once', async () => {
   const {tricksBySteps} = await import('../shared/campaignGuide.ts');
   const steps = [{zone: 'The Grelwood'}, {zone: 'The Grim Tangle'}, {zone: 'The Grelwood'}, {zone: 'The Grim Tangle'}, {zone: 'X'}];
   const shown = tricksBySteps(steps).map(list => list.map(item => item.title));
-  assert.ok(shown[1].length > 0 && shown[2].some(title => title.includes('Уну')));
+  assert.ok(shown[1].length > 0 && shown[2].some(title => title.includes('Una')));
   assert.deepEqual(shown[4], []);
 });

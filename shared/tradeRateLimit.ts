@@ -29,7 +29,7 @@ const PERMANENT_OR_SPECIAL = /(?:^|\b)(?:standard|hardcore|ssf|solo self-found|r
 export function pickActiveLeague(leagues: readonly string[], fallback = 'Standard'): string {
   const clean = [...new Set(leagues.map(item => item.trim()).filter(Boolean))];
   if (!clean.length) return fallback;
-  const liveSoftcore = clean.find(name => !PERMANENT_OR_SPECIAL.test(name) && !/\(демо\)/i.test(name));
+  const liveSoftcore = clean.find(name => !PERMANENT_OR_SPECIAL.test(name) && !/\((?:демо|demo)\)/i.test(name));
   if (liveSoftcore) return liveSoftcore;
   const nonPermanent = clean.find(name => !PERMANENT_OR_SPECIAL.test(name));
   if (nonPermanent) return nonPermanent;

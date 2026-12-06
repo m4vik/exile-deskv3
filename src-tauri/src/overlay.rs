@@ -153,13 +153,13 @@ fn place(window: &WebviewWindow, mode: &str, point: Option<(f64, f64)>) -> Resul
         None => window.current_monitor().map_err(err)?,
     }
     .or(window.primary_monitor().map_err(err)?)
-    .ok_or("Монитор для оверлея недоступен")?;
+    .ok_or("No monitor available for the overlay")?;
     let area = monitor.work_area();
     let scale = monitor.scale_factor();
     // Popups start at their usual size; the page then reports its real size via fit_overlay.
     let (width, height) = match mode {
         "expand" => (1160.0, 780.0),
-        "price" => (460.0, 640.0),
+        "price" => (440.0, 600.0),
         "compact" => (316.0, 330.0),
         value if value.starts_with("regex-") => (336.0, 300.0),
         _ => (316.0, 330.0),
@@ -190,7 +190,7 @@ pub fn fit_hud(window: WebviewWindow, width: f64, height: f64) -> Result<(), Str
         .current_monitor()
         .map_err(err)?
         .or(window.primary_monitor().map_err(err)?)
-        .ok_or("Монитор для HUD недоступен")?;
+        .ok_or("No monitor available for the HUD")?;
     let area = monitor.work_area();
     let scale = window.scale_factor().map_err(err)?;
     let size = PhysicalSize::new(
@@ -239,7 +239,7 @@ pub fn fit_overlay(window: WebviewWindow, width: f64, height: f64) -> Result<(),
 pub fn open_overlay(app: AppHandle, mode: String) -> Result<(), String> {
     let window = app
         .get_webview_window("overlay")
-        .ok_or("Игровой оверлей недоступен")?;
+        .ok_or("The in-game overlay is unavailable")?;
     let visible = window.is_visible().map_err(err)?;
     if mode == "hide" && PASTING.load(Ordering::SeqCst) {
         return Ok(());

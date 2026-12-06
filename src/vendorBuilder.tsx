@@ -19,7 +19,7 @@ function Section({title, hint, count, onClear, children}: {
     <header>
       <h3>{title}{!!count && <span className="vx-count">{count}</span>}</h3>
       {hint && <small>{hint}</small>}
-      {!!count && onClear && <button type="button" className="vx-clear" onClick={onClear}>Очистить</button>}
+      {!!count && onClear && <button type="button" className="vx-clear" onClick={onClear}>Clear</button>}
     </header>
     {children}
   </section>;
@@ -38,8 +38,8 @@ function LevelInputs({label, value, onChange}: {label: string; value: Range; onC
   const bad = value.min !== undefined && value.max !== undefined && value.min > value.max;
   return <label className="vx-level">
     <span>{label}</span>
-    <span className="vx-level-inputs">{field('min', 'от')}<i>–</i>{field('max', 'до')}</span>
-    {bad && <small role="alert">«От» больше, чем «до»</small>}
+    <span className="vx-level-inputs">{field('min', 'from')}<i>–</i>{field('max', 'to')}</span>
+    {bad && <small role="alert">“From” is greater than “to”</small>}
   </label>;
 }
 
@@ -63,22 +63,22 @@ export function VendorBuilder({onUse}: {onUse?: (query: string, title: string) =
 
   function title() {
     const classes = vendorClasses.filter(item => state.classes.includes(item.id)).map(item => item.label);
-    const subject = !classes.length ? 'Торговец' : classes.length > 2 ? classes.slice(0, 2).join(', ') + ' +' + (classes.length - 2) : classes.join(', ');
-    const wants = [state.move && 'скорость ' + state.move + '%+', state.res.length && 'резисты',
-      state.mods.length && state.mods.length + ' мод.'].filter(Boolean);
+    const subject = !classes.length ? 'Vendor' : classes.length > 2 ? classes.slice(0, 2).join(', ') + ' +' + (classes.length - 2) : classes.join(', ');
+    const wants = [state.move && 'speed ' + state.move + '%+', state.res.length && 'resists',
+      state.mods.length && state.mods.length + (state.mods.length === 1 ? ' mod' : ' mods')].filter(Boolean);
     return [subject, ...wants].join(' · ');
   }
   function applyPreset(patch: Partial<VendorState>) {setMessage(''); setState({...emptyVendorState, ...patch, match: patch.match ?? 'any'});}
 
   return <div className="vx">
     <div className="vx-main">
-      <div className="vx-presets" role="group" aria-label="Готовые наборы">
+      <div className="vx-presets" role="group" aria-label="Presets">
         {vendorPresets.map(preset => <button key={preset.id} type="button" onClick={() => applyPreset(preset.state)}>
           <strong>{preset.label}</strong><small>{preset.hint}</small>
         </button>)}
       </div>
 
-      <Section title="Что продаёт торговец" hint="Пусто — любой предмет" count={state.classes.length} onClear={() => set({classes: []})}>
+      <Section title="What the vendor sells" hint="Empty — any item" count={state.classes.length} onClear={() => set({classes: []})}>
         {groups(vendorClasses).map(group => <div key={group.name} className="vx-class-group">
           <small>{group.name}</small>
           <div className="vx-classes">{group.rows.map(item => <button key={item.id} type="button" className="vx-class"
@@ -89,32 +89,32 @@ export function VendorBuilder({onUse}: {onUse?: (query: string, title: string) =
         </div>)}
       </Section>
 
-      <Section title="Предмет" hint="Эти условия обязательны всегда">
+      <Section title="Item" hint="These conditions are always required">
         <div className="vx-row">
-          <div className="vx-field"><span>Редкость</span><div className="vx-chips">
+          <div className="vx-field"><span>Rarity</span><div className="vx-chips">
             {vendorRarities.map(item => <Chip key={item.id} on={state.rarity.includes(item.id)} onClick={() => set({rarity: toggle(state.rarity, item.id)})}>
               <i className="vx-rarity" data-rarity={item.id}/>{item.label}</Chip>)}
           </div></div>
-          <div className="vx-field"><span>Свойства</span><div className="vx-chips">
+          <div className="vx-field"><span>Properties</span><div className="vx-chips">
             <Chip on={state.quality} onClick={() => set({quality: !state.quality})}>Quality</Chip>
             <Chip on={state.sockets} onClick={() => set({sockets: !state.sockets})}>Sockets</Chip>
           </div></div>
         </div>
         <div className="vx-row">
-          <LevelInputs label="Уровень предмета" value={state.itemLevel} onChange={itemLevel => set({itemLevel})}/>
-          <LevelInputs label="Требуемый уровень персонажа" value={state.reqLevel} onChange={reqLevel => set({reqLevel})}/>
+          <LevelInputs label="Item level" value={state.itemLevel} onChange={itemLevel => set({itemLevel})}/>
+          <LevelInputs label="Required character level" value={state.reqLevel} onChange={reqLevel => set({reqLevel})}/>
         </div>
       </Section>
 
-      <Section title="Нужные моды" count={mods.length} onClear={() => set({move: null, res: [], mods: []})}
-        hint={state.match === 'any' ? 'Подсветится предмет, где есть хотя бы один из отмеченных' : 'Подсветится только предмет, где есть все отмеченные'}>
-        <div className="segmented vx-match" role="group" aria-label="Как сочетать моды">
-          <button type="button" className="seg" aria-pressed={state.match === 'any'} onClick={() => set({match: 'any'})}>Хотя бы один</button>
-          <button type="button" className="seg" aria-pressed={state.match === 'all'} onClick={() => set({match: 'all'})}>Все сразу</button>
+      <Section title="Wanted mods" count={mods.length} onClear={() => set({move: null, res: [], mods: []})}
+        hint={state.match === 'any' ? 'Highlights items with at least one of the ticked mods' : 'Highlights only items with all ticked mods'}>
+        <div className="segmented vx-match" role="group" aria-label="How to combine mods">
+          <button type="button" className="seg" aria-pressed={state.match === 'any'} onClick={() => set({match: 'any'})}>At least one</button>
+          <button type="button" className="seg" aria-pressed={state.match === 'all'} onClick={() => set({match: 'all'})}>All of them</button>
         </div>
-        <div className="vx-field"><span>Movement Speed, от</span><div className="vx-chips">
+        <div className="vx-field"><span>Movement Speed, min</span><div className="vx-chips">
           {moveSpeeds.map(value => <Chip key={value} on={state.move === value} onClick={() => set({move: state.move === value ? null : value})}
-            title={'Найдёт ' + value + '% и выше'}>{value}%</Chip>)}
+            title={'Finds ' + value + '% and higher'}>{value}%</Chip>)}
         </div></div>
         <div className="vx-field"><span>Resistances</span><div className="vx-chips">
           {vendorResists.map(item => <Chip key={item.id} on={state.res.includes(item.id)} onClick={() => set({res: toggle(state.res, item.id)})}>
@@ -125,30 +125,30 @@ export function VendorBuilder({onUse}: {onUse?: (query: string, title: string) =
         </div></div>)}
       </Section>
 
-      <Section title="Свой текст" hint="Добавится в конец строки как есть, например &quot;!corrupted&quot;">
+      <Section title="Custom text" hint="Appended to the end of the string as is, e.g. &quot;!corrupted&quot;">
         <input className="vx-custom" value={state.custom} placeholder='"ice|frost"' onChange={event => set({custom: event.target.value})}/>
       </Section>
     </div>
 
     <aside className="vx-result" aria-live="polite">
       <div className="vx-result-head">
-        <strong>Строка поиска</strong>
+        <strong>Search string</strong>
         <span className={over ? 'rx-count over' : 'rx-count'}>{query.length}/{vendorSearchLimit}</span>
       </div>
-      <code className={query ? '' : 'rx-placeholder'}>{query || 'Выбери класс или моды слева'}</code>
+      <code className={query ? '' : 'rx-placeholder'}>{query || 'Pick an item class or mods on the left'}</code>
       {(filters.length > 0 || mods.length > 0) && <ul className="vx-explain">
-        {filters.length > 0 && <li><b>Обязательно:</b> {filters.length} {filters.length === 1 ? 'условие' : 'условия'} о предмете</li>}
-        {mods.length > 0 && <li><b>{state.match === 'any' ? 'Хотя бы один' : 'Все'}</b> из {mods.length} {mods.length === 1 ? 'мода' : 'модов'}</li>}
+        {filters.length > 0 && <li><b>Required:</b> {filters.length} item {filters.length === 1 ? 'condition' : 'conditions'}</li>}
+        {mods.length > 0 && <li><b>{state.match === 'any' ? 'At least one' : 'All'}</b> of {mods.length} {mods.length === 1 ? 'mod' : 'mods'}</li>}
       </ul>}
-      {over && <small className="atlas-limit-over" role="status">Игра принимает до {vendorSearchLimit} символов — убери {query.length - vendorSearchLimit}.</small>}
+      {over && <small className="atlas-limit-over" role="status">The game accepts up to {vendorSearchLimit} characters — remove {query.length - vendorSearchLimit}.</small>}
       <div className="vx-actions">
         <button type="button" disabled={!query || over}
-          onClick={() => void navigator.clipboard.writeText(query).then(() => setMessage('Скопировано — вставь в поиск у торговца')).catch(e => setMessage(String(e)))}>Копировать</button>
-        {onUse && <button type="button" className="primary" disabled={!query || over} onClick={() => onUse(query, title())}>Сохранить в мои regex</button>}
+          onClick={() => void navigator.clipboard.writeText(query).then(() => setMessage('Copied — paste it into the vendor search')).catch(e => setMessage(String(e)))}>Copy</button>
+        {onUse && <button type="button" className="primary" disabled={!query || over} onClick={() => onUse(query, title())}>Save to my regex</button>}
       </div>
       <div className="vx-actions">
-        <button type="button" className="vx-link" aria-expanded={testing} onClick={() => setTesting(!testing)}>Проверить на предмете</button>
-        {dirty && <button type="button" className="vx-link" onClick={() => applyPreset({})}>Сбросить всё</button>}
+        <button type="button" className="vx-link" aria-expanded={testing} onClick={() => setTesting(!testing)}>Test on item</button>
+        {dirty && <button type="button" className="vx-link" onClick={() => applyPreset({})}>Reset all</button>}
       </div>
       {testing && query && <StashRegexCheck query={query}/>}
       {message && <small role="status">{message}</small>}

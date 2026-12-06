@@ -97,12 +97,12 @@ export function routeStarter(steps: readonly {hint: string}[]): StarterInfo | un
 export type VendorCheck = {id: string; level: number; act?: ActId; title: string; detail: string};
 
 const martial = (bases: {early: string; l11: string; l16: string; l33: string; late: string; l11Level?: number}): VendorCheck[] => [
-  {id: 'red-vale', level: 5, act: 'act1', title: `Новая база: ${bases.early}`, detail: 'The Red Vale: открой все Refined Arms — среди них всегда есть оружие под твой класс. Transmute/Augment на новую базу.'},
-  {id: 'rust-king', level: 6, act: 'act1', title: 'Вендор после Rust King', detail: 'Магическое оружие с добавленным уроном или % физ. урона (молния — лучший вариант). Нет магии — купи белую базу.'},
-  {id: 'l11', level: bases.l11Level ?? 11, act: 'act1', title: `Вендор: ${bases.l11}`, detail: 'Новая база с этого уровня. Transmute и Augment, пока не выпадет высокий плоский урон или % физ. урона.'},
-  {id: 'l16', level: 16, act: 'act2', title: `Вендор: ${bases.l16}`, detail: 'Ищи магию с высоким уроном (15–25 огня, 2–40 молнии, 65–84% физ.). Нет — апни уровень и проверь снова. Потом essence/regal → exalt до 3 префиксов → Storm Rune.'},
-  {id: 'l33', level: 33, act: 'act3', title: `Вендор: ${bases.l33}`, detail: 'Тот же крафт, что в акте 2, но обычные эссенции вместо Lesser. Нет хорошей базы — проверяй после каждого уровня.'},
-  {id: 'late', level: 45, act: 'act4', title: `Дальше: ${bases.late}`, detail: 'Держи текущую базу, пока у вендоров не появится эта. Greater Rune — с The Blind Beast на Isle of Kin.'},
+  {id: 'red-vale', level: 5, act: 'act1', title: `New base: ${bases.early}`, detail: 'The Red Vale: open all the Refined Arms — one always has a weapon for your class. Transmute/Augment the new base.'},
+  {id: 'rust-king', level: 6, act: 'act1', title: 'Vendor after the Rust King', detail: 'Magic weapon with added damage or % physical damage (lightning is best). No magic one — buy a white base.'},
+  {id: 'l11', level: bases.l11Level ?? 11, act: 'act1', title: `Vendor: ${bases.l11}`, detail: 'New base from this level. Transmute and Augment until you hit high flat damage or % physical damage.'},
+  {id: 'l16', level: 16, act: 'act2', title: `Vendor: ${bases.l16}`, detail: 'Look for a magic one with high damage (15–25 fire, 2–40 lightning, 65–84% phys). None — level up and check again. Then essence/regal → exalt up to 3 prefixes → Storm Rune.'},
+  {id: 'l33', level: 33, act: 'act3', title: `Vendor: ${bases.l33}`, detail: 'Same craft as in Act 2, but regular essences instead of Lesser. No good base — check after every level.'},
+  {id: 'late', level: 45, act: 'act4', title: `Next: ${bases.late}`, detail: 'Keep your current base until vendors stock this one. Greater Rune — from The Blind Beast on Isle of Kin.'},
 ];
 
 /** GuyThatDies, "How To: Campaign Martial Weapons" (mobalytics, 0.5.5), with the base names for each starter. */
@@ -110,20 +110,20 @@ const VENDOR_CHECKS: Record<string, VendorCheck[]> = {
   'ice-shot': martial({early: 'Shortbow', l11: 'Warden Bow', l16: 'Recurve Bow', l33: 'Cultist Bow', late: 'Artillery Bow'}),
   'grenades': martial({early: 'Tense Crossbow', l11: 'Sturdy Crossbow', l11Level: 10, l16: 'Varnished Crossbow', l33: 'Bombard Crossbow', late: 'Cannonade Crossbow'}),
   'glacial-cascade-monk': [
-    {id: 'staff-4', level: 4, act: 'act1', title: 'Вендор: Long Quarterstaff', detail: 'Сильнее стартового посоха. Магия с добавленным уроном или % физ. урона.'},
-    {id: 'staff-11', level: 11, act: 'act1', title: 'Вендор: Gothic Quarterstaff', detail: 'Только если Hollow Palm Technique ещё не взят. После него оружие снимаешь — урон идёт от безоружных атак.'},
-    {id: 'palm', level: 15, act: 'act2', title: 'Hollow Palm: оружие не нужно', detail: 'У вендоров смотри броню с резистами и Evasion, ботинки со скоростью и кольца с резистами.'},
+    {id: 'staff-4', level: 4, act: 'act1', title: 'Vendor: Long Quarterstaff', detail: 'Stronger than the starting staff. Magic with added damage or % physical damage.'},
+    {id: 'staff-11', level: 11, act: 'act1', title: 'Vendor: Gothic Quarterstaff', detail: 'Only if you haven’t taken Hollow Palm Technique yet. After it you remove the weapon — damage comes from unarmed attacks.'},
+    {id: 'palm', level: 15, act: 'act2', title: 'Hollow Palm: no weapon needed', detail: 'Check vendors for armour with resistances and Evasion, movement speed boots and rings with resistances.'},
   ],
   'ice-nova-stormweaver': [
-    {id: 'caster-1', level: 6, act: 'act1', title: 'Вендор: жезл или посох', detail: 'Ищи +уровни умений холода или заклинаний и % урона заклинаний. Уровни умений важнее всего остального.'},
-    {id: 'caster-16', level: 16, act: 'act2', title: 'Вендор: посох / жезл ур. 16+', detail: 'Снова проверь +уровни умений. Хороший магический — Regal и Exalt, пока есть валюта.'},
-    {id: 'caster-33', level: 33, act: 'act3', title: 'Вендор: оружие ур. 33+', detail: '+уровни умений и Energy Shield на фокусе. Проверяй после каждого уровня.'},
+    {id: 'caster-1', level: 6, act: 'act1', title: 'Vendor: wand or staff', detail: 'Look for +levels to cold or spell skills and % spell damage. Skill levels matter more than anything else.'},
+    {id: 'caster-16', level: 16, act: 'act2', title: 'Vendor: staff / wand lvl 16+', detail: 'Check +skill levels again. A good magic one — Regal and Exalt while you have currency.'},
+    {id: 'caster-33', level: 33, act: 'act3', title: 'Vendor: weapon lvl 33+', detail: '+skill levels and Energy Shield on the focus. Check after every level.'},
   ],
 };
 
 const COMMON: VendorCheck[] = [
-  {id: 'boots', level: 8, act: 'act1', title: 'Ботинки со скоростью', detail: 'Каждый визит в город, пока нет +10% скорости передвижения.'},
-  {id: 'resists-a2', level: 20, act: 'act2', title: 'Резисты к акту 3', detail: 'Кольца, пояс и броня с резистами: после акта 2 штраф −20%.'},
+  {id: 'boots', level: 8, act: 'act1', title: 'Movement speed boots', detail: 'Every town visit until you have +10% movement speed.'},
+  {id: 'resists-a2', level: 20, act: 'act2', title: 'Resistances for Act 3', detail: 'Rings, belt and armour with resistances: after Act 2 there is a −20% penalty.'},
 ];
 
 export function vendorChecks(starterId?: string): VendorCheck[] {
@@ -161,9 +161,9 @@ export function characterAdvice(
   const advice: (StatAdvice & {gap: number})[] = [];
 
   const eleDefs: {key: 'fire' | 'cold' | 'lightning'; labelRu: string; term: string; short: string; slot: string}[] = [
-    {key: 'fire', labelRu: 'Огонь', term: 'fire resistance', short: 'Fire Res', slot: 'кольце или поясе'},
-    {key: 'cold', labelRu: 'Холод', term: 'cold resistance', short: 'Cold Res', slot: 'кольце или ботинках'},
-    {key: 'lightning', labelRu: 'Молния', term: 'lightning resistance', short: 'Light Res', slot: 'кольце или перчатках'},
+    {key: 'fire', labelRu: 'Fire', term: 'fire resistance', short: 'Fire Res', slot: 'a ring or belt'},
+    {key: 'cold', labelRu: 'Cold', term: 'cold resistance', short: 'Cold Res', slot: 'a ring or boots'},
+    {key: 'lightning', labelRu: 'Lightning', term: 'lightning resistance', short: 'Light Res', slot: 'a ring or gloves'},
   ];
 
   const lowEle = eleDefs.filter(item => verdict(stats[item.key], targets.elemental) === 'low');
@@ -174,9 +174,9 @@ export function characterAdvice(
       id: 'res-multi',
       severity: 'low',
       gap: maxGap + 15,
-      text: `${names} < ${targets.elemental}% · добери резисты на кольцах или вставь Rune`,
+      text: `${names} < ${targets.elemental}% · add resistances on rings or socket a Rune`,
       regex: `"${lowEle.map(item => item.term).join('|')}"`,
-      regexLabel: 'Regex резистов',
+      regexLabel: 'Resist regex',
     });
   } else {
     for (const item of eleDefs) {
@@ -187,7 +187,7 @@ export function characterAdvice(
           id: `res-${item.key}`,
           severity: state,
           gap: targets.elemental - (val ?? 0),
-          text: `${item.labelRu} ${val}% < ${targets.elemental}% · добери ${item.short} на ${item.slot}`,
+          text: `${item.labelRu} ${val}% < ${targets.elemental}% · add ${item.short} on ${item.slot}`,
           regex: `"${item.term}"`,
           regexLabel: item.short,
         });
@@ -201,7 +201,7 @@ export function characterAdvice(
       id: 'res-chaos',
       severity: 'low',
       gap: targets.chaos - (stats.chaos ?? 0),
-      text: `Хаос ${stats.chaos}% < ${targets.chaos}% · ищи Chaos Resistance на кольцах или амулете`,
+      text: `Chaos ${stats.chaos}% < ${targets.chaos}% · look for Chaos Resistance on rings or an amulet`,
       regex: '"chaos resistance"',
       regexLabel: 'Chaos Res',
     });
@@ -217,7 +217,7 @@ export function characterAdvice(
         id: 'pool-low',
         severity: poolState,
         gap: Math.round(((target - pool) / Math.max(1, target)) * 100),
-        text: `Запас ${pool} < ${target} · добери Maximum Life или Energy Shield`,
+        text: `Pool ${pool} < ${target} · add Maximum Life or Energy Shield`,
         regex: '"maximum life|energy shield"',
         regexLabel: 'Life / ES',
       });

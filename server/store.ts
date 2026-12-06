@@ -13,7 +13,7 @@ export class Archive {
       CREATE TABLE IF NOT EXISTS cache(url TEXT PRIMARY KEY,etag TEXT,json TEXT,fetched INTEGER);`);
   }
   ingest(hour:number,data:Digest,received:number){
-    if(!Number.isSafeInteger(data.next_change_id)||data.next_change_id<hour||!Array.isArray(data.markets))throw Error('Некорректный ответ GGG');
+    if(!Number.isSafeInteger(data.next_change_id)||data.next_change_id<hour||!Array.isArray(data.markets))throw Error('Invalid response from GGG');
     if(data.next_change_id===hour)return false;
     const insert=this.db.prepare('INSERT OR REPLACE INTO pairs VALUES(?,?,?,?,?,?)');
     this.db.exec('BEGIN');
@@ -21,7 +21,7 @@ export class Archive {
       for(const row of data.markets){
         const [base,quote]=row.market_pair;
         const a=row.volume_traded[base], b=row.volume_traded[quote];
-        if(typeof base!=='string'||typeof quote!=='string'||typeof row.league!=='string'||![a,b].every(Number.isFinite))throw Error('Некорректный рынок GGG');
+        if(typeof base!=='string'||typeof quote!=='string'||typeof row.league!=='string'||![a,b].every(Number.isFinite))throw Error('Invalid market entry from GGG');
         if(a>0 && b>0)insert.run(row.league,base,quote,hour,a,b);
       }
       this.db.prepare('INSERT OR REPLACE INTO hours VALUES(?,?,?)').run(hour,received,data.next_change_id);

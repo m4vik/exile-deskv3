@@ -1,11 +1,12 @@
 import {CurrencyIcon} from './currencyArt';
-import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   analyzeItemForPriceCheck,
   buildPriceCheckPayload,
   buildPriceCheckTradeUrl,
   defaultModMax,
   defaultModMin,
+  estimatePrice,
   payloadIsSearchable,
   type AnalyzedPriceItem,
   type ParsedPriceMod,
@@ -38,28 +39,29 @@ type SearchBy = 'base' | 'category' | 'name';
 const STATUS_KEY = 'exile-desk:price-status';
 const CURRENCY_KEY = 'exile-desk:price-currency';
 const COLLAPSE_KEY = 'exile-desk:price-collapse';
+const LISTINGS_SHOWN = 6;
 
 const STATUS_OPTIONS: {value: TradeStatus; label: string; title: string}[] = [
-  {value: 'securable', label: 'Мгновенный выкуп', title: 'Только лоты с мгновенной покупкой (без шёпота)'},
-  {value: 'available', label: 'Выкуп или онлайн', title: 'Мгновенный выкуп и продавцы в сети'},
-  {value: 'online', label: 'Онлайн', title: 'Продавец в сети, покупка через шёпот'},
-  {value: 'any', label: 'Все, и офлайн', title: 'Все лоты, включая продавцов не в сети'},
+  {value: 'securable', label: 'Instant buyout', title: 'Only instant-buyout listings (no whisper needed)'},
+  {value: 'available', label: 'Buyout + online', title: 'Instant buyout and online sellers'},
+  {value: 'online', label: 'Online', title: 'Seller is online, buy by whisper'},
+  {value: 'any', label: 'Any', title: 'All listings, including offline sellers'},
 ];
 
 const CURRENCY_OPTIONS: {value: TradeCurrency; label: string; title: string}[] = [
-  {value: 'any', label: 'Любая', title: 'Любая валюта (сортировка в пересчёте на Exalted)'},
-  {value: 'exalted', label: 'Ex', title: 'Только цены в Exalted Orb'},
-  {value: 'chaos', label: 'Chaos', title: 'Только цены в Chaos Orb'},
-  {value: 'divine', label: 'Div', title: 'Только цены в Divine Orb'},
+  {value: 'any', label: 'Any currency', title: 'Any currency (sorted by Exalted value)'},
+  {value: 'exalted', label: 'Exalted', title: 'Only prices in Exalted Orbs'},
+  {value: 'chaos', label: 'Chaos', title: 'Only prices in Chaos Orbs'},
+  {value: 'divine', label: 'Divine', title: 'Only prices in Divine Orbs'},
 ];
 
 const TYPE_TAG: Partial<Record<PriceModType, string>> = {
-  implicit: 'имплисит', enchant: 'энчант', rune: 'руна', fractured: 'расколот', desecrated: 'осквернён', crafted: 'крафт', pseudo: 'итог',
+  implicit: 'impl', enchant: 'ench', rune: 'rune', fractured: 'frac', desecrated: 'desc', crafted: 'craft', pseudo: 'total',
 };
 
 const SAMPLE_ITEMS: {label: string; raw: string}[] = [
   {
-    label: 'Редкая броня',
+    label: 'Rare body armour',
     raw: [
       'Item Class: Body Armours', 'Rarity: Rare', 'Doom Shell', 'Vile Robe', '--------',
       'Quality: +20% (augmented)', 'Energy Shield: 312 (augmented)', '--------',
@@ -80,7 +82,7 @@ const SAMPLE_ITEMS: {label: string; raw: string}[] = [
     ].join('\n'),
   },
   {
-    label: 'Редкое кольцо',
+    label: 'Rare ring',
     raw: [
       'Item Class: Rings', 'Rarity: Rare', 'Storm Coil', 'Gold Ring', '--------', 'Item Level: 82', '--------',
       '22% increased Rarity of Items found (implicit)', '--------',
@@ -89,20 +91,28 @@ const SAMPLE_ITEMS: {label: string; raw: string}[] = [
     ].join('\n'),
   },
   {
-    label: 'Кольцо (RU)',
+    label: 'Rare boots',
     raw: [
-      'Класс предмета: Кольца', 'Редкость: Редкий', 'Вихрь бури', 'Золотое кольцо', '--------', 'Уровень предмета: 82', '--------',
-      '+86 к максимуму здоровья', '+42% к сопротивлению огню', '+38% к сопротивлению молнии',
+      'Item Class: Boots', 'Rarity: Rare', 'Gale Stride', 'Lattice Sandals', '--------', 'Item Level: 80', '--------',
+      '30% increased Movement Speed', '+71 to maximum Life', '+35% to Cold Resistance', '+28% to Lightning Resistance', '+14 to Strength',
     ].join('\n'),
   },
 ];
 
+/** parseItemPreview returns canonical rarity names in Russian; these map them to CSS and labels. */
 const RARITY_CLASS: Record<string, string> = {
   'Обычный': 'normal', 'Магический': 'magic', 'Редкий': 'rare', 'Уникальный': 'unique', 'Валюта': 'currency', 'Камень': 'gem',
 };
+const UNIQUE = 'Уникальный';
 
 const CURRENCY_LABEL: Record<string, string> = {
   exalted: 'ex', divine: 'div', chaos: 'c', alch: 'alch', aug: 'aug', transmute: 'trans', regal: 'regal', vaal: 'vaal', annul: 'annul',
+};
+
+const CONFIDENCE: Record<'high' | 'medium' | 'low', {label: string; title: string}> = {
+  high: {label: 'solid', title: 'Many listings close together — a reliable price'},
+  medium: {label: 'rough', title: 'Few listings or a wide spread — treat as a ballpark'},
+  low: {label: 'guess', title: 'Very few listings — loosen the filters for a better read'},
 };
 
 function safeTradeHref(url: string): string | null {
@@ -118,10 +128,10 @@ function formatAge(iso?: string): string {
   if (!iso) return '';
   const diffMin = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
   if (!Number.isFinite(diffMin)) return '';
-  if (diffMin < 1) return 'только что';
-  if (diffMin < 60) return `${diffMin} мин`;
+  if (diffMin < 1) return 'now';
+  if (diffMin < 60) return `${diffMin}m`;
   const hours = Math.floor(diffMin / 60);
-  return hours < 24 ? `${hours} ч` : `${Math.floor(hours / 24)} д`;
+  return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
 }
 
 function formatAmount(value: number): string {
@@ -134,7 +144,7 @@ function ModText({text}: {text: string}) {
   return <>{parts.map((part, i) => i % 2 ? <b key={i} className="pc-num">{part}</b> : part)}</>;
 }
 
-function Price({amount, currency, size = 16}: {amount: number; currency: string; size?: number}) {
+function Price({amount, currency, size = 15}: {amount: number; currency: string; size?: number}) {
   const key = currency.toLowerCase();
   return <span className="pc-price">
     <strong>{formatAmount(amount)}</strong>
@@ -161,19 +171,11 @@ function store(key: string, value: string) {
   try { window.localStorage.setItem(key, value); } catch { /* storage unavailable */ }
 }
 
-/** Slider span around the rolled value: 0…2× for positive rolls, 2×…0 for negative ones. */
-function sliderRange(value: number): {lo: number; hi: number; step: number} {
-  const step = Math.abs(value) < 5 && !Number.isInteger(value) ? 0.1 : 1;
-  if (value > 0) return {lo: 0, hi: Math.max(1, Math.ceil(value * 2)), step};
-  if (value < 0) return {lo: Math.floor(value * 2), hi: 0, step};
-  return {lo: -10, hi: 10, step};
-}
-
 function FilterChip({label, toggle, onChange, title}: {label: string; toggle: Toggle; onChange: (next: Toggle) => void; title?: string}) {
   return <label className={'pc-chip' + (toggle.on ? ' on' : '')} title={title}>
     <input type="checkbox" checked={toggle.on} onChange={event => onChange({...toggle, on: event.target.checked})} />
     <span>{label} ≥</span>
-    <input className="pc-chip-num" inputMode="numeric" value={toggle.value} aria-label={`${label}, минимум`}
+    <input className="pc-chip-num" inputMode="numeric" value={toggle.value} aria-label={`${label}, minimum`}
       onChange={event => onChange({on: true, value: event.target.value.replace(/[^\d]/g, '')})} />
   </label>;
 }
@@ -199,19 +201,17 @@ type ModRowProps = {
   onMax: (value: string) => void;
 };
 
-/** One searchable property: the whole row toggles it; bounds and the slider appear once it is in the search. */
+/** One searchable property on a single line: the row toggles it, bounds sit inline once it is searched. */
 function ModRow({mod, checked, min, max, onToggle, onMin, onMax}: ModRowProps) {
   const searchable = Boolean(mod.statId);
   const numeric = searchable && mod.value !== null;
-  const primaryIsMax = mod.better < 0;
-  const range = numeric ? sliderRange(mod.value!) : null;
-  const primary = primaryIsMax ? max : min;
-  const sliderValue = numberOrUndefined(primary) ?? mod.value ?? 0;
   const tag = TYPE_TAG[mod.modType];
+  const key = searchable && mod.priority >= 8 && mod.highlight === 'neutral';
   const clean = (value: string) => value.replace(/[^\d.,-]/g, '');
+  const showMax = mod.better < 0 || max !== '';
   return <li className={`pc-mod pc-hl-${mod.highlight}${checked ? ' on' : ''}${searchable ? '' : ' off'}`}>
     <div className="pc-mod-main" role="checkbox" aria-checked={checked} aria-disabled={!searchable} tabIndex={searchable ? 0 : -1}
-      title={searchable ? (mod.highlightReason ?? 'Нажми, чтобы добавить или убрать из поиска') : 'Этого свойства нет в базе статов Trade — в поиск не попадёт'}
+      title={searchable ? (mod.highlightReason ?? (key ? 'Price-driving stat for this slot' : 'Click to add to or remove from the search')) : 'Not in the Trade stat list — not searched'}
       onClick={() => { if (searchable) onToggle(); }}
       onKeyDown={event => {
         if (searchable && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); event.stopPropagation(); onToggle(); }
@@ -219,21 +219,17 @@ function ModRow({mod, checked, min, max, onToggle, onMin, onMax}: ModRowProps) {
       <span className={'pc-box' + (checked ? ' on' : '')} aria-hidden="true">{checked ? '✓' : ''}</span>
       {tag && <em className={`pc-type pc-type-${mod.modType}`}>{tag}</em>}
       <span className="pc-mod-text"><ModText text={mod.raw} /></span>
-      {mod.highlight === 'danger' && <em className="qp-tag-danger">Опасно</em>}
-      {mod.highlight === 'valuable' && <em className="qp-tag-valuable">Ценно</em>}
+      {key && <em className="pc-key" aria-label="key stat">★</em>}
+      {mod.highlight === 'danger' && <em className="qp-tag-danger">Danger</em>}
+      {mod.highlight === 'valuable' && <em className="qp-tag-valuable">Valuable</em>}
     </div>
-    {checked && numeric && range && (
-      <div className="pc-bounds" onClick={event => event.stopPropagation()}>
-        <input type="range" className="pc-slider" min={range.lo} max={range.hi} step={range.step}
-          value={Math.min(range.hi, Math.max(range.lo, sliderValue))}
-          aria-label={`${primaryIsMax ? 'Максимум' : 'Минимум'}: ${mod.raw}`}
-          onChange={event => (primaryIsMax ? onMax : onMin)(event.target.value)} />
-        <input className="pc-min" inputMode="decimal" placeholder="мин" value={min} aria-label={`Минимум: ${mod.raw}`}
+    {checked && numeric && (
+      <span className="pc-bounds" onClick={event => event.stopPropagation()}>
+        <input className="pc-min" inputMode="decimal" placeholder="min" value={min} aria-label={`Minimum: ${mod.raw}`}
           onChange={event => onMin(clean(event.target.value))} />
-        <span className="pc-dash">–</span>
-        <input className="pc-min" inputMode="decimal" placeholder="макс" value={max} aria-label={`Максимум: ${mod.raw}`}
-          onChange={event => onMax(clean(event.target.value))} />
-      </div>
+        {showMax && <input className="pc-min" inputMode="decimal" placeholder="max" value={max} aria-label={`Maximum: ${mod.raw}`}
+          onChange={event => onMax(clean(event.target.value))} />}
+      </span>
     )}
   </li>;
 }
@@ -245,7 +241,8 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
   useOverlayFit(root);
   const [raw, setRaw] = useState('');
   const [pending, setPending] = useState(isTauri);
-  const [fromClipboard, setFromClipboard] = useState(false);
+  // Set when an item arrives whole (hotkey, paste, sample) so it is searched at once; typing doesn't search.
+  const searchOnLoad = useRef(false);
   const [autoSearch, setAutoSearch] = useState(false);
   const [league, setLeague] = useState('');
   const [tolerance, setTolerance] = useState<PriceTolerancePct>(10);
@@ -267,9 +264,10 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
   const [resultKey, setResultKey] = useState('');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState('');
+  const [allListings, setAllListings] = useState(false);
+  const [showRaw, setShowRaw] = useState(false);
 
   const analyzed = useMemo(() => analyzeItemForPriceCheck(raw), [raw]);
-  const allMods = useMemo(() => analyzed ? [...analyzed.pseudoMods, ...analyzed.mods] : [], [analyzed]);
 
   const options: PriceCheckOptions = useMemo(() => {
     const parse = (source: Record<number, string>) => {
@@ -300,6 +298,10 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
   // Identifies the exact search the results belong to, so stale results are marked instead of trusted.
   const searchKey = payload ? JSON.stringify(payload.query) : '';
   const stale = Boolean(liveResult) && resultKey !== searchKey;
+  const estimate = useMemo(
+    () => liveResult ? estimatePrice(liveResult.listings, liveResult.total) : null,
+    [liveResult],
+  );
 
   useEffect(() => {
     let live = true;
@@ -317,7 +319,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
     if (!isTauri()) return;
     let active = true;
     void call<string>('read_item_clipboard').then(
-      text => { if (active && analyzeItemForPriceCheck(text)) { setRaw(text); setFromClipboard(true); } },
+      text => { if (active && analyzeItemForPriceCheck(text)) loadItem(text); },
       error => { if (active) setMessage(String(error)); },
     ).finally(() => { if (active) setPending(false); });
     return () => { active = false; };
@@ -329,6 +331,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
     setResultKey('');
     setMessage('');
     setPriceMax('');
+    setAllListings(false);
     if (!analyzed) {
       setSelectedMods([]);
       setMins({});
@@ -337,20 +340,25 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
     }
     setSelectedMods([...analyzed.pseudoMods, ...analyzed.mods].filter(m => m.selected && m.statId).map(m => m.index));
     applyBounds(analyzed, tolerance);
-    setSearchBy(analyzed.localizedBase && analyzed.tradeCategory ? 'category' : analyzed.rarity === 'Уникальный' ? 'name' : 'base');
+    setSearchBy(analyzed.localizedBase && analyzed.tradeCategory ? 'category' : analyzed.rarity === UNIQUE ? 'name' : 'base');
     setItemLevel({on: false, value: analyzed.itemLevel ? String(analyzed.itemLevel) : ''});
     setQuality({on: false, value: analyzed.quality ? String(analyzed.quality) : ''});
     setSockets({on: false, value: analyzed.sockets ? String(analyzed.sockets) : ''});
     setMapTier({on: Boolean(analyzed.waystoneTier), value: analyzed.waystoneTier ? String(analyzed.waystoneTier) : ''});
     setCorrupted(analyzed.corrupted ? 'yes' : 'any');
-    if (fromClipboard) {
-      setFromClipboard(false);
+    if (searchOnLoad.current) {
+      searchOnLoad.current = false;
       setAutoSearch(true);
     }
   }, [analyzed?.raw]);
 
-  // Like Awakened/Exiled Exchange: an item copied in game is searched right away (one request per hotkey
-  // press). Runs one render after the pre-fill above, so the search uses the pre-filled mods and filters.
+  function loadItem(text: string) {
+    searchOnLoad.current = true;
+    setRaw(text);
+  }
+
+  // Like Awakened PoE Trade: the item is searched right away with its key stats (one request per item).
+  // Runs one render after the pre-fill above, so the search uses the pre-filled mods and filters.
   useEffect(() => {
     if (!autoSearch) return;
     setAutoSearch(false);
@@ -394,7 +402,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
     const current = buildPriceCheckPayload(analyzed, selectedMods, tolerance, options);
     const key = JSON.stringify(current.query);
     try {
-      if (!payloadIsSearchable(current)) throw Error('у предмета нет базы для поиска');
+      if (!payloadIsSearchable(current)) throw Error('this item has no base to search by');
       const res = await fetch(host + '/v1/price-check', {
         method: 'POST',
         headers: {
@@ -408,11 +416,12 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
       if (!res.ok) throw Error(body.error || `HTTP ${res.status}`);
       setLiveResult(body);
       setResultKey(key);
+      setAllListings(false);
     } catch (error) {
       const text = error instanceof TypeError
-        ? 'сервер рынка не отвечает (выключен или ещё запускается)'
+        ? 'the market server is not responding (off or still starting)'
         : error instanceof Error ? error.message : String(error);
-      setMessage(`Поиск не удался: ${text}. Кнопка «Открыть в Trade» всё равно откроет этот фильтр в браузере.`);
+      setMessage(`Search failed: ${text}. “Trade ↗” still opens this search in the browser.`);
     } finally {
       setChecking(false);
     }
@@ -420,7 +429,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
 
   /** The search-id link is short and exact, but only valid for the filters it was made with. */
   async function tradeUrl(): Promise<string> {
-    if (!analyzed) throw Error('Нет предмета');
+    if (!analyzed) throw Error('No item');
     const fromSearch = liveResult && !stale && liveResult.searchId ? safeTradeHref(liveResult.tradeUrl) : null;
     return fromSearch ?? await buildPriceCheckTradeUrl(await activeLeague(), analyzed, selectedMods, tolerance, options);
   }
@@ -431,7 +440,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
       // Always through the native command: a plain <a target=_blank> does nothing inside the Tauri window.
       await call('trade_link', {url: await tradeUrl(), open: true});
     } catch (error) {
-      setMessage(`Не удалось открыть Trade: ${error instanceof Error ? error.message : String(error)}`);
+      setMessage(`Couldn't open Trade: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -441,28 +450,28 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
       setCopied(label);
       window.setTimeout(() => setCopied(current => current === label ? '' : current), 1800);
     } catch (error) {
-      setMessage(`Буфер обмена недоступен: ${String(error)}`);
+      setMessage(`Clipboard unavailable: ${String(error)}`);
     }
   }
 
+  const hotkey = shortcut || 'the price-check key';
   const rarityClass = analyzed ? RARITY_CLASS[analyzed.rarity] ?? 'normal' : 'normal';
+  const allMods = analyzed ? [...analyzed.pseudoMods, ...analyzed.mods] : [];
   const matched = allMods.filter(m => m.statId);
-  const unknown = analyzed ? analyzed.mods.filter(m => !m.statId).length : 0;
-  const isUnique = analyzed?.rarity === 'Уникальный';
+  const isUnique = analyzed?.rarity === UNIQUE;
   const searchByOptions: {value: SearchBy; label: string; title: string}[] = analyzed ? [
-    ...(isUnique ? [{value: 'name' as const, label: 'Этот уник', title: 'Искать уник по имени'}] : []),
-    {value: 'base', label: isUnique ? 'Только база' : 'Эта база', title: `Тип: ${analyzed.base || analyzed.name}`},
-    ...(analyzed.tradeCategory ? [{value: 'category' as const, label: 'Любая база', title: `Любой предмет класса «${analyzed.itemClass}»`}] : []),
+    ...(isUnique ? [{value: 'name' as const, label: 'This unique', title: 'Search the unique by name'}] : []),
+    {value: 'base', label: isUnique ? 'Base only' : 'This base', title: `Base: ${analyzed.base || analyzed.name}`},
+    ...(analyzed.tradeCategory ? [{value: 'category' as const, label: 'Any base', title: `Any ${analyzed.itemClass || 'item of this class'}`}] : []),
   ] : [];
-  const chips: ReactNode[] = analyzed ? [
-    analyzed.itemClass && <span key="class">{analyzed.itemClass}</span>,
-    analyzed.waystoneTier && <span key="tier">Тир {analyzed.waystoneTier}</span>,
-    analyzed.itemLevel && <span key="ilvl">iLvl {analyzed.itemLevel}</span>,
-    analyzed.quality && <span key="q">Кач. {analyzed.quality}%</span>,
-    analyzed.sockets && <span key="s">Гнёзд {analyzed.sockets}</span>,
-    analyzed.corrupted && <span key="c" className="pc-corrupt">Corrupted</span>,
-    analyzed.unidentified && <span key="u" className="pc-corrupt">Не опознан</span>,
-  ].filter(Boolean) : [];
+  const meta = analyzed ? [
+    analyzed.waystoneTier && `T${analyzed.waystoneTier}`,
+    analyzed.itemLevel && `iLvl ${analyzed.itemLevel}`,
+    analyzed.quality && `Q ${analyzed.quality}%`,
+    analyzed.sockets && `${analyzed.sockets} socket${analyzed.sockets > 1 ? 's' : ''}`,
+  ].filter(Boolean).join(' · ') : '';
+  const listings = liveResult?.listings ?? [];
+  const shownListings = allListings ? listings : listings.slice(0, LISTINGS_SHOWN);
 
   const renderRow = (mod: ParsedPriceMod) => (
     <ModRow key={mod.index} mod={mod} checked={selectedMods.includes(mod.index)}
@@ -472,174 +481,190 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
       onMax={value => setMaxs(current => ({...current, [mod.index]: value}))} />
   );
 
-  return <div ref={root} className="pc" role="region" aria-label="Прайс-чек предмета"
+  return <div ref={root} className="pc" role="region" aria-label="Item price check"
     onKeyDown={event => {
-      if (event.key === 'Enter' && analyzed && !checking && event.target instanceof HTMLInputElement && event.target.type !== 'range') {
+      if (event.key === 'Enter' && analyzed && !checking && event.target instanceof HTMLInputElement) {
         event.preventDefault();
         void runLiveTradeCheck();
       }
     }}>
-    <header className="pc-bar">
-      <strong>Прайс-чек</strong>
-      {league && <span className="pc-league" title="Лига поиска (меняется в шапке приложения)">{league}</span>}
-      <button type="button" className="pc-close" onClick={onClose} aria-label="Закрыть прайс-чек">×</button>
-    </header>
-
-    {pending ? <p className="pc-pad" role="status">Читаю скопированный предмет…</p> : analyzed ? <>
-      <div className={`pc-item pc-r-${rarityClass}`}>
-        <CurrencyIcon id={analyzed.name} fallbackId={analyzed.base} size={36} />
-        <div className="pc-item-text">
-          <h2>{analyzed.name}</h2>
-          {analyzed.base && analyzed.base !== analyzed.name && <p>{analyzed.base}</p>}
-          {chips.length > 0 && <div className="pc-tags">{chips}</div>}
+    {pending ? <header className="pc-head"><strong className="pc-title">Reading item…</strong>
+      <button type="button" className="pc-close" onClick={onClose} aria-label="Close price check">×</button></header>
+    : analyzed ? <>
+      <header className={`pc-head pc-r-${rarityClass}`}>
+        <CurrencyIcon id={analyzed.name} fallbackId={analyzed.base} size={28} />
+        <div className="pc-head-text">
+          <h2 title={analyzed.name}>{analyzed.name}</h2>
+          <p>
+            {analyzed.base && analyzed.base !== analyzed.name && <span>{analyzed.base}</span>}
+            {meta && <span>{meta}</span>}
+            {analyzed.corrupted && <span className="pc-corrupt">Corrupted</span>}
+            {analyzed.unidentified && <span className="pc-corrupt">Unidentified</span>}
+          </p>
         </div>
-      </div>
+        {league && <span className="pc-league" title="Trade league (change it in the app header)">{league}</span>}
+        <button type="button" className="pc-close" onClick={onClose} aria-label="Close price check" title="Close (Esc)">×</button>
+      </header>
+
+      {/* Price first: estimate, then the cheapest sellers — what you came for. */}
+      <section className={'pc-results' + (stale ? ' stale' : '')} aria-label="Trade prices" aria-busy={checking}>
+        <div className="pc-est">
+          <div className="pc-est-main">
+            {checking && !liveResult ? <span className="pc-est-loading" role="status">Searching Trade…</span>
+              : estimate ? <>
+                <span className="pc-est-label">Estimate</span>
+                <span className="pc-est-value">≈ <Price amount={estimate.value} currency={estimate.currency} size={20} /></span>
+                <span className="pc-est-sub">
+                  {estimate.low !== estimate.high && <>{formatAmount(estimate.low)}–{formatAmount(estimate.high)} · </>}
+                  {liveResult!.total} listed
+                  <em className={`pc-conf pc-conf-${estimate.confidence}`} title={CONFIDENCE[estimate.confidence].title}>
+                    {CONFIDENCE[estimate.confidence].label}
+                  </em>
+                </span>
+              </> : liveResult ? <span className="pc-est-none" role="status">
+                No priced listings{liveResult.total ? ` (${liveResult.total} unpriced)` : ''}. Loosen to −20%, untick a stat or pick “Any base”.
+              </span> : <span className="pc-est-none">Press Search to price this item.</span>}
+          </div>
+          <div className="pc-est-actions">
+            <button type="button" className={'primary' + (stale || !liveResult ? ' pc-pulse' : '')} disabled={checking}
+              onClick={() => void runLiveTradeCheck()} title="Search Trade (Enter)">
+              {checking ? '…' : liveResult && !stale ? 'Refresh' : 'Search'}
+            </button>
+            <button type="button" onClick={() => void openTradeLink()} title="Open this search on pathofexile.com">Trade ↗</button>
+            <button type="button" className="pc-ghost" title="Copy search link"
+              onClick={() => void tradeUrl().then(url => copyText(url, 'link'), error => setMessage(String(error)))}>
+              {copied === 'link' ? '✓' : '🔗'}
+            </button>
+          </div>
+        </div>
+        {stale && <p className="pc-stale">Filters changed — press Search (or Enter) to update.</p>}
+        {liveResult?.summary?.priceFixerWarning && estimate && estimate.skipped > 0 && (
+          <p className="qp-fixer-warn" role="alert">
+            Ignored {estimate.skipped} bait listing{estimate.skipped > 1 ? 's' : ''} far below the rest (price fixing).
+          </p>
+        )}
+        {shownListings.length > 0 && (
+          <ul className="pc-list">
+            {shownListings.map(row => (
+              <li key={row.id}>
+                <Price amount={row.priceAmount} currency={row.priceCurrency} />
+                <span className="pc-seller" title={row.account}>{row.account ?? 'hidden seller'}</span>
+                <span className="pc-age">{formatAge(row.indexed)}</span>
+                {row.whisper
+                  ? <button type="button" className="pc-mini" onClick={() => void copyText(row.whisper!, row.id)}
+                      title="Copy whisper to seller">{copied === row.id ? '✓' : 'Whisper'}</button>
+                  : <span className="pc-buyout" title="Instant buyout — buy in the seller's hideout">buyout</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {listings.length > LISTINGS_SHOWN && (
+          <button type="button" className="pc-more" onClick={() => setAllListings(v => !v)}>
+            {allListings ? 'Show fewer' : `Show ${listings.length - LISTINGS_SHOWN} more`}
+          </button>
+        )}
+        {liveResult?.cached && <p className="pc-note">Cached result (up to 3 min) to stay within Trade limits.</p>}
+      </section>
 
       <div className="pc-scroll">
         {(analyzed.isWaystone || analyzed.isTablet) && (analyzed.dangerCount > 0 || analyzed.valuableCount > 0) && (
           <div className="qp-mod-summary" role="status">
-            {analyzed.dangerCount > 0 && <span className="qp-badge-danger">⚠ Опасных модов: {analyzed.dangerCount}</span>}
-            {analyzed.valuableCount > 0 && <span className="qp-badge-valuable">★ Ценных модов: {analyzed.valuableCount}</span>}
+            {analyzed.dangerCount > 0 && <span className="qp-badge-danger">⚠ {analyzed.dangerCount} dangerous</span>}
+            {analyzed.valuableCount > 0 && <span className="qp-badge-valuable">★ {analyzed.valuableCount} valuable</span>}
           </div>
         )}
 
         {allMods.length > 0 && (
-          <section className="pc-section" aria-label="Свойства для поиска">
+          <section className="pc-section" aria-label="Stats to search">
             <div className="pc-section-head">
-              <span>Свойства · в поиске {selectedMods.length} из {matched.length}</span>
+              <span>Stats · {selectedMods.length}/{matched.length} searched</span>
               <span className="pc-head-tools">
-                <Seg label="Границы от выпавших значений" value={String(tolerance) as '0' | '10' | '20'}
-                  options={[{value: '0', label: 'Точно'}, {value: '10', label: '−10%'}, {value: '20', label: '−20%'}]}
+                <Seg label="Bounds from rolled values" value={String(tolerance) as '0' | '10' | '20'}
+                  options={[{value: '0', label: 'Exact'}, {value: '10', label: '−10%'}, {value: '20', label: '−20%'}]}
                   onChange={value => applyPreset(Number(value) as PriceTolerancePct)} />
-                <button type="button" className="pc-mini" title="Добавить в поиск все найденные свойства"
-                  onClick={() => setSelectedMods(matched.map(m => m.index))}>Все</button>
-                <button type="button" className="pc-mini" title="Убрать все свойства из поиска" onClick={() => setSelectedMods([])}>Сброс</button>
+                <button type="button" className="pc-mini" title="Search all recognised stats"
+                  onClick={() => setSelectedMods(matched.map(m => m.index))}>All</button>
+                <button type="button" className="pc-mini" title="Clear all stats" onClick={() => setSelectedMods([])}>None</button>
               </span>
             </div>
-            {analyzed.pseudoMods.length > 0 && <>
-              <p className="pc-sub">Итоги по предмету — ищут сумму со всех строк</p>
-              <ul className="pc-mods">{analyzed.pseudoMods.map(renderRow)}</ul>
-              <p className="pc-sub">Свойства</p>
-            </>}
-            <ul className="pc-mods">{analyzed.mods.map(renderRow)}</ul>
-            {unknown > 0 && <p className="pc-note">Серые строки не нашлись в базе Trade и в поиск не попадут.</p>}
-            {matched.length === 0 && <p className="pc-note">Ни одно свойство не нашлось в базе статов Trade — поиск пойдёт только по базе предмета.</p>}
+            <ul className="pc-mods">
+              {analyzed.pseudoMods.map(renderRow)}
+              {analyzed.pseudoMods.length > 0 && analyzed.mods.length > 0 && <li className="pc-divider" aria-hidden="true" />}
+              {analyzed.mods.map(renderRow)}
+            </ul>
+            {matched.length === 0 && <p className="pc-note">No stat is in the Trade stat list — searching by base only.</p>}
           </section>
         )}
 
-        <section className="pc-filters" aria-label="Фильтры поиска">
-          <div className="pc-frow">
-            <span className="pc-flabel">Лоты</span>
-            <select className="pc-select" value={status} aria-label="Тип объявлений" title={STATUS_OPTIONS.find(o => o.value === status)?.title}
-              onChange={event => setStatus(event.target.value as TradeStatus)}>
-              {STATUS_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        <section className="pc-filters" aria-label="Search filters">
+          <select className="pc-select" value={status} aria-label="Listing type" title={STATUS_OPTIONS.find(o => o.value === status)?.title}
+            onChange={event => setStatus(event.target.value as TradeStatus)}>
+            {STATUS_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+          <select className="pc-select" value={currency} aria-label="Price currency" title={CURRENCY_OPTIONS.find(o => o.value === currency)?.title}
+            onChange={event => setCurrency(event.target.value as TradeCurrency)}>
+            {CURRENCY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+          <label className={'pc-chip' + (priceMax ? ' on' : '')} title="Maximum price in the chosen currency">
+            <span>max</span>
+            <input className="pc-chip-num wide" inputMode="decimal" value={priceMax} placeholder="—" aria-label="Maximum price"
+              onChange={event => setPriceMax(event.target.value.replace(/[^\d.,]/g, ''))} />
+          </label>
+          <label className={'pc-chip' + (collapse ? ' on' : '')} title="One listing per seller, so a price fixer with 20 copies doesn't fill the list">
+            <input type="checkbox" checked={collapse} onChange={event => setCollapse(event.target.checked)} />
+            <span>1/seller</span>
+          </label>
+          {searchByOptions.length > 1 && <Seg label="What to search" value={searchBy} options={searchByOptions} onChange={setSearchBy} />}
+          {analyzed.itemLevel && <FilterChip label="iLvl" toggle={itemLevel} onChange={setItemLevel} />}
+          {analyzed.quality && <FilterChip label="Q" toggle={quality} onChange={setQuality} />}
+          {analyzed.sockets && <FilterChip label="Sockets" toggle={sockets} onChange={setSockets} />}
+          {analyzed.isWaystone && <FilterChip label="Tier" toggle={mapTier} onChange={setMapTier} />}
+          <label className={'pc-chip' + (corrupted !== 'any' ? ' on' : '')}>
+            <span>Corrupted</span>
+            <select value={corrupted} onChange={event => setCorrupted(event.target.value as Corrupted)} aria-label="Corrupted">
+              <option value="any">any</option>
+              <option value="yes">yes</option>
+              <option value="no">no</option>
             </select>
-            <label className={'pc-chip' + (collapse ? ' on' : '')} title="Показывать один лот на продавца — прайс-фиксер с 20 копиями не займёт весь список">
-              <input type="checkbox" checked={collapse} onChange={event => setCollapse(event.target.checked)} />
-              <span>1 лот на продавца</span>
-            </label>
-          </div>
-          <div className="pc-frow">
-            <span className="pc-flabel">Цена</span>
-            <Seg label="Валюта цены (запоминается)" value={currency} options={CURRENCY_OPTIONS} onChange={setCurrency} />
-            <label className={'pc-chip' + (priceMax ? ' on' : '')} title="Максимальная цена в выбранной валюте">
-              <span>до</span>
-              <input className="pc-chip-num wide" inputMode="decimal" value={priceMax} placeholder="—" aria-label="Максимальная цена"
-                onChange={event => setPriceMax(event.target.value.replace(/[^\d.,]/g, ''))} />
-            </label>
-          </div>
-          {searchByOptions.length > 1 && (
-            <div className="pc-frow">
-              <span className="pc-flabel">Искать</span>
-              <Seg label="Что искать" value={searchBy} options={searchByOptions} onChange={setSearchBy} />
-              {analyzed.localizedBase && searchBy !== 'category' && (
-                <span className="pc-warn" title="Trade понимает только английские названия">RU-название: лучше «Любая база»</span>
-              )}
-            </div>
+          </label>
+          {analyzed.localizedBase && searchBy !== 'category' && (
+            <span className="pc-warn" title="Trade only understands English base names">Non-English base: use “Any base”</span>
           )}
-          <div className="pc-frow">
-            {analyzed.itemLevel && <FilterChip label="iLvl" toggle={itemLevel} onChange={setItemLevel} />}
-            {analyzed.quality && <FilterChip label="Кач." toggle={quality} onChange={setQuality} />}
-            {analyzed.sockets && <FilterChip label="Гнёзд" toggle={sockets} onChange={setSockets} />}
-            {analyzed.isWaystone && <FilterChip label="Тир" toggle={mapTier} onChange={setMapTier} />}
-            <label className={'pc-chip' + (corrupted !== 'any' ? ' on' : '')}>
-              <span>Порча</span>
-              <select value={corrupted} onChange={event => setCorrupted(event.target.value as Corrupted)} aria-label="Порча">
-                <option value="any">любая</option>
-                <option value="yes">да</option>
-                <option value="no">нет</option>
-              </select>
-            </label>
-          </div>
         </section>
-
-        {(liveResult || checking) && (
-          <section className={'pc-results' + (stale ? ' stale' : '')} aria-label="Цены на Trade 2" aria-busy={checking}>
-            {checking && !liveResult ? <p className="pc-note" role="status">Ищу на Trade 2…</p> : liveResult && (liveResult.summary ? <>
-              <div className="pc-kpi">
-                <div><small>Минимум</small><Price amount={liveResult.summary.min} currency={liveResult.summary.currency} size={18} /></div>
-                <div><small>Медиана</small><Price amount={liveResult.summary.median} currency={liveResult.summary.currency} size={18} /></div>
-                <div><small>Найдено</small><strong className="pc-count">{liveResult.total}</strong></div>
-              </div>
-              {stale && <p className="pc-note">Фильтры изменились — нажми «Найти», чтобы обновить цены.</p>}
-              {liveResult.summary.priceFixerWarning && (
-                <p className="qp-fixer-warn" role="alert">
-                  ⚠ Самые дешёвые лоты на {Math.round((1 - liveResult.summary.outlierRatio) * 100)}% ниже медианы — возможна приманка (price fixing).
-                </p>
-              )}
-              <ul className="pc-list">
-                {liveResult.listings.map(row => (
-                  <li key={row.id}>
-                    <Price amount={row.priceAmount} currency={row.priceCurrency} />
-                    <span className="pc-seller">{row.account ?? 'продавец скрыт'}</span>
-                    <span className="pc-age">{formatAge(row.indexed)}</span>
-                    {row.whisper
-                      ? <button type="button" className="pc-mini" onClick={() => void copyText(row.whisper!, row.id)}
-                          title="Скопировать сообщение продавцу">{copied === row.id ? '✓' : 'Шёпот'}</button>
-                      : <span className="pc-age" title="Лот с мгновенным выкупом — покупка в убежище продавца">выкуп</span>}
-                  </li>
-                ))}
-              </ul>
-              {liveResult.cached && <p className="pc-note">Из кеша (до 3 мин) — так мы не упираемся в лимиты Trade.</p>}
-            </> : (
-              <p className="pc-note" role="status">
-                Ничего не нашлось{liveResult.total ? ` (лотов без цены: ${liveResult.total})` : ''}. Снизь границы (−10% / −20%), сними 1–2 свойства или выбери «Любая база».
-              </p>
-            ))}
-          </section>
-        )}
 
         {analyzed.mode === 'fast-cache' && isUnique && (
           <Appraisal key={analyzed.raw} raw={analyzed.raw} host={host} token={token} compact />
         )}
 
-        <details className="pc-raw">
-          <summary>Исходный текст предмета</summary>
-          <pre>{analyzed.raw}</pre>
-        </details>
+        {showRaw && <pre className="pc-raw">{analyzed.raw}</pre>}
       </div>
 
-      <footer className="pc-actions">
-        <button type="button" className="primary" disabled={checking} onClick={() => void runLiveTradeCheck()}>
-          {checking ? 'Ищу…' : liveResult && !stale ? 'Обновить' : 'Найти'}
-        </button>
-        <button type="button" onClick={() => void openTradeLink()} title="Открыть этот поиск на pathofexile.com в браузере">Открыть в Trade ↗</button>
-        <button type="button" className="pc-ghost" onClick={() => void tradeUrl().then(url => copyText(url, 'link'), error => setMessage(String(error)))}
-          title="Скопировать ссылку на поиск">{copied === 'link' ? '✓' : '🔗'}</button>
+      <footer className="pc-foot">
+        <span className="pc-hint"><kbd>{hotkey}</kbd> next item · <kbd>Enter</kbd> search · <kbd>Esc</kbd> close</span>
         <span className="pc-spacer" />
-        <button type="button" className="pc-ghost" onClick={() => onItems(analyzed.raw)}>Детали</button>
-        <button type="button" className="pc-ghost" onClick={() => setRaw('')}>Другой</button>
+        <button type="button" className="pc-link" onClick={() => setShowRaw(v => !v)}>{showRaw ? 'Hide text' : 'Item text'}</button>
+        <button type="button" className="pc-link" onClick={() => onItems(analyzed.raw)}>Details</button>
+        <button type="button" className="pc-link" onClick={() => setRaw('')}>Paste other</button>
       </footer>
-    </> : <div className="pc-pad">
-      <p>В PoE 2 наведи на предмет, нажми <kbd>Ctrl</kbd>+<kbd>C</kbd>, затем {shortcut ? <kbd>{shortcut}</kbd> : 'клавишу прайс-чека'}. Или вставь текст предмета сюда:</p>
-      <div className="qp-samples" role="group" aria-label="Примеры предметов">
-        {SAMPLE_ITEMS.map(sample => (
-          <button key={sample.label} type="button" onClick={() => setRaw(sample.raw)}>{sample.label}</button>
-        ))}
+    </> : <>
+      <header className="pc-head">
+        <strong className="pc-title">Price check</strong>
+        {league && <span className="pc-league">{league}</span>}
+        <button type="button" className="pc-close" onClick={onClose} aria-label="Close price check">×</button>
+      </header>
+      <div className="pc-pad">
+        <p>In PoE 2, hover an item and press <kbd>{hotkey}</kbd> — it's copied and priced in one go. Or paste item text here:</p>
+        <div className="qp-samples" role="group" aria-label="Sample items">
+          {SAMPLE_ITEMS.map(sample => (
+            <button key={sample.label} type="button" onClick={() => loadItem(sample.raw)}>{sample.label}</button>
+          ))}
+        </div>
+        <label>Item text<textarea rows={5} value={raw} maxLength={32768} autoFocus={!isTauri()}
+          onPaste={() => { searchOnLoad.current = true; }}
+          onChange={event => setRaw(event.target.value)} /></label>
+        {raw.trim() && <p className="pc-note" role="status">This needs item text copied from the game — with a “Rarity:” line.</p>}
       </div>
-      <label>Текст предмета<textarea rows={5} value={raw} maxLength={32768} onChange={event => setRaw(event.target.value)} /></label>
-      {raw.trim() && <p className="pc-note" role="status">Нужен текст предмета из игры — со строкой «Rarity:» или «Редкость:».</p>}
-    </div>}
+    </>}
     {message && <p className="pc-msg" role="status">{message}</p>}
   </div>;
 }

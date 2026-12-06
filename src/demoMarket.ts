@@ -48,7 +48,7 @@ const DEMO_SERIES: Record<string, Point[]> = {
   'CurrencyDuplicate|CurrencyModValues': makeSeries('CurrencyDuplicate', 'CurrencyModValues', 485, 28, 0.034, 1.1, 0.021),
 };
 
-export const DEMO_LEAGUES = ['Dawn of the Hunt (Демо)', 'Standard (Демо)'];
+export const DEMO_LEAGUES = ['Dawn of the Hunt (Demo)', 'Standard (Demo)'];
 
 export function getDemoSparkline(base: string, quote: string): number[] | null {
   const direct = DEMO_SERIES[`${base}|${quote}`];
@@ -98,7 +98,7 @@ export function getDemoMarket(league: string, base?: string, quote?: string): Ma
 
   return {
     league,
-    source: 'Демо-сводка (локальный сервер 127.0.0.1:4178 не запущен)',
+    source: 'Demo snapshot (local server 127.0.0.1:4178 is not running)',
     pairs,
     points,
     latest: nowHour,

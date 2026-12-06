@@ -52,7 +52,7 @@ mod windows {
                         if unsafe { WaitForSingleObject(handle, 5000) } != WAIT_OBJECT_0 {
                             return Err(io::Error::new(
                                 io::ErrorKind::TimedOut,
-                                "Сервер ещё завершает работу.",
+                                "The server is still shutting down.",
                             ));
                         }
                     }
@@ -106,7 +106,7 @@ mod windows {
             }
             *process = launch(&self.resource_dir, &self.data_dir, &self.host).map_err(|error| {
                 eprintln!("Local market setup failed: {error}");
-                format!("Не удалось запустить сервер рынка: {error}")
+                format!("Could not start the market server: {error}")
             })?;
             Ok(())
         }

@@ -1,7 +1,7 @@
 #[tauri::command]
 pub fn read_item_clipboard(window: tauri::WebviewWindow) -> Result<String, String> {
     if !matches!(window.label(), "overlay" | "main") {
-        return Err("Проверка буфера доступна в главном окне и оверлее".into());
+        return Err("Clipboard check is only available in the main window and overlay".into());
     }
     read_text()
 }
@@ -11,7 +11,7 @@ pub fn read_item_clipboard(window: tauri::WebviewWindow) -> Result<String, Strin
 #[tauri::command]
 pub fn clipboard_sequence(window: tauri::WebviewWindow) -> Result<u32, String> {
     if !matches!(window.label(), "overlay" | "main") {
-        return Err("Проверка буфера доступна в главном окне и оверлее".into());
+        return Err("Clipboard check is only available in the main window and overlay".into());
     }
     Ok(sequence_number())
 }
@@ -72,6 +72,77 @@ pub fn start_watcher(app: tauri::AppHandle) {
 #[cfg(not(windows))]
 pub fn start_watcher(_: tauri::AppHandle) {}
 
+/// One-key price check (like Awakened PoE Trade's Ctrl+D): sends Ctrl+C to PoE 2 for the item under
+/// the cursor and waits until the game has written it to the clipboard. Returns true when a new
+/// item landed in the clipboard; false leaves whatever was copied before.
+#[cfg(windows)]
+pub fn copy_item_from_game() -> bool {
+    use std::{
+        mem::{size_of, zeroed},
+        thread,
+        time::Duration,
+    };
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, MapVirtualKeyW, SendInput, INPUT, INPUT_KEYBOARD, KEYBDINPUT,
+        KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT,
+    };
+    if !game_in_front() {
+        return false;
+    }
+    const VK_C: u16 = 0x43;
+    let before = sequence_number();
+    unsafe {
+        // PoE ignores injected keys without a hardware scan code.
+        let input = |key: u16, up: bool| {
+            let mut value: INPUT = zeroed();
+            value.r#type = INPUT_KEYBOARD;
+            value.Anonymous.ki = KEYBDINPUT {
+                wVk: key,
+                wScan: MapVirtualKeyW(u32::from(key), MAPVK_VK_TO_VSC) as u16,
+                dwFlags: if up { KEYEVENTF_KEYUP } else { 0 },
+                ..zeroed()
+            };
+            value
+        };
+        let held = |key: u16| GetAsyncKeyState(i32::from(key)) < 0;
+        // Shift/Alt/Win from the hotkey would turn Ctrl+C into another game action: lift them first.
+        let mut keys: Vec<INPUT> = [VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN]
+            .into_iter()
+            .filter(|key| held(*key))
+            .map(|key| input(key, true))
+            .collect();
+        let ctrl_held = held(VK_CONTROL);
+        if !ctrl_held {
+            keys.push(input(VK_CONTROL, false));
+        }
+        keys.push(input(VK_C, false));
+        keys.push(input(VK_C, true));
+        if !ctrl_held {
+            keys.push(input(VK_CONTROL, true));
+        }
+        for key in &keys {
+            if SendInput(1, key, size_of::<INPUT>() as i32) != 1 {
+                return false;
+            }
+            thread::sleep(Duration::from_millis(6));
+        }
+    }
+    for _ in 0..40 {
+        if sequence_number() != before {
+            // Give PoE a moment to release the clipboard lock.
+            thread::sleep(Duration::from_millis(20));
+            return true;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    false
+}
+
+#[cfg(not(windows))]
+pub fn copy_item_from_game() -> bool {
+    false
+}
+
 #[cfg(windows)]
 fn game_in_front() -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetForegroundWindow};
@@ -113,7 +184,7 @@ fn read_text() -> Result<String, String> {
     };
 
     if unsafe { OpenClipboard(std::ptr::null_mut()) } == 0 {
-        return Err("Буфер обмена занят. Попробуй ещё раз.".into());
+        return Err("The clipboard is busy. Try again.".into());
     }
     let result = (|| {
         const CF_UNICODETEXT: u32 = 13;
@@ -124,11 +195,11 @@ fn read_text() -> Result<String, String> {
         }
         let size = unsafe { GlobalSize(handle) };
         if size < 2 || size > MAX_BYTES {
-            return Err("Текст предмета не помещается в карточку.".into());
+            return Err("The item text is too large.".into());
         }
         let start = unsafe { GlobalLock(handle) }.cast::<u16>();
         if start.is_null() {
-            return Err("Не удалось прочитать буфер обмена.".into());
+            return Err("Couldn't read the clipboard.".into());
         }
         let data = unsafe { std::slice::from_raw_parts(start, size / 2) };
         let end = data.iter().position(|&word| word == 0).unwrap_or(data.len());
@@ -142,5 +213,5 @@ fn read_text() -> Result<String, String> {
 
 #[cfg(not(windows))]
 fn read_text() -> Result<String, String> {
-    Err("Проверка буфера доступна в Windows.".into())
+    Err("Clipboard check is only available on Windows.".into())
 }

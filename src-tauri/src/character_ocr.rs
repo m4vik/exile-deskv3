@@ -232,12 +232,12 @@ mod capture {
         let class: Vec<u16> = "POEWindowClass".encode_utf16().chain([0]).collect();
         let game = unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) };
         if game.is_null() {
-            return Err("Path of Exile 2 не запущена.".into());
+            return Err("Path of Exile 2 is not running.".into());
         }
         let mut rect = RECT::default();
         let mut origin = POINT { x: 0, y: 0 };
         if unsafe { GetClientRect(game, &mut rect) } == 0 || unsafe { ClientToScreen(game, &mut origin) } == 0 {
-            return Err("Не удалось узнать положение окна игры.".into());
+            return Err("Could not get the game window position.".into());
         }
         Ok(RECT { left: origin.x, top: origin.y, right: origin.x + rect.right, bottom: origin.y + rect.bottom })
     }
@@ -246,7 +246,7 @@ mod capture {
     fn grab(rect: RECT) -> Result<(i32, i32, Vec<u8>), String> {
         let (width, height) = (rect.right - rect.left, rect.bottom - rect.top);
         if width < 50 || height < 50 {
-            return Err("Окно игры слишком маленькое.".into());
+            return Err("The game window is too small.".into());
         }
         let mut pixels = vec![0u8; (width * height * 4) as usize];
         unsafe {
@@ -271,7 +271,7 @@ mod capture {
             DeleteDC(memory);
             ReleaseDC(std::ptr::null_mut(), screen);
             if copied == 0 || rows == 0 {
-                return Err("Не удалось снять экран игры.".into());
+                return Err("Could not capture the game screen.".into());
             }
         }
         for pixel in pixels.chunks_exact_mut(4) {
@@ -406,7 +406,7 @@ mod capture {
 #[cfg(not(windows))]
 mod capture {
     pub fn sheet_lines() -> Result<Vec<super::Line>, String> {
-        Err("Чтение окна персонажа работает только в Windows.".into())
+        Err("Reading the character window only works on Windows.".into())
     }
 }
 

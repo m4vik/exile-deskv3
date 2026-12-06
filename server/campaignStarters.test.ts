@@ -18,8 +18,8 @@ test('starter checkpoints match the built-in route before the correct transition
     assert.deepEqual(applyCampaignStarter(result.steps).steps, route);
   }
   const ranger = applyCampaignStarter(route, campaignStarters[0]).steps;
-  assert.doesNotMatch(ranger.find(step => step.name === 'Войти в деревню Огам')!.hint, /Warden Bow/);
-  assert.match(ranger.find(step => step.name === 'Вернуться в деревню Огам')!.hint, /Warden Bow/);
+  assert.doesNotMatch(ranger.find(step => step.name === 'Enter Ogham Village')!.hint, /Warden Bow/);
+  assert.match(ranger.find(step => step.name === 'Return to Ogham Village')!.hint, /Warden Bow/);
   assert.equal(applyCampaignStarter(actFiveSixTemplate, campaignStarters[0]).placed, 0);
 });
 

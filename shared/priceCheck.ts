@@ -342,27 +342,14 @@ const ATTR: {ref: string; str?: 1; dex?: 1; int?: 1}[] = [
 
 type Source = {mod: ParsedPriceMod; ref: string};
 
-const PSEUDO_RU: Record<string, string> = {
-  '#% total Elemental Resistance': 'Сумма стихийных сопротивлений: #%',
-  '#% total Resistance': 'Сумма всех сопротивлений: #%',
-  '#% total to Fire Resistance': 'Итого сопротивление огню: #%',
-  '#% total to Cold Resistance': 'Итого сопротивление холоду: #%',
-  '#% total to Lightning Resistance': 'Итого сопротивление молнии: #%',
-  '#% total to Chaos Resistance': 'Итого сопротивление хаосу: #%',
-  '+# total maximum Life': 'Итого здоровья: +#',
-  '+# total maximum Mana': 'Итого маны: +#',
-  '+# total maximum Energy Shield': 'Итого энергощита: +#',
-  '+# total to Attributes': 'Итого характеристик: +#',
-};
-
 function pseudoRow(index: number, ref: string, value: number, sourceIndices: number[]): ParsedPriceMod | null {
   const stat = statIndex().byRef.get(ref);
   if (!stat?.ids.pseudo) return null;
-  const label = (PSEUDO_RU[ref] ?? ref).replace('+#', `+${Math.round(value)}`).replace('#', String(Math.round(value)));
+  const label = ref.replace('+#', `+${Math.round(value)}`).replace('#', String(Math.round(value)));
   return {
     index, raw: label, statId: fullIds(stat, 'pseudo')[0], tradeIds: fullIds(stat, 'pseudo'), modType: 'pseudo',
     label: ref, value: Math.round(value), better: 1, selected: false, priority: 0, highlight: 'neutral',
-    highlightReason: `Сумма строк: ${sourceIndices.map(i => i + 1).join(', ')}`,
+    highlightReason: `Sum of lines ${sourceIndices.map(i => i + 1).join(', ')}`,
   };
 }
 
@@ -414,8 +401,55 @@ export function highlightMapOrTabletMod(line: string): {kind: ModHighlightKind; 
   return classifyWaystoneMod(line);
 }
 
-function priorityFor(mod: MatchResult): number {
-  return oldPriority.get(looseKey(mod.stat.r)) ?? 0;
+/**
+ * Stats that drive the price of a rare in PoE 2, per item slot (what Awakened PoE Trade / Exiled Exchange
+ * pre-select, plus what top listings have in common). Priority ≥ 8 is searched by default.
+ * `cats` limits a rule to Trade categories by prefix; no `cats` = any gear.
+ */
+const KEY_STATS: {re: RegExp; priority: number; cats?: string[]}[] = [
+  // Skill levels make or break weapons, foci and amulets.
+  {re: /^# to level of all .*skills$/i, priority: 12},
+  // Boots without movement speed are near worthless.
+  {re: /^#% increased movement speed$/i, priority: 12, cats: ['armour.boots']},
+  {re: /^# to spirit$/i, priority: 10},
+  // Martial weapons: local physical / elemental damage and attack speed are the whole item.
+  {re: /^#% increased physical damage$/i, priority: 11, cats: ['weapon.']},
+  {re: /^adds # to # (?:physical|fire|cold|lightning|chaos) damage$/i, priority: 11, cats: ['weapon.']},
+  {re: /^#% increased attack speed$/i, priority: 10, cats: ['weapon.']},
+  {re: /^#% increased attack speed$/i, priority: 9, cats: ['armour.gloves', 'accessory.', 'armour.quiver']},
+  {re: /^adds # to # (?:physical|fire|cold|lightning|chaos) damage to attacks$/i, priority: 9, cats: ['armour.gloves', 'accessory.', 'armour.quiver']},
+  {re: /critical (?:hit|strike) chance/i, priority: 8, cats: ['weapon.', 'armour.focus', 'armour.quiver', 'accessory.', 'armour.helmet', 'armour.gloves']},
+  {re: /critical (?:damage bonus|strike multiplier)/i, priority: 8},
+  // Casters.
+  {re: /^#% increased spell damage$/i, priority: 10},
+  {re: /^#% increased (?:fire|cold|lightning|chaos|elemental) (?:spell )?damage$/i, priority: 9, cats: ['weapon.wand', 'weapon.staff', 'weapon.sceptre', 'armour.focus', 'accessory.']},
+  {re: /^#% increased cast speed$/i, priority: 9},
+  {re: /^#% increased skill speed$/i, priority: 9},
+  {re: /^#% increased projectile (?:damage|speed)$/i, priority: 8, cats: ['armour.quiver', 'weapon.bow', 'weapon.crossbow', 'weapon.spear']},
+  // Survivability: life, resistances and the local defence %.
+  {re: /^# to maximum life$/i, priority: 9},
+  {re: /^#% to (?:all elemental resistances|(?:fire|cold|lightning)(?: and (?:fire|cold|lightning))? resistances?)$/i, priority: 8},
+  {re: /^#% to chaos resistance$/i, priority: 7},
+  {re: /^#% increased (?:armour|evasion rating|energy shield)(?:,? and (?:evasion|energy shield|armour)(?: rating)?)*$/i, priority: 8, cats: ['armour.']},
+  {re: /^# to maximum energy shield$/i, priority: 8, cats: ['armour.', 'accessory.']},
+  {re: /^# to (?:armour|evasion rating)$/i, priority: 7, cats: ['armour.']},
+  // Nice-to-have: visible but not searched by default.
+  {re: /^#% increased rarity of items found$/i, priority: 7},
+  {re: /^# to (?:strength|dexterity|intelligence|all attributes)/i, priority: 5},
+  {re: /^# to maximum mana$/i, priority: 5},
+];
+
+function keyStatPriority(label: string, tradeCategory?: string): number {
+  let best = 0;
+  for (const rule of KEY_STATS) {
+    if (rule.cats && !(tradeCategory && rule.cats.some(cat => tradeCategory.startsWith(cat)))) continue;
+    if (rule.re.test(label.trim())) best = Math.max(best, rule.priority);
+  }
+  return best;
+}
+
+function priorityFor(mod: MatchResult, tradeCategory?: string): number {
+  return Math.max(oldPriority.get(looseKey(mod.stat.r)) ?? 0, keyStatPriority(mod.stat.r, tradeCategory));
 }
 
 export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null {
@@ -435,6 +469,7 @@ export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null 
   const unidentified = item.flags.includes('Не опознан');
   const isUnique = item.rarity === 'Уникальный';
 
+  const tradeCategory = tradeCategoryFor(item.itemClass);
   const lines = unidentified ? [] : extractModLines(item.raw);
   const mods: ParsedPriceMod[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -452,7 +487,7 @@ export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null 
     const hl: {kind: ModHighlightKind; reason?: string; tier?: string} = isWaystone || isTablet ? classifyWaystoneMod(text) : {kind: 'neutral'};
     // Waystones rank by the conveyor's value tier, so "2 additional random Modifiers" beats a rarity roll.
     const tierPriority = hl.kind !== 'valuable' ? 0 : hl.tier === 'top' ? 12 : hl.tier === 'high' ? 10 : 8;
-    const priority = matched ? (isWaystone || isTablet ? tierPriority : priorityFor(matched)) : 0;
+    const priority = matched ? (isWaystone || isTablet ? tierPriority : priorityFor(matched, tradeCategory)) : 0;
     mods.push({
       index: mods.length,
       raw: text,
@@ -471,13 +506,6 @@ export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null 
     i += used - 1;
   }
 
-  // Auto-select at most the top 3 flagged mods, so the first search isn't overly restrictive.
-  const selectedMatched = mods.filter(m => m.selected).sort((a, b) => b.priority - a.priority);
-  if (selectedMatched.length > 3) {
-    const keep = new Set(selectedMatched.slice(0, 3).map(m => m.index));
-    for (const m of mods) if (m.selected && !keep.has(m.index)) m.selected = false;
-  }
-
   const pseudoMods = isUnique || isWaystone || isTablet ? [] : buildPseudoMods(mods);
   // Like Awakened PoE Trade: when a total exists, search the total instead of each resistance line.
   const eleTotal = pseudoMods.find(p => p.label === '#% total Elemental Resistance');
@@ -488,7 +516,15 @@ export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null 
       ? (m: ParsedPriceMod) => RES.some(r => r.ref === m.label && !r.chaos)
       : (m: ParsedPriceMod) => m.label === '# to maximum Life';
     total.selected = true;
+    total.priority = 9;
     for (const m of mods) if (covered(m)) m.selected = false;
+  }
+
+  // Auto-select at most the top 3 flagged mods (totals come on top), so the first search isn't overly restrictive.
+  const selectedMatched = mods.filter(m => m.selected).sort((a, b) => b.priority - a.priority);
+  if (selectedMatched.length > 3) {
+    const keep = new Set(selectedMatched.slice(0, 3).map(m => m.index));
+    for (const m of mods) if (m.selected && !keep.has(m.index)) m.selected = false;
   }
 
   const isStackableOrCacheable =
@@ -506,7 +542,7 @@ export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null 
     rarity: item.rarity,
     itemClass: item.itemClass,
     category: item.category,
-    tradeCategory: tradeCategoryFor(item.itemClass),
+    tradeCategory,
     itemLevel: item.itemLevel ? Number(item.itemLevel) : undefined,
     waystoneTier,
     quality: qualityMatch ? Number(qualityMatch[1]) : undefined,
@@ -671,6 +707,50 @@ export function buildPriceCheckPayload(
 export function payloadIsSearchable(payload: PriceCheckSearchPayload): boolean {
   const typeFilters = (payload.query.filters?.type_filters as {filters?: Record<string, unknown>} | undefined)?.filters;
   return Boolean(payload.query.type || payload.query.name || typeFilters?.category);
+}
+
+export type PriceEstimate = {
+  /** Typical asking price among the cheapest realistic listings. */
+  value: number;
+  low: number;
+  high: number;
+  currency: string;
+  confidence: 'high' | 'medium' | 'low';
+  /** Listings the estimate is based on, and cheap "bait" listings that were ignored. */
+  used: number;
+  skipped: number;
+};
+
+type EstimateListing = {priceAmount: number; priceCurrency: string};
+
+/**
+ * Quick estimate from the cheapest listings (sorted by price), the way traders read Trade: drop bait
+ * listings far below the rest, then take the middle of the next few. Only the most common currency counts.
+ */
+export function estimatePrice(listings: readonly EstimateListing[], total = listings.length): PriceEstimate | null {
+  const valid = listings.filter(l => Number.isFinite(l.priceAmount) && l.priceAmount > 0 && l.priceCurrency);
+  if (!valid.length) return null;
+  const counts = new Map<string, number>();
+  for (const l of valid) counts.set(l.priceCurrency.toLowerCase(), (counts.get(l.priceCurrency.toLowerCase()) ?? 0) + 1);
+  const currency = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  let prices = valid.filter(l => l.priceCurrency.toLowerCase() === currency).map(l => l.priceAmount).sort((a, b) => a - b);
+  const median = (values: number[]) => {
+    const mid = Math.floor(values.length / 2);
+    return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+  };
+  let skipped = 0;
+  while (prices.length >= 4 && skipped < 3 && prices[0] < 0.5 * median(prices.slice(1))) {
+    prices = prices.slice(1);
+    skipped++;
+  }
+  const window = prices.slice(0, Math.min(5, prices.length));
+  const low = window[0];
+  const high = window[window.length - 1];
+  const spread = low > 0 ? high / low : Infinity;
+  const confidence: PriceEstimate['confidence'] = total >= 6 && window.length >= 4 && spread <= 2
+    ? 'high'
+    : total >= 3 && window.length >= 3 && spread <= 4 ? 'medium' : 'low';
+  return {value: median(window), low, high, currency, confidence, used: window.length, skipped};
 }
 
 export async function buildPriceCheckTradeUrl(

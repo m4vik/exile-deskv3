@@ -7,7 +7,7 @@ import {readPobGear, SAMPLE_POB_DEMO_XML, type PobGear} from './pob';
 import {ItemComparison} from './itemComparison';
 import {PobStats} from './pobStats';
 
-const fmt = (n: number) => n.toLocaleString('ru', {maximumFractionDigits: 2});
+const fmt = (n: number) => n.toLocaleString('en',{maximumFractionDigits: 2});
 
 export function PobGearPanel({candidate}: {candidate: string}) {
   const [input, setInput] = useState('');
@@ -70,20 +70,20 @@ export function PobGearPanel({candidate}: {candidate: string}) {
   return (
     <>
       <section>
-        <h2>Экипировка из PoB2</h2>
+        <h2>Gear from PoB2</h2>
         <label>
-          Код экспорта или XML
+          Export code or XML
           <textarea rows={3} value={input} onChange={e => setInput(e.target.value)} />
         </label>
         <div className="actions">
           <button className="primary" disabled={!ready || busy || !input.trim()} onClick={() => void load(input)}>
-            Импортировать экипировку
+            Import gear
           </button>
           <button type="button" disabled={!ready || busy} onClick={() => void load(SAMPLE_POB_DEMO_XML)}>
-            Загрузить пример PoB2
+            Load PoB2 sample
           </button>
           <label className="file">
-            Импорт из файла
+            Import from file
             <input type="file" accept=".xml,.txt,.pob" disabled={!ready || busy} onChange={async event => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -99,7 +99,7 @@ export function PobGearPanel({candidate}: {candidate: string}) {
             <p>{gear.title}</p>
             <div className="fields">
               <label>
-                Набор экипировки
+                Item set
                 <select
                   value={set.id}
                   onChange={e => {
@@ -116,16 +116,16 @@ export function PobGearPanel({candidate}: {candidate: string}) {
                 </select>
               </label>
               <label>
-                Набор оружия
+                Weapon set
                 <select value={weaponSet} onChange={e => setWeaponOverride(e.target.value === '2' ? 2 : 1)}>
                   <option value={1}>I</option>
                   <option value={2}>II</option>
                 </select>
               </label>
               <label>
-                Слот PoB2
+                PoB2 slot
                 <select disabled={!slot} value={slot?.name ?? ''} onChange={e => setSlotName(e.target.value)}>
-                  {!slot && <option value="">Нет экипированных предметов</option>}
+                  {!slot && <option value="">No equipped items</option>}
                   {slots.map(s => (
                     <option key={s.name}>{s.name}</option>
                   ))}
@@ -140,11 +140,11 @@ export function PobGearPanel({candidate}: {candidate: string}) {
               </div>;
             })()}
             {slot && <details>
-              <summary>Текст предмета из PoB2</summary>
+              <summary>Item text from PoB2</summary>
               <pre>{slot.text}</pre>
             </details>}
             {slot && !candidate.trim() && (
-              <p>Вставь найденный предмет выше, чтобы сравнить его со снаряжением выбранного слота.</p>
+              <p>Paste an item above to compare it with the gear in the selected slot.</p>
             )}
           </>
         )}
@@ -152,26 +152,26 @@ export function PobGearPanel({candidate}: {candidate: string}) {
 
       {weaponDps && (
         <section>
-          <h2>DPS по строкам урона оружия</h2>
-          <p>Экипированное · {fmt(weaponDps.before)} DPS<br />
-            Кандидат · {fmt(weaponDps.after)} DPS<br />
-            Разница · {weaponDps.delta > 0 ? '+' : ''}{fmt(weaponDps.delta)} DPS
+          <h2>DPS from weapon damage lines</h2>
+          <p>Equipped · {fmt(weaponDps.before)} DPS<br />
+            Candidate · {fmt(weaponDps.after)} DPS<br />
+            Difference · {weaponDps.delta > 0 ? '+' : ''}{fmt(weaponDps.delta)} DPS
           </p>
         </section>
       )}
 
       {slot && candidate.trim() && (
-        <ItemComparison baseline={slot.text} candidate={candidate} title={'Сравнение со слотом ' + slot.name} />
+        <ItemComparison baseline={slot.text} candidate={candidate} title={'Compared with slot ' + slot.name} />
       )}
       {gear && candidate.trim() && <div className="actions">
         <button type="button" onClick={async () => {
           try {
             await navigator.clipboard.writeText(candidate);
-            setCopyStatus('Предмет скопирован. Вставь его в PoB2 на вкладке Items.');
+            setCopyStatus('Item copied. Paste it into PoB2 on the Items tab.');
           } catch {
-            setCopyStatus('Скопируй исходный текст предмета из поля выше.');
+            setCopyStatus('Copy the original item text from the field above.');
           }
-        }}>Скопировать предмет для PoB2</button>
+        }}>Copy item for PoB2</button>
         {copyStatus && <span role="status">{copyStatus}</span>}
       </div>}
       <PobStats key={gear?.sourceXml} baseXml={gear?.sourceXml} />

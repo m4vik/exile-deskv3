@@ -2,7 +2,7 @@ export type RitualReward={name:string;tribute:number;quantity:number;price:numbe
 type Plan={tribute:number;value:number;indices:number[]};
 
 export function bestRitualPlan(rewards:RitualReward[],budget:number):Plan{
- if(!Number.isSafeInteger(budget)||budget<0)throw Error('Укажи доступный Tribute целым числом от нуля.');
+ if(!Number.isSafeInteger(budget)||budget<0)throw Error('Enter your available Tribute as a whole number, zero or more.');
  let frontier:Plan[]=[{tribute:0,value:0,indices:[]}];
  rewards.forEach((reward,index)=>{
   if(reward.price===null||reward.price<=0)return;

@@ -21,7 +21,7 @@ export function youtubeVideoId(source: string) {
 export function importedStep(text:string, time:unknown) {
  if (time === undefined || time === null || time === '') return text;
  if (typeof time === 'string' && craftTimestamp(time) !== null && /^(?:\d{1,3}:)?\d{1,2}:[0-5]\d$/.test(time.trim())) return time.trim() + '　' + text;
- if (typeof time !== 'number' || !Number.isSafeInteger(time) || time < 0 || time >= 3600000) throw Error('Таймкод шага должен быть в секундах или формате ММ:СС / ЧЧ:ММ:СС');
+ if (typeof time !== 'number' || !Number.isSafeInteger(time) || time < 0 || time >= 3600000) throw Error('Step timestamp must be in seconds or MM:SS / HH:MM:SS format');
  const parts = [Math.floor(time/3600), Math.floor(time/60)%60, time%60];
  return parts.slice(parts[0] === 0 ? 1 : 0).map(n=>String(n).padStart(2,'0')).join(':') + '　' + text;
 }

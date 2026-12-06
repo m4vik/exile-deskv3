@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {
-  assignRegexShortcut, initialRegexLibrary, organizeRegexLibrary, regexCategories, regexCategoryCommands, regexCategoryForShortcut,
-  regexLibraryKey, removeRegexEntry, saveRegexEntry, standardRegexCategories, unfiledRegex, withRegexRules,
+  assignRegexShortcut, initialRegexLibrary, mapsRegexCategory, organizeRegexLibrary, regexCategories, regexCategoryCommands, regexCategoryForShortcut,
+  regexLibraryKey, relicsRegexCategory, removeRegexEntry, saveRegexEntry, standardRegexCategories, tabletsRegexCategory, unfiledRegex,
+  vendorRegexCategory, withRegexRules,
   type RegexEntry, type RegexLibrary,
 } from '../shared/regexLibrary';
 import {searchLimit} from '../shared/searchQuery';
@@ -16,24 +17,23 @@ const changed = 'regex-library-changed';
 type Update = (edit: (library: RegexLibrary) => RegexLibrary) => Promise<void>;
 export type BuilderKind = 'waystones' | 'tablets' | 'relics' | 'custom' | 'vendor';
 const blank = (category = unfiledRegex): RegexEntry => ({id: '', title: '', category, query: ''});
-const icons: Record<string,string> = {'Вендоры':'gold','Карты':'waystone','Таблетки':'Ritual Tablet','Реликвии':'chaos'};
+const icons: Record<string,string> = {[vendorRegexCategory]:'gold',[mapsRegexCategory]:'waystone',[tabletsRegexCategory]:'Ritual Tablet',[relicsRegexCategory]:'chaos'};
 const categoryIcon = (category: string) => icons[category] ?? 'alchemy';
 const folderHints: Record<string,string> = {
-  'Вендоры': 'Строки для поиска у торговцев: шмот под билд по ходу кампании',
-  'Карты': 'Отсеять вейстоуны с опасными модами или найти выгодные',
-  'Таблетки': 'Таблетки атласа с нужным лутом или механикой',
-  'Реликвии': 'Реликвии для Испытания Сехем',
-  [unfiledRegex]: 'Запросы, которым не выбрана папка',
+  [vendorRegexCategory]: 'Vendor search strings: gear for your build while levelling through the campaign',
+  [mapsRegexCategory]: 'Filter out Waystones with dangerous mods or find the profitable ones',
+  [tabletsRegexCategory]: 'Atlas Tablets with the loot or mechanic you want',
+  [relicsRegexCategory]: 'Relics for the Trial of the Sekhemas',
+  [unfiledRegex]: 'Searches without a folder',
 };
-const builderFor: Record<string,BuilderKind> = {'Вендоры':'vendor','Карты':'waystones','Таблетки':'tablets','Реликвии':'relics'};
-const lines = (n: number) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'строка' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'строки' : 'строк');
+const builderFor: Record<string,BuilderKind> = {[vendorRegexCategory]:'vendor',[mapsRegexCategory]:'waystones',[tabletsRegexCategory]:'tablets',[relicsRegexCategory]:'relics'};
 const folders = (library: RegexLibrary) => [...new Set([...standardRegexCategories,...regexCategories(library)])];
 
-function ShortcutButton({value, onChange, label, empty = 'Назначить'}: {value?:string; onChange:(value:string)=>void; label:string; empty?: string}) {
+function ShortcutButton({value, onChange, label, empty = 'Assign'}: {value?:string; onChange:(value:string)=>void; label:string; empty?: string}) {
   const [recording,setRecording] = useState(false);
   return <span className="regex-shortcut-picker">
     <button type="button" aria-label={label} aria-pressed={recording} data-empty={!value} onBlur={() => setRecording(false)}
-      title="Цифра или F-клавиша, либо сочетание с Ctrl / Alt / Shift"
+      title="A digit or F-key, or a combination with Ctrl / Alt / Shift"
       onClick={() => setRecording(current => !current)} onKeyDown={event => {
         if (!recording || event.key === 'Tab') return;
         event.preventDefault();
@@ -44,8 +44,8 @@ function ShortcutButton({value, onChange, label, empty = 'Назначить'}: 
         if (!event.ctrlKey && !event.altKey && !event.shiftKey && !/^(?:\d|F\d+)$/.test(key)) return;
         onChange([event.ctrlKey && 'Ctrl',event.altKey && 'Alt',event.shiftKey && 'Shift',key].filter(Boolean).join('+'));
         setRecording(false);
-      }}><kbd>{recording ? 'Нажми клавишу…' : value || empty}</kbd></button>
-    {!!value && <button type="button" className="regex-shortcut-clear" aria-label={'Снять: ' + label} onClick={() => onChange('')}>×</button>}
+      }}><kbd>{recording ? 'Press a key…' : value || empty}</kbd></button>
+    {!!value && <button type="button" className="regex-shortcut-clear" aria-label={'Clear: ' + label} onClick={() => onChange('')}>×</button>}
   </span>;
 }
 
@@ -83,12 +83,12 @@ export function useRegexLibrary() {
         return;
       }
     }
-    throw Error('Библиотека изменилась в другом окне. Повтори сохранение.');
+    throw Error('The library was changed in another window. Save again.');
   };
   return {library, update, error};
 }
 
-function CategorySelect({library, value, onChange, blankLabel = 'Все папки'}: {
+function CategorySelect({library, value, onChange, blankLabel = 'All folders'}: {
   library: RegexLibrary; value: string; onChange: (value: string) => void; blankLabel?: string;
 }) {
   const categories = [...new Set([...folders(library),unfiledRegex])];
@@ -103,7 +103,7 @@ export function RegexEditor({library, update, draft, setDraft, inputRef, onBuild
   library: RegexLibrary; update: Update; draft: RegexEntry; setDraft: (entry: RegexEntry) => void;
   inputRef: React.Ref<HTMLTextAreaElement>; onBuild?: (kind: BuilderKind) => void;
 }) {
-  const [category, setCategory] = useState(draft.query ? draft.category : 'Вендоры');
+  const [category, setCategory] = useState(draft.query ? draft.category : vendorRegexCategory);
   const [editing,setEditing] = useState(false);
   const [bulk,setBulk] = useState(false);
   const [addingCategory,setAddingCategory] = useState(false);
@@ -124,18 +124,18 @@ export function RegexEditor({library, update, draft, setDraft, inputRef, onBuild
   }
   function choose(name: string) {setCategory(name);setEditing(false);setBulk(false);setDraft(blank());setMessage('');}
   const count = (name: string) => library.entries.filter(entry => entry.category === name).length;
-  const build = builderFor[category] ?? (category === 'Вендоры' || !category ? 'custom' : undefined);
+  const build = builderFor[category] ?? (category === vendorRegexCategory || !category ? 'custom' : undefined);
 
   return <div className="rx-lib">
-    <nav className="rx-folders" aria-label="Папки regex">
-      <small className="rx-folders-title">Папки</small>
+    <nav className="rx-folders" aria-label="Regex folders">
+      <small className="rx-folders-title">Folders</small>
       <button type="button" aria-pressed={!category} onClick={() => choose('')}>
-        <span className="rx-folder-icon">☰</span><span>Все</span><small>{library.entries.length}</small>
+        <span className="rx-folder-icon">☰</span><span>All</span><small>{library.entries.length}</small>
       </button>
       {[...categories, ...(count(unfiledRegex) && !categories.includes(unfiledRegex) ? [unfiledRegex] : [])].map(name =>
         <button key={name} type="button" aria-pressed={category === name} onClick={() => choose(name)}>
           <CurrencyIcon id={categoryIcon(name)} size={20}/><span>{name}</span>
-          {library.categoryKeys?.[name] && <kbd title="Клавиша папки в игре">{library.categoryKeys[name]}</kbd>}
+          {library.categoryKeys?.[name] && <kbd title="In-game folder key">{library.categoryKeys[name]}</kbd>}
           <small>{count(name)}</small>
         </button>)}
       {addingCategory ? <form className="rx-new-folder" onSubmit={event => {
@@ -145,13 +145,13 @@ export function RegexEditor({library, update, draft, setDraft, inputRef, onBuild
         void perform(async () => {
           await update(current => ({...current,customCategories:[...new Set([...(current.customCategories ?? []),name])]}));
           choose(name);setNewCategory('');setAddingCategory(false);
-        }, 'Папка добавлена.');
+        }, 'Folder added.');
       }}>
-        <input autoFocus aria-label="Название папки" placeholder="Название папки" value={newCategory}
+        <input autoFocus aria-label="Folder name" placeholder="Folder name" value={newCategory}
           onChange={event => setNewCategory(event.target.value)} maxLength={70}
           onKeyDown={event => {if (event.key === 'Escape') setAddingCategory(false);}}/>
         <button disabled={!newCategory.trim() || busy}>OK</button>
-      </form> : <button type="button" className="rx-add-folder" onClick={() => setAddingCategory(true)}>＋ Новая папка</button>}
+      </form> : <button type="button" className="rx-add-folder" onClick={() => setAddingCategory(true)}>＋ New folder</button>}
     </nav>
 
     <div className="rx-lib-main">
@@ -159,56 +159,56 @@ export function RegexEditor({library, update, draft, setDraft, inputRef, onBuild
         busy={busy} perform={perform} onClose={saved => {setEditing(false);setDraft(blank());if (saved) setCategory(saved);}}/> : <>
       <div className="rx-folder-head">
         <div>
-          <h2>{category || 'Все regex'}</h2>
-          <p>{category ? folderHints[category] ?? 'Твоя папка' : 'Все сохранённые строки поиска'}</p>
+          <h2>{category || 'All regex'}</h2>
+          <p>{category ? folderHints[category] ?? 'Your folder' : 'All saved search strings'}</p>
         </div>
         {visible.length > 0 && <div className="actions">
-          {onBuild && build && <button type="button" onClick={() => onBuild(build)}>Собрать в конструкторе</button>}
-          <button className="primary" type="button" onClick={() => {setBulk(false);setDraft(blank(category || undefined));setEditing(true);}}>＋ Вставить свой regex</button>
+          {onBuild && build && <button type="button" onClick={() => onBuild(build)}>Open in builder</button>}
+          <button className="primary" type="button" onClick={() => {setBulk(false);setDraft(blank(category || undefined));setEditing(true);}}>＋ Paste your own regex</button>
         </div>}
       </div>
 
       {!!category && count(category) > 0 && <div className="rx-hotkey-strip">
-        <span><b>В игре:</b> открыть меню этой папки клавишей</span>
-        <ShortcutButton label={'Клавиша папки: ' + category} value={library.categoryKeys?.[category]}
-          onChange={key => void perform(() => update(current => assignRegexShortcut(current,'category',category,key)), 'Клавиша папки сохранена.')}/>
-        <small>Нажми её при открытом поиске в сундуке или у торговца — появится список, откуда выбрать строку.</small>
+        <span><b>In game:</b> open this folder's menu with a key</span>
+        <ShortcutButton label={'Folder key: ' + category} value={library.categoryKeys?.[category]}
+          onChange={key => void perform(() => update(current => assignRegexShortcut(current,'category',category,key)), 'Folder key saved.')}/>
+        <small>Press it with the stash or vendor search open — a list appears to pick a string from.</small>
       </div>}
 
       {bulk ? <BulkRegexEditor key={category} category={category} library={library} update={update} onClose={() => setBulk(false)}/> : <>
-        {(visible.length > 4 || needle) && <input className="rx-filter" aria-label="Найти regex" placeholder="Найти по названию или строке"
+        {(visible.length > 4 || needle) && <input className="rx-filter" aria-label="Find regex" placeholder="Find by name or string"
           value={filter} onChange={event => setFilter(event.target.value)}/>}
         <ul className="rx-entries">
           {visible.map(entry => <li key={entry.id} className="rx-entry">
-            <button type="button" className="rx-entry-body" onClick={() => {setDraft(entry);setEditing(true);}} title="Открыть и изменить">
+            <button type="button" className="rx-entry-body" onClick={() => {setDraft(entry);setEditing(true);}} title="Open and edit">
               <span className="rx-entry-title">
                 <strong>{entry.title}</strong>
                 {!category && <small className="rx-entry-folder">{entry.category}</small>}
-                {library.quickId === entry.id && <span className="rx-tag">Быстрая вставка</span>}
+                {library.quickId === entry.id && <span className="rx-tag">Quick paste</span>}
               </span>
               {entry.description && <small>{entry.description}</small>}
               <code>{entry.query}</code>
             </button>
             <div className="rx-entry-actions">
-              <ShortcutButton label={'Клавиша regex: ' + entry.title} value={library.favoriteKeys?.[entry.id]} empty="Клавиша"
+              <ShortcutButton label={'Regex key: ' + entry.title} value={library.favoriteKeys?.[entry.id]} empty="Key"
                 onChange={key => void perform(() => update(current => {
                   const next = assignRegexShortcut(current,'favorite',entry.id,key);
                   return key ? {...next,entries:next.entries.map(item => item.id === entry.id ? {...item,favorite:true} : item)} : next;
-                }), key ? 'Клавиша сохранена: в игре она сразу вставит эту строку.' : 'Клавиша снята.')}/>
-              <button type="button" onClick={() => void perform(() => navigator.clipboard.writeText(entry.query), 'Скопировано.')}>Копировать</button>
+                }), key ? 'Key saved: in game it pastes this string right away.' : 'Key cleared.')}/>
+              <button type="button" onClick={() => void perform(() => navigator.clipboard.writeText(entry.query), 'Copied.')}>Copy</button>
             </div>
           </li>)}
         </ul>
         {!visible.length && <div className="rx-empty-state">
           <CurrencyIcon id={categoryIcon(category)} size={44}/>
-          <strong>{needle ? 'Ничего не найдено' : category ? `В папке «${category}» пока пусто` : 'Сохранённых regex пока нет'}</strong>
-          {!needle && <p>Собери строку в конструкторе — отметь нужные моды — или вставь готовую, например с poe2.re.</p>}
+          <strong>{needle ? 'Nothing found' : category ? `The “${category}” folder is empty` : 'No saved regex yet'}</strong>
+          {!needle && <p>Build a string in the builder by ticking the mods you want, or paste a ready one, e.g. from poe2.re.</p>}
           {!needle && <div className="actions">
-            {onBuild && build && <button type="button" className="primary" onClick={() => onBuild(build)}>Собрать regex{category ? ' для: ' + category.toLowerCase() : ''}</button>}
-            <button type="button" onClick={() => {setDraft(blank(category || undefined));setEditing(true);}}>Вставить свой</button>
+            {onBuild && build && <button type="button" className="primary" onClick={() => onBuild(build)}>Build regex{category ? ' for: ' + category.toLowerCase() : ''}</button>}
+            <button type="button" onClick={() => {setDraft(blank(category || undefined));setEditing(true);}}>Paste your own</button>
           </div>}
         </div>}
-        {visible.length > 1 && <button type="button" className="rx-bulk-toggle" onClick={() => setBulk(true)}>Править всю папку списком</button>}
+        {visible.length > 1 && <button type="button" className="rx-bulk-toggle" onClick={() => setBulk(true)}>Edit the whole folder as a list</button>}
       </>}
       </>}
       {message && <small role="status" className="rx-message">{message}</small>}
@@ -225,27 +225,27 @@ function EntryEditor({library, update, draft, setDraft, inputRef, categories, bu
   const options = draft.category && !categories.includes(draft.category) ? [...categories, draft.category] : categories;
   return <div className="rx-edit">
     <div className="rx-folder-head">
-      <div><h2>{draft.id ? 'Изменить regex' : 'Новый regex'}</h2><p>Строка сохранится в папку и появится в меню оверлея.</p></div>
-      <button type="button" onClick={() => onClose()} aria-label="Закрыть без сохранения">Отмена</button>
+      <div><h2>{draft.id ? 'Edit regex' : 'New regex'}</h2><p>The string is saved to a folder and shows up in the overlay menu.</p></div>
+      <button type="button" onClick={() => onClose()} aria-label="Close without saving">Cancel</button>
     </div>
     <div className="fields">
-      <label>Название<input autoFocus value={draft.title} placeholder="Например: Карты T15 без проклятий" onChange={event => setDraft({...draft,title:event.target.value})}/></label>
-      <label>Папка<select value={draft.category} onChange={event => setDraft({...draft,category:event.target.value})}>
+      <label>Name<input autoFocus value={draft.title} placeholder="E.g. T15 maps without curses" onChange={event => setDraft({...draft,title:event.target.value})}/></label>
+      <label>Folder<select value={draft.category} onChange={event => setDraft({...draft,category:event.target.value})}>
         {[...new Set([...options, unfiledRegex])].map(name => <option key={name}>{name}</option>)}
       </select></label>
     </div>
-    <label>Подсказка · видна в оверлее под названием
-      <input value={draft.description ?? ''} placeholder="Что подсвечивает эта строка" onChange={event => setDraft({...draft,description:event.target.value})}/></label>
-    <label>Строка для поиска в игре
+    <label>Hint · shown in the overlay under the name
+      <input value={draft.description ?? ''} placeholder="What this string highlights" onChange={event => setDraft({...draft,description:event.target.value})}/></label>
+    <label>In-game search string
       <textarea ref={inputRef} rows={2} className="rx-query" spellCheck={false} value={draft.query} readOnly={!!draft.rules?.length}
-        placeholder="Вставь строку, например с poe2.re" onChange={event => setDraft({...draft,query:event.target.value.replace(/[\r\n]+/g,' '),baseQuery:event.target.value})}/></label>
-    <small className={draft.query.length > searchLimit ? 'delta-neg' : 'muted'}>{draft.query.length} / {searchLimit} символов{draft.query.length > searchLimit ? ' — игра не примет такую длинную строку' : ''}</small>
+        placeholder="Paste a string, e.g. from poe2.re" onChange={event => setDraft({...draft,query:event.target.value.replace(/[\r\n]+/g,' '),baseQuery:event.target.value})}/></label>
+    <small className={draft.query.length > searchLimit ? 'delta-neg' : 'muted'}>{draft.query.length} / {searchLimit} characters{draft.query.length > searchLimit ? ' — the game will not accept a string this long' : ''}</small>
     <RegexModPicker key={draft.id || draft.category} draft={draft} onChange={setDraft}/>
-    {!!draft.rules?.length && <details><summary>Изменить основу строки вручную</summary><label>Основа без модов
+    {!!draft.rules?.length && <details><summary>Edit the base string manually</summary><label>Base without mods
       <input value={draft.baseQuery ?? ''} onChange={event => setDraft(withRegexRules({...draft,baseQuery:event.target.value},draft.rules ?? []))}/>
     </label></details>}
     <label className="rx-check"><input type="checkbox" checked={quick} onChange={event => setQuick(event.target.checked)}/>
-      <span><b>Быстрая вставка</b> — эта строка вставится в игре одним сочетанием, без меню</span></label>
+      <span><b>Quick paste</b> — this string is pasted in game with one shortcut, no menu</span></label>
     <div className="actions rx-edit-actions">
       <button className="primary" type="button" disabled={busy || !draft.title.trim() || !draft.query.trim()} onClick={() => {
         const next = {...draft, id:draft.id || crypto.randomUUID()};
@@ -255,13 +255,13 @@ function EntryEditor({library, update, draft, setDraft, inputRef, categories, bu
             return {...saved, quickId: quick ? next.id : saved.quickId === next.id ? '' : saved.quickId};
           });
           onClose(next.category.trim() || unfiledRegex);
-        }, 'Regex сохранён.');
-      }}>Сохранить</button>
-      <button type="button" disabled={busy || !draft.query} onClick={() => void perform(() => navigator.clipboard.writeText(draft.query), 'Скопировано.')}>Копировать</button>
+        }, 'Regex saved.');
+      }}>Save</button>
+      <button type="button" disabled={busy || !draft.query} onClick={() => void perform(() => navigator.clipboard.writeText(draft.query), 'Copied.')}>Copy</button>
       {draft.id && <button type="button" className="rx-danger" disabled={busy} onClick={() => void perform(async () => {
         await update(current => removeRegexEntry(current, draft.id));
         onClose();
-      }, 'Regex удалён.')}>Удалить</button>}
+      }, 'Regex deleted.')}>Delete</button>}
     </div>
   </div>;
 }
@@ -271,7 +271,7 @@ export function RegexSettings({library, update, bindings, onBindings, compact = 
 }) {
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
-  async function change(edit: Parameters<Update>[0], success = 'Сохранено.') {
+  async function change(edit: Parameters<Update>[0], success = 'Saved.') {
     setMessage('');
     setBusy(true);
     try {await update(edit);setMessage(success);}
@@ -282,54 +282,54 @@ export function RegexSettings({library, update, bindings, onBindings, compact = 
   const menuKey = bindings['regex-menu']?.key;
   const body = <div className="rx-keys">
     <ol className="rx-how">
-      <li><b>Открой сундук или окно с поиском</b><small>Выбор regex открывает поиск и заменяет предыдущий запрос</small></li>
-      <li><b>Нажми клавишу</b><small>Появится меню regex или строка вставится сразу</small></li>
-      <li><b>Выбери строку</b><small>Exile Desk вставит её в поле поиска сам</small></li>
+      <li><b>Open your stash or a window with search</b><small>Picking a regex opens the search and replaces the previous query</small></li>
+      <li><b>Press the key</b><small>The regex menu appears, or the string is pasted right away</small></li>
+      <li><b>Pick a string</b><small>Exile Desk pastes it into the search field for you</small></li>
     </ol>
     <fieldset disabled={busy} className="rx-key-cards">
       <article className="rx-key-card">
-        <header><CurrencyIcon id="alchemy" size={26}/><div><h3>Меню всех regex</h3><small>Список папок, внутри — строки. Подходит, когда запросов много.</small></div></header>
-        <HotkeyField command="regex-menu" label="Сочетание" bindings={bindings} onChange={onBindings}/>
-        <label>Сразу открывать папку<CategorySelect library={library} value={library.menuCategory} blankLabel="Нет — показать все папки"
+        <header><CurrencyIcon id="alchemy" size={26}/><div><h3>Menu of all regex</h3><small>A list of folders with strings inside. Good when you have many searches.</small></div></header>
+        <HotkeyField command="regex-menu" label="Shortcut" bindings={bindings} onChange={onBindings}/>
+        <label>Open folder directly<CategorySelect library={library} value={library.menuCategory} blankLabel="No — show all folders"
           onChange={menuCategory => void change(current => ({...current,menuCategory}))}/></label>
       </article>
       <article className="rx-key-card">
-        <header><CurrencyIcon id="gold" size={26}/><div><h3>Папка по своей клавише</h3><small>Одна клавиша — сразу нужная папка. Работает, пока открыта игра.</small></div></header>
+        <header><CurrencyIcon id="gold" size={26}/><div><h3>Folder on its own key</h3><small>One key opens the folder you need. Works while the game is open.</small></div></header>
         <ul className="rx-key-list">{folders(library).map(name => <li key={name}>
           <CurrencyIcon id={categoryIcon(name)} size={18}/><span>{name}</span>
-          <ShortcutButton label={'Клавиша папки: ' + name} value={library.categoryKeys?.[name]}
-            onChange={key => void change(current => assignRegexShortcut(current,'category',name,key), 'Клавиша папки сохранена.')}/>
+          <ShortcutButton label={'Folder key: ' + name} value={library.categoryKeys?.[name]}
+            onChange={key => void change(current => assignRegexShortcut(current,'category',name,key), 'Folder key saved.')}/>
         </li>)}</ul>
       </article>
       <article className="rx-key-card">
-        <header><CurrencyIcon id="divine" size={26}/><div><h3>Быстрая вставка</h3><small>Одна строка, которую нужно чаще всего, — без меню.</small></div></header>
-        <label>Строка<select value={library.quickId} onChange={event => {
+        <header><CurrencyIcon id="divine" size={26}/><div><h3>Quick paste</h3><small>The one string you need most often — no menu.</small></div></header>
+        <label>String<select value={library.quickId} onChange={event => {
           const quickId = event.target.value;
           void change(current => ({...current,quickId}));
         }}>
-          <option value="">Не выбрана</option>
+          <option value="">Not selected</option>
           {library.entries.map(entry => <option key={entry.id} value={entry.id}>{entry.category} · {entry.title}</option>)}
         </select></label>
-        <HotkeyField command="regex-quick" label="Сочетание" bindings={bindings} onChange={onBindings}/>
-        <div className="rx-inline-key"><span>Короткая клавиша в игре</span>
-          <ShortcutButton label="Клавиша быстрой вставки" value={library.quickKey}
-            onChange={key => void change(current => assignRegexShortcut(current,'main','',key), 'Клавиша сохранена.')}/></div>
-        {!quick && <small className="muted">Отметь «Быстрая вставка» в любой строке или выбери её здесь.</small>}
+        <HotkeyField command="regex-quick" label="Shortcut" bindings={bindings} onChange={onBindings}/>
+        <div className="rx-inline-key"><span>Short in-game key</span>
+          <ShortcutButton label="Quick paste key" value={library.quickKey}
+            onChange={key => void change(current => assignRegexShortcut(current,'main','',key), 'Key saved.')}/></div>
+        {!quick && <small className="muted">Tick “Quick paste” on any string or pick it here.</small>}
       </article>
     </fieldset>
     <details className="rx-advanced">
-      <summary>Дополнительно: глобальные сочетания для папок</summary>
-      <p>Эти сочетания работают везде, даже вне игры. Обычно хватает клавиш папок выше.</p>
+      <summary>Advanced: global shortcuts for folders</summary>
+      <p>These shortcuts work everywhere, even outside the game. The folder keys above are usually enough.</p>
       {regexCategoryCommands.map((command,index) => <div key={command} className="rx-advanced-row">
-        <HotkeyField command={command} label={`Сочетание ${index + 1}`} bindings={bindings} onChange={onBindings}/>
-        <label>Открывает папку<CategorySelect library={library} value={library.categoriesByShortcut[command] ?? ''} blankLabel="Все папки"
+        <HotkeyField command={command} label={`Shortcut ${index + 1}`} bindings={bindings} onChange={onBindings}/>
+        <label>Opens folder<CategorySelect library={library} value={library.categoriesByShortcut[command] ?? ''} blankLabel="All folders"
           onChange={category => void change(current => ({...current,categoriesByShortcut:{...current.categoriesByShortcut,[command]:category}}))}/></label>
       </div>)}
     </details>
     {message && <small role="status">{message}</small>}
   </div>;
   if (compact) return <details>
-    <summary>Regex в игре{menuKey ? ` · меню ${shortcutLabel(menuKey)}` : ''}</summary>{body}
+    <summary>In-game regex{menuKey ? ` · menu ${shortcutLabel(menuKey)}` : ''}</summary>{body}
   </details>;
   return body;
 }
@@ -358,7 +358,7 @@ function BulkRegexEditor({category, library, update, onClose}: {
           if (!before && !row.title.trim() && !row.query.trim() && !row.description?.trim()) continue;
           if (before && row.title === before.title && row.query === before.query && row.description === before.description) continue;
           const stored = next.entries.find(entry => entry.id === row.id) ?? row;
-          if (before && stored === row) throw Error('Запись удалили из другого окна. Открой список заново.');
+          if (before && stored === row) throw Error('This entry was deleted in another window. Reopen the list.');
           next = saveRegexEntry(next, {...stored,title:row.title,description:row.description,query:row.query,
             ...(row.query !== before?.query ? {rules:undefined,baseQuery:undefined} : {})});
         }
@@ -369,20 +369,20 @@ function BulkRegexEditor({category, library, update, onClose}: {
     finally {setPending(false);}
   }
   return <form className="regex-bulk" onSubmit={event => {event.preventDefault();void save();}}>
-    <p className="muted">Правь названия и строки прямо в таблице. Пустые новые строки не сохранятся.</p>
+    <p className="muted">Edit names and strings right in the table. Empty new rows are not saved.</p>
     {rows.map((entry,index) => <fieldset disabled={pending} className="regex-bulk-row" key={entry.id}>
-      <input placeholder="Название" aria-label={'Название ' + (index+1)} value={entry.title} onChange={event => edit(index,'title',event.target.value)}/>
-      <input placeholder="Подсказка" aria-label={'Описание ' + (index+1)} value={entry.description ?? ''} onChange={event => edit(index,'description',event.target.value)}/>
-      <input placeholder="Строка поиска" aria-label={'Regex ' + (index+1)} value={entry.query} onChange={event => edit(index,'query',event.target.value)}/>
-      <button type="button" aria-label={'Убрать строку ' + (index+1)} onClick={() => {
+      <input placeholder="Name" aria-label={'Name ' + (index+1)} value={entry.title} onChange={event => edit(index,'title',event.target.value)}/>
+      <input placeholder="Hint" aria-label={'Description ' + (index+1)} value={entry.description ?? ''} onChange={event => edit(index,'description',event.target.value)}/>
+      <input placeholder="Search string" aria-label={'Regex ' + (index+1)} value={entry.query} onChange={event => edit(index,'query',event.target.value)}/>
+      <button type="button" aria-label={'Remove row ' + (index+1)} onClick={() => {
         setRows(current => current.filter(row => row.id !== entry.id));
         if (original.has(entry.id)) setRemoved(current => [...current,entry.id]);
       }}>×</button>
     </fieldset>)}
     <div className="actions">
-      <button type="button" disabled={pending} onClick={() => setRows(current => [...current,makeRow()])}>＋ Строка</button>
-      <button type="submit" className="primary" disabled={pending}>Сохранить</button>
-      <button type="button" disabled={pending} onClick={onClose}>Отмена</button>
+      <button type="button" disabled={pending} onClick={() => setRows(current => [...current,makeRow()])}>＋ Row</button>
+      <button type="submit" className="primary" disabled={pending}>Save</button>
+      <button type="button" disabled={pending} onClick={onClose}>Cancel</button>
     </div>
     {error && <small role="alert">{error}</small>}
   </form>;
@@ -433,12 +433,12 @@ export function RegexMenu({library, update, command, onClose, onEdit, onPasteSta
   const folderList = regexCategories(library).filter(name=>library.entries.some(entry=>entry.category===name));
   const browsing = !category && !query && !editing;
   const back = () => {initial.current=true;setCategory('');setFilter('');setEditing(false);search.current?.focus();};
-  return <div ref={panel} className="ov-panel rxo" role="region" aria-label="Быстрое меню regex">
+  return <div ref={panel} className="ov-panel rxo" role="region" aria-label="Quick regex menu">
     <div className="rxo-bar">
-      {category ? <button type="button" className="rxo-crumb" onClick={back} title="Назад к папкам (⌫)">
+      {category ? <button type="button" className="rxo-crumb" onClick={back} title="Back to folders (⌫)">
         <span aria-hidden="true">‹</span>{category}</button>
         : <CurrencyIcon id="alchemy" size={18}/>}
-      {!editing && <input ref={search} autoFocus className="rxo-search" aria-label="Найти regex" placeholder={category ? 'Поиск в папке' : 'Поиск по всем regex'} value={filter}
+      {!editing && <input ref={search} autoFocus className="rxo-search" aria-label="Find regex" placeholder={category ? 'Search in folder' : 'Search all regex'} value={filter}
         onChange={event => setFilter(event.target.value)}
         onKeyDown={event => {
           if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -453,9 +453,9 @@ export function RegexMenu({library, update, command, onClose, onEdit, onPasteSta
             else if (browsing && folderList[0]) results.current?.querySelector<HTMLButtonElement>('[data-regex-option]')?.click();
           }
         }}/>}
-      {editing && <span className="rxo-editing">Правка списком</span>}
-      {category && <button type="button" className="rxo-icon" onClick={() => setEditing(!editing)} aria-pressed={editing} title="Править папку списком" aria-label="Править папку списком">✎</button>}
-      <button type="button" className="rxo-icon" onClick={onEdit} title="Открыть библиотеку в приложении" aria-label="Открыть библиотеку">⚙</button>
+      {editing && <span className="rxo-editing">List editing</span>}
+      {category && <button type="button" className="rxo-icon" onClick={() => setEditing(!editing)} aria-pressed={editing} title="Edit folder as a list" aria-label="Edit folder as a list">✎</button>}
+      <button type="button" className="rxo-icon" onClick={onEdit} title="Open the library in the app" aria-label="Open library">⚙</button>
     </div>
     {editing ? <BulkRegexEditor key={category} category={category} library={library} update={update} onClose={() => setEditing(false)}/> : <>
     <div className="rxo-list" ref={results} onKeyDown={event => {
@@ -492,19 +492,19 @@ export function RegexMenu({library, update, command, onClose, onEdit, onPasteSta
         {library.favoriteKeys?.[entry.id] && <kbd>{library.favoriteKeys[entry.id]}</kbd>}
         <span className="rxo-row-tools">
           <button type="button" className="rxo-icon" disabled={selecting} onClick={() => void select(entry,true)}
-            aria-label={'Скопировать: ' + entry.title} title="Только скопировать">⧉</button>
+            aria-label={'Copy: ' + entry.title} title="Copy only">⧉</button>
           <button type="button" className="rxo-icon rxo-star" onClick={() => void update(current => ({...current,quickId:current.quickId === entry.id ? '' : entry.id})).catch(issue => setError(String(issue)))}
-            aria-label={'Быстрая вставка: ' + entry.title} aria-pressed={library.quickId === entry.id} title="Быстрая вставка одной клавишей">
+            aria-label={'Quick paste: ' + entry.title} aria-pressed={library.quickId === entry.id} title="Quick paste with one key">
             {library.quickId === entry.id ? '★' : '☆'}
           </button>
         </span>
       </div>)}
-      {!browsing && !entries.length && <p className="rxo-empty">{query ? 'Ничего не найдено' : 'В папке пока пусто'}</p>}
-      {browsing && !folderList.length && <p className="rxo-empty">Сохранённых regex пока нет.<br/>Нажми ⚙, чтобы собрать первый.</p>}
+      {!browsing && !entries.length && <p className="rxo-empty">{query ? 'Nothing found' : 'This folder is empty'}</p>}
+      {browsing && !folderList.length && <p className="rxo-empty">No saved regex yet.<br/>Press ⚙ to build your first one.</p>}
     </div>
     <div className="rxo-hint">{browsing
-      ? <><span><kbd>↑↓</kbd> выбор</span><span><kbd>Enter</kbd> открыть</span><span><kbd>Esc</kbd> закрыть</span></>
-      : <><span><kbd>Enter</kbd> {isTauri() ? 'вставить' : 'копировать'}</span><span><kbd>⌫</kbd> назад</span><span><kbd>Esc</kbd> закрыть</span></>}</div></>}
+      ? <><span><kbd>↑↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></>
+      : <><span><kbd>Enter</kbd> {isTauri() ? 'paste' : 'copy'}</span><span><kbd>⌫</kbd> back</span><span><kbd>Esc</kbd> close</span></>}</div></>}
     {error && <small role="alert" className="rxo-error">{error}</small>}
   </div>;
 }

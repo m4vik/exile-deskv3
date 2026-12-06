@@ -127,10 +127,10 @@ pub fn compare_set_regex_library(
     for key in configured_keys(&library) {
         let shortcut: Shortcut = key
             .parse()
-            .map_err(|_| "Неподдерживаемое сочетание regex.")?;
-        let code = shortcut_code(shortcut).ok_or("Неподдерживаемое сочетание regex.")?;
+            .map_err(|_| "Unsupported regex shortcut.")?;
+        let code = shortcut_code(shortcut).ok_or("Unsupported regex shortcut.")?;
         if !keys.insert(code) || app.global_shortcut().is_registered(shortcut) {
-            return Err(format!("Сочетание {key} уже назначено другому действию."));
+            return Err(format!("Shortcut {key} is already assigned to another action."));
         }
     }
     let mut engine = state.lock().map_err(err)?;
@@ -147,7 +147,7 @@ pub fn compare_set_regex_library(
 fn read_library(app: &AppHandle) -> Result<Library, String> {
     let state = app.state::<Shared>();
     let engine = state.lock().map_err(err)?;
-    let missing = "Выбери regex для быстрого хоткея в настройках.";
+    let missing = "Pick a regex for the quick hotkey in Settings.";
     let raw = get(&engine.db, KEY)?.ok_or(missing)?;
     serde_json::from_str(&raw).map_err(err)
 }
@@ -162,7 +162,7 @@ fn query_for<'a>(library: &'a Library, id: &str) -> Result<&'a str, String> {
                 && !entry.query.contains(['\n', '\r', '\0'])
         })
         .map(|entry| entry.query.as_str())
-        .ok_or_else(|| "Выбери regex для быстрого хоткея.".into())
+        .ok_or_else(|| "Pick a regex for the quick hotkey.".into())
 }
 
 pub fn quick(app: &AppHandle) {
@@ -231,10 +231,10 @@ impl Drop for PasteGuard {
 #[tauri::command]
 pub fn paste_overlay_regex(window: tauri::WebviewWindow, query: String) -> Result<(), String> {
     if window.label() != "overlay" {
-        return Err("Открой мини-окно regex поверх игры.".into());
+        return Err("Open the regex popup over the game.".into());
     }
     if query.trim().is_empty() || query.len() > 4096 || query.contains(['\n', '\r', '\0']) {
-        return Err("Для поиска в игре нужна одна непустая строка.".into());
+        return Err("In-game search needs a single non-empty line.".into());
     }
     crate::overlay::set_pasting(true);
     let guard = PasteGuard;
@@ -270,29 +270,29 @@ fn write_clipboard(app: &AppHandle, query: &str) -> Result<u32, String> {
 
     let owner = app
         .get_webview_window("main")
-        .ok_or("Окно Exile Desk недоступно.")?
+        .ok_or("The Exile Desk window is unavailable.")?
         .hwnd()
         .map_err(err)?;
     let utf16: Vec<u16> = query.encode_utf16().chain([0]).collect();
     unsafe {
         if OpenClipboard(owner.0 as _) == 0 {
-            return Err("Буфер обмена занят, попробуй ещё раз.".into());
+            return Err("The clipboard is busy, try again.".into());
         }
         let result = (|| {
             let memory = GlobalAlloc(GMEM_MOVEABLE, utf16.len() * size_of::<u16>());
             if memory.is_null() {
-                return Err("Не удалось выделить память для буфера обмена.");
+                return Err("Could not allocate clipboard memory.");
             }
             let buffer = GlobalLock(memory).cast::<u16>();
             if buffer.is_null() {
                 GlobalFree(memory);
-                return Err("Не удалось записать regex в буфер обмена.");
+                return Err("Could not write the regex to the clipboard.");
             }
             std::ptr::copy_nonoverlapping(utf16.as_ptr(), buffer, utf16.len());
             GlobalUnlock(memory);
             if EmptyClipboard() == 0 || SetClipboardData(13, memory).is_null() {
                 GlobalFree(memory);
-                return Err("Не удалось записать regex в буфер обмена.");
+                return Err("Could not write the regex to the clipboard.");
             }
             Ok(GetClipboardSequenceNumber())
         })();
@@ -335,7 +335,7 @@ fn send_paste(target: isize, sequence: u32) -> Result<(), String> {
         },
     };
     unsafe {
-        const NO_FOCUS: &str = "Игра не получила фокус, regex остался в буфере: вставь его через Ctrl+V.";
+        const NO_FOCUS: &str = "The game did not get focus; the regex is on the clipboard — paste it with Ctrl+V.";
         if target == 0 {
             return Err(NO_FOCUS.into());
         }
@@ -377,7 +377,7 @@ fn send_paste(target: isize, sequence: u32) -> Result<(), String> {
         paste_log(&format!("target {target:#x} pid {pid} exe '{executable}' title '{title}'"));
         if !executable.starts_with("pathofexile") && !title.starts_with("Path of Exile") {
             return Err(format!(
-                "Вставка отменена: активное окно не PoE 2 ({}). Regex в буфере, вставь через Ctrl+V.",
+                "Paste cancelled: the active window is not PoE 2 ({}). The regex is on the clipboard, paste it with Ctrl+V.",
                 if title.is_empty() { executable.as_str() } else { title.as_str() }
             ));
         }
@@ -415,11 +415,11 @@ fn send_paste(target: isize, sequence: u32) -> Result<(), String> {
         };
         let send = |keys: &[INPUT]| -> Result<(), String> {
             if GetForegroundWindow() as isize != target {
-                return Err("Вставка прервана: игра потеряла фокус. Regex в буфере, вставь через Ctrl+V.".into());
+                return Err("Paste interrupted: the game lost focus. The regex is on the clipboard, paste it with Ctrl+V.".into());
             }
             for key in keys {
                 if SendInput(1, key, size_of::<INPUT>() as i32) != 1 {
-                    return Err("Windows не дал отправить нажатия. Regex в буфере, вставь через Ctrl+V.".into());
+                    return Err("Windows blocked the key presses. The regex is on the clipboard, paste it with Ctrl+V.".into());
                 }
                 thread::sleep(Duration::from_millis(8));
             }
@@ -445,7 +445,7 @@ fn send_paste(target: isize, sequence: u32) -> Result<(), String> {
         send(&[input(VK_RETURN, false), input(VK_RETURN, true)])?;
         if game_is_elevated(pid) {
             paste_log("game runs elevated, input is blocked by UIPI");
-            return Err("PoE 2 запущена от администратора, и Windows блокирует нажатия из Exile Desk. Запусти Exile Desk тоже от администратора.".into());
+            return Err("PoE 2 is running as administrator and Windows blocks key presses from Exile Desk. Run Exile Desk as administrator too.".into());
         }
         paste_log("sent");
     }
@@ -510,10 +510,10 @@ fn game_is_elevated(pid: u32) -> bool {
 
 #[cfg(not(windows))]
 fn write_clipboard(_: &AppHandle, _: &str) -> Result<u32, String> {
-    Err("Глобальная вставка доступна в Windows.".into())
+    Err("Global paste is only available on Windows.".into())
 }
 
 #[cfg(not(windows))]
 fn paste_from_clipboard(_: isize, _: u32) -> Result<(), String> {
-    Err("Глобальная вставка доступна в Windows.".into())
+    Err("Global paste is only available on Windows.".into())
 }

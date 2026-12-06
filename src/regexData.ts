@@ -4,11 +4,11 @@ export type ModGroup = 'tablets' | 'waystones' | 'relics';
 export type Affix = {side: 'Prefix' | 'Suffix'; name?: string; perks: string[]};
 
 const perkNames: [RegExp, string][] = [
-  [/^(\d+)% more Pack size$/i, '+$1% размер групп'],
-  [/^(\d+)% more Waystones found in Area$/i, '+$1% вейстоунов'],
-  [/^(\d+)% more Rarity of Items found in this Area$/i, '+$1% редкость предметов'],
-  [/^Monsters have (\d+)% more Effectiveness$/i, '+$1% сила монстров'],
-  [/^(\d+)% more Magic and Rare Monsters$/i, '+$1% магических и редких'],
+  [/^(\d+)% more Pack size$/i, '+$1% pack size'],
+  [/^(\d+)% more Waystones found in Area$/i, '+$1% Waystones'],
+  [/^(\d+)% more Rarity of Items found in this Area$/i, '+$1% item rarity'],
+  [/^Monsters have (\d+)% more Effectiveness$/i, '+$1% monster effectiveness'],
+  [/^(\d+)% more Magic and Rare Monsters$/i, '+$1% magic and rare monsters'],
 ];
 
 function perk(text: string) {
@@ -30,22 +30,22 @@ const lootPattern = /rarity of items|quantity|gold|chests?|waystone|logbook|arti
 export function modTheme(group: ModGroup, text: string, tags: string[]): string {
   if (group === 'tablets') {
     if (!tags.includes('default')) return 'mechanic';
-    return lootPattern.test(text) ? 'Лут и награды' : 'Монстры и опыт';
+    return lootPattern.test(text) ? 'Loot and rewards' : 'Monsters and experience';
   }
   if (group === 'waystones') {
-    if (/^players|player resist|flask|recovery rate|cooldown/i.test(text)) return 'Ослабляют игрока';
-    if (/cursed|patches of/i.test(text)) return 'Проклятия и земля';
-    if (/life|resistances$|armoured|evasive|energy shield|threshold|effect of curses|reduced extra damage|stun buildup/i.test(text)) return 'Живучесть монстров';
-    return 'Урон монстров';
+    if (/^players|player resist|flask|recovery rate|cooldown/i.test(text)) return 'Weaken the player';
+    if (/cursed|patches of/i.test(text)) return 'Curses and ground';
+    if (/life|resistances$|armoured|evasive|energy shield|threshold|effect of curses|reduced extra damage|stun buildup/i.test(text)) return 'Monster durability';
+    return 'Monster damage';
   }
-  return 'Моды реликвий';
+  return 'Relic mods';
 }
 
-export const themeOrder = ['Лут и награды', 'Монстры и опыт', 'mechanic', 'Урон монстров', 'Живучесть монстров',
-  'Проклятия и земля', 'Ослабляют игрока', 'Моды реликвий'];
+export const themeOrder = ['Loot and rewards', 'Monsters and experience', 'mechanic', 'Monster damage', 'Monster durability',
+  'Curses and ground', 'Weaken the player', 'Relic mods'];
 
 export const modeLabels = {
-  required: {short: 'Нужен', long: 'Обязательный — должен быть на предмете'},
-  any: {short: 'Любой', long: 'Один из группы — хватит любого отмеченного'},
-  exclude: {short: 'Без', long: 'Исключить — предметы с этим модом не подсветятся'},
+  required: {short: 'Must', long: 'Required — must be on the item'},
+  any: {short: 'Any', long: 'One of the group — any ticked mod is enough'},
+  exclude: {short: 'Not', long: 'Exclude — items with this mod will not be highlighted'},
 } as const;

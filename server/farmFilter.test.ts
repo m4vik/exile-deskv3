@@ -62,7 +62,7 @@ test('свои фармы: нормализация, добавление, уд�
   assert.equal(store.farms.length, 1);
   assert.equal(store.farms[0].atlas, null);
   assert.equal(store.farms[0].difficulty, undefined);
-  assert.equal(store.farms[0].sections[0].title, 'Заметки');
+  assert.equal(store.farms[0].sections[0].title, 'Notes');
   assert.deepEqual(store.categories, ['Боссы']);
   assert.equal(farmProfit(store.farms[0]), '20 Div/hour');
   store = upsertCustomFarm(store, {...store.farms[0], id: 'y', name: 'Abyss alt', category: 'Abyss'});
@@ -70,6 +70,6 @@ test('свои фармы: нормализация, добавление, уд�
   assert.equal(filterFarmStrategies(store.farms, {mechanic: 'Боссы', budget: 'all', query: ''}).length, 1);
   assert.equal(filterFarmStrategies(store.farms, {mechanic: 'Abyss', budget: 'all', query: ''})[0].name, 'Abyss alt');
   store = removeFarmCategory(store, 'Боссы');
-  assert.equal(store.farms.find(f => f.id === 'x')!.category, 'Мои фармы');
+  assert.equal(store.farms.find(f => f.id === 'x')!.category, 'My farms');
   assert.equal(removeCustomFarm(store, 'x').farms.length, 1);
 });

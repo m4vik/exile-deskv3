@@ -25,7 +25,7 @@ export async function resolveInitialLeague(host: string, token: string): Promise
 
   let serverLeagues: string[] = [];
   let serverActive = '';
-  let source = 'каталог 0.5.5';
+  let source = 'catalog 0.5.5';
 
   try {
     const res = await fetch(host + '/v1/leagues/active', {

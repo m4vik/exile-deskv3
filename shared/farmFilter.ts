@@ -63,9 +63,9 @@ export function normalizeFarmBudget(investment?: string | null): Exclude<FarmBud
 }
 
 export function budgetLabelRu(budget: Exclude<FarmBudget, 'all'>): string {
-  if (budget === 'low') return 'Низкий';
-  if (budget === 'high') return 'Высокий';
-  return 'Средний';
+  if (budget === 'low') return 'Low';
+  if (budget === 'high') return 'High';
+  return 'Medium';
 }
 
 export function filterFarmStrategies<T extends FarmStrategyEntry>(
@@ -237,7 +237,7 @@ export function normalizeFarmStore(raw: unknown): CustomFarmStore {
       id,
       custom: true,
       name,
-      category: cleanText(farm.category, 60) || 'Мои фармы',
+      category: cleanText(farm.category, 60) || DEFAULT_FARM_CATEGORY,
       investment: cleanText(farm.investment, 60) || null,
       tier: cleanText(farm.tier, 4) || undefined,
       difficulty: difficulty >= 1 && difficulty <= 5 ? Math.round(difficulty) : undefined,
@@ -250,7 +250,7 @@ export function normalizeFarmStore(raw: unknown): CustomFarmStore {
       sections: (Array.isArray(farm.sections) ? farm.sections : [])
         .map(part => ({title: cleanText((part as {title?: unknown})?.title, 120), content: cleanText((part as {content?: unknown})?.content)}))
         .filter(part => part.title || part.content)
-        .map(part => ({title: part.title || 'Заметки', content: part.content}))
+        .map(part => ({title: part.title || 'Notes', content: part.content}))
         .slice(0, 30),
       verifiedAt: cleanText(farm.verifiedAt, 10) || undefined,
     });
@@ -274,8 +274,10 @@ export function removeCustomFarm(store: CustomFarmStore, id: string): CustomFarm
   return {...store, farms: store.farms.filter(item => item.id !== id)};
 }
 
+export const DEFAULT_FARM_CATEGORY = 'My farms';
+
 /** Deletes a user category; its farms move to the fallback so nothing is lost silently. */
-export function removeFarmCategory(store: CustomFarmStore, category: string, fallback = 'Мои фармы'): CustomFarmStore {
+export function removeFarmCategory(store: CustomFarmStore, category: string, fallback = DEFAULT_FARM_CATEGORY): CustomFarmStore {
   return normalizeFarmStore({
     categories: store.categories.filter(item => item !== category),
     farms: store.farms.map(farm => (farm.category === category ? {...farm, category: fallback} : farm)),

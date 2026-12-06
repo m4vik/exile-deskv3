@@ -2,11 +2,11 @@ type Stat={label:string;value:number;percent:boolean};
 export type ItemDifference={key:string;label:string;percent:boolean;before?:number;after?:number};
 
 const properties=new Map([
- ['Armour','Броня'],['Броня','Броня'],['Evasion Rating','Уклонение'],['Уклонение','Уклонение'],
- ['Energy Shield','Энергетический щит'],['Энергетический щит','Энергетический щит'],
- ['Attacks per Second','Атак в секунду'],['Атак в секунду','Атак в секунду'],
- ['Critical Hit Chance','Шанс критического удара'],['Шанс критического удара','Шанс критического удара'],
- ['Block Chance','Шанс блока'],['Шанс блока','Шанс блока'],
+ ['Armour','Armour'],['Броня','Armour'],['Evasion Rating','Evasion Rating'],['Уклонение','Evasion Rating'],
+ ['Energy Shield','Energy Shield'],['Энергетический щит','Energy Shield'],
+ ['Attacks per Second','Attacks per Second'],['Атак в секунду','Attacks per Second'],
+ ['Critical Hit Chance','Critical Hit Chance'],['Шанс критического удара','Critical Hit Chance'],
+ ['Block Chance','Block Chance'],['Шанс блока','Block Chance'],
 ]);
 const number='([+-]?\\d+(?:[.,]\\d+)?)';
 

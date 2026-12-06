@@ -9,6 +9,7 @@ import {
   analyzeItemForPriceCheck,
   applyTolerance,
   buildPriceCheckPayload,
+  estimatePrice,
   highlightMapOrTabletMod,
   matchStatLine,
 } from '../shared/priceCheck.ts';
@@ -250,4 +251,30 @@ test('русский мод с двоеточием «…свойств: 2» н�
   assert.equal(mod.value, 2);
   assert.equal(mod.highlight, 'valuable');
   assert.equal(mod.selected, true);
+});
+
+test('key stats are searched by default: boots movement speed and weapon physical damage', () => {
+  const boots = analyzeItemForPriceCheck([
+    'Item Class: Boots', 'Rarity: Rare', 'Gale Stride', 'Lattice Sandals', '--------', 'Item Level: 80', '--------',
+    '30% increased Movement Speed', '+14 to Strength', '+20 to maximum Mana',
+  ].join('\n'))!;
+  assert.equal(boots.mods.find(m => /Movement Speed/.test(m.raw))?.selected, true);
+  assert.equal(boots.mods.find(m => /Strength/.test(m.raw))?.selected, false);
+
+  const weapon = analyzeItemForPriceCheck([
+    'Item Class: Two Hand Maces', 'Rarity: Rare', 'Doom Crusher', 'Forge Maul', '--------', 'Item Level: 82', '--------',
+    '160% increased Physical Damage', '+12 to Dexterity',
+  ].join('\n'))!;
+  assert.equal(weapon.mods.find(m => /Physical Damage/.test(m.raw))?.selected, true);
+});
+
+test('estimatePrice ignores bait listings and reads the next cheapest ones', () => {
+  const listings = [0.5, 10, 11, 12, 12, 13, 20].map(priceAmount => ({priceAmount, priceCurrency: 'exalted'}));
+  const estimate = estimatePrice(listings, 40)!;
+  assert.equal(estimate.skipped, 1);
+  assert.equal(estimate.low, 10);
+  assert.equal(estimate.value, 12);
+  assert.equal(estimate.confidence, 'high');
+  assert.equal(estimatePrice([], 0), null);
+  assert.equal(estimatePrice([{priceAmount: 5, priceCurrency: 'divine'}], 1)?.confidence, 'low');
 });

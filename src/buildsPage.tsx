@@ -1,19 +1,10 @@
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 import {importBuild} from '../shared/guide/importers';
 import type {BuildGuide} from '../shared/guide/schema';
 import {displayZone} from './actOneRoute';
-import {DEFAULT_GUIDE_SETTINGS, saveGuideSettings, saveImportedBuilds, setActiveBuild, useGuideData, useGuideState, type GuideSettings} from './guideStore';
+import {saveImportedBuilds, setActiveBuild, useGuideData, useGuideState} from './guideStore';
 import {HintText, HintTooltipLayer} from './hintText';
-import {DecoderMatchSettings} from './actDecoderSettings';
-import {call, isTauri} from './native';
 import './buildsPage.css';
-
-const DECODER_KEYS: {code: number; label: string}[] = [
-  ...Array.from({length: 10}, (_, i) => ({code: 0x72 + i, label: `F${i + 3}`})),
-  {code: 0x05, label: 'Mouse back (side button 1)'},
-  {code: 0x06, label: 'Mouse forward (side button 2)'},
-  {code: 0xC0, label: '` (backquote)'},
-];
 
 /**
  * Builds tab: pick the build whose notes are mixed into the bars, import Exile-UI / CobraWeed /
@@ -82,7 +73,6 @@ export function BuildsPage() {
     {shown && <HintTooltipLayer entities={data?.entities ?? {}} modifier={state.settings.previewModifier}>
       <BuildDetail build={shown} onRemove={shown.origin === 'imported' ? () => void remove(shown) : undefined}/>
     </HintTooltipLayer>}
-    <GuideSettingsPanel settings={state.settings}/>
   </div>;
 }
 
@@ -111,46 +101,3 @@ function BuildDetail({build, onRemove}: {build: BuildGuide; onRemove?: () => voi
   </section>;
 }
 
-type DecoderSettings = {enabled: boolean; key: number; window: boolean};
-
-function GuideSettingsPanel({settings}: {settings: GuideSettings}) {
-  const [decoder, setDecoder] = useState<DecoderSettings | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    if (isTauri()) void call<DecoderSettings>('decoder_settings').then(setDecoder).catch(e => setError(String(e)));
-  }, []);
-  const update = (patch: Partial<GuideSettings>) => void saveGuideSettings({...DEFAULT_GUIDE_SETTINGS, ...settings, ...patch});
-  const saveDecoder = (next: DecoderSettings) => {
-    setError('');
-    void call('set_decoder', {enabled: next.enabled, key: next.key}).then(() => setDecoder(next)).catch(e => setError(String(e)));
-  };
-  return <section className="guide-settings">
-    <h2>Hints and decoder</h2>
-    <label>Show a picture while holding
-      <select value={settings.previewModifier} onChange={e => update({previewModifier: e.target.value as GuideSettings['previewModifier']})}>
-        <option value="shift">Shift</option><option value="ctrl">Ctrl</option><option value="alt">Alt (may not register while the game has focus)</option>
-      </select>
-    </label>
-    <label>Info bars and the mouse
-      <select value={settings.barInput} onChange={e => update({barInput: e.target.value as GuideSettings['barInput']})}>
-        <option value="interactive">Hover and click, never take the keyboard (recommended)</option>
-        <option value="click-through">Click-through: display only</option>
-      </select>
-    </label>
-    <label><input type="checkbox" checked={settings.showBuildLayer} onChange={e => update({showBuildLayer: e.target.checked})}/> Mix the active build's notes into the bars</label>
-    <h3>Act-Decoder</h3>
-    {!isTauri() ? <p className="muted">The decoder runs in the Windows app: press the key in game to show layout pictures for the current zone.</p>
-      : decoder && <>
-        <label><input type="checkbox" checked={decoder.enabled} onChange={e => saveDecoder({...decoder, enabled: e.target.checked})}/> Act-Decoder on</label>
-        <label>Key (works only while PoE 2 is in front)
-          <select value={decoder.key} disabled={!decoder.enabled} onChange={e => saveDecoder({...decoder, key: Number(e.target.value)})}>
-            {DECODER_KEYS.map(k => <option key={k.code} value={k.code}>{k.label}</option>)}
-          </select>
-        </label>
-        <p className="muted">Hold the key: the panel shows while held; meanwhile 1 / 2 pick a picture, 3 shows the next pair, Q resets the zone. Tap the key: pin the panel (click = pick, right-click = discard, ⇋ / ⟳ flip and rotate, wheel = zoom, hold the middle button for the legend). Alt+key: lock it (click-through, see-through). Drag the title to move it.{decoder.enabled && !decoder.window ? ' Restart Exile Desk to create the decoder window.' : ''}</p>
-        <DecoderMatchSettings/>
-      </>}
-    <p className="muted">Layout pictures: Exile-UI (Lailloken), bundled for offline use. Route notes: domistae/poe2-leveling. Zone guides: CobraWeed. Data is for patch 0.5.5; re-check after 1.0 (11 Dec 2026).</p>
-    {error && <p role="alert">{error}</p>}
-  </section>;
-}

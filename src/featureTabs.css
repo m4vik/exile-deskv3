@@ -1,0 +1,10 @@
+.feature-tab label { display: block; margin: 8px 0; }
+.feature-tab label select { margin-left: 8px; }
+.feature-tab .ft-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 6px 24px; margin: 10px 0; }
+.feature-tab .ft-keys div { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: baseline; }
+.feature-tab .ft-keys dt { margin: 0; }
+.feature-tab .ft-keys dd { margin: 0; }
+.feature-tab kbd { font: 600 12px/1.2 Consolas, monospace; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; white-space: nowrap; }
+.feature-tab label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; }
+.feature-tab label > input[type="checkbox"] { margin: 0; flex: none; width: auto; }
+.feature-tab label:has(> input[type="checkbox"]) > :not(input) { flex: 1; }

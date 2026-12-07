@@ -45,6 +45,9 @@ const StashConveyor = lazy(() => import('./stashConveyor').then(m => ({default: 
 const Library = lazy(() => import('./tools').then(m => ({default: m.Library})));
 const Notes = lazy(() => import('./tools').then(m => ({default: m.Notes})));
 const BuildsPage = lazy(() => import('./buildsPage').then(m => ({default: m.BuildsPage})));
+const InfoBarsPage = lazy(() => import('./featureTabs').then(m => ({default: m.InfoBarsPage})));
+const ActDecoderPage = lazy(() => import('./featureTabs').then(m => ({default: m.ActDecoderPage})));
+const RewardPricesPage = lazy(() => import('./featureTabs').then(m => ({default: m.RewardPricesPage})));
 import {TradeWhisperTray, useTradeWhispers} from './tradeWhispers';
 const LoadingFallback = <p className="muted" style={{padding: 16}}>Loading section…</p>;
 
@@ -57,7 +60,10 @@ if (hudMode) document.documentElement.dataset.hud = '1';
 
 const TABS = [
   {id: 'Campaign', icon: 'waystone', desc: 'Act route, zone tracking and HUD'},
-  {id: 'Builds', icon: 'regal', desc: 'Active build for the info bars, guide import, hint and decoder settings'},
+  {id: 'Builds', icon: 'regal', desc: 'Active build for the info bars and guide import'},
+  {id: 'Info bars', icon: 'exalted', desc: 'Strip HUD in the free space of F2 / Ctrl+F2: hints, tooltips, hotkeys'},
+  {id: 'Act-Decoder', icon: 'waystone', desc: 'Zone layout pictures under the minimap: key, controls, auto-match'},
+  {id: 'Reward prices', icon: 'divine', desc: 'Price tags on Expedition, vendor and Ritual rewards'},
   {id: 'Market', icon: 'divine', desc: 'Exchange history, flip math and Trade search'},
   {id: 'Conveyor', icon: 'chaos', desc: 'Batch stash pricing and a Tablet/Waystone rolling helper'},
   {id: 'Craft', icon: 'regal', desc: 'Recipes, practice, shopping list and item comparison'},
@@ -70,7 +76,7 @@ const TABS = [
 ] as const;
 
 const NAV_GROUPS: {label: string; ids: readonly string[]}[] = [
-  {label: 'In game', ids: ['Campaign', 'Builds', 'Library']},
+  {label: 'In game', ids: ['Campaign', 'Builds', 'Info bars', 'Act-Decoder', 'Reward prices', 'Library']},
   {label: 'Trade & craft', ids: ['Market', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
   {label: 'Reference', ids: ['References', 'Notes']},
 ];
@@ -82,7 +88,8 @@ const LEGACY_PAGES: Record<string, string> = {
   'Фарм': 'Farming', 'Заметки': 'Notes', 'Инструменты': 'Tools',
 };
 
-const WHEEL_TOOLS = [{id:'Regex',icon:'alchemy'}, {id:'Price check',icon:'divine'}, ...TABS.slice(0, 8)];
+// The in-game wheel keeps the tools you use mid-map; the settings-only tabs (bars, decoder, reward prices) stay off it.
+const WHEEL_TOOLS = [{id:'Regex',icon:'alchemy'}, {id:'Price check',icon:'divine'}, ...TABS.filter(tab => !['Info bars', 'Act-Decoder', 'Reward prices'].includes(tab.id)).slice(0, 8)];
 type RegexMenuCommand = 'regex-menu' | typeof regexCategoryCommands[number] | `regex-custom:${string}`;
 type OverlayLayout = 'compact' | 'expand' | 'price' | 'hide' | RegexMenuCommand;
 const isRegexMenu = (layout: string): layout is RegexMenuCommand =>
@@ -673,7 +680,7 @@ function App() {
               <HotkeySettings bindings={bindings} onChange={setBindings} />
               <RegexSettings compact library={regex.library} update={regex.update} bindings={bindings} onBindings={setBindings}/>
             </section>
-          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
+          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Info bars' ? <Suspense fallback={LoadingFallback}><InfoBarsPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Act-Decoder' ? <Suspense fallback={LoadingFallback}><ActDecoderPage/></Suspense> : page === 'Reward prices' ? <Suspense fallback={LoadingFallback}><RewardPricesPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
             <section>
               <div className="sectionhead">
                 <h2>Jump to a section</h2>

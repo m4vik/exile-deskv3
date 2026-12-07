@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {builtinBuilds, starterBuildId} from '../shared/guide/builtinBuilds';
+import {importBuild} from '../shared/guide/importers';
 import type {BuildGuide, DecoderData, EntityCatalog, GenericRoute} from '../shared/guide/schema';
 import {broadcast, read, subscribe, write} from './native';
 
@@ -52,9 +53,29 @@ export function useGuideData(): GuideData | null {
 
 const BUILTIN = builtinBuilds();
 
+/** CobraWeed's per-zone build guides (Exile-UI format), converted once per window on first use. */
+const GUIDE_FILES: {file: string; load: () => Promise<{default: unknown}>; name: string}[] = [
+  {file: 'Campaign Guide Monk Build.json', name: 'Glacial Cascade Monk · zone guide', load: () => import('../shared/guideData/builds/cobraweed-monk.json')},
+  {file: 'Campaign Guide Ice Shot Build.json', name: 'Ice Shot Deadeye · zone guide', load: () => import('../shared/guideData/builds/cobraweed-ice-shot.json')},
+];
+let guideBuilds: Promise<BuildGuide[]> | null = null;
+function loadGuideBuilds(): Promise<BuildGuide[]> {
+  guideBuilds ??= Promise.all(GUIDE_FILES.map(async entry => {
+    const result = importBuild(JSON.stringify((await entry.load()).default), entry.file);
+    if (!result.ok) return null;
+    const id = 'builtin:cobraweed-' + result.build.id.replace(/^import:/, '');
+    return {...result.build, id, name: entry.name, origin: 'builtin' as const, author: 'CobraWeed', patch: '0.5',
+      source: 'https://github.com/CobraWeed/POE2LevelingGuides'};
+  })).then(list => list.filter((b): b is NonNullable<typeof b> => b !== null)).catch(() => []);
+  return guideBuilds;
+}
+
 export async function loadBuilds(): Promise<BuildGuide[]> {
-  const imported = await read<BuildGuide[]>(GUIDE_KEYS.importedBuilds, []).catch(() => [] as BuildGuide[]);
-  return [...BUILTIN, ...imported.filter(b => b && typeof b.id === 'string').map(b => ({...b, origin: 'imported' as const}))];
+  const [imported, guides] = await Promise.all([
+    read<BuildGuide[]>(GUIDE_KEYS.importedBuilds, []).catch(() => [] as BuildGuide[]),
+    loadGuideBuilds(),
+  ]);
+  return [...BUILTIN, ...guides, ...imported.filter(b => b && typeof b.id === 'string').map(b => ({...b, origin: 'imported' as const}))];
 }
 
 export async function saveImportedBuilds(builds: BuildGuide[]) {

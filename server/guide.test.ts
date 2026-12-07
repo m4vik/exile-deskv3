@@ -102,8 +102,8 @@ test('Imports the MIT Exile-UI default guide; native files round-trip; junk is r
   assert.equal(importBuild('{"a":1}').ok, false);
 });
 
-// CobraWeed guides have no licence, so they are not committed; the test runs when a local copy exists.
-const cobra = new URL('../shared/guideData/fixtures/cobraweed-monk.json', import.meta.url);
+// CobraWeed build guides ship as built-in builds.
+const cobra = new URL('../shared/guideData/builds/cobraweed-monk.json', import.meta.url);
 test('Imports a CobraWeed build guide: only the build section, keyed by zone', {skip: !existsSync(cobra)}, () => {
   const result = importBuild(readFileSync(cobra, 'utf8'), 'Campaign Guide Monk Build.json');
   assert.ok(result.ok);

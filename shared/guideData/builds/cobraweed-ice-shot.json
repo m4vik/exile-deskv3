@@ -1,0 +1,805 @@
+[
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) start with lightning_arrow + lightning_rod; swap to ice_shot at lvl 31",
+            "(hint)_ boss: place 4 rods, cast frost_bomb, then fire lightning_arrow through them",
+            "(color:aqua)GENERAL",
+            "fight the_bloated_miller across from the entrance",
+            "(img:in-out2) enter areaidg1_town ;; clearfell encampment"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) take lightning_rod first; campsite gem becomes frost_bomb",
+            "(img:craft) prioritize flat damage to attacks on bow, quiver, gloves and rings",
+            "(color:aqua)GENERAL",
+            "(img:quest_2) renly:sell enough to buy talisman 33 gold",
+            "(hint)_ we use wolf form for fast movement",
+            "(img:in-out2) enter areaidg1_2 ;; clearfell"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "optional: kill the mud_burrow devourer for (img:support) rapid_attacks_I",
+            "(hint)_ this optional support improves early damage",
+            "(img:support) lightning_arrow: rapid_attacks_I",
+            "(color:aqua)GENERAL",
+            "(hint)_ Use wolf form using dodge spam for fast movement",
+            "(img:quest_2) kill (img:checkpoint) beira",
+            "(img:quest_2) Use permanent +10% cold resistance buff",
+            "(img:skip) skip areaidg1_3 ;; mud burrow",
+            "(img:skip) Use (img:checkpoint)",
+            "enter (img:checkpoint) areaidg1_4 ;; the grelwood"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:support) hut rare: take elemental_armament_I for lightning_arrow",
+            "(hint)_ for bosses, move elemental_armament_I to lightning_rod",
+            "(color:aqua)GENERAL",
+            "Run around, activate all (img:checkpoint)",
+            "(hint)_ Levelup, keep Lvl-DIFF:-2 max",
+            "(img:skill) kill areagne for (img:support)",
+            "find areaidg1_5 ;; red vale entrance"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) refined arms: farm a shortbow; reset at the nearby checkpoint if needed",
+            "(img:craft) reach lvl 5, transmute + augment bow and quiver; seek flat damage",
+            "(img:support) support order next: concentrated_area for lightning_rod",
+            "(color:aqua)GENERAL",
+            "if bag is full, go back to town, sell & check vendors",
+            "(hint)_ vendor check: flat-damage gloves and movement-speed boots",
+            "(hint)_ Buy more scrolls of wisdoms if needed",
+            "(img:craft) (color:yellow)LEVEL: at lvl 4 equip areagne's flasks;",
+            "(img:craft) clear (quest:3_obelisks) and collect (quest:3_runes)",
+            "kill the_rust_king",
+            "(img:portal) to areaidg1_town ;; clearfell encampment"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) vendor check: flat-damage gloves/rings/quiver and movement-speed boots",
+            "(hint)_ flat attack damage can nearly double act-1 damage",
+            "(color:aqua)GENERAL",
+            "(img:quest_2) renly: take runed_spikes",
+            "if bag is full, go back to town, sell & check vendors",
+            "identify rares, sell items, and clear inventory",
+            "(hint)_ Buy more scrolls of wisdoms if needed",
+            "(hint)_ vendor check: flat-damage gloves and movement-speed boots",
+            "(hint)_ check vendors for life, +skills, and stronger weapons",
+            "(img:waypoint) to areaidg1_4 ;; the grelwood"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:craft) insert runed_spikes into the tree",
+            "(img:portal) to areaidg1_town ;; clearfell encampment"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:quest_2) talk to una",
+            "(img:waypoint) to areaidg1_6 ;; grim tangle"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) use frost_bomb for boss exposure and chilled ground",
+            "(img:support) second elemental_armament_I goes on lightning_rod",
+            "(color:aqua)GENERAL",
+            "talk to una again; stand by the checkpoint to clear the blockage",
+            "avoid exploding fungal-zombie corpses",
+            "(color:yellow)LEVEL: reach lvl 5+",
+            "(img:skill) kill rotten_druid: for (img:support)",
+            "enter (img:checkpoint) areaidg1_7 ;; cemetery of eternals"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) salvage quality weapons for whetstones and socketed items for artificers",
+            "(color:aqua)GENERAL",
+            "Run around, activate all (img:checkpoint)",
+            "(img:craft) transmute a lazuli/iron ring; look for a damage prefix",
+            "enter (img:checkpoint) areaidg1_9 ;; tomb of consort"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "kill the rare for (img:support); stay close while its shield is raised",
+            "(color:yellow)LEVEL: reach lvl 7",
+            "kill asinia after her teleport",
+            "(img:in-out2) enter areaidg1_7 ;; cemetery of eternals"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "if bag is full, go back to town, sell & check vendors",
+            "(hint)_ vendor check: flat-damage gloves and movement-speed boots",
+            "(hint)_ check vendors for life, +skills, and stronger weapons",
+            "(color:yellow)LEVEL: reach lvl 7 before draven",
+            "enter (img:checkpoint) areaidg1_8 ;; mausoleum of praetor"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(color:yellow)LEVEL: reach lvl 7 before draven",
+            "(img:skill) kill draven: land grenades during ground-stab wave",
+            "(img:in-out2) enter areaidg1_7 ;; cemetery of eternals"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) at lvl 11, transmute and augment a warden_bow",
+            "(hint)_ save regal, exalts, alchemy, artificers, runes and whetstones for lvl 16",
+            "(color:aqua)GENERAL",
+            "open the gates; ",
+            "(hint)_ On SC only: respawn at the checkpoint to skip dialogue",
+            "kill lachlann",
+            "(img:in-out2) enter areaidg1_11 ;; hunting grounds"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "optional: (img:skill) engrave pounce; equip a low-strength talisman in set 2",
+            "(hint)_ drop pounce later if weapon swapping becomes awkward",
+            "(color:aqua)GENERAL",
+            "(img:skill) engrave pounce",
+            "kill crowbell for (quest:(book));",
+            "(color:yellow)LEVEL: reach lvl 10",
+            "(img:in-out2) enter areaidg1_12 ;; freythorn"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) use herald_of_thunder until the lvl-31 ice-shot swap",
+            "(color:aqua)GENERAL",
+            "complete all 3 rituals; follow the purple trails to find them",
+            "kill king_in_the_mists for +30 spirit and spirit gem",
+            "(img:portal) to areaidg1_town ;; clearfell encampment"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:waypoint) to areaidg1_11 ;; hunting grounds"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "enter (img:checkpoint) areaidg1_13_1 ;; ogham farmlands"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) at lvl 14, add barrage + ice_tipped_arrows",
+            "(hint)_ use both on cooldown; barrage rapidly triggers lightning rods",
+            "(color:aqua)GENERAL",
+            "(img:skill) upgrade skills",
+            "(img:quest_2) find una's_lute for 2 passives",
+            "enter (img:checkpoint) areaidg1_13_2 ;; ogham village"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "get smithing_tools for the salvage bench",
+            "kill executioner; Take loot drops; talk to the npc",
+            "(img:portal) to areaidg1_town ;; clearfell encampment"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) save lvl-6 and lvl-7 gems for the lvl-24 swap",
+            "(img:craft) keep flasks current: upgrade around lvls 10, 16, 23, 30, 40, 50, 60",
+            "(color:aqua)GENERAL",
+            "(img:quest_2) turn in una's_lute for 2 passives",
+            "(img:quest_2) give renly the smithing_tools to unlock the bench",
+            "(img:waypoint) to areaidg1_13_2 ;; ogham village"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg1_14 ;; manor ramparts"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "click the corpse and move away; save the lvl-1 (img:support)",
+            "(color:yellow)LEVEL: reach lvl 13+",
+            "(img:in-out2) enter areaidg1_15 ;; ogham manor"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) seek movement speed, life, resistances, evasion, and needed attributes",
+            "(color:aqua)GENERAL",
+            "kill candlemass for +20 max life",
+            "kill count_geonor; dodge and wait during the half-life transition",
+            "(img:portal) to areaidg1_town ;; clearfell encampment"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) act 1: lightning_arrow + rapid_attacks + elemental_armament; rod + concentrated_area",
+            "(hint)_ take needed attributes; default remaining attribute nodes to dexterity",
+            "(color:aqua)GENERAL",
+            "(img:skill) act 1 done !",
+            "(img:in-out2) enter areaidg2_1 ;; vastiri outskirts"
+        ]
+    ],
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) check every vendor reset for a recurve_bow; best prefix is increased physical damage",
+            "(img:skill) frost_bomb lvl 3 works through monster lvl 25; drop it afterward",
+            "(color:aqua)GENERAL",
+            "(img:skill) pounce across the cliff by targeting a mob near the boss",
+            "(img:skill) Get tier-2 support from raided camp;",
+            "kill rathbreaker: stay close and behind him",
+            "(img:portal) to areaidg2_town ;; ardura caravan"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "talk to asala; use the desert map toward the blocked halani gates",
+            "trigger quest state and teleport out",
+            "(img:in-out2) travel to areaidg2_10_1 ;; mawdun quarry"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) lvl-16 major upgrade: fully invest in a good item-level recurve_bow",
+            "(hint)_ regal/alchemy, exalt, add 20% quality, 2 sockets, and 2 damage runes",
+            "(img:craft) use lesser glacial/storm runes; bow should last to lvl 33",
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg2_10_2 ;; mawdun mine"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "respawn at the checkpoint to skip the elevator",
+            "kill rudja: stay close and behind",
+            "talk to risu; place portal while loot drops",
+            "(img:portal) to areaidg2_town ;; ardura caravan"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "talk to risu and asala; quick vendor check",
+            "(img:in-out2) travel to areaidg2_2 ;; traitor's passage"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) before lvl 24 continue lightning_arrow + lightning_rod boss rotation",
+            "(color:aqua)GENERAL",
+            "(img:quest_2) kill balbala and take her trial relic",
+            "(img:portal) portal to the caravan; talk to zarka to unlock trial_of_the_sekhemas",
+            "(img:craft) augment the relic; dodge-roll distance is an excellent modifier",
+            "(img:quest_2) complete the trial; choose your build's ascendancy and spend the first 2 points",
+            "loot the lvl-6 skill chest before leaving traitor's passage",
+            "(img:in-out2) enter areaidg2_3 ;; halani gates"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) at lvl 24, take snipe, freezing_mark, and freezing_salvo",
+            "(hint)_ reserve one lvl-7, two lvl-5/6, and 4-5 support gems",
+            "(color:aqua)GENERAL",
+            "wait for asala at the bridges; do not outrun her at the first bridge",
+            "(hint)_ if stuck, respawn at checkpoint before bridge 2",
+            "(color:yellow)LEVEL: reach lvl 18",
+            "pre-place 2 gas + frost bomb + explosive before jamanra",
+            "kill jamanra: hug the wall and throw toward it",
+            "descend and follow wind; portal to town for lvl-7 skill",
+            "(img:in-out2) travel to areaidg2_5_1 ;; mastodon badlands"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg2_5_2 ;; bone pits"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) after monster lvl 25 drop frost_bomb; exposure no longer applies",
+            "(color:aqua)GENERAL",
+            "kill hyenas until the relic drops; do not reset the checkpoint",
+            "follow the entrance direction to the boss; stop using lvl-1 frost bomb",
+            "kill the boss pair: 2 gas + 1 explosive; roll behind the caster",
+            "(img:portal) to areaidg2_town ;; ardura caravan"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "take support reward",
+            "(img:in-out2) travel to areaidg2_4_1 ;; keth"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:quest_2) kill kabala for 2 passives; loot guaranteed amulet",
+            "kill snakes until +1 charm relic drops",
+            "(img:in-out2) enter areaidg2_4_2 ;; lost city"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:jeweller) use the guaranteed lesser jeweller on snipe",
+            "(img:support) snipe: concentrated_area + window_of_opportunity + elemental_armament_II",
+            "(hint)_ replace window_of_opportunity with unerring_focus if perfect timing is uncomfortable",
+            "(color:aqua)GENERAL",
+            "(img:skip) skip giant beetle jewel; keep killing snakes for relic",
+            "(img:in-out2) enter areaidg2_4_3 ;; buried shrines"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) lvl-24 clear: ice_tipped_arrows + freezing_mark + lightning_arrow",
+            "(img:skill) freeze: ice_tipped_arrows -> 3-4 lightning_arrows -> freezing_salvo",
+            "(color:aqua)GENERAL",
+            "kill azarian; start water animation before collecting loot",
+            "(img:in-out2) travel to areaidg2_6 ;; valley of the titans"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) boss rotation: freezing_mark -> ice-tipped arrows -> LA -> freezing_salvo",
+            "(hint)_ once frozen, use barrage; release snipe when your character flashes",
+            "(color:aqua)GENERAL",
+            "(color:yellow)LEVEL: reach lvl 23; activate 3 seals and place relics",
+            "choose +1 charm and increased charge generation",
+            "optional: abyss if behind on xp",
+            "activate (img:checkpoint) areaidg2_7 ;; titan grotto"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) practice perfect_snipe; attack speed changes its timing",
+            "(hint)_ optional escape_shot can add freeze buildup if bow damage is poor",
+            "(color:aqua)GENERAL",
+            "collect the support + horn; portal to town and sound the horn",
+            "(img:in-out2) travel to areaidg2_8 ;; deshar"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) jeweller priority: snipe first, then future ice_shot",
+            "(img:craft) quality freezing_mark for up to 20% more freeze buildup",
+            "(color:aqua)GENERAL",
+            "(img:quest_2) (color:yellow)LEVEL: reach lvl 24.5; take letter for 2 passives later",
+            "(img:in-out2) enter areaidg2_9_2 ;; spires of deshar"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:quest_2) kill sisters_of_garukhan for +10% lightning resistance",
+            "(color:yellow)LEVEL: reach lvl 26 before tor_gul; keep gems current",
+            "(img:portal) to areaidg2_town ;; ardura caravan"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:quest_2) shambrin: exchange letter for 2 passives",
+            "(img:in-out2) travel to areaidg2_12 ;; the dreadnought"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) ascendancy order: point_blank -> endless_munitions -> gathering_winds",
+            "(img:craft) keep the lvl-16 recurve until an item-level 33 bow",
+            "(color:aqua)GENERAL",
+            "take both dreadnought zones carefully",
+            "(color:yellow)LEVEL: reach lvl 28.5 before jamanra; farm if needed",
+            "kill jamanra: stay close; time rolls with slams and slashes",
+            "talk to the hooded one; log out and back in; talk to asala",
+            "(color:yellow)LEVEL: reach lvl 29; optional rootdred for lvl-9 skill",
+            "(img:in-out2) enter areaidg3_1 ;; sandswept marsh"
+        ]
+    ],
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) lvl-31 swap: replace lightning_arrow with ice_shot",
+            "(img:skill) replace herald_of_thunder with herald_of_ice",
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg3_town ;; ziggurat encampment"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) check oswald/gambling for item-level 33 cultist or dualstring bow",
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg3_3 ;; jungle ruins"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) use Silverfist's weapon-set points for freezing_mark",
+            "(hint)_ set 2: mark nodes; set 1: damage nodes",
+            "(color:aqua)GENERAL",
+            "(img:quest_2) kill mighty_silverfist for 2 passives",
+            "jungle grave: click the ravaged corpse; take servi's rare belt",
+            "(img:in-out2) enter areaidg3_4 ;; venom crypts"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:quest_2) Search the corpse on the ground to pick up the Corpse-Snake Venom",
+            "(img:quest_2) Go back to Ziggurat to get passive reward from Servi",
+            "(hint)_ route recommends stun threshold",
+            "(img:in-out2) go back to areaidg3_3 ;; jungle ruins"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) skill assignment: ice_shot + snipe set 1; freezing_mark set 2",
+            "(hint)_ herald_of_ice and combat_frenzy stay enabled on both sets",
+            "(color:aqua)GENERAL",
+            "(tip)_ Find Camp where rare is, talk to gwen, she will lead to next area",
+            "(img:in-out2) enter areaidg3_2_1 ;; infested barrens"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) lvl-33 major bow: item-level 33 cultist_bow or dualstring_bow",
+            "(hint)_ seek high % physical or flat damage; add full quality, sockets, and runes",
+            "(color:aqua)GENERAL",
+            "Find Camp with 2 Rares, immediately unlock next area position",
+            "(img:in-out2) enter areaidg3_5 ;; chimeral wetlands"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "Unlock Chaos trial (img:waypoint) and go back",
+            "(img:skip) skip trial_of_chaos",
+            "Kill the boss get the chaos item",
+            "(img:in-out2) enter areaidg3_6_1 ;; jiquani's machinarium"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) clear: keep ice_tipped_arrows buff active, cast mark, fire ice_shot",
+            "(hint)_ hail adds cold damage; herald_of_ice chains pack shatters",
+            "(color:aqua)GENERAL",
+            "collect soul core; follow main corridor",
+            "(img:quest_2) kill blackjaw for +10% fire resistance",
+            "(img:in-out2) enter areaidg3_6_2 ;; jiquani's sanctum"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "run one direction to checkpoint; reset and explore the other",
+            "place the second core; reset to the start and kill the large boss",
+            "return the large soul core to infested barrens",
+            "(img:in-out2) enter areaidg3_2_2 ;; matlan waterways"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) lock the same bow and quiver to all weapon sets before assigning skills",
+            "(hint)_ set 2 improves mark effect, buildup, duration, and mana cost",
+            "(color:aqua)GENERAL",
+            "Keep going until you find Servi, go left to the next area",
+            "(img:in-out2) enter areaidg3_7 ;; azak bog"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "optional: xp farm: clear flameskin ritual, respawn, repeat",
+            "kill boss for ghastly_spear + gemrot_skull",
+            "trade spear to servi for thawing or staunching charm",
+            "(img:in-out2) Go Back to areaidg3_2_2 ;; matlan waterways"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "Find and pull the lever",
+            "(img:in-out2) enter areaidg3_town ;; ziggurat encampment"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) boss: set-2 freezing_mark -> ice shot/salvo to freeze -> barrage -> perfect snipe",
+            "(color:aqua)GENERAL",
+            "go downstairs and talk to alva",
+            "(img:in-out2) enter areaidg3_8 ;; drowned city"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "activate waypoint for later",
+            "(img:in-out2) enter areaidg3_9 ;; molten vault"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:portal) portal town: oswald unlocks reforging bench",
+            "return to areaidg3_8 ;; drowned city"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg3_11 ;; apex of filth"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) prioritize flat attack damage on gloves/rings/quiver; bow physical DPS dominates",
+            "(color:aqua)GENERAL",
+            "run straight to the boss; skip mushrooms and the cauldron keeper",
+            "dodge the rolling slam as the boss lands; take the quest item",
+            "checkpoint to drowned-city waypoint and enter town",
+            "(img:in-out2) enter areaidg3_12 ;; temple of kopec"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "upgrade/gamble gloves if needed; flat elemental damage is valuable",
+            "floor 1: check far corner past central sun first",
+            "kill ketzuli; summon alva; portal when she mentions the offering",
+            "vendor and prepare while gateway forms",
+            "(img:in-out2) enter areaidg3_14 ;; utzaal"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) if freeze fails, refresh the mark and repeat ice_shot + freezing_salvo",
+            "(hint)_ save snipe for the frozen damage window",
+            "(color:aqua)GENERAL",
+            "upgrade defenses; kill every goliath for sacrificial_heart",
+            "(img:in-out2) enter areaidg3_16 ;; aggorat"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "keep killing goliaths, especially in the second half, until the heart drops",
+            "(img:quest_2) use sacrificial_heart at altar for 2 passives",
+            "respawn checkpoint",
+            "(img:in-out2) enter areaidg3_17 ;; black chambers"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) act-3 check: ice_shot, snipe, freezing_mark, freezing_salvo, barrage, ice-tipped arrows",
+            "(img:craft) maintain evasion, life, resistances and movement-speed boots",
+            "(color:aqua)GENERAL",
+            "doryani opener: oil, gas, explosive timed for spawn; flash stun",
+            "push 50% before lasers or focus on avoiding them",
+            "phase 2: circle while repeating combo",
+            "portal to town; talk to doryani and alva",
+            "(img:in-out2) enter areaidg4_town ;; kingsmarch"
+        ]
+    ],
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) begin searching for item-level 46 artillery_bow; do not commit to ilvl 45",
+            "(hint)_ ilvl 46 unlocks the next physical-affix tier",
+            "(color:aqua)GENERAL",
+            "(img:in-out2) sail to areaidg4_2_1 ;; kedge bay"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "run directly to areaidg4_2_2 ;; journey's end"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) keep herald_of_ice + combat_frenzy on both weapon sets",
+            "(color:aqua)GENERAL",
+            "find captain_hartlin; collect verisium",
+            "(img:portal) portal to town; exchange with dannig for verisium_spikes",
+            "waypoint back; start delirium; kill omniphobia",
+            "(img:quest_2) collect 2 passives + delirium currency; save currency",
+            "(img:in-out2) return ship and sail to areaidg4_1_1 ;; isle of kin"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg4_1_2 ;; volcanic warrens"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) resistance ring is valuable; do not replace movement-speed boots",
+            "(color:aqua)GENERAL",
+            "kill both golems: fire last for ruby, lightning last for topaz ring",
+            "choose the resistance you need; kill krutog",
+            "(img:in-out2) return ship and sail to areaidg4_3_1 ;; whakapanu island"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:skip) skip shark pit; run directly onward",
+            "(img:in-out2) enter areaidg4_3_2 ;; singing caverns"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) freeze is defense: keep moving and shatter packs before they act",
+            "(color:aqua)GENERAL",
+            "find beckoning_clam; take the humming_pearl",
+            "kill the boss; ignore layout-dependent underwater shortcuts",
+            "(img:in-out2) return ship and sail to areaidg4_5_1 ;; abandoned prison"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "kill necromancers until chapel_key drops",
+            "(img:in-out2) enter areaidg4_5_2 ;; solitary confinement"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) use freezing-mark set 2 for tanky rares; return to set 1 automatically via ice_shot",
+            "(color:aqua)GENERAL",
+            "instill back_in_action with red/pink/yellow delirium currency",
+            "(img:in-out2) sail to areaidg4_7 ;; shrike island"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:skip) skip shrine; activate boss checkpoint; return for shrine buff",
+            "kill boss; speak to npc to unlock eye of hinekora",
+            "return to the ship and travel to areaidg4_4_1 ;; eye of hinekora"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) lvl-46 artillery bow: high % physical/flat, 20% quality, 2 sockets, 2 runes",
+            "(hint)_ this is the final campaign bow and can carry early maps",
+            "(color:aqua)GENERAL",
+            "defeat warriors of ngamahu, tawhoa, tasalio",
+            "(img:quest_2) use well for +5% maximum mana; respawn checkpoint",
+            "(img:in-out2) enter areaidg4_4_2 ;; halls of the dead"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "clear wave totems; choose +5 resistance tattoos",
+            "(img:in-out2) enter areaidg4_4_3 ;; trial of the ancestors"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "kill yama_the_white; take silver coin",
+            "(img:quest_2) exchange with navali for 2 passives",
+            "(img:in-out2) return ship and sail to areaidg4_8a ;; arastas"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "talk to the npc; enter, exit, and wait for the cutscene",
+            "(img:in-out2) enter areaidg4_8b ;; arastas hostile"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) phased boss: save barrage + perfect_snipe for each vulnerable window",
+            "(color:aqua)GENERAL",
+            "shoot bubble to break barrier; kill all monsters before resetting",
+            "collect bells: 3 exalts + 3 regals",
+            "tujen: make lifted rock hit buffing priests; prioritize sides",
+            "(img:in-out2) enter areaidg4_10 ;; the excavation"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "activate boss checkpoint, respawn to skip dialogue; use shrine trick",
+            "when speak-to-hooded-one appears, respawn and portal town",
+            "(img:in-out2) sail to areaidg4_11_1a ;; ngakanu"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:jeweller) ngakanu greater jeweller: prioritize snipe, then ice_shot",
+            "(color:aqua)GENERAL",
+            "hug the right wall to find the heart of the tribe",
+            "(img:in-out2) enter areaidg4_11_1b ;; ngakanu hostile"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidg4_11_2 ;; heart of the tribe"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "kill tavakai: oil, gas, explosive timed for spawn; flash stun",
+            "phase 2: hold corner; roll out/back during airborne spikes",
+            "(img:portal) portal to areaidg4_town ;; kingsmarch"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) act-4 boss loop: mark -> build freeze -> salvo -> barrage -> perfect snipe",
+            "(color:aqua)GENERAL",
+            "do interlude 2 first; it is the hardest",
+            "use the act-tracker controls to select an interlude",
+            "(img:in-out2) enter areaidp1_town ;; the refuge"
+        ]
+    ],
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) interlude check: artillery bow ilvl 46+, capped resists, current flasks",
+            "(color:aqua)GENERAL",
+            "final interlude: take the checkpoint beside the darkness",
+            "(img:in-out2) enter areaidp1_1 ;; scorched farmlands"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "checkpoint back to darkness; kill 2 bosses to unlock stones",
+            "(img:in-out2) enter areaidp1_2 ;; stones of serle"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) mobile bosses: apply freezing_mark first, then use salvo to secure freeze",
+            "(color:aqua)GENERAL",
+            "wait for una's dialogue and the quest update",
+            "(img:in-out2) enter areaidp1_1 ;; scorched farmlands"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "checkpoint back to darkness",
+            "(img:in-out2) enter areaidp1_3 ;; the blackwood"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:skip) skip omen chests; head left",
+            "(img:in-out2) enter areaidp1_4 ;; holten"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) greater runes go into the artillery bow only if it will survive into maps",
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidp1_5 ;; wolvenhold"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:quest_2) kill oswin for 2 passives; checkpoint back to holten",
+            "(img:in-out2) enter areaidp1_4 ;; holten"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidp1_6 ;; holten estate"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) before maps: practice perfect_snipe timing for one minute in a safe area",
+            "(color:aqua)GENERAL",
+            "floor 1: loop to left stairs; use similar path on floor 2",
+            "kill lady_elswyth first, then remaining enemies",
+            "return to town; talk to renly; waypoint to act 4; claim the hooded-one passives",
+            "travel to oriath and talk to alva to unlock maps",
+            "(img:in-out2) enter areaidp2_town ;; khari bazaar"
+        ]
+    ],
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) keep ice_tipped_arrows active while clearing; herald shatters finish packs",
+            "(color:aqua)GENERAL",
+            "recommended first: the lower zone level makes this hard interlude easier",
+            "(img:in-out2) enter areaidp2_1 ;; khari crossing"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "take right path; kill both bosses",
+            "(img:portal) portal to town and claim 2 passives from risu",
+            "take the top-right path; run north; turn left if a wall blocks the objective",
+            "collect +5% maximum life; respawn checkpoint; hug left wall",
+            "activate galai gates waypoint",
+            "(img:in-out2) enter areaidp2_2 ;; pools of khatal"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidp2_3 ;; sel khari sanctuary"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) third ascendancy goal: gathering_winds after point_blank + endless_munitions",
+            "(color:aqua)GENERAL",
+            "find 2 baryas; place in outer-wall pedestals",
+            "choose an amulet and ring; kill azarian for lvl-60 barya",
+            "talk to asala; return to town; waypoint to galai gates",
+            "(img:in-out2) enter areaidp2_5 ;; galai gates"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "(img:in-out2) enter areaidp2_6 ;; qimah"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) choose the interlude reward your gear lacks: resist, movement speed or defense",
+            "(color:aqua)GENERAL",
+            "pour water; choose all-resistance passive",
+            "(img:in-out2) enter areaidp2_7 ;; qimah reservoir"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) map-ready goal: strong artillery bow, movement boots, life/resist/evasion gear",
+            "(color:aqua)GENERAL",
+            "optional: vials in wells for high-tier currency",
+            "kill asmadi",
+            "(img:in-out2) enter areaidp3_town ;; the glade"
+        ]
+    ],
+    [
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) lvl 42+: keep adding links to snipe first and ice_shot second",
+            "(color:aqua)GENERAL",
+            "mount-kriar route",
+            "(img:in-out2) enter areaidp3_1 ;; ashen forest"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "continue through forest",
+            "(img:in-out2) enter areaidp3_2 ;; kriar village"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) set-2 freezing_mark should last about 20 seconds",
+            "(color:aqua)GENERAL",
+            "kill lythara: stun around 50% and burst",
+            "take gemcrust_skull for +40 spirit and a tier-14 spirit gem",
+            "(img:in-out2) enter areaidp3_3 ;; glacial tarn"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "hug the right wall",
+            "(img:in-out2) enter areaidp3_4 ;; howling caves"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:craft) salvage quality weapons and socketed drops until final bow is complete",
+            "(color:aqua)GENERAL",
+            "kill abominable_yeti; take tusks",
+            "(img:quest_2) return tusks to hilda for 2 passives",
+            "(img:in-out2) enter areaidp3_5 ;; kriar peaks"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "continue route; kill rakkaus and stormgore",
+            "(img:in-out2) enter areaidp3_6 ;; etched ravine"
+        ],
+        [
+            "(color:aqua)GENERAL",
+            "at the boss pair, focus the bleed-claw enemy first",
+            "equip a staunching charm",
+            "(img:in-out2) enter areaidp3_7 ;; cuachic vault"
+        ],
+        [
+            "(color:99ddff)ICE SHOT BUILD",
+            "(img:skill) campaign handoff: use FubGun's endgame Ice Shot guide after entering maps",
+            "(hint)_ keep snipe until gear is strong enough for one-button ice-shot bossing",
+            "(color:aqua)GENERAL",
+            "finish the encounter; return to town and talk to the hooded one",
+            "campaign complete; finish any remaining interlude pages",
+            "act-tracker"
+        ]
+    ]
+]

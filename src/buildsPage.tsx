@@ -148,7 +148,7 @@ function GuideSettingsPanel({settings}: {settings: GuideSettings}) {
         </label>
         <p className="muted">Key: show/hide. Alt+key: next identifier or example layout. Alt+Shift+key: back. Ctrl+key: next exact layout. Move the panel in HUD edit mode (Ctrl+Shift+F8).{decoder.enabled && !decoder.window ? ' Restart Exile Desk to create the decoder window.' : ''}</p>
       </>}
-    <p className="muted">Layout pictures: <a href="https://github.com/Lailloken/Exile-UI" target="_blank" rel="noreferrer">Exile-UI</a> by Lailloken (MIT), loaded on demand from the pinned release. Route notes: <a href="https://github.com/domistae/poe2-leveling" target="_blank" rel="noreferrer">domistae/poe2-leveling</a> (MIT). Data is for patch 0.5.5; re-check after 1.0 (11 Dec 2026).</p>
+    <p className="muted">Layout pictures: Exile-UI (Lailloken), bundled for offline use. Route notes: domistae/poe2-leveling. Zone guides: CobraWeed. Data is for patch 0.5.5; re-check after 1.0 (11 Dec 2026).</p>
     {error && <p role="alert">{error}</p>}
   </section>;
 }

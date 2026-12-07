@@ -159,6 +159,7 @@ function EndgameGuide() {
       <a className="link-btn" href={monkEndgameGuideUrl} target="_blank" rel="noopener noreferrer">Guide ↗</a>
     </div>
     {error && <p role="alert">{error}</p>}
+  </section>;
 }
 
 type LevelingGuide = {title: string; stages: LevelingStage[]; buildFile: string; storageKey: string; treeUrl?: string; treeNote?: string;

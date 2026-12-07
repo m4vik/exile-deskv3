@@ -18,7 +18,7 @@ export function crc32(bytes: Uint8Array): number {
 const DOS_DATE_1980_01_01 = (0 << 9) | (1 << 5) | 1;
 const UTF8_NAMES = 0x0800;
 
-export function zipStore(files: {name: string; text: string}[]): Uint8Array {
+export function zipStore(files: {name: string; text: string}[]): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder();
   const parts: Uint8Array[] = [];
   const central: Uint8Array[] = [];

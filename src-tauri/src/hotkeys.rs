@@ -5,7 +5,7 @@ use tauri::{AppHandle,Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt,Shortcut,ShortcutState};
 
 const DEFAULTS:[(&str,&str);11]=[
- ("dashboard","Shift+Space"),("price","Control+D"),("split","Control+Shift+F9"),
+ ("dashboard","Control+Shift+Space"),("price","Control+D"),("split","Control+Shift+F9"),
  ("toggle","Control+Shift+F10"),("edit","Control+Shift+F8"),("help-bars","Control+Shift+F7"),
 
  ("regex-menu","Control+Shift+R"),("regex-quick","Control+Shift+Y"),

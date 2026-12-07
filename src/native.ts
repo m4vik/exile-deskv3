@@ -3,6 +3,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {emit as tauriEmit, listen as tauriListen} from '@tauri-apps/api/event';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {parseClientLogLine, resolveZoneAdvance, shouldAutoStart} from '../shared/campaignTracker';
+import {createLogLineBuffer} from '../shared/clientLogTail';
 import {enterLocation, type LocationTiming} from '../shared/campaignLocationTimes';
 import {regexLibraryKey} from '../shared/regexLibrary';
 
@@ -18,7 +19,7 @@ const bus = new EventTarget();
 const STORAGE_PREFIX = 'exile-desk:';
 
 const DEFAULT_HOTKEYS: Record<string, {key: string; error: string | null}> = {
-  dashboard: {key: 'Shift+Space', error: null},
+  dashboard: {key: 'Control+Shift+Space', error: null},
   price: {key: 'Control+D', error: null},
   split: {key: 'Control+Shift+F9', error: null},
   toggle: {key: 'Control+Shift+F10', error: null},
@@ -218,20 +219,35 @@ export async function attachBrowserClientLogFile(): Promise<string> {
   saveRaw('log', webEngine.log);
   emitLocal('changed');
 
+  // Lines and UTF-8 characters split across reads are carried over; ticks never overlap.
+  const lineBuffer = createLogLineBuffer();
+  let busy = false;
   browserLogTimer = window.setInterval(async () => {
+    if (busy) return;
+    busy = true;
     try {
       const file = await handle.getFile();
-      if (file.size < browserLogOffset) browserLogOffset = 0;
+      if (file.size < browserLogOffset) {
+        browserLogOffset = 0;
+        lineBuffer.reset();
+      }
       if (file.size === browserLogOffset) return;
-      const chunk = await file.slice(browserLogOffset, Math.min(file.size, browserLogOffset + 262144)).text();
-      browserLogOffset = Math.min(file.size, browserLogOffset + 262144);
-      for (const line of chunk.split(/\r?\n/)) {
+      const end = Math.min(file.size, browserLogOffset + 262144);
+      const bytes = new Uint8Array(await file.slice(browserLogOffset, end).arrayBuffer());
+      browserLogOffset = end;
+      for (const line of lineBuffer.push(bytes)) {
         const z = parseClientLogLine(line);
         if (z) webHandleZoneEvent(z);
+      }
+      if (webEngine.logError) {
+        webEngine.logError = null;
+        emitLocal('changed');
       }
     } catch (e) {
       webEngine.logError = e instanceof Error ? e.message : String(e);
       emitLocal('changed');
+    } finally {
+      busy = false;
     }
   }, 750);
 

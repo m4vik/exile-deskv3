@@ -4,9 +4,9 @@ use std::{collections::BTreeMap,sync::Mutex};
 use tauri::{AppHandle,Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt,Shortcut,ShortcutState};
 
-const DEFAULTS:[(&str,&str);13]=[
+const DEFAULTS:[(&str,&str);14]=[
  ("dashboard","Control+Shift+Space"),("price","Control+D"),("split","Control+Shift+F9"),
- ("toggle","Control+Shift+F10"),("edit","Control+Shift+F8"),("help-bars","Control+Shift+F7"),("rewards","Control+Shift+E"),("map-mods","Control+Shift+M"),
+ ("toggle","Control+Shift+F10"),("edit","Control+Shift+F8"),("help-bars","Control+Shift+F7"),("rewards","Control+Shift+E"),("map-mods","Control+Shift+M"),("vaal-street","Control+Shift+X"),
 
  ("regex-menu","Control+Shift+R"),("regex-quick","Control+Shift+Y"),
  ("regex-category-1",""),("regex-category-2",""),("regex-category-3",""),
@@ -29,6 +29,10 @@ fn register(app:&AppHandle,key:Shortcut,command:String)->Result<(),String>{
   }
   if command=="map-mods"{
    super::map_mods_ocr::trigger(app);
+   return
+  }
+  if command=="vaal-street"{
+   super::vaal_street::toggle(app);
    return
   }
   if command=="dashboard"{

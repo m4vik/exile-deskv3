@@ -1,8 +1,12 @@
 import {useEffect, useMemo, useRef, useState, type KeyboardEvent} from 'react';
 import {exchangeListing} from '../shared/exchangeCalc';
-import {BAR_CURRENCY_LABEL, BAR_CURRENCY_SHORT, cleanBarPins, formatBarPrice, MAX_BAR_PINS, type BarCurrency, type ExchangeEntry} from '../shared/marketBar';
+import {
+  BAR_CURRENCIES, BAR_CURRENCY_LABEL, BAR_CURRENCY_SHORT, cleanBarPins, convertBarPrice, formatBarPrice, MAX_BAR_PINS,
+  type BarCurrency, type BarRates, type ExchangeEntry,
+} from '../shared/marketBar';
+import './exchangeCalc.css';
 import {CurrencyIcon, currencyName, useCurrencyCatalog} from './currencyArt';
-import {resolveInitialLeague} from './leagueState';
+import {marketGet, marketProblem} from './vaalStreetData';
 import {broadcast, call, isTauri, read, write} from './native';
 
 export const BAR_PINS_KEY = 'market-bar-pins';
@@ -19,8 +23,8 @@ const UNDERCUTS = [0, 1, 2, 5];
  * Currency Exchange calculator for one ticker item (like Exile-UI's Vaal Street): how many you have and
  * the price, and it answers with the whole-number ratio to post and what is left over.
  */
-export function ExchangeCalcPanel({itemId, itemName, pricePerItem, currency, onClose}: {
-  itemId: string; itemName: string; pricePerItem: number; currency: BarCurrency; onClose: () => void;
+export function ExchangeCalcPanel({itemId, itemName, pricePerItem, currency, onClose, inline = false}: {
+  itemId: string; itemName: string; pricePerItem: number; currency: BarCurrency; onClose: () => void; inline?: boolean;
 }) {
   const unit = BAR_CURRENCY_SHORT[currency];
   // Cheap items are thought of as "12 per Divine", dear ones as "3.4 Chaos each".
@@ -67,7 +71,7 @@ export function ExchangeCalcPanel({itemId, itemName, pricePerItem, currency, onC
   const qty = Number(quantity);
   const listing = useMemo(() => exchangeListing(qty, price, undercut), [qty, price, undercut]);
 
-  return <div className="hb-calc" role="dialog" aria-label={`Exchange calculator: ${itemName}`}>
+  return <div className={'hb-calc' + (inline ? ' hb-calc-inline' : '')} role="dialog" aria-label={`Exchange calculator: ${itemName}`}>
     <div className="hb-calc-head">
       <CurrencyIcon id={itemId} size={20}/>
       <b>{itemName}</b>
@@ -107,6 +111,77 @@ export function ExchangeCalcPanel({itemId, itemName, pricePerItem, currency, onC
   </div>;
 }
 
+/** Exchange items of the latest archive hour for the league picked in the app (most traded first). */
+export async function loadExchangeItems(): Promise<ExchangeEntry[]> {
+  const {body} = await marketGet<{items?: ExchangeEntry[]}>('/v1/market/exchange-items');
+  return Array.isArray(body.items) ? body.items : [];
+}
+
+/** Vaal Street tab: pick any exchange item, enter the stack and the price, get the listing ratio. */
+export function ExchangeCalcStandalone() {
+  const ready = useCurrencyCatalog();
+  const [items, setItems] = useState<ExchangeEntry[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'offline'>('loading');
+  const [problem, setProblem] = useState('');
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<ExchangeEntry | null>(null);
+  const [currency, setCurrency] = useState<BarCurrency>('chaos');
+
+  useEffect(() => {
+    let live = true;
+    void read<BarCurrency | null>(BAR_CURRENCY_STORE_KEY, null).then(saved => {
+      if (live && saved && BAR_CURRENCIES.includes(saved)) setCurrency(saved);
+    }).catch(() => {});
+    loadExchangeItems()
+      .then(list => {if (live) {setItems(list); setState('ready');}})
+      .catch(error => {if (live) {setProblem(marketProblem(error, false)); setState('offline');}});
+    return () => {live = false;};
+  }, []);
+
+  const priceOf = (gggId: string) => items.find(item => item.id.endsWith('/' + gggId))?.priceEx ?? null;
+  const rates: BarRates = {chaos: priceOf('CurrencyRerollRare'), divine: priceOf('CurrencyModValues')};
+  const needle = query.trim().toLowerCase();
+  const rows = items
+    .filter(item => !needle || currencyName(item.id).toLowerCase().includes(needle))
+    .slice(0, 40);
+  const unit = BAR_CURRENCY_SHORT[currency];
+  const pickedPrice = picked ? convertBarPrice(picked.priceEx, currency, rates) : null;
+  const pickedName = picked ? (ready ? currencyName(picked.id) : picked.id.split('/').at(-1) ?? picked.id) : '';
+
+  return <div className="vs-calc">
+    <div className="vs-calc-top">
+      <span className="vs-unit" role="group" aria-label="Show prices in">
+        {BAR_CURRENCIES.map(option => (
+          <button key={option} type="button" className={option === currency ? 'vs-on' : ''} aria-pressed={option === currency}
+            onClick={() => {setCurrency(option); setPicked(null); void write(BAR_CURRENCY_STORE_KEY, option).catch(() => {});}}>
+            {BAR_CURRENCY_LABEL[option]}
+          </button>
+        ))}
+      </span>
+      <input type="search" placeholder="Find an item" value={query} onChange={event => setQuery(event.target.value)} disabled={state !== 'ready'}/>
+    </div>
+    {state === 'loading' && <p className="muted">Loading the exchange list…</p>}
+    {state === 'offline' && <p className="muted">{problem}</p>}
+    {state === 'ready' && items.length === 0 && <p className="muted">No exchange data for this league yet. Load the GGG archive on the Market tab.</p>}
+    {state === 'ready' && items.length > 0 && <ul className="vs-list">
+      {rows.map(item => {
+        const price = convertBarPrice(item.priceEx, currency, rates);
+        return <li key={item.id}>
+          <button type="button" className={picked?.id === item.id ? 'vs-on' : ''} aria-pressed={picked?.id === item.id} onClick={() => setPicked(item)}>
+            <CurrencyIcon id={item.id} size={20}/>
+            <span>{ready ? currencyName(item.id) : item.id.split('/').at(-1)}</span>
+            <small>{price === null ? 'no rate' : `${formatBarPrice(price)}${unit}`}</small>
+          </button>
+        </li>;
+      })}
+    </ul>}
+    {picked && pickedPrice !== null && pickedPrice > 0 && <ExchangeCalcPanel key={picked.id + currency} inline itemId={picked.id}
+      itemName={pickedName} pricePerItem={pickedPrice} currency={currency} onClose={() => setPicked(null)}/>}
+  </div>;
+}
+
+const BAR_CURRENCY_STORE_KEY = 'market-bar-currency';
+
 /** Settings: pick up to four exchange items to pin in front of the ticker (waystones, splinters, runes…). */
 export function BarPinsPicker() {
   const ready = useCurrencyCatalog();
@@ -114,28 +189,14 @@ export function BarPinsPicker() {
   const [items, setItems] = useState<ExchangeEntry[]>([]);
   const [query, setQuery] = useState('');
   const [state, setState] = useState<'loading' | 'ready' | 'offline'>('loading');
+  const [problem, setProblem] = useState('');
 
   useEffect(() => {
     let live = true;
     void read<string[]>(BAR_PINS_KEY, []).then(saved => {if (live) setPins(cleanBarPins(Array.isArray(saved) ? saved : []));}).catch(() => {});
-    void (async () => {
-      try {
-        const conn = await read<{host: string; token: string}>('connection', {host: 'http://127.0.0.1:4178', token: ''});
-        const league = await resolveInitialLeague(conn.host, conn.token);
-        const res = await fetch(conn.host + '/v1/market/exchange-items?' + new URLSearchParams({league: league.active}), {
-          headers: conn.token ? {Authorization: 'Bearer ' + conn.token} : {},
-          signal: AbortSignal.timeout(6000),
-        });
-        if (!res.ok) throw Error('HTTP ' + res.status);
-        const body = await res.json() as {items?: ExchangeEntry[]};
-        if (live) {
-          setItems(Array.isArray(body.items) ? body.items : []);
-          setState('ready');
-        }
-      } catch {
-        if (live) setState('offline');
-      }
-    })();
+    loadExchangeItems()
+      .then(list => {if (live) {setItems(list); setState('ready');}})
+      .catch(error => {if (live) {setProblem(marketProblem(error, false)); setState('offline');}});
     return () => {live = false;};
   }, []);
 
@@ -160,7 +221,7 @@ export function BarPinsPicker() {
         <CurrencyIcon id={id} size={18}/>{ready ? currencyName(id) : id.split('/').at(-1)} <span aria-hidden="true">✕</span>
       </button>)}
     </div>
-    {state === 'offline' && <p className="muted">The market service is not answering, so the exchange list is empty. Start it on the Market tab.</p>}
+    {state === 'offline' && <p className="muted">{problem}</p>}
     {state === 'ready' && items.length === 0 && <p className="muted">No exchange data for this league yet. Load the GGG archive on the Market tab.</p>}
     {state === 'ready' && items.length > 0 && <>
       <input type="search" placeholder="Find an item (most traded first)" value={query} onChange={event => setQuery(event.target.value)}

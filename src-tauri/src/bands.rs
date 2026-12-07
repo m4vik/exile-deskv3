@@ -160,7 +160,7 @@ fn allow_activate(_: &WebviewWindow) {}
 /// keyboard back to the game. Only the bar windows can ask for it.
 #[tauri::command]
 pub fn band_keyboard(window: WebviewWindow, enabled: bool) {
-    if !BANDS.contains(&window.label()) {
+    if !BANDS.contains(&window.label()) && window.label() != crate::vaal_street::LABEL {
         return;
     }
     if enabled {
@@ -279,7 +279,7 @@ fn front(app: &AppHandle) -> Front {
     if length > 0 && name[..length as usize].iter().copied().eq("POEWindowClass".encode_utf16()) {
         return Front::Game;
     }
-    let ours = FLOATING.iter().chain(["overlay", "region-pick"].iter()).any(|label| {
+    let ours = FLOATING.iter().chain(["overlay", "region-pick", "vaal-street"].iter()).any(|label| {
         app.get_webview_window(label)
             .and_then(|window| window.hwnd().ok())
             .is_some_and(|own| own.0 as isize == handle as isize)

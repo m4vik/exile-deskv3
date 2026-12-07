@@ -110,6 +110,29 @@ function formatExOrDiv(ex: number, divRate = DEFAULT_DIV_EX): string {
   return `${Math.round(ex)} ex`;
 }
 
+const VERDICT_TEXT: Record<RollVerdict, string> = {sell: 'to sell', run: 'to run', reroll: 'to reroll', danger: 'dangerous'};
+
+const STATUS_TEXT: Record<ConveyorItem['status'], string> = {
+  queued: 'Waiting', pricing: 'Pricing…', priced: 'Trade price', estimated: 'Estimate', error: 'Failed',
+};
+
+/** Price with the currency icon instead of the word: Divine from one Divine up, Exalted below. */
+function PriceTag({ex, size = 16}: {ex: number; size?: number}) {
+  if (!Number.isFinite(ex) || ex <= 0) return <span className="cv-price muted">—</span>;
+  const divine = ex >= DEFAULT_DIV_EX;
+  const value = divine ? (ex / DEFAULT_DIV_EX).toFixed(1) : String(Math.round(ex));
+  return <span className="cv-price" title={divine ? `${value} Divine · ${Math.round(ex)} Exalted` : `${value} Exalted`}>
+    {value}<CurrencyIcon id={divine ? 'divine' : 'exalted'} size={size}/>
+  </span>;
+}
+
+/** Where the price came from, as a word and a colour (never colour alone). */
+function StatusChip({item}: {item: ConveyorItem}) {
+  return <span className={`cv-status cv-status-${item.status}`} title={item.error ? `${STATUS_TEXT[item.status]}: ${item.error}` : item.priceSource}>
+    {STATUS_TEXT[item.status]}
+  </span>;
+}
+
 function verdictClass(verdict: RollVerdict): string {
   if (verdict === 'sell') return 'conv-v-sell';
   if (verdict === 'run') return 'conv-v-run';
@@ -144,6 +167,8 @@ export function StashConveyor({
   const [subtab, setSubtab] = useState<'conveyor' | 'roller'>('conveyor');
   const [state, setState] = useState<ConveyorState>(() => createConveyorState());
   const [selectedId, setSelectedId] = useState<string>('');
+  const [view, setView] = useState<'list' | 'grid'>('list');
+  const [sortBy, setSortBy] = useState<'value' | 'score' | 'added'>('value');
   const [filterVerdict, setFilterVerdict] = useState<'all' | RollVerdict>('all');
   const [sellThreshold, setSellThreshold] = useState<number>(15);
   const [capturing, setCapturingState] = useState(capture.on);
@@ -470,6 +495,15 @@ export function StashConveyor({
   );
   selectedIdRef.current = selectedItem?.id ?? '';
   const sellRegex = useMemo(() => buildSellStashRegex(state.items, sellThreshold), [state.items, sellThreshold]);
+  const listItems = useMemo(() => {
+    const rows = state.items.filter(item => filterVerdict === 'all' || item.roll.verdict === filterVerdict);
+    const order = sortBy === 'value'
+      ? (a: ConveyorItem, b: ConveyorItem) => effectiveItemEx(b) - effectiveItemEx(a)
+      : sortBy === 'score'
+        ? (a: ConveyorItem, b: ConveyorItem) => b.roll.score - a.roll.score
+        : (a: ConveyorItem, b: ConveyorItem) => b.addedAt - a.addedAt;
+    return [...rows].sort(order);
+  }, [state.items, filterVerdict, sortBy]);
 
   const visibleRows = useMemo(() => {
     const maxRow = state.items.reduce((acc, item) => Math.max(acc, item.row), 0);
@@ -594,285 +628,328 @@ export function StashConveyor({
 
       {subtab === 'conveyor' ? (
         <>
-          <section className="conveyor-controls">
-            <div className="sectionhead">
-              <div>
-                <h2>Conveyor · {state.tabName}</h2>
-                <small className="muted">
-                  Turn on capture and just press <strong>Ctrl+C</strong> on items in your PoE 2 stash (or <strong>Ctrl+V</strong> here) — items are added and priced in the background.
-                </small>
+          <section className="cv-flow" aria-label="Capture, price and act">
+            <div className={'cv-step' + (capturing ? ' cv-step-live' : '')}>
+              <span className="cv-step-num">1</span>
+              <div className="cv-step-body">
+                <b>Capture</b>
+                <small>{capturing
+                  ? <>Press <kbd>Ctrl</kbd>+<kbd>C</kbd> on items in PoE 2 · added {capturedCount}</>
+                  : <>Listen for <kbd>Ctrl</kbd>+<kbd>C</kbd> in PoE 2, or press <kbd>Ctrl</kbd>+<kbd>V</kbd> here</>}</small>
               </div>
-              <div className="actions">
-                <button
-                  type="button"
-                  className={capturing ? 'primary conv-capture on' : 'conv-capture'}
-                  aria-pressed={capturing}
-                  title="While on, every Ctrl+C on an item in PoE 2 adds it here right away, even if the Exile Desk window is minimized"
-                  onClick={() => {
-                    const next = !capturing;
-                    setCapturing(next);
-                    setStatusMsg(
-                      next
-                        ? 'Listening for Ctrl+C — switch to PoE 2, hover an item and press Ctrl+C. Each press adds a new item.'
-                        : `Capture stopped · added ${capture.added}.`,
-                    );
-                  }}
-                >
-                  {capturing ? `● Listening for Ctrl+C · added ${capturedCount}` : 'Listen for Ctrl+C in PoE 2'}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={autoPrice}
-                  onClick={() => setAutoPrice(prev => !prev)}
-                  title="Automatically send new items to the background Trade 2 queue"
-                >
-                  Auto-price: {autoPrice ? 'On' : 'Off'}
-                </button>
+              <button
+                type="button"
+                className={capturing ? 'primary conv-capture on' : 'primary conv-capture'}
+                aria-pressed={capturing}
+                title="While on, every Ctrl+C on an item in PoE 2 adds it here right away, even if the Exile Desk window is minimized"
+                onClick={() => {
+                  const next = !capturing;
+                  setCapturing(next);
+                  setStatusMsg(
+                    next
+                      ? 'Listening for Ctrl+C — switch to PoE 2, hover an item and press Ctrl+C. Each press adds a new item.'
+                      : `Capture stopped · added ${capture.added}.`,
+                  );
+                }}
+              >
+                {capturing ? '● Listening · Stop' : 'Start listening'}
+              </button>
+            </div>
+
+            <div className={'cv-step' + (pricingBusy ? ' cv-step-live' : '')}>
+              <span className="cv-step-num">2</span>
+              <div className="cv-step-body">
+                <b>Price</b>
+                <small>{pricingBusy && progress
+                  ? `Pricing ${progress.done} of ${progress.total} on Trade 2…`
+                  : `${summary.pricedCount} of ${summary.totalItems} priced${summary.queuedCount ? ` · ${summary.queuedCount} waiting` : ''}`}</small>
+                {pricingBusy && progress && progress.total > 0 && (
+                  <span className="cv-progress" aria-hidden="true">
+                    <i style={{width: `${Math.round((progress.done / progress.total) * 100)}%`}}/>
+                  </span>
+                )}
+              </div>
+              <div className="cv-step-actions">
+                <label className="cv-switch" title="Automatically send new items to the background Trade 2 queue">
+                  <input type="checkbox" checked={autoPrice} onChange={() => setAutoPrice(prev => !prev)}/>
+                  <span>Auto</span>
+                </label>
                 {pricingBusy ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      cancelQueueRef.current = true;
-                    }}
-                  >
-                    Stop ({progress ? `${progress.done}/${progress.total}` : '…'})
+                  <button type="button" onClick={() => {cancelQueueRef.current = true;}}>
+                    Stop
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={state.items.length === 0}
-                    onClick={() => void priceItems()}
-                  >
+                  <button type="button" disabled={state.items.length === 0} onClick={() => void priceItems()}>
                     Reprice all
                   </button>
                 )}
-                <button
-                  type="button"
-                  className={showSettings ? 'primary' : ''}
-                  aria-expanded={showSettings}
-                  onClick={() => setShowSettings(prev => !prev)}
-                >
-                  Settings / Paste
-                </button>
-                <button
-                  type="button"
-                  className={showRules ? 'primary' : ''}
-                  aria-expanded={showRules}
-                  onClick={() => setShowRules(prev => !prev)}
-                  title="Which mods are highlighted as valuable or dangerous, and how much they weigh"
-                >
-                  Valuable mods
-                </button>
-                <button type="button" onClick={loadDemoBatch}>
-                  Demo ({CONVEYOR_DEMO_BATCH.length} items)
-                </button>
-                <button
-                  type="button"
-                  disabled={state.items.length === 0}
-                  onClick={clearAll}
-                  title="Clear the whole batch (Shift+Delete). Undo with Ctrl+Z"
-                >
-                  Clear · Shift+Del
-                </button>
               </div>
             </div>
 
-            {showSettings && (
-              <div className="conveyor-settings-drawer">
-                <div className="conveyor-config-row">
-                  <label>
-                    Stash tab
-                    <input
-                      value={state.tabName}
-                      maxLength={40}
-                      onChange={e => setState(prev => ({...prev, tabName: e.target.value}))}
-                    />
-                  </label>
-                  <label>
-                    Grid
-                    <select
-                      value={state.gridSize}
-                      onChange={e =>
-                        setState(prev => ({...prev, gridSize: Number(e.target.value) === 24 ? 24 : 12}))
-                      }
-                    >
-                      <option value={12}>Normal (12×12)</option>
-                      <option value={24}>Quad (24×24)</option>
-                    </select>
-                  </label>
-                  <label>
-                    Roll profile
-                    <select
-                      value={state.profileId}
-                      onChange={e => setState(prev => rescoreConveyor(prev, e.target.value, ruleSettings))}
-                    >
-                      {ROLL_PROFILES.map(profile => (
-                        <option key={profile.id} value={profile.id}>
-                          {profile.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <div className="conveyor-paste-inner">
-                  <textarea
-                    rows={3}
-                    placeholder="Paste item text manually (or just press Ctrl+V anywhere on this tab)…"
-                    value={pasteDraft}
-                    onChange={e => setPasteDraft(e.target.value)}
-                  />
-                  <div className="actions">
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={!pasteDraft.trim()}
-                      onClick={() => ingestRawItem(pasteDraft)}
-                    >
-                      Add to grid
-                    </button>
-                  </div>
-                </div>
+            <div className="cv-step">
+              <span className="cv-step-num">3</span>
+              <div className="cv-step-body">
+                <b>Sell</b>
+                <small>{summary.sellCount ? `${summary.sellCount} worth listing at ${sellThreshold}+ ex` : 'Nothing above the threshold yet'}</small>
               </div>
-            )}
-
-            {showRules && (
-              <ModRulesPanel
-                settings={ruleSettings}
-                draft={customDraft}
-                onDraft={setCustomDraft}
-                onChange={updateRules}
-              />
-            )}
-
-            <div className="conveyor-kpi-grid">
-              <div className="conveyor-kpi">
-                <small>Items in batch</small>
-                <strong>{summary.totalItems}</strong>
-                <span>Priced: {summary.pricedCount}</span>
-              </div>
-              <div className="conveyor-kpi">
-                <small>Batch value</small>
-                <strong>{summary.totalEx} ex</strong>
-                <span>≈ {summary.totalDiv} div</span>
-              </div>
-              <div className="conveyor-kpi conv-kpi-sell">
-                <small>To sell / Top roll</small>
-                <strong>{summary.sellCount}</strong>
-                <span>Runnable: {summary.runCount}</span>
-              </div>
-              <div className="conveyor-kpi conv-kpi-danger">
-                <small>Dangerous / Reroll</small>
-                <strong>{summary.dangerCount} / {summary.rerollCount}</strong>
-                <span>Check before running</span>
+              <div className="cv-step-actions">
+                <select aria-label="Sell threshold" value={sellThreshold} onChange={e => setSellThreshold(Number(e.target.value))}>
+                  <option value={10}>10+ ex</option>
+                  <option value={15}>15+ ex</option>
+                  <option value={25}>25+ ex</option>
+                  <option value={50}>50+ ex</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={!sellRegex}
+                  onClick={() => void copyText(sellRegex, '"To sell" regex')}
+                  title="Copy a stash search that highlights every item worth selling"
+                >
+                  Copy sell regex
+                </button>
               </div>
             </div>
           </section>
 
-          <section className="conveyor-workspace">
-            <div className="conveyor-left">
-              <div className="conveyor-filter-row">
-                <div className="farm-chip-row" role="group" aria-label="Verdict filter">
-                  {(
-                    [
-                      ['all', `All (${summary.totalItems})`],
-                      ['sell', `Sell (${summary.sellCount})`],
-                      ['run', `Run (${summary.runCount})`],
-                      ['reroll', `Reroll (${summary.rerollCount})`],
-                      ['danger', `Dangerous (${summary.dangerCount})`],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={filterVerdict === key ? 'primary' : ''}
-                      aria-pressed={filterVerdict === key}
-                      onClick={() => setFilterVerdict(key)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div className="conveyor-sell-bar">
-                  <label className="conveyor-inline-label">
-                    Threshold
-                    <select
-                      value={sellThreshold}
-                      onChange={e => setSellThreshold(Number(e.target.value))}
-                    >
-                      <option value={10}>10+ ex</option>
-                      <option value={15}>15+ ex</option>
-                      <option value={25}>25+ ex</option>
-                      <option value={50}>50+ ex</option>
-                    </select>
-                  </label>
+          <section className="cv-summary" aria-label="Batch totals">
+            <div className="cv-total">
+              <small>Batch value</small>
+              <strong><PriceTag ex={summary.totalEx} size={20}/></strong>
+              <span>{summary.totalItems} items · ≈ {summary.totalDiv} div</span>
+            </div>
+            <button type="button" className={'cv-count conv-v-sell' + (filterVerdict === 'sell' ? ' on' : '')} aria-pressed={filterVerdict === 'sell'}
+              onClick={() => setFilterVerdict(filterVerdict === 'sell' ? 'all' : 'sell')}>
+              <strong>{summary.sellCount}</strong><span>Sell</span>
+            </button>
+            <button type="button" className={'cv-count conv-v-run' + (filterVerdict === 'run' ? ' on' : '')} aria-pressed={filterVerdict === 'run'}
+              onClick={() => setFilterVerdict(filterVerdict === 'run' ? 'all' : 'run')}>
+              <strong>{summary.runCount}</strong><span>Run</span>
+            </button>
+            <button type="button" className={'cv-count conv-v-reroll' + (filterVerdict === 'reroll' ? ' on' : '')} aria-pressed={filterVerdict === 'reroll'}
+              onClick={() => setFilterVerdict(filterVerdict === 'reroll' ? 'all' : 'reroll')}>
+              <strong>{summary.rerollCount}</strong><span>Reroll</span>
+            </button>
+            <button type="button" className={'cv-count conv-v-danger' + (filterVerdict === 'danger' ? ' on' : '')} aria-pressed={filterVerdict === 'danger'}
+              onClick={() => setFilterVerdict(filterVerdict === 'danger' ? 'all' : 'danger')}>
+              <strong>{summary.dangerCount}</strong><span>Dangerous</span>
+            </button>
+            <div className="cv-tools">
+              <button type="button" className={showSettings ? 'on' : ''} aria-expanded={showSettings} onClick={() => setShowSettings(prev => !prev)}>
+                Settings / Paste
+              </button>
+              <button type="button" className={showRules ? 'on' : ''} aria-expanded={showRules} onClick={() => setShowRules(prev => !prev)}
+                title="Which mods are highlighted as valuable or dangerous, and how much they weigh">
+                Mod rules
+              </button>
+              <button type="button" onClick={loadDemoBatch} title={`Load ${CONVEYOR_DEMO_BATCH.length} sample items`}>Demo</button>
+              <button type="button" disabled={state.items.length === 0} onClick={clearAll} title="Clear the whole batch (Shift+Delete). Undo with Ctrl+Z">
+                Clear
+              </button>
+            </div>
+          </section>
+
+          {showSettings && (
+            <div className="conveyor-settings-drawer cv-drawer">
+              <div className="conveyor-config-row">
+                <label>
+                  Stash tab
+                  <input
+                    value={state.tabName}
+                    maxLength={40}
+                    onChange={e => setState(prev => ({...prev, tabName: e.target.value}))}
+                  />
+                </label>
+                <label>
+                  Grid
+                  <select
+                    value={state.gridSize}
+                    onChange={e =>
+                      setState(prev => ({...prev, gridSize: Number(e.target.value) === 24 ? 24 : 12}))
+                    }
+                  >
+                    <option value={12}>Normal (12×12)</option>
+                    <option value={24}>Quad (24×24)</option>
+                  </select>
+                </label>
+                <label>
+                  Roll profile
+                  <select
+                    value={state.profileId}
+                    onChange={e => setState(prev => rescoreConveyor(prev, e.target.value, ruleSettings))}
+                  >
+                    {ROLL_PROFILES.map(profile => (
+                      <option key={profile.id} value={profile.id}>
+                        {profile.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="conveyor-paste-inner">
+                <textarea
+                  rows={3}
+                  placeholder="Paste item text manually (or just press Ctrl+V anywhere on this tab)…"
+                  value={pasteDraft}
+                  onChange={e => setPasteDraft(e.target.value)}
+                />
+                <div className="actions">
                   <button
                     type="button"
-                    className={sellRegex ? 'primary' : ''}
-                    disabled={!sellRegex}
-                    onClick={() => void copyText(sellRegex, '"To sell" regex')}
+                    className="primary"
+                    disabled={!pasteDraft.trim()}
+                    onClick={() => ingestRawItem(pasteDraft)}
                   >
-                    Copy "To sell" regex
+                    Add item
                   </button>
                 </div>
               </div>
+            </div>
+          )}
 
-              <div
-                className="conveyor-stash-grid"
-                style={{gridTemplateColumns: `repeat(${visibleCols}, minmax(0, 1fr))`}}
-                role="grid"
-                aria-label={`Tab grid ${state.tabName}`}
-              >
-                {Array.from({length: visibleRows}).map((_, row) =>
-                  Array.from({length: visibleCols}).map((__, col) => {
-                    const item = slotMap.get(`${col}:${row}`);
-                    const hiddenByFilter =
-                      item && filterVerdict !== 'all' && item.roll.verdict !== filterVerdict;
-                    const active = item && selectedItem?.id === item.id;
-                    if (!item) {
-                      return (
-                        <div
-                          key={`${col}:${row}`}
-                          className="conveyor-cell empty"
-                          title={`Empty cell ${col + 1}:${row + 1}`}
-                        />
-                      );
-                    }
-                    const ex = effectiveItemEx(item);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`conveyor-cell filled ${verdictClass(item.roll.verdict)}${
-                          active ? ' selected' : ''
-                        }${hiddenByFilter ? ' dimmed' : ''}`}
-                        onClick={() => setSelectedId(item.id)}
-                        onContextMenu={event => {
-                          event.preventDefault();
-                          removeItems([item.id], `Removed "${item.name}"`);
-                        }}
-                        title={`${item.name} · ${item.roll.verdictLabel} · ${formatExOrDiv(ex)}${
-                          topModLabel(item) ? ` · ★ ${topModLabel(item)}` : ''
-                        }
-Right-click to remove`}
-                      >
-                        {topModLabel(item) && <span className="conv-cell-star" aria-label="Top mod">★</span>}
-                        <CurrencyIcon id={itemIconId(item)} fallbackId="waystone" size={22} />
-                        <span className="conveyor-cell-price">
-                          {item.status === 'pricing' ? '…' : formatExOrDiv(ex)}
-                        </span>
-                        <span className="conveyor-cell-score">{item.roll.score}</span>
-                      </button>
-                    );
-                  }),
+          {showRules && (
+            <ModRulesPanel
+              settings={ruleSettings}
+              draft={customDraft}
+              onDraft={setCustomDraft}
+              onChange={updateRules}
+            />
+          )}
+
+          <section className="conveyor-workspace cv-workspace">
+            <div className="conveyor-left cv-left">
+              <div className="cv-listhead">
+                <span className="cv-view" role="group" aria-label="View">
+                  <button type="button" className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
+                  <button type="button" className={view === 'grid' ? 'on' : ''} aria-pressed={view === 'grid'} onClick={() => setView('grid')}>Stash grid</button>
+                </span>
+                {view === 'list' && (
+                  <label className="cv-sort">
+                    Sort
+                    <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}>
+                      <option value="value">Value</option>
+                      <option value="score">Roll score</option>
+                      <option value="added">Newest</option>
+                    </select>
+                  </label>
+                )}
+                {filterVerdict !== 'all' && (
+                  <button type="button" className="cv-clear-filter" onClick={() => setFilterVerdict('all')}>
+                    Showing {VERDICT_TEXT[filterVerdict]} · show all
+                  </button>
                 )}
               </div>
+
+              {state.items.length === 0 ? (
+                <div className="cv-empty">
+                  <strong>No items yet</strong>
+                  <ol>
+                    <li>Press <b>Start listening</b>, switch to PoE 2 and press <kbd>Ctrl</kbd>+<kbd>C</kbd> on each waystone, tablet or item in your stash.</li>
+                    <li>Each one is priced on Trade 2 in the background.</li>
+                    <li>Copy the sell regex and paste it into your stash search to find what to list.</li>
+                  </ol>
+                  <button type="button" onClick={loadDemoBatch}>Try with {CONVEYOR_DEMO_BATCH.length} sample items</button>
+                </div>
+              ) : view === 'list' ? (
+                <ul className="cv-list" aria-label={`Items in ${state.tabName}`}>
+                  {listItems.map(item => {
+                    const ex = effectiveItemEx(item);
+                    const top = topModLabel(item);
+                    const dangerMods = (item.roll.mods ?? []).filter(mod => mod.kind === 'danger').length;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className={`cv-row ${verdictClass(item.roll.verdict)}${selectedItem?.id === item.id ? ' selected' : ''}`}
+                          aria-pressed={selectedItem?.id === item.id}
+                          onClick={() => setSelectedId(item.id)}
+                          onContextMenu={event => {
+                            event.preventDefault();
+                            removeItems([item.id], `Removed "${item.name}"`);
+                          }}
+                          title={`${item.name}\n${item.base}${item.tier ? ` · Tier ${item.tier}` : ''}\n${item.roll.reason}${item.error ? `\nPrice error: ${item.error}` : ''}\nRight-click to remove`}
+                        >
+                          <CurrencyIcon id={itemIconId(item)} fallbackId="waystone" size={28} />
+                          <span className="cv-row-name">
+                            <b>{item.name}</b>
+                            <small>
+                              {item.tier ? `T${item.tier} · ` : ''}{top ? `★ ${top}` : item.base}
+                              {dangerMods > 0 && <em className="cv-row-warn"> · ⚠ {dangerMods} dangerous</em>}
+                            </small>
+                          </span>
+                          <span className="cv-score" title={`Roll score ${item.roll.score} / 100`}>
+                            <i style={{width: `${Math.max(4, item.roll.score)}%`}}/>
+                            <small>{item.roll.score}</small>
+                          </span>
+                          <StatusChip item={item}/>
+                          <span className="cv-row-price">
+                            {item.status === 'pricing' || item.status === 'queued' ? <small className="muted">…</small> : <PriceTag ex={ex}/>}
+                          </span>
+                          <span className={`conveyor-verdict-pill ${verdictClass(item.roll.verdict)}`}>{item.roll.verdictLabel}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {listItems.length === 0 && <li className="cv-none">No items match this filter.</li>}
+                </ul>
+              ) : (
+                <div
+                  className="conveyor-stash-grid"
+                  style={{gridTemplateColumns: `repeat(${visibleCols}, minmax(0, 1fr))`}}
+                  role="grid"
+                  aria-label={`Tab grid ${state.tabName}`}
+                >
+                  {Array.from({length: visibleRows}).map((_, row) =>
+                    Array.from({length: visibleCols}).map((__, col) => {
+                      const item = slotMap.get(`${col}:${row}`);
+                      const hiddenByFilter =
+                        item && filterVerdict !== 'all' && item.roll.verdict !== filterVerdict;
+                      const active = item && selectedItem?.id === item.id;
+                      if (!item) {
+                        return (
+                          <div
+                            key={`${col}:${row}`}
+                            className="conveyor-cell empty"
+                            title={`Empty cell ${col + 1}:${row + 1}`}
+                          />
+                        );
+                      }
+                      const ex = effectiveItemEx(item);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={`conveyor-cell filled ${verdictClass(item.roll.verdict)}${
+                            active ? ' selected' : ''
+                          }${hiddenByFilter ? ' dimmed' : ''}`}
+                          onClick={() => setSelectedId(item.id)}
+                          onContextMenu={event => {
+                            event.preventDefault();
+                            removeItems([item.id], `Removed "${item.name}"`);
+                          }}
+                          title={`${item.name} · ${item.roll.verdictLabel} · ${formatExOrDiv(ex)}${
+                            topModLabel(item) ? ` · ★ ${topModLabel(item)}` : ''
+                          }
+Right-click to remove`}
+                        >
+                          {topModLabel(item) && <span className="conv-cell-star" aria-label="Top mod">★</span>}
+                          <CurrencyIcon id={itemIconId(item)} fallbackId="waystone" size={22} />
+                          <span className="conveyor-cell-price">
+                            {item.status === 'pricing' ? '…' : formatExOrDiv(ex)}
+                          </span>
+                          <span className="conveyor-cell-score">{item.roll.score}</span>
+                        </button>
+                      );
+                    }),
+                  )}
+                </div>
+              )}
             </div>
 
-            <aside className="conveyor-inspector" aria-label="Selected item inspector">
+            <aside className="conveyor-inspector cv-inspector" aria-label="Selected item inspector">
               {selectedItem ? (
                 <>
                   <div className="conveyor-ins-head">
-                    <CurrencyIcon id={itemIconId(selectedItem)} fallbackId="waystone" size={32} />
+                    <CurrencyIcon id={itemIconId(selectedItem)} fallbackId="waystone" size={36} />
                     <div className="conveyor-ins-title">
                       <strong>{selectedItem.name}</strong>
                       <small>
@@ -887,18 +964,22 @@ Right-click to remove`}
 
                   <div className="conveyor-ins-metrics">
                     <div>
-                      <small>Price ({selectedItem.priceSource})</small>
-                      <strong>
-                        {formatExOrDiv(effectiveItemEx(selectedItem))}
-                        {selectedItem.listingsCount > 0 ? ` (${selectedItem.listingsCount} listings)` : ''}
+                      <small>Price · {selectedItem.priceSource}</small>
+                      <strong className="cv-ins-price">
+                        <PriceTag ex={effectiveItemEx(selectedItem)} size={20}/>
                       </strong>
+                      <small>{selectedItem.listingsCount > 0 ? `${selectedItem.listingsCount} listings` : <StatusChip item={selectedItem}/>}</small>
                     </div>
                     <div>
                       <small>Roll score</small>
                       <strong>{selectedItem.roll.score} / 100</strong>
+                      <span className="cv-score cv-score-wide" aria-hidden="true"><i style={{width: `${Math.max(4, selectedItem.roll.score)}%`}}/></span>
                     </div>
                   </div>
 
+                  {selectedItem.status === 'error' && selectedItem.error && (
+                    <p className="cv-error" role="alert">Pricing failed: {selectedItem.error}</p>
+                  )}
                   {selectedItem.priceFixerWarning && (
                     <p className="qp-fixer-warn">
                       Warning: the cheapest listing is far below the median — possible price fixer.
@@ -940,13 +1021,13 @@ Left-click: valuable / clear, right-click: dangerous / clear`}
                     ))}
                   </ul>
                   <small className="muted conv-mods-hint">
-                    Wrong highlight? Left-click a mod for valuable/clear, right-click for dangerous/clear. Shared rules live in "Valuable mods".
+                    Wrong highlight? Left-click a mod for valuable/clear, right-click for dangerous/clear.
                   </small>
 
-                  <div className="actions">
+                  <div className="actions cv-ins-actions">
                     {selectedTradeHref && (
                       <a
-                        className="btn-link"
+                        className="btn-link primary"
                         href={selectedTradeHref}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -972,18 +1053,21 @@ Left-click: valuable / clear, right-click: dangerous / clear`}
                     </button>
                     <button
                       type="button"
+                      className="cv-danger-btn"
                       onClick={() => removeItems([selectedItem.id], `Removed "${selectedItem.name}"`)}
-                      title="Delete, or right-click the cell"
+                      title="Delete, or right-click the row"
                     >
-                      Remove · Del
+                      Remove
                     </button>
                   </div>
                 </>
               ) : (
                 <div className="conveyor-empty-inspector">
-                  <strong>The grid is empty</strong>
+                  <strong>{state.items.length ? 'Pick an item' : 'Details show here'}</strong>
                   <p className="muted">
-                    Click "Listen for Ctrl+C in PoE 2" and go through the tablets/waystones in your stash (or just press Ctrl+V here / "Demo").
+                    {state.items.length
+                      ? 'Click a row to see its price, roll score and mods. Right-click a row to remove it.'
+                      : 'Price, roll score and the mods of the selected item.'}
                   </p>
                 </div>
               )}

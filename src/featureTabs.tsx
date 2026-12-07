@@ -1,6 +1,5 @@
 import {useEffect, useState} from 'react';
 import {BandSettings} from './helperBands';
-import {BarPinsPicker} from './exchangeCalc';
 import {DEFAULT_MAP_ROI_PERCENT, roiFractionToPercent, roiPercentToFraction, validateRoiPercent, type RoiFraction, type RoiPercent} from '../shared/mapRegion';
 import {DEFAULT_GUIDE_SETTINGS, saveGuideSettings, useGuideState, type GuideSettings} from './guideStore';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
@@ -39,7 +38,6 @@ export function InfoBarsPage({bindings, onBindings}: HotkeyProps) {
       <h2>Settings</h2>
       <HotkeyField command="help-bars" label="Info bars on/off" bindings={bindings} onChange={onBindings}/>
       <BandSettings/>
-      <BarPinsPicker/>
       <label>Show a picture while holding
         <select value={settings.previewModifier} onChange={e => update({previewModifier: e.target.value as GuideSettings['previewModifier']})}>
           <option value="shift">Shift</option><option value="ctrl">Ctrl</option><option value="alt">Alt (may not register while the game has focus)</option>
@@ -126,6 +124,7 @@ export function RewardPricesPage({bindings, onBindings}: HotkeyProps) {
     <section>
       <h2>Settings</h2>
       <HotkeyField command="rewards" label="Reward prices" bindings={bindings} onChange={onBindings}/>
+      <HotkeyField command="map-mods" label="Map mods under the minimap" bindings={bindings} onChange={onBindings}/>
       <MapRoiSettings/>
       <p className="muted">Tip: text recognition works best with the in-game UI scale at 100% or more and the reward window fully visible.</p>
     </section>

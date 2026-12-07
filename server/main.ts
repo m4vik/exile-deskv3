@@ -171,7 +171,7 @@ api.get<{Querystring:{league?:string;pins?:string}}>('/v1/market/bar',async(req,
   const pinned=pins.length?pinnedBarItems(m.pairs,pins):[];
   // Exact names / GGG ids only: a loose match took Chaos shards and Corrupted Essences for the orbs.
   const scoutNames:Record<string,RegExp>={
-    divine:/^divine orb$/i,chaos:/^chaos orb$/i,annul:/^orb of annulment$/i,vaal:/^vaal orb$/i,
+    divine:/^divine orb$/i,chaos:/^chaos orb$/i,exalted:/^exalted orb$/i,annul:/^orb of annulment$/i,vaal:/^vaal orb$/i,
     'perfect-jeweller':/^perfect jeweller'?s orb$/i,
   };
   const targets=BAR_TARGETS.map(t=>({...t,match:(value:string)=>scoutNames[t.id]?.test(value)||value.split('/').at(-1)===t.gggId}));

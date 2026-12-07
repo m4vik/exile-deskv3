@@ -17,9 +17,12 @@ const RewardOverlay = lazy(() => import('./rewardPrices').then(m => ({default: m
 // Region picker (?pick): transparent window over the game for drawing the map-mods OCR area.
 const pickWindow = new URLSearchParams(location.search).has('pick');
 const RegionPicker = lazy(() => import('./regionPicker').then(m => ({default: m.RegionPicker})));
+// Vaal Street (?vaalstreet): panel over the in-game Currency Exchange.
+const vaalStreetWindow = new URLSearchParams(location.search).has('vaalstreet');
+const VaalStreetPanel = lazy(() => import('./vaalStreetPanel').then(m => ({default: m.VaalStreetPanel})));
 
 createRoot(document.getElementById('root')!).render(
   <Suspense fallback={null}>
-    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : <App/>}
+    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : vaalStreetWindow ? <VaalStreetPanel/> : <App/>}
   </Suspense>,
 );

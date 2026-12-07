@@ -1,0 +1,37 @@
+/* Vaal Street panel over the in-game Currency Exchange: transparent window, one compact dark strip. */
+html:has(.vsp), body:has(.vsp) { margin: 0; background: transparent; overflow: hidden; }
+body:has(.vsp) #root { height: 100vh; }
+.vsp {
+  box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 6px 10px; border: 1px solid #8a7a4e; border-radius: 6px; background: rgba(14, 13, 10, .94);
+  color: #ece7da; font: 13px/1.3 "Segoe UI", sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, .55);
+}
+.vsp *, .vsp *::before { box-sizing: border-box; }
+.vsp-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.vsp-tag { font: 700 10px/1 "Segoe UI", sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #d3bc82; white-space: nowrap; }
+.vsp-side { display: inline-flex; align-items: center; gap: 5px; }
+.vsp-side small, .vsp-today small { font-size: 10.5px; color: #b5ad99; white-space: nowrap; }
+.vsp input {
+  width: 78px; padding: 4px 6px; border-radius: 4px; border: 1px solid #4a4536; background: #16150f; color: #fff7e2;
+  font: 600 15px/1.2 "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums;
+}
+.vsp input:focus { outline: none; border-color: #d3bc82; }
+.vsp button { font: 600 12px/1 "Segoe UI", sans-serif; color: #ece7da; background: #24221c; border: 1px solid #4a4536; border-radius: 4px; cursor: pointer; }
+.vsp button:hover:not(:disabled) { border-color: #6b6046; background: #2d291f; }
+.vsp button:focus-visible { outline: 2px solid #d3bc82; outline-offset: 1px; }
+.vsp-cur { display: inline-grid; place-items: center; width: 30px; height: 28px; padding: 0; }
+.vsp-cur span { font-size: 10px; color: #b5ad99; }
+.vsp-cur-on { border-color: #8a7a4e !important; background: #2d291f !important; }
+.vsp-ratio { display: inline-grid; justify-items: center; gap: 1px; min-width: 96px; padding: 3px 10px; }
+.vsp-ratio b { font-size: 15px; color: #e0b65a; font-variant-numeric: tabular-nums; }
+.vsp-ratio small { font-size: 10px; color: #b5ad99; font-weight: 400; }
+.vsp-ratio:disabled { cursor: default; opacity: .7; }
+.vsp-locked { border-color: #8fca7c !important; background: #1f3019 !important; }
+.vsp-locked b { color: #c7efb9; }
+.vsp-today { display: inline-grid; grid-auto-flow: column; align-items: baseline; gap: 5px; margin-left: auto; white-space: nowrap; }
+.vsp-today b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.vsp-up { color: #8fca7c; }
+.vsp-down { color: #e2765f; }
+.vsp-close { padding: 5px 8px; }
+.vsp-hint { font-size: 11.5px; color: #b5ad99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vsp-rates { color: #d3bc82; }

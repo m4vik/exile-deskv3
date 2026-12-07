@@ -13,7 +13,7 @@ import {
   ratesFromItems, visibleBarItems, type BarCurrency, type BarItem, type BarRates,
 } from '../shared/marketBar';
 import {BAR_PINS_EVENT, BAR_PINS_KEY, ExchangeCalcPanel} from './exchangeCalc';
-import {currencyName, currencyShortName, useCurrencyCatalog} from './currencyArt';
+import {CurrencyIcon, currencyName, currencyShortName, useCurrencyCatalog} from './currencyArt';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
 import {exileUiPoe2Hints} from '../shared/exileUiPoe2Hints';
 import {
@@ -46,6 +46,7 @@ const BAR_CURRENCY_KEY = 'market-bar-currency';
 const OFFLINE_MARKET_ITEMS: MarketBarItem[] = [
   {id: 'divine', label: 'Divine', name: 'Divine Orb', priceEx: 118.5},
   {id: 'chaos', label: 'Chaos', name: 'Chaos Orb', priceEx: 4.35},
+  {id: 'exalted', label: 'Exalted', name: 'Exalted Orb', priceEx: 1},
   {id: 'annul', label: 'Annul', name: 'Orb of Annulment', priceEx: 34.8},
   {id: 'vaal', label: 'Vaal', name: 'Vaal Orb', priceEx: 2.8},
   {id: 'perfect-jeweller', label: 'Perf. Jeweller', name: "Perfect Jeweller's Orb", priceEx: 408},
@@ -582,10 +583,10 @@ function MarketStrip({nowMs}: {nowMs: number}) {
       {items.length === 0 && <li className="hb-market-none">No {BAR_CURRENCY_LABEL[currency]} rate yet</li>}
       {items.map(({item, pinned, price, change}) => (
         <li key={item.id} className={pinned ? 'hb-pinned' : ''}>
-          <button type="button" className={calc?.id === iconId(item) ? 'hb-tick hb-tick-open' : 'hb-tick'}
-            title={`1 ${item.name} = ${formatBarPrice(price)} ${BAR_CURRENCY_LABEL[currency]}${change !== null ? ` · ${change > 0 ? '+' : ''}${change}% in the last hour` : ''} · click for the exchange calculator`}
+          <button type="button" aria-label={`${item.name} ${formatBarPrice(price)} ${unit}`} className={calc?.id === iconId(item) ? 'hb-tick hb-tick-open' : 'hb-tick'}
+            title={`1 ${item.name} = ${formatBarPrice(price)} ${BAR_CURRENCY_LABEL[currency]}${change !== null ? ` · ${change > 0 ? '+' : ''}${change}% in the last hour` : ''} ${BAR_TARGETS.find(target => target.id === item.id)?.desc ? '· ' + BAR_TARGETS.find(target => target.id === item.id)!.desc + ' ' : ''}· click for the exchange calculator`}
             onClick={() => setCalc(open => open?.id === iconId(item) ? null : {id: iconId(item), name: item.name, price})}>
-            <span>{item.label}</span>
+            <CurrencyIcon id={iconId(item)} size={18}/>
             <strong>{formatBarPrice(price)}<em>{unit}</em></strong>
             {change !== null && Math.abs(change) >= 0.5 && (
               <i className={change > 0 ? 'hb-trend-up' : 'hb-trend-down'}>{change > 0 ? '▲' : '▼'}{Math.abs(change).toFixed(Math.abs(change) >= 10 ? 0 : 1)}%</i>

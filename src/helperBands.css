@@ -280,21 +280,3 @@ body:has(.helper-band) #root { height: 100vh; }
 .helper-band .hb-market-items .hb-tick-open { background: #2d291f; border-color: #8a7a4e; }
 .hb-market-items .hb-pinned span { color: var(--hb-gold); }
 .hb-market-items .hb-pinned + li:not(.hb-pinned) { padding-left: 14px; border-left: 1px solid var(--hb-line); }
-
-/* Exchange calculator: covers the cards under the ticker until it is closed. */
-.hb-calc { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 9px 14px 10px; border: 1px solid #8a7a4e; border-radius: 5px; background: linear-gradient(#1d1a11, #14130f); }
-.hb-calc-head { display: flex; align-items: center; gap: 8px; }
-.hb-calc-head b { color: #fff7e2; font-size: 13.5px; }
-.hb-calc-head button { margin-left: auto; }
-.hb-calc-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
-.hb-calc-body label { display: grid; gap: 3px; font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--hb-muted); }
-.hb-calc-body input { width: 96px; padding: 5px 7px; border-radius: 4px; border: 1px solid #4a4536; background: #16150f; color: #fff7e2; font: 600 15px/1.2 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-.hb-calc-body input:focus { outline: none; border-color: var(--hb-gold); }
-.hb-calc-rate { display: inline-flex; gap: 4px; align-items: center; }
-.hb-calc-undercut { display: inline-flex; align-items: center; gap: 3px; }
-.hb-calc-undercut small { margin-right: 4px; font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
-.helper-band .hb-calc-undercut button { padding: 4px 7px; font-size: 11px; }
-.hb-calc-result { flex: 1 1 260px; min-width: 0; padding: 5px 10px; border-left: 2px solid var(--hb-gold); }
-.hb-calc-result p { margin: 0 0 2px; font-size: 15px; color: #fff7e2; }
-.hb-calc-result strong { color: var(--hb-gold); font-variant-numeric: tabular-nums; }
-.hb-calc-result span { color: var(--hb-muted); font-size: 12.5px; }

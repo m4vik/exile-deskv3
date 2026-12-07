@@ -166,14 +166,19 @@ mod tests {
 }
 
 #[cfg(windows)]
-fn sequence_number() -> u32 {
+pub(crate) fn sequence_number() -> u32 {
     use windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber;
     unsafe { GetClipboardSequenceNumber() }
 }
 
 #[cfg(not(windows))]
-fn sequence_number() -> u32 {
+pub(crate) fn sequence_number() -> u32 {
     0
+}
+
+/// Clipboard text for other modules (Vaal Street reads the amount the game copied).
+pub(crate) fn read_clipboard_text() -> Result<String, String> {
+    read_text()
 }
 
 #[cfg(windows)]

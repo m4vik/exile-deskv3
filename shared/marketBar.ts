@@ -11,13 +11,14 @@ export const BAR_CURRENCIES: readonly BarCurrency[] = ['chaos', 'divine', 'exalt
 export const BAR_CURRENCY_SHORT: Record<BarCurrency, string> = {chaos: 'c', divine: 'div', exalted: 'ex'};
 export const BAR_CURRENCY_LABEL: Record<BarCurrency, string> = {chaos: 'Chaos', divine: 'Divine', exalted: 'Exalted'};
 
-export type BarTarget = {id: string; label: string; gggId: string};
+export type BarTarget = {id: string; label: string; gggId: string; desc: string};
 export const BAR_TARGETS: readonly BarTarget[] = [
-  {id: 'divine', label: 'Divine', gggId: 'CurrencyModValues'},
-  {id: 'chaos', label: 'Chaos', gggId: 'CurrencyRerollRare'},
-  {id: 'annul', label: 'Annul', gggId: 'CurrencyRemoveMod'},
-  {id: 'vaal', label: 'Vaal', gggId: 'CurrencyCorrupt'},
-  {id: 'perfect-jeweller', label: 'Perf. Jeweller', gggId: 'CurrencyAddSkillGemSocket5'},
+  {id: 'divine', label: 'Divine', gggId: 'CurrencyModValues', desc: 'Most valuable orb; big prices are quoted in Divine'},
+  {id: 'chaos', label: 'Chaos', gggId: 'CurrencyRerollRare', desc: 'Main endgame currency for rerolls and trades'},
+  {id: 'exalted', label: 'Exalted', gggId: 'CurrencyAddModToRare', desc: 'Base currency of the exchange; most pairs trade through it'},
+  {id: 'annul', label: 'Annul', gggId: 'CurrencyRemoveMod', desc: 'Removes a modifier from a rare item'},
+  {id: 'vaal', label: 'Vaal', gggId: 'CurrencyCorrupt', desc: 'Corrupts an item; the outcome is random'},
+  {id: 'perfect-jeweller', label: "Perfect Jeweller's", gggId: 'CurrencyAddSkillGemSocket5', desc: 'Adds a socket to a skill gem'},
 ];
 const EXALTED_ID = 'CurrencyAddModToRare';
 const DIVINE_ID = 'CurrencyModValues';

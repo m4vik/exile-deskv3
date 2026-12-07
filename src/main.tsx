@@ -47,6 +47,7 @@ const Notes = lazy(() => import('./tools').then(m => ({default: m.Notes})));
 const BuildsPage = lazy(() => import('./buildsPage').then(m => ({default: m.BuildsPage})));
 const InfoBarsPage = lazy(() => import('./featureTabs').then(m => ({default: m.InfoBarsPage})));
 const RewardPricesPage = lazy(() => import('./featureTabs').then(m => ({default: m.RewardPricesPage})));
+const VaalStreetPage = lazy(() => import('./vaalStreet').then(m => ({default: m.VaalStreetPage})));
 import {TradeWhisperTray, useTradeWhispers} from './tradeWhispers';
 const LoadingFallback = <p className="muted" style={{padding: 16}}>Loading section…</p>;
 
@@ -63,6 +64,7 @@ const TABS = [
   {id: 'Info bars', icon: 'exalted', desc: 'Strip HUD in the free space of F2 / Ctrl+F2: hints, tooltips, hotkeys'},
   {id: 'Reward prices', icon: 'divine', desc: 'Price tags on Expedition, vendor and Ritual rewards'},
   {id: 'Market', icon: 'divine', desc: 'Exchange history, flip math and Trade search'},
+  {id: 'Vaal Street', icon: 'vaal', desc: 'Panel over the in-game Currency Exchange, trade log, rates and calculator'},
   {id: 'Conveyor', icon: 'chaos', desc: 'Batch stash pricing and a Tablet/Waystone rolling helper'},
   {id: 'Craft', icon: 'regal', desc: 'Recipes, practice, shopping list and item comparison'},
   {id: 'Library', icon: 'chaos', desc: 'In-game search regex: build, save and paste with a hotkey'},
@@ -75,7 +77,7 @@ const TABS = [
 
 const NAV_GROUPS: {label: string; ids: readonly string[]}[] = [
   {label: 'In game', ids: ['Campaign', 'Builds', 'Info bars', 'Reward prices', 'Library']},
-  {label: 'Trade & craft', ids: ['Market', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
+  {label: 'Trade & craft', ids: ['Market', 'Vaal Street', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
   {label: 'Reference', ids: ['References', 'Notes']},
 ];
 
@@ -696,7 +698,8 @@ function App() {
                 ))}
               </div>
             </section>
-          ) : page === 'Market' ? (
+          ) : page === 'Vaal Street' ? <Suspense fallback={LoadingFallback}><VaalStreetPage bindings={bindings} onBindings={setBindings}/></Suspense>
+          : page === 'Market' ? (
             <Suspense fallback={LoadingFallback}><MarketPage host={host} token={token} /></Suspense>
           ) : page === 'Instilling' ? (
             <Suspense fallback={LoadingFallback}><Instilling host={host} token={token} /></Suspense>

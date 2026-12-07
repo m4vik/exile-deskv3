@@ -1,6 +1,7 @@
 /* Vaal Street panel and ideas window: compact dark cards beside the in-game Currency Exchange. The
    window is sized to the card, so the card sets its own width and the page stays transparent. */
-html:has(.vsp, .vsi), body:has(.vsp, .vsi) { margin: 0; background: transparent; overflow: hidden; }
+/* Floating panel and ideas windows only: the embedded ideas list on the Vaal Street tab also has .vsi and must not lock the page scroll. */
+html:has(.vsp, .vsi:not(.vsi-embedded)), body:has(.vsp, .vsi:not(.vsi-embedded)) { margin: 0; background: transparent; overflow: hidden; }
 .vsp, .vsi {
   box-sizing: border-box; width: 330px; display: flex; flex-direction: column;
   border: 1px solid #8a7a4e; border-radius: 8px; background: rgba(14, 13, 10, .96);
@@ -112,5 +113,6 @@ html:has(.vsp, .vsi), body:has(.vsp, .vsi) { margin: 0; background: transparent;
 .vsi-badge-dip { background: #1b2a36; color: #9cc8ea; }
 .vsi-note { margin: 0; font-size: 11px; color: #a9a18d; }
 .vsi-embedded { width: auto; max-height: none; background: transparent; border: 0; }
-.vsi-embedded .vsi-body { max-height: 420px; padding-left: 0; padding-right: 0; }
+/* On the Vaal Street tab the list is part of the page: no inner scroll box, the tab scrolls. */
+.vsi-embedded .vsi-body { max-height: none; overflow: visible; padding-left: 0; padding-right: 0; }
 .vsi-embedded .vsi-tabs { padding-left: 0; padding-right: 0; }

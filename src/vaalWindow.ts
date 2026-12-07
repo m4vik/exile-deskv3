@@ -17,9 +17,15 @@ export function useVaalWindow(ref: RefObject<HTMLElement | null>, key: string) {
     const element = ref.current;
     if (!element) return;
     let live = true;
-    const fit = () => {
+    let frame = 0;
+    const report = () => {
       const box = element.getBoundingClientRect();
       void call('vaal_street_fit', {width: Math.ceil(box.width), height: Math.ceil(box.height), offset: offset.current}).catch(() => {});
+    };
+    // Zooming resizes the card on every step; report once per frame instead of once per change.
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(report);
     };
     void read<Offset | null>(key, null).then(saved => {
       if (!live) return;
@@ -28,7 +34,7 @@ export function useVaalWindow(ref: RefObject<HTMLElement | null>, key: string) {
     }).catch(fit);
     const observer = new ResizeObserver(fit);
     observer.observe(element);
-    return () => {live = false; observer.disconnect();};
+    return () => {live = false; observer.disconnect(); cancelAnimationFrame(frame);};
   }, [ref, key]);
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {

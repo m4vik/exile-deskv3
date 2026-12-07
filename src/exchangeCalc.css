@@ -28,7 +28,7 @@
 .vs-unit button, .hb-calc button { padding: 6px 10px; border-radius: 4px; border: 1px solid #4a4536; background: #24221c; color: #ece7da; }
 .vs-unit button.vs-on, .hb-calc button.hb-primary { background: #4b4126; border-color: #8a7a4e; color: #fff3cf; }
 .vs-calc-top input[type="search"] { width: min(320px, 100%); }
-.vs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; max-height: 320px; overflow: auto; }
+.vs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; }
 .vs-list button { width: 100%; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px; padding: 4px 8px; text-align: left; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; }
 .vs-list button:hover { border-color: #262e2b; background: #181d1b; }
 .vs-list button.vs-on { border-color: #8a7a4e; background: #211e14; }
@@ -79,7 +79,7 @@
 .vs-depth { margin-top: 10px; padding-top: 10px; border-top: 1px solid #262e2b; }
 .vs-depth-last { margin-top: 8px; }
 .vs-depth-last summary { cursor: pointer; color: #9aa7a2; }
-.vs-depth-last pre { max-height: 220px; overflow: auto; padding: 8px 10px; border: 1px solid #262e2b; border-radius: 6px; background: #0d110f; font: 12px/1.4 var(--mono, Consolas, monospace); white-space: pre-wrap; }
+.vs-depth-last pre { padding: 8px 10px; border: 1px solid #262e2b; border-radius: 6px; background: #0d110f; font: 12px/1.4 var(--mono, Consolas, monospace); white-space: pre-wrap; }
 .vs-steps { display: grid; gap: 6px; margin: 6px 0 10px; padding-left: 22px; }
 .vs-steps li { line-height: 1.45; }
 .vs-steps kbd, .vs-page kbd { padding: 0 5px; border: 1px solid #3a4440; border-radius: 4px; background: #1d2321; font: 600 12px/1.5 inherit; }

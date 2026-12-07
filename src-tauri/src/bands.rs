@@ -19,7 +19,7 @@ pub struct Geometry {
 
 pub const BANDS: [&str; 2] = ["band-top", "band-bottom"];
 /// Every window that floats over the game and should leave with it.
-const FLOATING: [&str; 6] = ["hud", "guide", "skills", "band-top", "band-bottom", "decoder"];
+const FLOATING: [&str; 7] = ["hud", "guide", "skills", "band-top", "band-bottom", "decoder", "rewards"];
 /// A free strip thinner than this (physical px) is not worth a bar.
 const MIN_BAND: i32 = 48;
 

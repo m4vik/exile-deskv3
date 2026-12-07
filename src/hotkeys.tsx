@@ -8,6 +8,7 @@ const actions = {
   toggle: 'Show or hide HUD',
   edit: 'Move or lock HUD',
   'help-bars': 'Info bars in widescreen mode',
+  rewards: 'Reward prices on screen (Expedition, vendors, Ritual)',
 
   'regex-menu': 'Regex menu',
   'regex-quick': 'Paste selected regex',

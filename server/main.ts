@@ -303,7 +303,7 @@ async function overview(url:string){
     return {source:'poe.ninja',received,data};
   }catch(e){if(old)return {source:'poe.ninja',received:old.fetched,stale:true,data:JSON.parse(String(old.json))};throw e}
 }
-const exchangeCategories=new Set(['Currency','Essences','Ritual','Runes','SoulCores','Delirium','Breach']);
+const exchangeCategories=new Set(['Currency','Essences','Ritual','Runes','SoulCores','Delirium','Breach','Expedition','Fragments','Abyss']);
 const itemCategories=new Set(['UniqueWeapons','UniqueArmours','UniqueAccessories','UniqueJewels','UniqueFlasks','UniqueCharms','UniqueTablets']);
 api.get<{Querystring:{league:string;type:string}}>('/v1/overview',async(req,reply)=>{
   const {league,type}=req.query;

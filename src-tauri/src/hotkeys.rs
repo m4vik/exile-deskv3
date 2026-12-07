@@ -4,9 +4,9 @@ use std::{collections::BTreeMap,sync::Mutex};
 use tauri::{AppHandle,Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt,Shortcut,ShortcutState};
 
-const DEFAULTS:[(&str,&str);11]=[
+const DEFAULTS:[(&str,&str);12]=[
  ("dashboard","Control+Shift+Space"),("price","Control+D"),("split","Control+Shift+F9"),
- ("toggle","Control+Shift+F10"),("edit","Control+Shift+F8"),("help-bars","Control+Shift+F7"),
+ ("toggle","Control+Shift+F10"),("edit","Control+Shift+F8"),("help-bars","Control+Shift+F7"),("rewards","Control+Shift+E"),
 
  ("regex-menu","Control+Shift+R"),("regex-quick","Control+Shift+Y"),
  ("regex-category-1",""),("regex-category-2",""),("regex-category-3",""),
@@ -23,6 +23,10 @@ fn register(app:&AppHandle,key:Shortcut,command:String)->Result<(),String>{
    return
   }
   if event.state()!=ShortcutState::Pressed{return}
+  if command=="rewards"{
+   super::reward_ocr::trigger(app);
+   return
+  }
   if command=="dashboard"{
    let _=super::overlay::open_overlay(app.clone(),"toggle".into());
    return

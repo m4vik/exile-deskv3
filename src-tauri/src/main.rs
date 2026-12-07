@@ -6,6 +6,7 @@ use serde::{Deserialize,Serialize};
 use tauri::{Emitter,Manager,State};
 mod bands;
 mod decoder;
+mod screen_capture;
 mod hotkeys;
 mod item_clipboard;
 
@@ -13,6 +14,7 @@ mod market_process;
 mod market_ocr;
 mod overlay;
 mod regex_shortcuts;
+mod reward_ocr;
 mod zones;
 #[cfg(windows)]
 mod widescreen;
@@ -474,4 +476,4 @@ fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::set_band_input,bands::paste_regex_to_game,decoder::decoder_settings,decoder::set_decoder,decoder::decoder_edit,market_ocr::read_market_screenshot]).run(tauri::generate_context!()).expect("Exile Desk");}
+ .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::set_band_input,bands::paste_regex_to_game,decoder::decoder_settings,decoder::set_decoder,decoder::decoder_edit,decoder::decoder_save_position,decoder::decoder_fit,decoder::decoder_capture_minimap,decoder::decoder_capture_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).expect("Exile Desk");}

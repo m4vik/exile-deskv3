@@ -90,7 +90,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
       headers: token ? {Authorization: 'Bearer ' + token} : {},
     }).then(async response => {
-      if (response.status === 404) throw Error('This market server version needs a restart with the updated code.');
+      if (response.status === 404) throw Error('An older market server is still running on this port. Turn the market server off and on again (or restart `npm run market` in the browser).');
       if (!response.ok) throw Error('Market server · HTTP ' + response.status);
       const data = await response.json() as InvestmentTimeline;
       if (!controller.signal.aborted) setReport(data);

@@ -27,6 +27,17 @@ mod windows {
     struct Receipt {
         pid: u32,
         started: u64,
+        /// Build id of the server code that was started (see `runtime_build`). Older receipts have none.
+        #[serde(default)]
+        build: String,
+    }
+
+    /// Build id written by Build-Installer.ps1 into `market-runtime`. Every installer build gets a new one.
+    /// Empty when the file is missing (development runs), which matches any receipt without a build id.
+    fn runtime_build(runtime: &Path) -> String {
+        fs::read_to_string(runtime.join("build-id.txt"))
+            .map(|id| id.trim().to_owned())
+            .unwrap_or_default()
     }
 
     enum Process {
@@ -93,8 +104,11 @@ mod windows {
             };
             if enabled {
                 let _ = market.ensure_running();
-            } else if let Some(mut leftover) = reconnect(&data_dir.join("market-process.json")) {
-                let _ = leftover.stop();
+            } else {
+                let build = runtime_build(&resource_dir.join("market-runtime"));
+                if let Some(mut leftover) = reconnect(&data_dir.join("market-process.json"), &build) {
+                    let _ = leftover.stop();
+                }
             }
             market
         }
@@ -135,7 +149,10 @@ mod windows {
         Ok((u64::from(start.dwHighDateTime) << 32) | u64::from(start.dwLowDateTime))
     }
 
-    fn reconnect(receipt_path: &Path) -> Option<Process> {
+    /// Reattaches to the server from an earlier session. A server left running by an earlier install
+    /// (the user chose "Keep server running") is stopped instead when its build id differs, so the
+    /// market never answers with old code after an update.
+    fn reconnect(receipt_path: &Path, build: &str) -> Option<Process> {
         let receipt: Receipt = serde_json::from_slice(&fs::read(receipt_path).ok()?).ok()?;
         let handle = unsafe {
             OpenProcess(
@@ -148,14 +165,27 @@ mod windows {
             return None;
         }
         let process = unsafe { OwnedHandle::from_raw_handle(handle) };
-        (started(handle).ok() == Some(receipt.started)
-            && unsafe { WaitForSingleObject(handle, 0) } != WAIT_OBJECT_0)
-            .then_some(Process::Existing(process))
+        let same_process = started(handle).ok() == Some(receipt.started)
+            && unsafe { WaitForSingleObject(handle, 0) } != WAIT_OBJECT_0;
+        if !same_process {
+            return None;
+        }
+        if receipt.build != build {
+            let mut outdated = Process::Existing(process);
+            if let Err(error) = outdated.stop() {
+                eprintln!("Could not stop the outdated market server: {error}");
+            }
+            let _ = fs::remove_file(receipt_path);
+            return None;
+        }
+        Some(Process::Existing(process))
     }
 
     fn launch(resource_dir: &Path, data_dir: &Path, host: &str) -> io::Result<Option<Process>> {
         let receipt_path = data_dir.join("market-process.json");
-        if let Some(existing) = reconnect(&receipt_path) {
+        let runtime = resource_dir.join("market-runtime");
+        let build = runtime_build(&runtime);
+        if let Some(existing) = reconnect(&receipt_path, &build) {
             return Ok(Some(existing));
         }
         let Ok(url) = tauri::Url::parse(host) else {
@@ -167,7 +197,6 @@ mod windows {
         let Some(port) = url.port() else {
             return Ok(None);
         };
-        let runtime = resource_dir.join("market-runtime");
         let node = runtime.join("node.exe");
         if !node.is_file() || !runtime.join("server/main.ts").is_file() {
             return Ok(None);
@@ -197,6 +226,7 @@ mod windows {
                 serde_json::to_vec(&Receipt {
                     pid: child.id(),
                     started,
+                    build: build.clone(),
                 })?,
             )
         });
@@ -222,17 +252,41 @@ mod windows {
         let mut receipt = Receipt {
             pid: child.id(),
             started: started(child.as_raw_handle()).unwrap(),
+            build: "build-a".into(),
         };
         let path = std::env::temp_dir().join(format!("exile-market-test-{}.json", receipt.pid));
         fs::write(&path, serde_json::to_vec(&receipt).unwrap()).unwrap();
         drop(child);
-        let mut owned = reconnect(&path).expect("detached process is still alive");
+        let mut owned = reconnect(&path, "build-a").expect("detached process is still alive");
         receipt.started -= 1;
         fs::write(&path, serde_json::to_vec(&receipt).unwrap()).unwrap();
-        let stale_rejected = reconnect(&path).is_none();
+        let stale_rejected = reconnect(&path, "build-a").is_none();
         owned.stop().unwrap();
         fs::remove_file(path).unwrap();
         assert!(stale_rejected);
+    }
+
+    #[test]
+    fn a_server_from_another_build_is_stopped_and_not_reused() {
+        let system = std::env::var_os("SystemRoot").unwrap();
+        let child = Command::new(Path::new(&system).join("System32/ping.exe"))
+            .args(["-t", "127.0.0.1"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .unwrap();
+        let receipt = Receipt {
+            pid: child.id(),
+            started: started(child.as_raw_handle()).unwrap(),
+            build: "old-install".into(),
+        };
+        let path = std::env::temp_dir().join(format!("exile-market-build-{}.json", receipt.pid));
+        fs::write(&path, serde_json::to_vec(&receipt).unwrap()).unwrap();
+        drop(child);
+        assert!(reconnect(&path, "new-install").is_none());
+        assert!(!path.exists(), "receipt of the replaced server is removed");
     }
 }
 

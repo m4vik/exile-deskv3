@@ -13,3 +13,4 @@ ExileDesk/*.pdb
 # local artifacts
 /backup-*.tgz
 src-tauri/target-gnu/
+/research-sources/

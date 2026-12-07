@@ -1,11 +1,13 @@
 import React, {useEffect, useState} from 'react';
 import levels from '../shared/campaignAreaLevels.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
-import {ACT_META, type ActId} from '../shared/campaignTracker';
-import {rewardsAt} from '../shared/campaignGuide';
+import {ACT_META, detectStepAct, type ActId} from '../shared/campaignTracker';
+import {stepLocations} from '../shared/campaignGuide';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
 import {iceNovaStages, type LevelingStage} from '../shared/iceNovaLeveling';
 import {monkStages} from '../shared/monkLeveling';
+import {genericStages} from '../shared/genericLeveling';
+import {exileUiPoe2Hints} from '../shared/exileUiPoe2Hints';
 import {
   actOfZone, characterAdvice, defenceTarget, experience, poolTarget, resistTarget, routeStarter, RESIST_PENALTY,
   vendorChecks, vendorStatus, verdict, type CharacterStats, type Defence, type Verdict,
@@ -17,7 +19,9 @@ import {
 } from '../shared/endgameProgression';
 import {displayZone} from './actOneRoute';
 import {resolveInitialLeague} from './leagueState';
-import {broadcast, call, isTauri, read, subscribe, write, type Snapshot, type Step} from './native';
+import {broadcast, call, clock, isTauri, read, subscribe, write, type Snapshot, type Step} from './native';
+import {CampaignRewardHint} from './campaignRewardHint';
+import {HudStepHint} from './hudStepHint';
 import './helperBands.css';
 
 type Role = 'character' | 'leveling' | 'all';
@@ -66,10 +70,12 @@ function useBandData() {
   const [endgameDone, setEndgameDone] = useState<string[]>([]);
   const [selectedStage, setSelectedStage] = useState<number | null>(null);
   const [session, setSession] = useState<MapSession>(() => createMapSession());
+  // When the last snapshot arrived, so the running timer can count on from it.
+  const [snapAt, setSnapAt] = useState(() => performance.now());
 
   useEffect(() => {
     let live = true;
-    const loadStatus = () => call<Snapshot>('status').then(s => {if (live) setSnap(s);}).catch(() => {});
+    const loadStatus = () => call<Snapshot>('status').then(s => {if (live) {setSnap(s); setSnapAt(performance.now());}}).catch(() => {});
     const loadLevel = () => Promise.all([
       read<number | null>('character-level', null), read<number | null>('area-level', null),
       read<{name: string; class: string} | null>('character-name', null),
@@ -148,7 +154,7 @@ function useBandData() {
 
   const steps = snap?.run.steps.length ? snap.run.steps : route;
   return {
-    snap, zone: effectiveZone, level, areaLevel, who, stats, setStats, steps,
+    snap, snapAt, zone: effectiveZone, level, areaLevel, who, stats, setStats, steps,
     vendorDone, setVendorDone, bonuses, setBonuses,
     mode, setMode, endgameDone, toggleEndgameChecklist, selectedStage, chooseStage,
     session, resetSession,
@@ -222,27 +228,30 @@ function CharacterRow({data}: {data: ReturnType<typeof useBandData>}) {
   </div>;
 }
 
-function Card({kicker, tone, headerAction, children}: {
-  kicker: string; tone?: 'now'; headerAction?: React.ReactNode; children: React.ReactNode;
+function Card({kicker, tone, headerAction, className, children}: {
+  kicker: string; tone?: 'now'; headerAction?: React.ReactNode; className?: string; children: React.ReactNode;
 }) {
-  return <section className={'hb-card' + (tone ? ' hb-card-' + tone : '')}>
+  return <section className={'hb-card' + (tone ? ' hb-card-' + tone : '') + (className ? ' ' + className : '')}>
     <header className="hb-card-head"><span>{kicker}</span>{headerAction}</header>
     {children}
   </section>;
 }
 
 function LevelingRow({data}: {data: ReturnType<typeof useBandData>}) {
-  const {zone, level, steps, vendorDone, bonuses} = data;
-  const act = actOfZone(zone);
+  const {zone, level, steps, vendorDone, bonuses, snap} = data;
+  // The act follows the guide step of the running attempt; without a run it follows the zone.
+  const runSteps = snap?.run.steps ?? [];
+  const runStep = runSteps.length ? runSteps[snap?.run.times.length ?? 0] : undefined;
+  const act = runStep ? detectStepAct(runStep) : actOfZone(zone);
   const lvl = level ?? 1;
   const starter = routeStarter(steps);
   const checks = vendorChecks(starter?.id);
   const {now, next} = vendorStatus(checks, lvl, act, vendorDone);
-  const stages = starter ? STAGES[starter.id] : undefined;
-  const stage = stages && ([...stages].reverse().find(s => ACT_NO[s.act as ActId] <= ACT_NO[act]) ?? stages[0]);
+  // Build-specific stages when the route has them, otherwise the generic ones.
+  const stages = (starter && STAGES[starter.id]) || genericStages;
+  const stage = [...stages].reverse().find(s => ACT_NO[s.act as ActId] <= ACT_NO[act]) ?? stages[0];
   const actBonuses = PERMANENT_BONUSES.filter(b => BONUS_ACT[act].test(b.act) && b.category !== 'rune_well');
   const missing = actBonuses.filter(b => !bonuses.includes(b.id));
-  const here = zone ? rewardsAt(zone).filter(r => r.pick === 'core') : [];
   async function tickVendor(id: string) {
     const list = [...vendorDone, id];
     data.setVendorDone(list);
@@ -255,15 +264,16 @@ function LevelingRow({data}: {data: ReturnType<typeof useBandData>}) {
     await write(BONUS_KEY, list);
     await broadcast('character-stats-changed');
   }
-  return <div className="hb-cards">
+  return <div className="hb-cards hb-cards-leveling">
+    <HudCard data={data}/>
     <Card kicker={now ? 'Vendor · now' : 'Vendor'} tone={now ? 'now' : undefined}>
       {now ? <>
         <h3>{now.title}</h3><p>{now.detail}</p>
         <button onClick={() => void tickVendor(now.id)}>✓ Checked</button>
       </> : next ? <><h3>From lv {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>All checks for this stage are done.</p>}
     </Card>
-    <Card kicker={stage ? `Build · ${stage.title}` : 'Build'}>
-      {stage ? <><h3>{starter?.title}</h3><p>{stage.summary}</p></> : <p>Apply a starter on the Campaign tab — the per-act plan will show up here.</p>}
+    <Card kicker={`${starter ? 'Build' : 'Generic'} · ${stage.title}`}>
+      <h3>{starter?.title ?? 'No build picked'}</h3><p>{stage.summary}</p>
     </Card>
     <Card kicker={`Rewards · ${ACT_META[act].shortLabel}${actBonuses.length ? ` · collected ${actBonuses.length - missing.length}/${actBonuses.length}` : ''}`}>
       {missing.length ? <ul>{missing.slice(0, 3).map(b => <li key={b.id}>
@@ -273,11 +283,55 @@ function LevelingRow({data}: {data: ReturnType<typeof useBandData>}) {
         : <p className={actBonuses.length ? 'hb-good-text' : ''}>{actBonuses.length ? 'All permanent rewards for this act are collected.' : 'No permanent rewards in this part.'}</p>}
       {missing.length > 3 && <small>{missing.length - 3} more — see References</small>}
     </Card>
-    <Card kicker={zone ? `Here · ${displayZone(zone)}` : 'Here'}>
-      {here.length ? <ul className="hb-plain">{here.slice(0, 3).map((r, i) => <li key={i}><b>{r.reward}</b> — {r.task}</li>)}</ul>
-        : <p>{zone ? 'No required rewards in this zone — keep moving.' : 'Waiting for a zone entry in Client.txt.'}</p>}
-    </Card>
   </div>;
+}
+
+/**
+ * Exile UI's PoE 2 guide: an entry's lines are done in the zone before it and lead to its zone.
+ * Matched only when the entries are adjacent in the file, so skipped groups never shift the tips.
+ */
+function guideLines(current?: Step, next?: Step): string[] {
+  if (!current || !next) return [];
+  const act = detectStepAct(current);
+  for (let i = 1; i < exileUiPoe2Hints.length; i++) {
+    const before = exileUiPoe2Hints[i - 1], entry = exileUiPoe2Hints[i];
+    if (entry.act === act && zoneMatches(before.zone, current.zone) && zoneMatches(entry.zone, next.zone)) return entry.lines;
+  }
+  return [];
+}
+
+/** The mini HUD inside the bar: timer, current guide step with its tips and gem links, next step, rewards here. */
+function HudCard({data}: {data: ReturnType<typeof useBandData>}) {
+  const {snap, snapAt, zone} = data;
+  const run = snap?.run;
+  const [tick, setTick] = useState(() => performance.now());
+  useEffect(() => {
+    if (!run?.running) return;
+    setTick(performance.now());
+    const id = window.setInterval(() => setTick(performance.now()), 250);
+    return () => window.clearInterval(id);
+  }, [run?.running, snapAt]);
+  if (!run || !run.steps.length) {
+    return <Card kicker="Now" tone="now" className="hb-hud-card">
+      <p>No run yet. Start one on the Campaign tab: the timer and step tips show up here.</p>
+    </Card>;
+  }
+  const index = run.times.length;
+  const current = run.steps[index];
+  const next = run.steps[index + 1];
+  const elapsed = run.elapsed + (run.running ? Math.max(0, tick - snapAt) : 0);
+  const guide = guideLines(current, next);
+  const kicker = run.finished ? 'Finished' : run.running ? `Now · ${clock(elapsed)}` : `Paused · ${clock(elapsed)}`;
+  return <Card kicker={kicker} tone="now" className="hb-hud-card"
+    headerAction={run.running && !run.finished ? <button type="button" className="hb-mini-btn" onClick={() => void call('action', {kind: 'split'})}>Split</button> : undefined}>
+    <h3>{run.finished ? 'Finished!' : current?.name ?? 'Waiting for zone entry'}</h3>
+    {!run.finished && <HudStepHint run={run} hint={current?.hint}/>}
+    {!run.finished && guide.length > 0 && <ul className="hb-guide-lines">
+      {guide.slice(0, 3).map((line, i) => <li key={i}>{line}</li>)}
+    </ul>}
+    {next && !run.finished && <small>Next → {next.name}</small>}
+    <CampaignRewardHint zone={zone || stepLocations(run.steps)[index]}/>
+  </Card>;
 }
 
 function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
@@ -470,6 +524,13 @@ function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
     </Card>
   </div>
   </div>;
+}
+
+/** A new attempt (timer Start or Reset) clears the bars' vendor and reward ticks, so they start from zero with the timer. */
+export async function resetBandChecks() {
+  await write(VENDOR_KEY, []);
+  await write(BONUS_KEY, []);
+  await broadcast('character-stats-changed');
 }
 
 /** Settings: helper bars on/off and hiding in-game panels together with the game. */

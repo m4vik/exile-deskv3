@@ -122,3 +122,14 @@ body:has(.helper-band) #root { height: 100vh; }
 /* Narrow monitors: keep everything on one line by dropping the least important bits. */
 @media (max-width: 1500px) { .hb-group { padding-left: 14px; } .hb-row { gap: 14px; } .hb-metric { min-width: 80px; } }
 @media (max-width: 1280px) { .hb-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hb-cards > :last-child { display: none; } .hb-side small:last-child { display: none; } .hb-market-items li:nth-child(n+5) { display: none; } }
+
+/* Leveling: the mini HUD takes the wide first slot; on narrow monitors it drops out and the three guide cards stay. */
+.hb-cards-leveling { grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); }
+.hb-hud-card > small { display: block; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-guide-lines { list-style: disc; margin: 0 0 4px; padding-left: 16px; color: #d6cfbd; font-size: 11.5px; line-height: 1.3; }
+.hb-guide-lines li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) {
+  .hb-cards-leveling { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hb-cards-leveling > .hb-hud-card { display: none; }
+  .hb-cards-leveling > :last-child { display: flex; }
+}

@@ -425,6 +425,8 @@ function App() {
     guard(async () => {
       if (kind === 'start') await write('route', {steps, build});
       await call('action', {kind, steps: kind === 'start' ? steps : null, build: kind === 'start' ? build : null});
+      // Only after the engine accepted the start or reset, so a refused start keeps the ticks.
+      if (kind === 'start' || kind === 'reset') await import('./helperBands').then(m => m.resetBandChecks());
     });
 
   const showHud = (mode: string) => guard(() => call('hud', {mode}));

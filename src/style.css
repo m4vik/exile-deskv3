@@ -2012,7 +2012,8 @@ textarea[spellcheck='false'] {
   border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
-.investment-ranking {display:grid;gap:5px;max-height:405px;overflow:auto;margin:8px 0;}
+/* No inner scroll box: it captured the wheel and stopped the tab from scrolling. The list is capped at 20 rows in investments.tsx. */
+.investment-ranking {display:grid;gap:5px;margin:8px 0;}
 .investment-ranking button {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;}
 .investment-ranking button span {min-width:0;}
 .investment-ranking button strong,.investment-ranking button small {display:block;white-space:normal;}

@@ -39,6 +39,9 @@ mod windows_mode {
         static REGEX_DOWN: std::cell::Cell<(u32, HWND)> = const { std::cell::Cell::new((0, null_mut())) };
         /// The decoder key (or mouse button) is held: swallow auto-repeat and the release.
         static DECODER_DOWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+        /// When the decoder key went down (event time, ms) and whether panel keys were used since.
+        static DECODER_AT: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+        static DECODER_USED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     }
 
     pub struct Widescreen(Option<(u32, JoinHandle<()>)>);
@@ -75,7 +78,10 @@ mod windows_mode {
                         let target = message.wParam as HWND;
                         match message.message {
                             DECODER => {
-                                crate::decoder::handle(&app, crate::decoder::Action::from(message.lParam));
+                                crate::decoder::handle(
+                                    &app,
+                                    crate::decoder::Event::decode(message.wParam, message.lParam),
+                                );
                             }
                             MOUSE_HOOK => sync_mouse_hook(&mut mouse_hook),
                             QUICK_REGEX if unsafe { GetForegroundWindow() } == target => {
@@ -191,13 +197,26 @@ mod windows_mode {
             let decoder_key = crate::decoder::KEY.load(Ordering::Relaxed);
             if decoder_key > 0x06 && u32::from(key_code) == decoder_key {
                 if !down {
-                    if DECODER_DOWN.replace(false) {
+                    if decoder_release(key.time) {
                         return 1;
                     }
                 } else if DECODER_DOWN.get() {
                     return 1; // auto-repeat while held
-                } else if decoder_press() {
+                } else if decoder_press(key.time) {
                     return 1;
+                }
+            }
+            // While the decoder key is held, 1–6 and Q drive the panel (never otherwise: they are flasks and skills).
+            if DECODER_DOWN.get() {
+                if let Some(panel) = crate::decoder::panel_key(key.vkCode) {
+                    let held = |key| unsafe { GetAsyncKeyState(i32::from(key)) } < 0;
+                    if !held(VK_CONTROL) && !held(VK_MENU) {
+                        if down {
+                            DECODER_USED.set(true);
+                            decoder_post(crate::decoder::Event::Key(panel));
+                        }
+                        return 1;
+                    }
                 }
             }
             let (held_code, origin) = REGEX_DOWN.get();
@@ -282,8 +301,8 @@ mod windows_mode {
         unsafe { CallNextHookEx(null_mut(), code, event, data) }
     }
 
-    /// Posts a decoder action when PoE 2 is in front. Returns whether the press was taken.
-    fn decoder_press() -> bool {
+    /// Decoder key (or side button) went down at `time` (ms). Taken only while PoE 2 is in front.
+    fn decoder_press(time: u32) -> bool {
         if !poe2_window(unsafe { GetForegroundWindow() }) {
             return false;
         }
@@ -291,12 +310,29 @@ mod windows_mode {
         if held(VK_LWIN) || held(VK_RWIN) {
             return false;
         }
-        let action = crate::decoder::action_for(held(VK_MENU), held(VK_SHIFT), held(VK_CONTROL));
-        let posted = unsafe { PostThreadMessageW(GetCurrentThreadId(), DECODER, 0, action as isize) } != 0;
+        let event = if held(VK_MENU) { crate::decoder::Event::PressAlt } else { crate::decoder::Event::Press };
+        let posted = decoder_post(event);
         if posted {
             DECODER_DOWN.set(true);
+            DECODER_AT.set(time);
+            DECODER_USED.set(false);
         }
         posted
+    }
+
+    /// Decoder key released: reports how long it was held (a tap pins, a hold shows while held).
+    fn decoder_release(time: u32) -> bool {
+        if !DECODER_DOWN.replace(false) {
+            return false;
+        }
+        let held = if DECODER_USED.get() { u32::MAX } else { time.wrapping_sub(DECODER_AT.get()) };
+        decoder_post(crate::decoder::Event::Release(held));
+        true
+    }
+
+    fn decoder_post(event: crate::decoder::Event) -> bool {
+        let (value, kind) = event.encode();
+        unsafe { PostThreadMessageW(GetCurrentThreadId(), DECODER, value, kind) != 0 }
     }
 
     /// Mouse side buttons for the decoder. Installed only while the decoder is bound to one.
@@ -314,10 +350,10 @@ mod windows_mode {
                 // 0x1 = LLMHF_INJECTED: ignore clicks that software (including us) sends.
                 if wanted != 0 && button == wanted && info.flags & 0x1 == 0 {
                     if message == WM_XBUTTONUP {
-                        if DECODER_DOWN.replace(false) {
+                        if decoder_release(info.time) {
                             return 1;
                         }
-                    } else if decoder_press() {
+                    } else if DECODER_DOWN.get() || decoder_press(info.time) {
                         return 1;
                     }
                 }

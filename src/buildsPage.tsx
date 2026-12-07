@@ -4,6 +4,7 @@ import type {BuildGuide} from '../shared/guide/schema';
 import {displayZone} from './actOneRoute';
 import {DEFAULT_GUIDE_SETTINGS, saveGuideSettings, saveImportedBuilds, setActiveBuild, useGuideData, useGuideState, type GuideSettings} from './guideStore';
 import {HintText, HintTooltipLayer} from './hintText';
+import {DecoderMatchSettings} from './actDecoderSettings';
 import {call, isTauri} from './native';
 import './buildsPage.css';
 
@@ -146,7 +147,8 @@ function GuideSettingsPanel({settings}: {settings: GuideSettings}) {
             {DECODER_KEYS.map(k => <option key={k.code} value={k.code}>{k.label}</option>)}
           </select>
         </label>
-        <p className="muted">Key: show/hide. Alt+key: next identifier or example layout. Alt+Shift+key: back. Ctrl+key: next exact layout. Move the panel in HUD edit mode (Ctrl+Shift+F8).{decoder.enabled && !decoder.window ? ' Restart Exile Desk to create the decoder window.' : ''}</p>
+        <p className="muted">Hold the key: the panel shows while held; meanwhile 1 / 2 pick a picture, 3 shows the next pair, Q resets the zone. Tap the key: pin the panel (click = pick, right-click = discard, ⇋ / ⟳ flip and rotate, wheel = zoom, hold the middle button for the legend). Alt+key: lock it (click-through, see-through). Drag the title to move it.{decoder.enabled && !decoder.window ? ' Restart Exile Desk to create the decoder window.' : ''}</p>
+        <DecoderMatchSettings/>
       </>}
     <p className="muted">Layout pictures: Exile-UI (Lailloken), bundled for offline use. Route notes: domistae/poe2-leveling. Zone guides: CobraWeed. Data is for patch 0.5.5; re-check after 1.0 (11 Dec 2026).</p>
     {error && <p role="alert">{error}</p>}

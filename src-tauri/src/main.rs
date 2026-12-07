@@ -443,6 +443,10 @@ fn main(){
  item_clipboard::start_watcher(app.handle().clone());
  #[cfg(windows)]
  app.manage(Mutex::new(widescreen::Widescreen::start(app.handle().clone()).map_err(err)));
+ // Everything a window may ask for on its first render must be managed before the windows exist:
+ // the Market page calls `market_server_state` right away, and on a slower PC it got there first (crash 2026-12-07).
+ let market_enabled={let state=app.state::<Shared>();let engine=state.lock().map_err(err)?;get(&engine.db,"market-server")?.map_or(true,|value|value!="0")};
+ app.manage(market_process::LocalMarket::start(&resource_dir,&dir,market_host,market_enabled));
  // Create all configured windows up front in setup() before the Win32 event loop runs to avoid WebView2 sync-command deadlocks on Windows.
  for config in &app.config().app.windows {
   // The decoder window costs a WebView2 process, so it only exists when the decoder is on.
@@ -456,8 +460,6 @@ fn main(){
    return Err(error.into());
   }
  }
- let market_enabled={let state=app.state::<Shared>();let engine=state.lock().map_err(err)?;get(&engine.db,"market-server")?.map_or(true,|value|value!="0")};
- app.manage(market_process::LocalMarket::start(&resource_dir,&dir,market_host,market_enabled));
  let h=app.handle().clone();std::thread::spawn(move||{let mut counter=0;loop{
   std::thread::sleep(Duration::from_millis(500));
   let st=h.state::<Shared>();let mut e=st.lock().unwrap_or_else(|poisoned|poisoned.into_inner());

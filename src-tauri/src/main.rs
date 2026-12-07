@@ -413,7 +413,9 @@ async fn quit_desktop(window: tauri::WebviewWindow, stop_server: bool) -> Result
     Ok(())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder::new().build())
+fn main(){
+ std::panic::set_hook(Box::new(|info|report_fatal(&format!("Exile Desk crashed: {info}"))));
+ tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder::new().build())
  .setup(|app|{
  let isolated=std::env::var_os("EXILE_DESK_PROFILE").map(PathBuf::from);let dir=isolated.clone().unwrap_or(app.path().app_data_dir()?);fs::create_dir_all(&dir)?;let mut db=Connection::open(dir.join("desk.sqlite"))?;
  db.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY,data TEXT);")?;
@@ -476,4 +478,33 @@ fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::set_band_input,bands::paste_regex_to_game,decoder::decoder_settings,decoder::set_decoder,decoder::decoder_edit,decoder::decoder_save_position,decoder::decoder_fit,decoder::decoder_capture_minimap,decoder::decoder_capture_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).expect("Exile Desk");}
+ .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::set_band_input,bands::paste_regex_to_game,decoder::decoder_settings,decoder::set_decoder,decoder::decoder_edit,decoder::decoder_save_position,decoder::decoder_fit,decoder::decoder_capture_minimap,decoder::decoder_capture_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
+
+/// Where crash and startup logs go: the isolated profile, else %APPDATA%\work.exiledesk.personal.
+fn log_dir()->PathBuf{
+ std::env::var_os("EXILE_DESK_PROFILE").map(PathBuf::from)
+  .or_else(||std::env::var_os("APPDATA").map(|dir|PathBuf::from(dir).join("work.exiledesk.personal")))
+  .unwrap_or_else(std::env::temp_dir)
+}
+
+/// A release build has no console, so a failure would just close the app. Write it to
+/// `crash.log` and show it in a message box so the user can see and send the reason.
+fn report_fatal(message:&str){
+ let dir=log_dir();
+ let _=fs::create_dir_all(&dir);
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d|d.as_secs()).unwrap_or(0);
+ let line=format!("[{stamp}] v{} {message}\n",env!("CARGO_PKG_VERSION"));
+ if let Ok(mut file)=fs::OpenOptions::new().create(true).append(true).open(dir.join("crash.log")){
+  use std::io::Write;let _=file.write_all(line.as_bytes());
+ }
+ #[cfg(windows)]
+ {
+  use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW,MB_ICONERROR,MB_OK,MB_SETFOREGROUND};
+  let wide=|text:&str|text.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+  let text=wide(&format!("{message}\n\nSaved to {}",dir.join("crash.log").display()));
+  let title=wide("Exile Desk");
+  unsafe{MessageBoxW(std::ptr::null_mut(),text.as_ptr(),title.as_ptr(),MB_OK|MB_ICONERROR|MB_SETFOREGROUND);}
+ }
+ #[cfg(not(windows))]
+ eprintln!("{message}");
+}

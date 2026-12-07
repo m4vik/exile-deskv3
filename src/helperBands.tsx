@@ -2,7 +2,9 @@ import React, {useEffect, useState} from 'react';
 import levels from '../shared/campaignAreaLevels.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
 import {ACT_META, detectStepAct, type ActId} from '../shared/campaignTracker';
-import {stepLocations} from '../shared/campaignGuide';
+import {rewardsAt} from '../shared/campaignGuide';
+import {splitCampaignHint} from '../shared/campaignStarters';
+import {gemProgress, type GemAction} from '../shared/gemProgress';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
 import {iceNovaStages, type LevelingStage} from '../shared/iceNovaLeveling';
 import {monkStages} from '../shared/monkLeveling';
@@ -20,8 +22,6 @@ import {
 import {displayZone} from './actOneRoute';
 import {resolveInitialLeague} from './leagueState';
 import {broadcast, call, clock, isTauri, read, subscribe, write, type Snapshot, type Step} from './native';
-import {CampaignRewardHint} from './campaignRewardHint';
-import {HudStepHint} from './hudStepHint';
 import './helperBands.css';
 
 type Role = 'character' | 'leveling' | 'all';
@@ -225,6 +225,29 @@ function CharacterRow({data}: {data: ReturnType<typeof useBandData>}) {
         <small>{mode === 'endgame' ? 'Endgame' : ACT_META[act].shortLabel}</small>
       </div>
     </div>
+    {mode === 'campaign' && <RouteStrip data={data}/>}
+  </div>;
+}
+
+/** The story route as one strip: done, current and the next zones. A dot marks zones with required rewards; hover for the step and rewards. */
+function RouteStrip({data}: {data: ReturnType<typeof useBandData>}) {
+  const run = data.snap?.run;
+  const steps = run?.steps.length ? run.steps : data.steps;
+  const index = run?.steps.length ? run.times.length : 0;
+  if (!steps.length) return null;
+  const from = Math.max(0, index - 2);
+  const to = Math.min(steps.length, index + 10);
+  return <div className="hb-route" aria-label="Story route">
+    {steps.slice(from, to).map((step, k) => {
+      const i = from + k;
+      const state = i < index ? 'done' : i === index ? 'now' : 'next';
+      const rewards = step.zone ? rewardsAt(step.zone) : [];
+      const title = [step.name, splitCampaignHint(step.hint).instruction, ...rewards.map(r => `${r.reward}: ${r.task}`)].filter(Boolean).join('\n');
+      return <span key={i} className={'hb-route-step hb-route-' + state} title={title}>
+        {step.zone ? displayZone(step.zone) : step.name}
+        {rewards.length > 0 && <i className="hb-route-dot" aria-label="Rewards here"/>}
+      </span>;
+    })}
   </div>;
 }
 
@@ -320,17 +343,20 @@ function HudCard({data}: {data: ReturnType<typeof useBandData>}) {
   const current = run.steps[index];
   const next = run.steps[index + 1];
   const elapsed = run.elapsed + (run.running ? Math.max(0, tick - snapAt) : 0);
-  const guide = guideLines(current, next);
+  // Fixed, short rows so the card always fits the bar: no wrapping, no clipped lists.
+  const guide = guideLines(current, next).slice(0, 2);
+  const gems: GemAction[] = run.finished ? [] : gemProgress(run.steps, index).now.slice(0, 2);
+  const instruction = current ? splitCampaignHint(current.hint).instruction : '';
+  const reward = current ? rewardsAt(current.zone)[0] : undefined;
   const kicker = run.finished ? 'Finished' : run.running ? `Now · ${clock(elapsed)}` : `Paused · ${clock(elapsed)}`;
+  const gemLine = (a: GemAction) => `${a.from ?? a.kind} → ${a.gem}${a.target ? ` → ${a.target}` : ''}`;
   return <Card kicker={kicker} tone="now" className="hb-hud-card"
     headerAction={run.running && !run.finished ? <button type="button" className="hb-mini-btn" onClick={() => void call('action', {kind: 'split'})}>Split</button> : undefined}>
     <h3>{run.finished ? 'Finished!' : current?.name ?? 'Waiting for zone entry'}</h3>
-    {!run.finished && <HudStepHint run={run} hint={current?.hint}/>}
-    {!run.finished && guide.length > 0 && <ul className="hb-guide-lines">
-      {guide.slice(0, 3).map((line, i) => <li key={i}>{line}</li>)}
-    </ul>}
-    {next && !run.finished && <small>Next → {next.name}</small>}
-    <CampaignRewardHint zone={zone || stepLocations(run.steps)[index]}/>
+    {!run.finished && instruction && <p>{instruction}</p>}
+    {guide.map((line, i) => <small key={'g' + i} className="hb-nowrap">• {line}</small>)}
+    {gems.map((a, i) => <small key={'s' + i} className="hb-nowrap">{gemLine(a)}</small>)}
+    {reward && !run.finished && <small className="hb-nowrap">Here: {reward.reward}</small>}
   </Card>;
 }
 

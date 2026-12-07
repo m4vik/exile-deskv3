@@ -126,6 +126,14 @@ body:has(.helper-band) #root { height: 100vh; }
 /* Leveling: the mini HUD takes the wide first slot; on narrow monitors it drops out and the three guide cards stay. */
 .hb-cards-leveling { grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); }
 .hb-hud-card > small { display: block; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Story route strip in the top bar (campaign mode). */
+.hb-route { display: flex; gap: 4px; min-width: 0; overflow: hidden; margin-top: 2px; }
+.hb-route-step { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; padding: 2px 7px; border: 1px solid #2f2c24; border-radius: 3px; background: #16150f; color: #d6cfbd; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-route-done { color: var(--hb-muted); text-decoration: line-through; }
+.hb-route-now { border-color: #8a7a4e; background: #2d2716; color: #fff7e2; font-weight: 700; }
+.hb-route-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--hb-gold); }
+.hb-nowrap { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-hud-card p { -webkit-line-clamp: 2; margin-bottom: 3px; }
 .hb-guide-lines { list-style: disc; margin: 0 0 4px; padding-left: 16px; color: #d6cfbd; font-size: 11.5px; line-height: 1.3; }
 .hb-guide-lines li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1280px) {

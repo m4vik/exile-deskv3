@@ -88,3 +88,71 @@ export function ratesFromExalted(chaosEx: number | null | undefined, divineEx: n
     exaltedPerDivine: ok(divineEx) ? Math.round(divineEx * 100) / 100 : null,
   };
 }
+
+// ---- Flips --------------------------------------------------------------------------------------
+
+export type FlipLeg = {want: number; have: number; unitPrice: number};
+export type FlipPlan = {
+  profitEach: number;
+  profitTotal: number;
+  roiPct: number;
+  /** Order to buy: want = items, have = currency to pay. */
+  buy: FlipLeg;
+  /** Order to sell: want = currency to receive, have = items. */
+  sell: FlipLeg;
+};
+
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * Buy `quantity` items at `buyPrice` currency each and sell them at `sellPrice`: profit and the two
+ * orders to post (whole numbers, as the exchange needs). Null when a number is missing.
+ */
+export function flipPlan(buyPrice: number, sellPrice: number, quantity: number): FlipPlan | null {
+  const qty = Math.floor(quantity);
+  if (!(buyPrice > 0 && sellPrice > 0 && qty > 0)) return null;
+  const pay = Math.max(1, Math.round(buyPrice * qty));
+  const receive = Math.max(1, Math.round(sellPrice * qty));
+  return {
+    profitEach: round2((receive - pay) / qty),
+    profitTotal: round2(receive - pay),
+    roiPct: Math.round((receive / pay - 1) * 1000) / 10,
+    buy: {want: qty, have: pay, unitPrice: pay / qty},
+    sell: {want: receive, have: qty, unitPrice: receive / qty},
+  };
+}
+
+export type DepthRow = {
+  /** The two sides of the ratio as the game shows them ("1 : 122" → 1 and 122). */
+  left: number;
+  right: number;
+  /** right ÷ left: currency per item when the item is on the left. */
+  price: number;
+  /** Stock or order count on the same line, when there is one. */
+  stock: number | null;
+  line: string;
+};
+
+const NUMBER = String.raw`\d[\d,]*(?:\.\d+)?`;
+const RATIO_RE = new RegExp(String.raw`(${NUMBER})\s*[:：]\s*(${NUMBER})`);
+const toNumber = (text: string) => Number(text.replace(/[\s,]/g, ''));
+
+/**
+ * Rows of the exchange's market list as read by OCR: every line with an "a : b" ratio, plus the last
+ * other whole number on that line as the stock. The layout of the list is not assumed beyond that.
+ */
+export function parseDepthLines(lines: readonly string[]): DepthRow[] {
+  const rows: DepthRow[] = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    const match = line.match(RATIO_RE);
+    if (!match) continue;
+    const left = toNumber(match[1]);
+    const right = toNumber(match[2]);
+    if (!(left > 0 && right > 0)) continue;
+    const rest = (line.slice(0, match.index) + ' ' + line.slice((match.index ?? 0) + match[0].length)).match(/\d[\d,]*/g);
+    const stock = rest?.length ? toNumber(rest[rest.length - 1]) : null;
+    rows.push({left, right, price: right / left, stock: stock && stock > 0 ? stock : null, line});
+  }
+  return rows;
+}

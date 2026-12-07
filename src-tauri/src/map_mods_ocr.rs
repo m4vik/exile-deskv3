@@ -51,12 +51,14 @@ pub fn parse_roi(text: &str) -> Option<Roi> {
 /// Reads the saved region from the key-value store, or the default when none is saved or it is invalid.
 /// Called once per hotkey press.
 fn saved_roi(app: &AppHandle) -> Roi {
+    saved_region(app, ROI_KEY).unwrap_or(ROI)
+}
+
+/// A region saved by the on-screen picker under `key`, if there is a valid one.
+pub fn saved_region(app: &AppHandle, key: &str) -> Option<Roi> {
     let state = app.state::<crate::Shared>();
-    let raw = state
-        .lock()
-        .ok()
-        .and_then(|engine| crate::get(&engine.db, ROI_KEY).ok().flatten());
-    raw.as_deref().and_then(parse_roi).unwrap_or(ROI)
+    let raw = state.lock().ok().and_then(|engine| crate::get(&engine.db, key).ok().flatten());
+    raw.as_deref().and_then(parse_roi)
 }
 
 /// Collapses spaces, drops lines with fewer than three letters (icons, bullets, noise) and repeats of
@@ -88,13 +90,19 @@ pub fn roi_rect(width: i32, height: i32, roi: Roi) -> (i32, i32, i32, i32) {
 
 /// Captures the region once and reads it.
 fn scan(roi: Roi) -> Result<Vec<String>, String> {
+    Ok(clean_lines(&read_region(roi)?))
+}
+
+/// Captures a region of the game window once and returns every OCR line, numbers-only lines included
+/// (spaces collapsed). For lists of figures such as the exchange's market list.
+pub fn read_region(roi: Roi) -> Result<Vec<String>, String> {
     let (left, top, width, height) = crate::screen_capture::game_client_rect()?;
     if width < 200 || height < 200 {
         return Err("The game window is too small to read.".into());
     }
     let (x, y, w, h) = roi_rect(width, height, roi);
-    if w < 80 || h < 40 {
-        return Err("The mod panel area is too small to read.".into());
+    if w < 40 || h < 20 {
+        return Err("The selected area is too small to read.".into());
     }
     let (cw, ch, mut pixels) = crate::screen_capture::grab(left + x, top + y, w, h)?;
     prepare(&mut pixels);
@@ -102,7 +110,11 @@ fn scan(roi: Roi) -> Result<Vec<String>, String> {
     let factor = if cw * 2 <= max_dimension() && ch * 2 <= max_dimension() { 2 } else { 1 };
     let scaled = upscale(cw, ch, &pixels, factor);
     let lines = recognise(cw * factor, ch * factor, &scaled)?;
-    Ok(clean_lines(&lines.into_iter().map(|line| line.text).collect::<Vec<_>>()))
+    Ok(lines
+        .into_iter()
+        .map(|line| line.text.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|line| !line.is_empty())
+        .collect())
 }
 
 /// Hotkey: read the mod panel once and emit the lines as `map-mods-ocr`.
@@ -128,7 +140,7 @@ pub const PICK_LABEL: &str = "region-pick";
 /// "Select on screen": brings the game to the front and lays the picker over its client area, so the
 /// player draws the rectangle on the live game picture. Saving is done by the page (same `kv` key).
 #[tauri::command]
-pub fn region_pick_start(app: AppHandle) -> Result<(), String> {
+pub fn region_pick_start(app: AppHandle, target: Option<String>) -> Result<(), String> {
     let window = app
         .get_webview_window(PICK_LABEL)
         .ok_or("Restart Exile Desk to create the region picker window.")?;
@@ -143,7 +155,7 @@ pub fn region_pick_start(app: AppHandle) -> Result<(), String> {
     let _ = window.set_ignore_cursor_events(false);
     window.show().map_err(|error| error.to_string())?;
     let _ = window.set_focus();
-    let _ = window.emit("region-pick-start", ());
+    let _ = window.emit("region-pick-start", target.unwrap_or_else(|| "map-mods".into()));
     Ok(())
 }
 

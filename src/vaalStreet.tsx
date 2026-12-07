@@ -1,10 +1,10 @@
-import {useState} from 'react';
-import {divineBalance, tradesOfDay, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import {useEffect, useState} from 'react';
+import {divineBalance, parseDepthLines, tradesOfDay, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
 import {CurrencyIcon} from './currencyArt';
 import {BarPinsPicker, ExchangeCalcStandalone} from './exchangeCalc';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
-import {isTauri} from './native';
-import {useVsLog, useVsRates} from './vaalStreetData';
+import {call, isTauri, read, subscribe, write} from './native';
+import {DEPTH_LAST_KEY, useVsLog, useVsRates} from './vaalStreetData';
 
 const ICON: Record<VsCurrency, string> = {chaos: 'chaos', divine: 'divine', exalted: 'exalted'};
 
@@ -75,6 +75,38 @@ function TradeLog() {
   </div>;
 }
 
+/** Market list area for Alt+R: the whole exchange window by default, or a narrower area drawn on screen. */
+function MarketListSettings() {
+  const [custom, setCustom] = useState(false);
+  const [last, setLast] = useState<{at: number; lines: string[]; error: string | null} | null>(null);
+  const [status, setStatus] = useState('');
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      void read<unknown>('exchange-depth-roi', null).then(value => {if (live) setCustom(!!value);}).catch(() => {});
+      void read<{at: number; lines: string[]; error: string | null} | null>(DEPTH_LAST_KEY, null).then(value => {if (live) setLast(value);}).catch(() => {});
+    };
+    load();
+    const subs = [subscribe('exchange-depth-roi-changed', load), subscribe('vaal-street-depth', () => window.setTimeout(load, 200))];
+    return () => {live = false; subs.forEach(sub => void sub.then(stop => stop()));};
+  }, []);
+  const rows = last ? parseDepthLines(last.lines) : [];
+  return <div className="vs-depth">
+    <p>Alt+R reads {custom ? 'the area you drew' : 'the whole exchange window'} once and keeps only lines with a ratio (“1 : 122”), with the stock next to it when there is one.</p>
+    <div className="actions">
+      {isTauri() && <button onClick={() => {setStatus(''); void call('region_pick_start', {target: 'exchange-depth'}).catch(error => setStatus(String(error)));}}>Select on screen</button>}
+      {custom && <button onClick={() => void write('exchange-depth-roi', null).then(() => setCustom(false))}>Use the whole exchange window</button>}
+    </div>
+    {status && <p className="muted" role="status">{status}</p>}
+    <p className="muted">Draw a narrower area only if other text gets mixed in. The list shows only while you hold Alt in game, so draw where it appears.</p>
+    {last && <details className="vs-depth-last" open={!!last.error || rows.length === 0}>
+      <summary>Last read: {new Date(last.at).toLocaleTimeString()} · {last.error ? 'error' : `${rows.length} ratio rows from ${last.lines.length} lines`}</summary>
+      {last.error && <p className="muted">{last.error}</p>}
+      {last.lines.length > 0 && <pre>{last.lines.join('\n')}</pre>}
+    </details>}
+  </div>;
+}
+
 /** Vaal Street: panel over the in-game Currency Exchange, its trade log, rates, calculator and ticker slots. */
 export function VaalStreetPage({bindings, onBindings}: {bindings: Bindings; onBindings: (next: Bindings) => void}) {
   const key = bindings['vaal-street']?.key;
@@ -85,12 +117,28 @@ export function VaalStreetPage({bindings, onBindings}: {bindings: Bindings; onBi
       <dl className="vs-keys">
         <div><dt>Left-click an amount box</dt><dd>its number is copied into the panel</dd></div>
         <div><dt>Right-click an amount box</dt><dd>the panel's number is typed into it</dd></div>
-        <div><dt>Ratio button</dt><dd>locks the ratio: one box then fills the other</dd></div>
+        <div><dt>Space over an amount box</dt><dd>clears it</dd></div>
+        <div><dt>Scroll on a panel number</dt><dd>±1, with Shift ±10</dd></div>
+        <div><dt>Ratio button</dt><dd>click locks the ratio (one box fills the other); scroll adds or removes a whole lot</dd></div>
         <div><dt>Currency button next to a box</dt><dd>marks that side as Chaos / Divine / Exalted for the balance</dd></div>
-        <div><dt>The exchange's order button</dt><dd>logs the trade below</dd></div>
+        <div><dt>The exchange's order button</dt><dd>logs the trade and resets the panel to 0 : 0</dd></div>
+        <div><dt>Hold Alt</dt><dd>hides the panel</dd></div>
+        <div><dt>Inv</dt><dd>tells the panel whether your inventory is open (it moves the exchange window)</dd></div>
       </dl>
       {isTauri() && <HotkeyField command="vaal-street" label="Vaal Street panel" bindings={bindings} onChange={onBindings}/>}
       <p className="muted">The box positions follow Exile-UI's PoE 2 layout and scale with the game window. Nothing is read while the panel is closed.</p>
+    </section>
+    <section>
+      <h2>Flips</h2>
+      <p>Press <b>Flip</b> on the panel for a second row: the currency, the price you buy at, the price you sell at and how many. It shows the profit, each and in total, and the return. <b>Buy order</b> and <b>Sell order</b> put the two orders in the panel boxes; right-click the game's boxes to type them in.</p>
+      <dl className="vs-keys">
+        <div><dt>Alt+R (panel open)</dt><dd>while you hold Alt and the game shows the market list, reads it once: every ratio becomes a chip</dd></div>
+        <div><dt>Click a chip</dt><dd>uses it as the buy price</dd></div>
+        <div><dt>Right-click a chip</dt><dd>uses it as the sell price</dd></div>
+        <div><dt>⇄</dt><dd>flips the chips when the item is on the other side of the ratio</dd></div>
+      </dl>
+      <p className="muted">The trade log counts both legs: marking the currency side of each order shows the real profit of the flip in today's balance. For flips over hours and days, with volume and budget, use Market → Flip.</p>
+      <MarketListSettings/>
     </section>
     <section>
       <h2>Trade log</h2>

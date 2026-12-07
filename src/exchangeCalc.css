@@ -74,3 +74,9 @@
 .vs-side small { color: #9aa7a2; }
 .vs-remove { padding: 2px 7px; font-size: 11px; background: none; border: 1px solid transparent; border-radius: 4px; color: #9aa7a2; cursor: pointer; }
 .vs-remove:hover { border-color: #262e2b; color: #f0a48a; }
+
+/* Vaal Street tab: market list area and last read. */
+.vs-depth { margin-top: 10px; padding-top: 10px; border-top: 1px solid #262e2b; }
+.vs-depth-last { margin-top: 8px; }
+.vs-depth-last summary { cursor: pointer; color: #9aa7a2; }
+.vs-depth-last pre { max-height: 220px; overflow: auto; padding: 8px 10px; border: 1px solid #262e2b; border-radius: 6px; background: #0d110f; font: 12px/1.4 var(--mono, Consolas, monospace); white-space: pre-wrap; }

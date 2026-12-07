@@ -7,6 +7,8 @@ export const VS_LOG_KEY = 'vaal-street-log';
 export const VS_RATES_KEY = 'vaal-street-rates';
 export const VS_LOG_EVENT = 'vaal-street-log-changed';
 export const VS_RATES_EVENT = 'vaal-street-rates-changed';
+/** Last Alt+R read (lines and error), shown on the Vaal Street tab. */
+export const DEPTH_LAST_KEY = 'vaal-street-depth-last';
 
 /** Why the market service did not answer, in words the player can act on. */
 export function marketProblem(error: unknown, ratesBelow = true): string {

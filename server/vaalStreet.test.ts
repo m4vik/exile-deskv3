@@ -66,3 +66,33 @@ test('rates from the ticker', () => {
   assert.deepEqual(ratesFromExalted(5, 150), {chaosPerDivine: 30, exaltedPerDivine: 150});
   assert.deepEqual(ratesFromExalted(null, 150), {chaosPerDivine: null, exaltedPerDivine: 150});
 });
+
+test('flip plan: Omen of Light bought at 122 c, sold at 148 c', async () => {
+  const {flipPlan} = await import('../shared/vaalStreet.ts');
+  const plan = flipPlan(122, 148, 5)!;
+  assert.equal(plan.profitEach, 26);
+  assert.equal(plan.profitTotal, 130);
+  assert.equal(plan.roiPct, 21.3);
+  assert.deepEqual([plan.buy.want, plan.buy.have], [5, 610]);
+  assert.deepEqual([plan.sell.want, plan.sell.have], [740, 5]);
+  assert.equal(flipPlan(0, 148, 5), null);
+});
+
+test('flip plan with cheap items rounds the orders to whole numbers', async () => {
+  const {flipPlan} = await import('../shared/vaalStreet.ts');
+  const plan = flipPlan(1 / 12, 1 / 10, 120)!;
+  assert.deepEqual([plan.buy.want, plan.buy.have], [120, 10]);
+  assert.deepEqual([plan.sell.want, plan.sell.have], [12, 120]);
+  assert.equal(plan.profitTotal, 2);
+});
+
+test('market list lines: ratios, prices and stock', async () => {
+  const {parseDepthLines} = await import('../shared/vaalStreet.ts');
+  const rows = parseDepthLines(['Market Ratio', '1 : 122  14', '1:125 3', '12 : 1   1,250', 'noise 42', '']);
+  assert.equal(rows.length, 3);
+  assert.deepEqual([rows[0].left, rows[0].right, rows[0].price, rows[0].stock], [1, 122, 122, 14]);
+  assert.equal(rows[1].stock, 3);
+  assert.equal(rows[2].price, 1 / 12);
+  assert.equal(rows[2].stock, 1250);
+  assert.equal(parseDepthLines(['1 : 0 5']).length, 0);
+});

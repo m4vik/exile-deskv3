@@ -1,26 +1,27 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import levels from '../shared/campaignAreaLevels.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
 import {ACT_META, detectStepAct, type ActId} from '../shared/campaignTracker';
-import {rewardsAt} from '../shared/campaignGuide';
+import {rewardsAt, tricksAt} from '../shared/campaignGuide';
 import {splitCampaignHint} from '../shared/campaignStarters';
 import {gemProgress, type GemAction} from '../shared/gemProgress';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
-import {iceNovaStages, type LevelingStage} from '../shared/iceNovaLeveling';
-import {monkStages} from '../shared/monkLeveling';
-import {genericStages} from '../shared/genericLeveling';
 import {exileUiPoe2Hints} from '../shared/exileUiPoe2Hints';
 import {
-  actOfZone, characterAdvice, defenceTarget, experience, poolTarget, resistTarget, routeStarter, RESIST_PENALTY,
-  vendorChecks, vendorStatus, verdict, type CharacterStats, type Defence, type Verdict,
+  actOfZone, experience, routeStarter, vendorChecks, vendorStatus,
+  type CharacterStats,
 } from '../shared/characterHelp';
 import {
   ENDGAME_STAGES, activeEndgameStage, computeMapSessionStats, createMapSession, formatShortDuration,
   isEndgameZone, isHideoutZone, recordMapZone, resolveBandMode, stageProgress,
   type BandMode, type MapSession,
 } from '../shared/endgameProgression';
+import {buildActNotes, flattenRoute, locateZone, nextZone, zoneHints, type ZoneLocation} from '../shared/guide/resolve';
+import type {Hint} from '../shared/guide/schema';
 import {displayZone} from './actOneRoute';
 import {resolveInitialLeague} from './leagueState';
+import {GUIDE_KEYS, useGuideData, useGuideState, type ZonePin} from './guideStore';
+import {HintText, HintTooltipLayer} from './hintText';
 import {broadcast, call, clock, isTauri, read, subscribe, write, type Snapshot, type Step} from './native';
 import './helperBands.css';
 
@@ -46,10 +47,8 @@ const ENDGAME_CHECKLIST_KEY = 'endgame-checklist';
 const ENDGAME_STAGE_KEY = 'endgame-stage';
 const MAP_SESSION_KEY = 'endgame-map-session';
 
-const STAGES: Record<string, LevelingStage[]> = {'ice-nova-stormweaver': iceNovaStages, 'glacial-cascade-monk': monkStages};
-const ACT_NO: Record<ActId, number> = {act1: 1, act2: 2, act3: 3, act4: 4, interlude: 5, act56: 6, custom: 9};
-/** PERMANENT_BONUSES label their act in Russian. */
-const BONUS_ACT: Record<ActId, RegExp> = {act1: /^(?:Act|Акт) 1/, act2: /^(?:Act|Акт) 2/, act3: /^(?:Act|Акт) 3/, act4: /^(?:Act|Акт) 4/, interlude: /^(?:Interlude|Интерлюдия)/, act56: /^$/, custom: /^$/};
+/** PERMANENT_BONUSES label their act in English (older saves in Russian). */
+const BONUS_ACT: Record<ActId, RegExp> = {act1: /^(?:Act|Акт) 1/, act2: /^(?:Act|Акт) 2/, act3: /^(?:Act|Акт) 3/, act4: /^(?:Act|Акт) 4/, interlude: /^(?:Interlude|Интерлюдия)/, act56: /^(?:Act|Акт) [56]/, custom: /^$/};
 
 function previewModeParam(): BandMode | null {
   if (isTauri()) return null;
@@ -70,6 +69,7 @@ function useBandData() {
   const [endgameDone, setEndgameDone] = useState<string[]>([]);
   const [selectedStage, setSelectedStage] = useState<number | null>(null);
   const [session, setSession] = useState<MapSession>(() => createMapSession());
+  const [pin, setPinState] = useState<ZonePin | null>(null);
   // When the last snapshot arrived, so the running timer can count on from it.
   const [snapAt, setSnapAt] = useState(() => performance.now());
 
@@ -83,7 +83,8 @@ function useBandData() {
     const loadSaved = () => Promise.all([
       read<CharacterStats>(STATS_KEY, {}), read<{steps: Step[]} | null>('route', null),
       read<string[]>(VENDOR_KEY, []), read<string[]>(BONUS_KEY, []),
-    ]).then(([s, r, v, b]) => {if (!live) return; setStats(s); setRoute(r?.steps ?? []); setVendorDone(v); setBonuses(b);}).catch(() => {});
+      read<ZonePin | null>(GUIDE_KEYS.zonePin, null),
+    ]).then(([s, r, v, b, p]) => {if (!live) return; setStats(s); setRoute(r?.steps ?? []); setVendorDone(v); setBonuses(b); setPinState(p);}).catch(() => {});
     const loadEndgame = () => Promise.all([
       read<BandMode | null>(MODE_KEY, null),
       read<string[]>(ENDGAME_CHECKLIST_KEY, []),
@@ -111,24 +112,33 @@ function useBandData() {
 
   // Browser preview only: ?zone= stands in for Client.txt.
   const previewZone = isTauri() ? null : new URLSearchParams(location.search).get('zone');
-  const effectiveZone = previewZone ?? snap?.zone ?? '';
+  const observedZone = previewZone ?? snap?.zone ?? '';
+  // A manual pick holds until Client.txt reports the next zone change.
+  const zone = pin && pin.observed === observedZone ? pin.zone : observedZone;
 
   // Record zone transitions for endgame map session tracker (QOL-1).
   useEffect(() => {
-    if (mode !== 'endgame' || !effectiveZone) return;
+    if (mode !== 'endgame' || !observedZone) return;
     setSession(prev => {
-      const next = recordMapZone(prev, effectiveZone, Date.now());
+      const next = recordMapZone(prev, observedZone, Date.now());
       if (next !== prev) {
         void write(MAP_SESSION_KEY, next).then(() => broadcast('endgame-state-changed')).catch(() => {});
       }
       return next;
     });
-  }, [mode, effectiveZone]);
+  }, [mode, observedZone]);
 
   async function setMode(next: BandMode) {
     setModeState(next);
     await write(MODE_KEY, next);
     await broadcast('band-mode-changed');
+  }
+
+  async function pinZone(next: string | null) {
+    const value = next ? {zone: next, observed: observedZone} : null;
+    setPinState(value);
+    await write(GUIDE_KEYS.zonePin, value);
+    await broadcast('character-stats-changed');
   }
 
   async function toggleEndgameChecklist(id: string) {
@@ -146,7 +156,7 @@ function useBandData() {
 
   async function resetSession() {
     const fresh = createMapSession(Date.now());
-    const seeded = effectiveZone ? recordMapZone(fresh, effectiveZone, Date.now()) : fresh;
+    const seeded = observedZone ? recordMapZone(fresh, observedZone, Date.now()) : fresh;
     setSession(seeded);
     await write(MAP_SESSION_KEY, seeded);
     await broadcast('endgame-state-changed');
@@ -154,67 +164,140 @@ function useBandData() {
 
   const steps = snap?.run.steps.length ? snap.run.steps : route;
   return {
-    snap, snapAt, zone: effectiveZone, level, areaLevel, who, stats, setStats, steps,
+    snap, snapAt, zone, observedZone, pinned: zone !== observedZone, pinZone, level, areaLevel, who, stats, setStats, steps,
     vendorDone, setVendorDone, bonuses, setBonuses,
     mode, setMode, endgameDone, toggleEndgameChecklist, selectedStage, chooseStage,
     session, resetSession,
   };
 }
+type BandData = ReturnType<typeof useBandData>;
 
-function Metric({label, value, target, suffix = '', icon}: {label: string; value?: number; target: number; suffix?: string; icon?: string}) {
-  const state: Verdict = verdict(value, target);
-  return <div className={'hb-metric hb-' + state} title={`Target at this stage: ${target}${suffix}`}>
-    <span className="hb-label">{icon && <i aria-hidden>{icon}</i>}{label}</span>
-    <span className="hb-value">{value ?? '—'}{value !== undefined && suffix}<small>/ {target}{suffix}</small></span>
-    <span className="hb-meter" aria-hidden><span style={{width: value === undefined ? 0 : `${Math.max(4, Math.min(100, target > 0 ? value / target * 100 : value >= 0 ? 100 : 30))}%`}}/></span>
-  </div>;
-}
-
-const FIELDS: {key: 'fire' | 'cold' | 'lightning' | 'chaos' | 'life' | 'es' | 'armour' | 'evasion'; label: string}[] = [
-  {key: 'fire', label: 'Fire %'}, {key: 'cold', label: 'Cold %'}, {key: 'lightning', label: 'Lightning %'}, {key: 'chaos', label: 'Chaos %'},
-  {key: 'life', label: 'Life'}, {key: 'es', label: 'ES'}, {key: 'armour', label: 'Armour'}, {key: 'evasion', label: 'Evasion'},
-];
-
-function StatsEditor({stats, level, onDone}: {stats: CharacterStats; level: number | null; onDone: (next?: CharacterStats) => void}) {
-  const [draft, setDraft] = useState<Record<string, string>>(() =>
-    Object.fromEntries(FIELDS.map(f => [f.key, stats[f.key] === undefined ? '' : String(stats[f.key])])));
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    const next: CharacterStats = {level: level ?? undefined, source: 'manual', at: Date.now()};
-    for (const f of FIELDS) {
-      const raw = draft[f.key].trim();
-      if (raw !== '' && Number.isFinite(Number(raw))) next[f.key] = Math.round(Number(raw));
-    }
-    onDone(next);
+/**
+ * Exile UI's PoE 2 guide: an entry's lines are done in the zone before it and lead to its zone.
+ * Matched only when the entries are adjacent in the file, so skipped groups never shift the tips.
+ * Without a known next zone, the lines of the first entry that starts in this zone are used.
+ */
+function guideLines(zone: string, act: ActId, nextZoneName?: string): string[] {
+  if (!zone) return [];
+  for (let i = 1; i < exileUiPoe2Hints.length; i++) {
+    const before = exileUiPoe2Hints[i - 1], entry = exileUiPoe2Hints[i];
+    if (!zoneMatches(before.zone, zone)) continue;
+    if (nextZoneName ? zoneMatches(entry.zone, nextZoneName) && entry.act === act : true) return entry.lines;
   }
-  return <form className="hb-editor" onSubmit={save} onKeyDown={e => {if (e.key === 'Escape') onDone();}}>
-    <span className="hb-editor-hint">Numbers from the character window <kbd>C</kbd> → Defences</span>
-    {FIELDS.map((f, i) => <label key={f.key}>{f.label}
-      <input autoFocus={i === 0} inputMode="numeric" value={draft[f.key]} onChange={e => setDraft({...draft, [f.key]: e.target.value.replace(/[^\d-]/g, '')})}/>
-    </label>)}
-    <button className="hb-primary">Save</button>
-    <button type="button" onClick={() => onDone()}>Cancel</button>
-  </form>;
+  return [];
 }
 
-function CharacterRow({data}: {data: ReturnType<typeof useBandData>}) {
-  // Resist/defence metrics were removed: they needed manual entry from the C window (Dec 2026).
-  const {zone, level, areaLevel, who, steps, mode, setMode} = data;
-  const act = actOfZone(zone);
+/** Everything the campaign strip shows, worked out once per render of the bar. */
+function useCampaignView(data: BandData) {
+  const guide = useGuideData();
+  const {steps, snap, zone, level} = data;
   const starter = routeStarter(steps);
-  const area = areaLevel ?? (zone ? Object.entries(levels).find(([name]) => zoneMatches(name, zone))?.[1] : undefined);
-  const xp = mode === 'campaign' && level && area ? experience(level, area) : null;
+  const guideState = useGuideState(starter?.id);
+  const run = snap?.run;
+  const runIndex = run?.steps.length ? run.times.length : -1;
+  const runStep = runIndex >= 0 && !data.pinned ? run!.steps[runIndex] : undefined;
+  const runNext = runIndex >= 0 && !data.pinned ? run!.steps[runIndex + 1] : undefined;
+  const act: ActId = runStep ? detectStepAct(runStep) : actOfZone(zone);
 
+  return useMemo(() => {
+    const route = guide?.route ?? null;
+    const location: ZoneLocation | undefined = locateZone(route, zone);
+    const following = route && location ? nextZone(route, location) : undefined;
+    const nextName = runStep?.zone || following?.zone.zone;
+    const instruction = runStep ? splitCampaignHint(runStep.hint).instruction : '';
+    const fallback = [...(instruction ? [instruction] : []), ...guideLines(zone, act, nextName)];
+    const build = guideState.settings.showBuildLayer ? guideState.active : null;
+    const hints = zoneHints({zone, level, route, build, act, fallbackGeneric: fallback});
+    // With a route entry, the Exile-UI lines still add useful tips (they were the fallback otherwise).
+    if (location) for (const line of guideLines(zone, act, nextName)) hints.push({layer: 'generic', kind: 'note', text: line});
+    // Layout tells and skips from the curated campaign guide belong to the generic layer too.
+    for (const trick of tricksAt(zone).slice(0, 2)) hints.push({layer: 'generic', kind: 'note', text: `${trick.title}: ${trick.how}`});
+    const gems: GemAction[] = run && !run.finished && runIndex >= 0 ? gemProgress(run.steps, runIndex).now.slice(0, 3) : [];
+    for (const g of gems) hints.push({layer: 'build', kind: 'gem', text: `${g.from ?? g.kind ?? 'Gem'} → [[gem:${slug(g.gem)}|${g.gem}]]${g.target ? ` → ${g.target}` : ''}`});
+    return {
+      route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
+      settings: guideState.settings, entities: guide?.entities ?? {}, stage: buildActNotes(guideState.active, act),
+      nextName: runNext?.zone || nextName, starter,
+    };
+  }, [guide, zone, level, act, runStep, runNext, run, runIndex, guideState, starter]);
+}
+type CampaignView = ReturnType<typeof useCampaignView>;
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Run timer that repaints once a second, and only while running and visible. */
+function RunClock({data}: {data: BandData}) {
+  const run = data.snap?.run;
+  const [tick, setTick] = useState(() => performance.now());
+  useEffect(() => {
+    if (!run?.running) return;
+    let id: number | undefined;
+    const sync = () => {
+      if (id !== undefined) window.clearInterval(id);
+      id = undefined;
+      if (document.visibilityState === 'visible') {
+        setTick(performance.now());
+        id = window.setInterval(() => setTick(performance.now()), 1000);
+      }
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {if (id !== undefined) window.clearInterval(id); document.removeEventListener('visibilitychange', sync);};
+  }, [run?.running, data.snapAt]);
+  if (!run || !run.steps.length) return <span className="hb-clock hb-clock-idle" title="Start a run on the Campaign tab">--:--:--</span>;
+  const elapsed = run.elapsed + (run.running ? Math.max(0, tick - data.snapAt) : 0);
+  return <span className={'hb-clock' + (run.running ? '' : ' hb-clock-paused')} title={run.finished ? 'Finished' : run.running ? 'Run time' : 'Paused'}>
+    {clock(elapsed)}
+    {run.running && !run.finished && <button type="button" className="hb-mini-btn" onClick={() => void call('action', {kind: 'split'})}>Split</button>}
+  </span>;
+}
+
+/** ◀ Act · Zone ▶ with an Auto pill: switch the guide by hand, Client.txt takes over again on the next zone change. */
+function ZoneSwitcher({data, view}: {data: BandData; view: CampaignView}) {
+  const all = useMemo(() => flattenRoute(view.route), [view.route]);
+  const index = view.location ? all.findIndex(l => l.actIndex === view.location!.actIndex && l.zoneIndex === view.location!.zoneIndex) : -1;
+  const go = (step: number) => {
+    const target = all[Math.max(0, Math.min(all.length - 1, (index < 0 ? 0 : index) + step))];
+    if (target) void data.pinZone(target.zone.zone.split('|')[0]);
+  };
+  const acts = view.route?.acts ?? [];
+  return <span className="hb-switch" role="group" aria-label="Guide zone">
+    <button type="button" className="hb-mini-btn" onClick={() => go(-1)} disabled={!all.length} aria-label="Previous zone">◀</button>
+    {acts.length > 0 && <select aria-label="Act" value={view.location?.act.id ?? ''} onChange={e => {
+      const act = acts.find(a => a.id === e.target.value);
+      if (act?.zones[0]) void data.pinZone(act.zones[0].zone.split('|')[0]);
+    }}>
+      {!view.location && <option value="">{ACT_META[view.act].shortLabel}</option>}
+      {acts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+    </select>}
+    <button type="button" className="hb-mini-btn" onClick={() => go(1)} disabled={!all.length} aria-label="Next zone">▶</button>
+    <button type="button" className={'hb-mini-btn' + (data.pinned ? '' : ' hb-primary')} aria-pressed={!data.pinned}
+      title={data.pinned ? `Manual: back to ${data.observedZone ? displayZone(data.observedZone) : 'Client.txt'}` : 'Follows Client.txt'}
+      onClick={() => void data.pinZone(null)}>Auto</button>
+  </span>;
+}
+
+/** Top strip: who and where, the route around you, timer, build and mode. One line plus the route chain. */
+function CharacterRow({data, view}: {data: BandData; view: CampaignView}) {
+  const {zone, level, areaLevel, who, mode, setMode} = data;
+  const area = areaLevel && !data.pinned ? areaLevel : (zone ? Object.entries(levels).find(([name]) => zoneMatches(name, zone))?.[1] ?? (parseInt(String(view.location?.zone.areaLevel ?? ''), 10) || undefined) : undefined);
+  const xp = mode === 'campaign' && level && area ? experience(level, area) : null;
   return <div className="hb-char-block">
     <div className="hb-row">
       <div className="hb-who">
         <b>{level ? `Lv ${level}` : 'Lv —'}</b>
-        <span>{who ? `${who.name}${who.class ? ` · ${who.class}` : ''}` : starter?.title ?? 'Character'}</span>
-        <small>{zone ? displayZone(zone) : 'Zone from Client.txt'}{area ? ` · area ${area}` : ''}</small>
+        <span>{who ? `${who.name}${who.class ? ` · ${who.class}` : ''}` : view.starter?.title ?? 'Character'}</span>
+        <small>{zone ? displayZone(zone) : 'Zone from Client.txt'}{area ? ` · area ${area}` : ''}{data.pinned ? ' · manual' : ''}</small>
         {xp && <small className={xp.percent < 100 ? 'hb-warn' : ''}>XP {xp.percent}%{xp.percent < 100 ? (xp.delta > 0 ? ' · overleveled, move on' : ' · underleveled, kill some packs') : ''}</small>}
       </div>
+      {mode === 'campaign' && <ZoneSwitcher data={data} view={view}/>}
+      {mode === 'campaign' && <RouteStrip data={data} view={view}/>}
       <div className="hb-side">
         <span className="hb-buttons">
+          {mode === 'campaign' && <RunClock data={data}/>}
+          {mode === 'campaign' && <span className={'hb-build-pill' + (view.build ? '' : ' hb-build-none')} title={view.build ? `${view.build.name}${view.explicitBuild ? ' · picked on the Builds tab' : ' · from the route starter'}` : 'Generic guide. Pick a build on the Builds tab.'}>
+            {view.build ? view.build.name : 'Generic'}
+          </span>}
           <span className="hb-mode-switch" role="group" aria-label="Bar mode">
             <button type="button" className={mode === 'campaign' ? 'hb-primary' : ''} aria-pressed={mode === 'campaign'}
               onClick={() => void setMode('campaign')}>Campaign</button>
@@ -222,37 +305,48 @@ function CharacterRow({data}: {data: ReturnType<typeof useBandData>}) {
               onClick={() => void setMode('endgame')}>Endgame</button>
           </span>
         </span>
-        <small>{mode === 'endgame' ? 'Endgame' : ACT_META[act].shortLabel}</small>
+        <small>{mode === 'endgame' ? 'Endgame' : view.location?.act.name ?? ACT_META[view.act].shortLabel}</small>
       </div>
     </div>
-    {mode === 'campaign' && <RouteStrip data={data}/>}
   </div>;
 }
 
-/** The story route as one strip: done, current and the next zones. A dot marks zones with required rewards; hover for the step and rewards. */
-function RouteStrip({data}: {data: ReturnType<typeof useBandData>}) {
+/** The route as one chain: done, current and the next zones. A dot marks zones with permanent rewards. */
+function RouteStrip({data, view}: {data: BandData; view: CampaignView}) {
   const run = data.snap?.run;
-  const steps = run?.steps.length ? run.steps : data.steps;
-  const index = run?.steps.length ? run.times.length : 0;
-  if (!steps.length) return null;
-  const from = Math.max(0, index - 2);
-  const to = Math.min(steps.length, index + 10);
-  return <div className="hb-route" aria-label="Story route">
-    {steps.slice(from, to).map((step, k) => {
+  const fromRun = !!run?.steps.length && !data.pinned;
+  const all = useMemo(() => flattenRoute(view.route), [view.route]);
+  let items: {key: string; label: string; state: 'done' | 'now' | 'next'; title: string; reward: boolean}[] = [];
+  if (fromRun) {
+    const index = run!.times.length;
+    const from = Math.max(0, index - 2);
+    items = run!.steps.slice(from, Math.min(run!.steps.length, index + 12)).map((step, k) => {
       const i = from + k;
-      const state = i < index ? 'done' : i === index ? 'now' : 'next';
       const rewards = step.zone ? rewardsAt(step.zone) : [];
-      const title = [step.name, splitCampaignHint(step.hint).instruction, ...rewards.map(r => `${r.reward}: ${r.task}`)].filter(Boolean).join('\n');
-      return <span key={i} className={'hb-route-step hb-route-' + state} title={title}>
-        {step.zone ? displayZone(step.zone) : step.name}
-        {rewards.length > 0 && <i className="hb-route-dot" aria-label="Rewards here"/>}
-      </span>;
-    })}
+      return {
+        key: 'r' + i, label: step.zone ? displayZone(step.zone) : step.name, state: i < index ? 'done' : i === index ? 'now' : 'next',
+        title: [step.name, splitCampaignHint(step.hint).instruction, ...rewards.map(r => `${r.reward}: ${r.task}`)].filter(Boolean).join('\n'),
+        reward: rewards.some(r => r.pick === 'core'),
+      };
+    });
+  } else if (all.length) {
+    const at = view.location ? all.findIndex(l => l.actIndex === view.location!.actIndex && l.zoneIndex === view.location!.zoneIndex) : 0;
+    const from = Math.max(0, at - 2);
+    items = all.slice(from, from + 14).map((l, k) => ({
+      key: 'g' + (from + k), label: displayZone(l.zone.zone.split('|')[0]), state: from + k < at ? 'done' : from + k === at ? 'now' : 'next',
+      title: l.zone.steps.join('\n').replace(/\[\[[^\]|]+\|?([^\]]*)\]\]/g, '$1'), reward: !!l.zone.rewards?.length,
+    }));
+  }
+  if (!items.length) return null;
+  return <div className="hb-route" aria-label="Route">
+    {items.map(item => <span key={item.key} className={'hb-route-step hb-route-' + item.state} title={item.title}>
+      {item.label}{item.reward && <i className="hb-route-dot" aria-label="Permanent reward here"/>}
+    </span>)}
   </div>;
 }
 
 function Card({kicker, tone, headerAction, className, children}: {
-  kicker: string; tone?: 'now'; headerAction?: React.ReactNode; className?: string; children: React.ReactNode;
+  kicker: React.ReactNode; tone?: 'now'; headerAction?: React.ReactNode; className?: string; children: React.ReactNode;
 }) {
   return <section className={'hb-card' + (tone ? ' hb-card-' + tone : '') + (className ? ' ' + className : '')}>
     <header className="hb-card-head"><span>{kicker}</span>{headerAction}</header>
@@ -260,21 +354,44 @@ function Card({kicker, tone, headerAction, className, children}: {
   </section>;
 }
 
-function LevelingRow({data}: {data: ReturnType<typeof useBandData>}) {
-  const {zone, level, steps, vendorDone, bonuses, snap} = data;
-  // The act follows the guide step of the running attempt; without a run it follows the zone.
-  const runSteps = snap?.run.steps ?? [];
-  const runStep = runSteps.length ? runSteps[snap?.run.times.length ?? 0] : undefined;
-  const act = runStep ? detectStepAct(runStep) : actOfZone(zone);
+async function pasteRegex(regex: string) {
+  if (isTauri()) {
+    await call('paste_regex_to_game', {query: regex});
+    return;
+  }
+  await navigator.clipboard?.writeText(regex).catch(() => {});
+}
+
+function HintList({hints, empty}: {hints: Hint[]; empty: string}) {
+  const [flash, setFlash] = useState('');
+  if (!hints.length) return <p className="hb-empty">{empty}</p>;
+  return <ul className="hb-hints">
+    {hints.map((hint, i) => <li key={i} className={'hb-hint hb-hint-' + hint.kind}>
+      {hint.kind === 'regex' && hint.regex
+        ? <button type="button" className="hb-regex" title={`${hint.regex}\nClick: paste into the game's search box`}
+          onClick={() => void pasteRegex(hint.regex!).then(() => setFlash(hint.regex!)).catch(e => setFlash(String(e)))}>
+          <span>⌕ {hint.text}</span><code>{flash === hint.regex ? 'pasted ✓' : hint.regex}</code>
+        </button>
+        : <HintText text={hint.text}/>}
+    </li>)}
+  </ul>;
+}
+
+function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
+  const {level, vendorDone, bonuses, zone} = data;
+  const act = view.act;
   const lvl = level ?? 1;
-  const starter = routeStarter(steps);
-  const checks = vendorChecks(starter?.id);
+  const checks = vendorChecks(view.starter?.id);
   const {now, next} = vendorStatus(checks, lvl, act, vendorDone);
-  // Build-specific stages when the route has them, otherwise the generic ones.
-  const stages = (starter && STAGES[starter.id]) || genericStages;
-  const stage = [...stages].reverse().find(s => ACT_NO[s.act as ActId] <= ACT_NO[act]) ?? stages[0];
   const actBonuses = PERMANENT_BONUSES.filter(b => BONUS_ACT[act].test(b.act) && b.category !== 'rune_well');
   const missing = actBonuses.filter(b => !bonuses.includes(b.id));
+  const hereBonus = new Set(actBonuses.filter(b => zone && zoneMatches(b.zone, zone)).map(b => b.id));
+  const steps = view.hints.filter(h => h.layer === 'generic' && h.kind === 'step');
+  const genericTips = view.hints.filter(h => h.layer === 'generic' && h.kind !== 'step' && h.kind !== 'reward');
+  const zoneRewards = view.hints.filter(h => h.kind === 'reward');
+  const buildHints = view.hints.filter(h => h.layer === 'build');
+  const coreRewards = zone ? rewardsAt(zone).filter(r => r.pick === 'core' || r.pick === 'useful') : [];
+
   async function tickVendor(id: string) {
     const list = [...vendorDone, id];
     data.setVendorDone(list);
@@ -287,77 +404,51 @@ function LevelingRow({data}: {data: ReturnType<typeof useBandData>}) {
     await write(BONUS_KEY, list);
     await broadcast('character-stats-changed');
   }
-  return <div className="hb-cards hb-cards-leveling">
-    <HudCard data={data}/>
-    <Card kicker={now ? 'Vendor · now' : 'Vendor'} tone={now ? 'now' : undefined}>
-      {now ? <>
-        <h3>{now.title}</h3><p>{now.detail}</p>
-        <button onClick={() => void tickVendor(now.id)}>✓ Checked</button>
-      </> : next ? <><h3>From lv {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>All checks for this stage are done.</p>}
-    </Card>
-    <Card kicker={`${starter ? 'Build' : 'Generic'} · ${stage.title}`}>
-      <h3>{starter?.title ?? 'No build picked'}</h3><p>{stage.summary}</p>
-    </Card>
-    <Card kicker={`Rewards · ${ACT_META[act].shortLabel}${actBonuses.length ? ` · collected ${actBonuses.length - missing.length}/${actBonuses.length}` : ''}`}>
-      {missing.length ? <ul>{missing.slice(0, 3).map(b => <li key={b.id}>
-        <button onClick={() => void tickBonus(b.id)} title="Mark as collected">
-          <span>{b.reward}</span><small>{b.bossOrNpc} · {b.zone}</small>
-        </button></li>)}</ul>
-        : <p className={actBonuses.length ? 'hb-good-text' : ''}>{actBonuses.length ? 'All permanent rewards for this act are collected.' : 'No permanent rewards in this part.'}</p>}
-      {missing.length > 3 && <small>{missing.length - 3} more — see References</small>}
-    </Card>
-  </div>;
-}
+  const title = zone ? displayZone(zone) : 'Waiting for a zone entry';
+  return <HintTooltipLayer entities={view.entities} modifier={view.settings.previewModifier}>
+    <div className="hb-strip" aria-label="Campaign strip">
+      <Card kicker={<>Now · {view.location?.act.name ?? ACT_META[act].shortLabel}{data.pinned ? ' · manual' : ''}</>} tone="now" className="hb-col-now">
+        <h3 title={title}>{title}</h3>
+        {steps.length ? <ol className="hb-steps">{steps.slice(0, 6).map((h, i) => <li key={i}><HintText text={h.text}/></li>)}</ol>
+          : <p className="hb-empty">No route notes for this zone.</p>}
+        {(zoneRewards.length > 0 || coreRewards.length > 0) && <p className="hb-here">
+          ★ {(zoneRewards.length ? zoneRewards.map(h => h.text) : coreRewards.map(r => r.reward)).slice(0, 3).join(' · ')}
+        </p>}
+        {view.nextName && <small className="hb-next">Next → {displayZone(view.nextName)}</small>}
+      </Card>
 
-/**
- * Exile UI's PoE 2 guide: an entry's lines are done in the zone before it and lead to its zone.
- * Matched only when the entries are adjacent in the file, so skipped groups never shift the tips.
- */
-function guideLines(current?: Step, next?: Step): string[] {
-  if (!current || !next) return [];
-  const act = detectStepAct(current);
-  for (let i = 1; i < exileUiPoe2Hints.length; i++) {
-    const before = exileUiPoe2Hints[i - 1], entry = exileUiPoe2Hints[i];
-    if (entry.act === act && zoneMatches(before.zone, current.zone) && zoneMatches(entry.zone, next.zone)) return entry.lines;
-  }
-  return [];
-}
+      <Card kicker="Tips · generic" className="hb-col-generic">
+        <HintList hints={genericTips} empty="Nothing tricky here: follow the route."/>
+      </Card>
 
-/** The mini HUD inside the bar: timer, current guide step with its tips and gem links, next step, rewards here. */
-function HudCard({data}: {data: ReturnType<typeof useBandData>}) {
-  const {snap, snapAt, zone} = data;
-  const run = snap?.run;
-  const [tick, setTick] = useState(() => performance.now());
-  useEffect(() => {
-    if (!run?.running) return;
-    setTick(performance.now());
-    const id = window.setInterval(() => setTick(performance.now()), 250);
-    return () => window.clearInterval(id);
-  }, [run?.running, snapAt]);
-  if (!run || !run.steps.length) {
-    return <Card kicker="Now" tone="now" className="hb-hud-card">
-      <p>No run yet. Start one on the Campaign tab: the timer and step tips show up here.</p>
-    </Card>;
-  }
-  const index = run.times.length;
-  const current = run.steps[index];
-  const next = run.steps[index + 1];
-  const elapsed = run.elapsed + (run.running ? Math.max(0, tick - snapAt) : 0);
-  // Fixed, short rows so the card always fits the bar: no wrapping, no clipped lists.
-  const guide = guideLines(current, next).slice(0, 2);
-  const gems: GemAction[] = run.finished ? [] : gemProgress(run.steps, index).now.slice(0, 2);
-  const instruction = current ? splitCampaignHint(current.hint).instruction : '';
-  const reward = current ? rewardsAt(current.zone)[0] : undefined;
-  const kicker = run.finished ? 'Finished' : run.running ? `Now · ${clock(elapsed)}` : `Paused · ${clock(elapsed)}`;
-  const gemLine = (a: GemAction) => `${a.from ?? a.kind} → ${a.gem}${a.target ? ` → ${a.target}` : ''}`;
-  return <Card kicker={kicker} tone="now" className="hb-hud-card"
-    headerAction={run.running && !run.finished ? <button type="button" className="hb-mini-btn" onClick={() => void call('action', {kind: 'split'})}>Split</button> : undefined}>
-    <h3>{run.finished ? 'Finished!' : current?.name ?? 'Waiting for zone entry'}</h3>
-    {!run.finished && instruction && <p>{instruction}</p>}
-    {guide.map((line, i) => <small key={'g' + i} className="hb-nowrap">• {line}</small>)}
-    {gems.map((a, i) => <small key={'s' + i} className="hb-nowrap">{gemLine(a)}</small>)}
-    {reward && !run.finished && <small className="hb-nowrap">Here: {reward.reward}</small>}
-  </Card>;
+      <Card kicker={view.build ? <>Build · {view.build.name}</> : 'Build'} className="hb-col-build">
+        {view.build
+          ? <>
+            {view.stage?.summary && <p className="hb-stage"><HintText text={view.stage.summary}/></p>}
+            <HintList hints={buildHints} empty="No build notes for this zone. The generic route applies."/>
+          </>
+          : <p className="hb-empty">No build picked. Pick one on the Builds tab to mix its gems, regex and notes into this bar.</p>}
+      </Card>
+
+      <Card kicker={`Rewards · ${actBonuses.length ? `${actBonuses.length - missing.length}/${actBonuses.length}` : ACT_META[act].shortLabel}`} className="hb-col-rewards">
+        {actBonuses.length ? <ul>{actBonuses.map(b => {
+          const done = bonuses.includes(b.id);
+          return <li key={b.id} className={hereBonus.has(b.id) ? 'hb-here-row' : ''}>
+            <button type="button" className={done ? 'hb-done' : ''} aria-pressed={done} onClick={() => void tickBonus(b.id)} title={`${b.bossOrNpc} · ${b.zone}`}>
+              <span>{b.reward}</span><small>{b.bossOrNpc} · {b.zone}</small>
+            </button>
+          </li>;
+        })}</ul> : <p>No permanent rewards in this part.</p>}
+      </Card>
+
+      <Card kicker={now ? 'Vendor · now' : 'Vendor'} tone={now ? 'now' : undefined} className="hb-col-vendor">
+        {now ? <>
+          <h3>{now.title}</h3><p>{now.detail}</p>
+          <button type="button" onClick={() => void tickVendor(now.id)}>✓ Checked</button>
+        </> : next ? <><h3>From lv {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>All checks for this stage are done.</p>}
+      </Card>
+    </div>
+  </HintTooltipLayer>;
 }
 
 function EndgameRow({data}: {data: ReturnType<typeof useBandData>}) {
@@ -588,6 +679,7 @@ export function BandSettings() {
 /** One helper bar. Rust places it in the free strip above or below the narrow game window. */
 export function HelperBand({position}: {position: 'top' | 'bottom'}) {
   const data = useBandData();
+  const view = useCampaignView(data);
   const preview = new URLSearchParams(location.search).get('role') as Role | null;
   const [role, setRole] = useState<Role | null>(preview ?? (isTauri() ? null : position === 'top' ? 'character' : 'leveling'));
   useEffect(() => {
@@ -598,11 +690,16 @@ export function HelperBand({position}: {position: 'top' | 'bottom'}) {
     void sub.then(load);
     return () => {live = false; void sub.then(stop => stop());};
   }, []);
+  // Click-through bars ignore the mouse entirely; interactive bars take clicks but never the keyboard (Rust side).
+  const clickThrough = view.settings.barInput === 'click-through';
+  useEffect(() => {
+    if (isTauri()) void call('set_band_input', {clickThrough}).catch(() => {});
+  }, [clickThrough]);
   if (!role) return null;
   return <div role="complementary" className={`helper-band hb-${position} hb-role-${role}`} aria-label="Exile Desk info bar">
     <div className="hb-inner">
-      {role !== 'leveling' && <CharacterRow data={data}/>}
-      {role !== 'character' && (data.mode === 'endgame' ? <EndgameRow data={data}/> : <LevelingRow data={data}/>)}
+      {role !== 'leveling' && <CharacterRow data={data} view={view}/>}
+      {role !== 'character' && (data.mode === 'endgame' ? <EndgameRow data={data}/> : <LevelingRow data={data} view={view}/>)}
     </div>
   </div>;
 }

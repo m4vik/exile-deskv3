@@ -1,0 +1,25 @@
+/* Act-Decoder: a compact card over the game, under the minimap. Transparent window; only the card paints. */
+html:has(.ad), body:has(.ad) { margin: 0; background: transparent; overflow: hidden; }
+.ad {
+  box-sizing: border-box; width: 100%; max-height: 100vh; overflow: hidden; padding: 8px 10px 7px;
+  border: 1px solid #6b6046; border-radius: 6px; background: rgba(14, 13, 10, .9); color: #ece7da;
+  font: 12.5px/1.35 "Segoe UI", sans-serif; display: flex; flex-direction: column; gap: 5px;
+}
+.ad-edit { outline: 2px dashed #d3bc82; cursor: move; }
+.ad header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ad-zone { font-weight: 700; color: #fff7e2; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-count { color: #d3bc82; font: 700 12px/1 Consolas, monospace; }
+.ad-images { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ad-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ad figure { margin: 0; display: grid; gap: 2px; min-width: 0; }
+.ad img { display: block; width: 100%; aspect-ratio: 1; max-height: 170px; object-fit: contain; border-radius: 4px; background: #0c0c0b; }
+.ad figcaption { color: #b5ad99; font-size: 10.5px; text-align: center; }
+.ad-examples { color: #e0b65a !important; font-size: 11.5px; }
+.ad-label { color: #e9d7a6; }
+.ad p { margin: 0; color: #d6cfbd; }
+.ad-rule { padding-left: 8px; border-left: 2px solid #8a7a4e; color: #ece7da !important; }
+.ad-none { color: #b5ad99 !important; font-style: italic; }
+.ad-thumbs { display: flex; gap: 4px; }
+.ad-thumbs span { min-width: 20px; padding: 2px 5px; border: 1px solid #3a362c; border-radius: 3px; text-align: center; color: #b5ad99; font: 600 11px/1.2 "Segoe UI", sans-serif; }
+.ad-thumbs span.on { border-color: #d3bc82; color: #fff3cf; background: #2d2716; }
+.ad footer { color: #b5ad99; font-size: 10.5px; }

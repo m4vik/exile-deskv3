@@ -2,7 +2,6 @@ import {CampaignLevel} from './campaignLevel';
 import {CampaignRewardHint} from './campaignRewardHint';
 import {stepLocations} from '../shared/campaignGuide';
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
-import {createRoot} from 'react-dom/client';
 import {ACT_META, classifyStepKind, detectStepAct} from '../shared/campaignTracker';
 import {displayZone} from './actOneRoute';
 import {CampaignTracker, FULL_CAMPAIGN_STEPS} from './campaignTracker';
@@ -37,7 +36,6 @@ import './overlay.css';
 const MiniGuide = lazy(() => import('./miniGuide').then(m => ({default: m.MiniGuide})));
 const FarmStrategies = lazy(() => import('./farmStrategies').then(m => ({default: m.FarmStrategies})));
 const BandSettings = lazy(() => import('./helperBands').then(m => ({default: m.BandSettings})));
-const HelperBand = lazy(() => import('./helperBands').then(m => ({default: m.HelperBand})));
 const Instilling = lazy(() => import('./instilling').then(m => ({default: m.Instilling})));
 const MarketPage = lazy(() => import('./market').then(m => ({default: m.MarketPage})));
 const QuickPrice = lazy(() => import('./quickPrice').then(m => ({default: m.QuickPrice})));
@@ -46,6 +44,7 @@ const Ritual = lazy(() => import('./ritual').then(m => ({default: m.Ritual})));
 const StashConveyor = lazy(() => import('./stashConveyor').then(m => ({default: m.StashConveyor})));
 const Library = lazy(() => import('./tools').then(m => ({default: m.Library})));
 const Notes = lazy(() => import('./tools').then(m => ({default: m.Notes})));
+const BuildsPage = lazy(() => import('./buildsPage').then(m => ({default: m.BuildsPage})));
 import {TradeWhisperTray, useTradeWhispers} from './tradeWhispers';
 const LoadingFallback = <p className="muted" style={{padding: 16}}>Loading section…</p>;
 
@@ -58,6 +57,7 @@ if (hudMode) document.documentElement.dataset.hud = '1';
 
 const TABS = [
   {id: 'Campaign', icon: 'waystone', desc: 'Act route, zone tracking and HUD'},
+  {id: 'Builds', icon: 'regal', desc: 'Active build for the info bars, guide import, hint and decoder settings'},
   {id: 'Market', icon: 'divine', desc: 'Exchange history, flip math and Trade search'},
   {id: 'Conveyor', icon: 'chaos', desc: 'Batch stash pricing and a Tablet/Waystone rolling helper'},
   {id: 'Craft', icon: 'regal', desc: 'Recipes, practice, shopping list and item comparison'},
@@ -70,7 +70,7 @@ const TABS = [
 ] as const;
 
 const NAV_GROUPS: {label: string; ids: readonly string[]}[] = [
-  {label: 'In game', ids: ['Campaign', 'Library']},
+  {label: 'In game', ids: ['Campaign', 'Builds', 'Library']},
   {label: 'Trade & craft', ids: ['Market', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
   {label: 'Reference', ids: ['References', 'Notes']},
 ];
@@ -291,7 +291,8 @@ function App() {
       if (id !== undefined) window.clearInterval(id);
       if (document.visibilityState === 'visible') {
         setTick(performance.now());
-        id = window.setInterval(() => setTick(performance.now()), 100);
+        // The clock shows whole seconds: 4 Hz keeps it accurate without re-rendering the HUD 10x a second over the game.
+        id = window.setInterval(() => setTick(performance.now()), 250);
       }
     };
     sync();
@@ -672,7 +673,7 @@ function App() {
               <HotkeySettings bindings={bindings} onChange={setBindings} />
               <RegexSettings compact library={regex.library} update={regex.update} bindings={bindings} onBindings={setBindings}/>
             </section>
-          ) : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
+          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
             <section>
               <div className="sectionhead">
                 <h2>Jump to a section</h2>
@@ -763,9 +764,4 @@ function App() {
   );
 }
 
-const bandPosition = new URLSearchParams(location.search).get('band');
-createRoot(document.getElementById('root')!).render(
-  bandPosition
-    ? <Suspense fallback={null}><HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/></Suspense>
-    : <App />,
-);
+export default App;

@@ -345,50 +345,6 @@ export function StashConveyor({
     setCapturingState(next);
   }
 
-  // Fallback poll while the window is visible: covers builds where the native watcher isn't
-  // running, and web mode. De-duplicated with the native event by clipboard sequence number.
-  useEffect(() => {
-    if (!capturing) return;
-    let active = true;
-    let lastSeq = -1;
-    if (isTauri()) {
-      void call<number>('clipboard_sequence', {}).then(seq => {
-        lastSeq = seq;
-        if (capture.lastSeq < seq) capture.lastSeq = seq;
-      }).catch(() => {});
-    }
-
-    const pollClipboard = async () => {
-      if (!active || document.visibilityState === 'hidden') return;
-      try {
-        if (isTauri()) {
-          const seq = await call<number>('clipboard_sequence', {});
-          if (!active || seq === lastSeq || lastSeq === -1) {
-            lastSeq = seq;
-            return;
-          }
-          lastSeq = seq;
-          if (seq === capture.lastSeq) return;
-          const text = await call<string>('read_item_clipboard', {});
-          if (text.includes('Item Class:') || text.includes('Класс предмета:')) acceptCopy(text, seq);
-        } else {
-          const text = await navigator.clipboard.readText().catch(() => '');
-          const trimmed = text.trim();
-          if (!trimmed || trimmed === capture.lastText) return;
-          acceptCopy(trimmed, null);
-        }
-      } catch {
-        // Clipboard temporarily busy; the next tick retries.
-      }
-    };
-
-    const timer = window.setInterval(() => void pollClipboard(), 400);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [capturing]);
-
   const priceItems = useCallback(
     async (targetIds?: readonly string[]) => {
       if (pricingLockRef.current) return;

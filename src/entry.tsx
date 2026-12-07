@@ -11,15 +11,12 @@ const HelperBand = lazy(() => import('./style.css')
   .then(() => import('./helperBands'))
   .then(m => ({default: m.HelperBand})));
 const App = lazy(() => import('./main'));
-// The Act-Decoder window (?decoder) is just as small: its module, guide data on demand.
-const decoderWindow = new URLSearchParams(location.search).has('decoder');
-const ActDecoder = lazy(() => import('./actDecoder').then(m => ({default: m.ActDecoder})));
 // Reward prices overlay (?rewards): OCR'd reward names with price tags, no dashboard code.
 const rewardsWindow = new URLSearchParams(location.search).has('rewards');
 const RewardOverlay = lazy(() => import('./rewardPrices').then(m => ({default: m.RewardOverlay})));
 
 createRoot(document.getElementById('root')!).render(
   <Suspense fallback={null}>
-    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : decoderWindow ? <ActDecoder/> : rewardsWindow ? <RewardOverlay/> : <App/>}
+    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : <App/>}
   </Suspense>,
 );

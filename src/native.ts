@@ -26,6 +26,7 @@ const DEFAULT_HOTKEYS: Record<string, {key: string; error: string | null}> = {
   edit: {key: 'Control+Shift+F8', error: null},
   'help-bars': {key: 'Control+Shift+F7', error: null},
   rewards: {key: 'Control+Shift+E', error: null},
+  'map-mods': {key: 'Control+Shift+M', error: null},
 
   'regex-menu': {key: 'Control+Shift+R', error: null},
   'regex-quick': {key: 'Control+Shift+Y', error: null},

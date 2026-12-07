@@ -1,10 +1,10 @@
 import {useEffect, useState} from 'react';
 import {builtinBuilds, starterBuildId} from '../shared/guide/builtinBuilds';
 import {importBuild} from '../shared/guide/importers';
-import type {BuildGuide, DecoderData, EntityCatalog, GenericRoute} from '../shared/guide/schema';
+import type {BuildGuide, EntityCatalog, GenericRoute} from '../shared/guide/schema';
 import {broadcast, read, subscribe, write} from './native';
 
-/** Storage keys shared by the main window, the helper bars and the decoder window. */
+/** Storage keys shared by the main window and the helper bars. */
 export const GUIDE_KEYS = {
   activeBuild: 'guide-active-build',
   importedBuilds: 'guide-builds',
@@ -21,14 +21,13 @@ export type GuideSettings = {
   barInput: 'interactive' | 'click-through';
   /** Hints of the active build in the bars. */
   showBuildLayer: boolean;
-  decoderEnabled: boolean;
 };
-export const DEFAULT_GUIDE_SETTINGS: GuideSettings = {previewModifier: 'shift', barInput: 'interactive', showBuildLayer: true, decoderEnabled: true};
+export const DEFAULT_GUIDE_SETTINGS: GuideSettings = {previewModifier: 'shift', barInput: 'interactive', showBuildLayer: true};
 
 /** A manual zone pick in the bars. It lasts until Client.txt reports the next zone change. */
 export type ZonePin = {zone: string; observed: string};
 
-type GuideData = {route: GenericRoute | null; entities: EntityCatalog; decoder: DecoderData | null};
+type GuideData = {route: GenericRoute | null; entities: EntityCatalog};
 
 let dataPromise: Promise<GuideData> | null = null;
 /** Guide data is bundled as separate chunks and loaded once per window, on first use. */
@@ -36,8 +35,7 @@ export function loadGuideData(): Promise<GuideData> {
   dataPromise ??= Promise.all([
     import('../shared/guideData/genericRoute.json').then(m => m.default as unknown as GenericRoute).catch(() => null),
     import('../shared/guideData/entities.json').then(m => m.default as unknown as EntityCatalog).catch(() => ({})),
-    import('../shared/guideData/actDecoder.json').then(m => m.default as unknown as DecoderData).catch(() => null),
-  ]).then(([route, entities, decoder]) => ({route, entities, decoder}));
+  ]).then(([route, entities]) => ({route, entities}));
   return dataPromise;
 }
 

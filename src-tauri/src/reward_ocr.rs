@@ -60,7 +60,7 @@ pub fn upscale(width: u32, height: u32, pixels: &[u8], factor: u32) -> Vec<u8> {
 }
 
 #[cfg(windows)]
-fn recognise(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Line>, String> {
+pub fn recognise(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Line>, String> {
     use windows::{
         core::HSTRING,
         Globalization::Language,
@@ -110,17 +110,17 @@ fn recognise(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Line>, String
 }
 
 #[cfg(not(windows))]
-fn recognise(_: u32, _: u32, _: &[u8]) -> Result<Vec<Line>, String> {
+pub fn recognise(_: u32, _: u32, _: &[u8]) -> Result<Vec<Line>, String> {
     Err("Reading the screen is only available on Windows.".into())
 }
 
 #[cfg(windows)]
-fn max_dimension() -> u32 {
+pub fn max_dimension() -> u32 {
     windows::Media::Ocr::OcrEngine::MaxImageDimension().unwrap_or(4000)
 }
 
 #[cfg(not(windows))]
-fn max_dimension() -> u32 {
+pub fn max_dimension() -> u32 {
     4000
 }
 

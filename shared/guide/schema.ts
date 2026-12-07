@@ -1,5 +1,5 @@
 /**
- * One data model for Campaign + Builds + Hints + Act-Decoder.
+ * One data model for Campaign + Builds + Hints.
  *
  * - The Generic layer is the campaign route itself (`GenericRoute`): what to do in each zone, on any build.
  * - A Build layer (`BuildGuide`) only adds to it: gems, supports, weapon/resist breakpoints, vendor regex,
@@ -113,23 +113,3 @@ export type Hint = {
   /** For regex hints: the string copied to the clipboard. */
   regex?: string;
 };
-
-/** Act-Decoder: how much a picture helps in each zone (see docs/team/research). */
-export type DecoderMode = 'layouts' | 'rule' | 'none';
-
-export type DecoderLayout = {id: string; image: string};
-
-/** An identifier (minimap shape near the entrance) with the exact layouts it leads to, or one example layout. */
-export type DecoderVariant = {id: string; label: string; image?: string | null; hint: string; layouts?: DecoderLayout[]};
-
-export type DecoderZone = {
-  mode: DecoderMode;
-  areaId?: string;
-  /** decoder: identifiers lead to exact layouts; examples: rough example layouts only. */
-  variantKind?: 'decoder' | 'examples';
-  rule?: string;
-  variants?: DecoderVariant[];
-  source?: string;
-};
-
-export type DecoderData = {patch: string; zones: Record<string, DecoderZone>};

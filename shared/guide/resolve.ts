@@ -1,9 +1,9 @@
 import {zoneMatches} from '../campaignZoneMatch.ts';
 import type {
-  BuildGuide, BuildZoneNotes, DecoderData, DecoderZone, GenericRoute, GuideAct, GuideActId, Hint, RegexEntry, ZoneGuide,
+  BuildGuide, BuildZoneNotes, GenericRoute, GuideAct, GuideActId, Hint, RegexEntry, ZoneGuide,
 } from './schema.ts';
 
-/** A route or decoder entry matches by its area id ("G1_2") or its name. */
+/** A route entry matches by its area id ("G1_2") or its name. */
 export function matchesEntry(entry: {zone?: string; areaId?: string}, zone: string): boolean {
   const observed = zone.trim();
   if (!observed) return false;
@@ -125,32 +125,3 @@ export function buildActNotes(build: BuildGuide | null | undefined, act: GuideAc
   return build.acts[act] ?? Object.entries(build.acts).find(([key]) => key.toLowerCase() === act.toLowerCase())?.[1];
 }
 
-/** Decoder entry for a zone; `none` when the zone is unknown. */
-export function decoderFor(data: DecoderData | null | undefined, zone: string): DecoderZone & {key?: string} {
-  if (data && zone) {
-    for (const [key, entry] of Object.entries(data.zones)) if (matchesEntry({zone: key, areaId: entry.areaId}, zone)) return {...entry, key};
-  }
-  return {mode: 'none'};
-}
-
-/** Cycles a variant index forwards (+1) or backwards (−1), wrapping around. */
-export function cycleVariant(index: number, count: number, step: 1 | -1): number {
-  if (count <= 0) return 0;
-  return ((index + step) % count + count) % count;
-}
-
-/** Decoder position: which identifier (or example) and which of its exact layouts. */
-export type DecoderCursor = {variant: number; layout: number};
-
-/**
- * Decoder keys: Alt+key = next identifier/example, Alt+Shift+key = previous one,
- * Ctrl+key = next exact layout of the current identifier. Changing identifier resets the layout.
- */
-export function stepDecoder(entry: DecoderZone, cursor: DecoderCursor, action: 'next' | 'prev' | 'layout'): DecoderCursor {
-  const variants = entry.variants ?? [];
-  if (action === 'layout') {
-    const layouts = variants[cursor.variant]?.layouts?.length ?? 0;
-    return {variant: cursor.variant, layout: cycleVariant(cursor.layout, layouts, 1)};
-  }
-  return {variant: cycleVariant(cursor.variant, variants.length, action === 'next' ? 1 : -1), layout: 0};
-}

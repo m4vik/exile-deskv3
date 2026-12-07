@@ -1,4 +1,30 @@
 import React from 'react';
 import {CurrencyIcon} from './currencyArt';
 import cachedArt from './gemArt.json';
+import type {GemAction, GemStep} from '../shared/gemProgress';
+import {campaignGemHighlights, gemActionTitle} from '../shared/gemCampaign';
 export function Gem({name}:{name:string}){return <span className="gem-chip">{name in cachedArt ? <img alt="" width="21" height="21" src={cachedArt[name as keyof typeof cachedArt]}/> : <CurrencyIcon id={name} size={21}/>}{name}</span>}
+
+/** Icon-only gem chip; the name lives in the tooltip. Gems without art fall back to a text chip. */
+export function GemIcon({action, tone}: {action: GemAction; tone: 'now' | 'next'}) {
+  const title = gemActionTitle(action);
+  const art = cachedArt as Record<string, string>;
+  const cls = 'gem-icon-' + tone;
+  if (action.gem in art) {
+    return <span className={'gem-icon ' + cls} role="img" aria-label={title} title={title}><img alt="" width="22" height="22" src={art[action.gem]}/></span>;
+  }
+  return <span className={'gem-chip gem-chip-text ' + cls} title={title}>{action.gem}</span>;
+}
+
+/** Band/HUD row: gems to take at the current step (highlighted) plus the next unlock, as icons. */
+export function CampaignGemRow({steps, index}: {steps: GemStep[]; index: number}) {
+  const {unlocking, next} = campaignGemHighlights(steps, index);
+  if (!unlocking.length && !next) return null;
+  return <div className="gem-icon-row" aria-label="Campaign gems">
+    {unlocking.map((action, i) => <GemIcon key={'now-' + i} action={action} tone="now"/>)}
+    {next && <span className="gem-icon-next">
+      <small>Next · {next.zone}</small>
+      {next.actions.slice(0, 4).map((action, i) => <GemIcon key={'next-' + i} action={action} tone="next"/>)}
+    </span>}
+  </div>;
+}

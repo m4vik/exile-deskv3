@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildNameIndex, editDistance, formatPrice, isChrome, matchName, namesInLine, normalizeName, parseOverview, parseQuantity, priceRewards,
+  buildNameIndex, editDistance, formatPrice, isChrome, matchName, namesInLine, normalizeName, parseOverview, parseQuantity, priceRewards, RUNE_NAMES,
   type PriceBook,
 } from '../shared/rewardPrices.ts';
 
@@ -80,4 +80,25 @@ test('poe.ninja overview parsing and price formatting', () => {
   assert.equal(formatPrice(0.002, 300), '0.6 ex');
   assert.equal(formatPrice(0.1, 300), '30 ex');
   assert.equal(formatPrice(null, 300), '—');
+});
+
+test('A tier missing from the index never falls back to its base rune ("Ward Rune" for "Lesser Ward Rune")', () => {
+  const index = buildNameIndex(['Ward Rune', 'Chaos Orb']);
+  assert.deepEqual(namesInLine(index, {text: '2x Lesser Ward Rune', x: 0, y: 0, w: 200, h: 10}), []);
+  assert.deepEqual(namesInLine(index, {text: 'Perfect Ward Rune', x: 0, y: 0, w: 200, h: 10}), []);
+  assert.equal(namesInLine(index, {text: 'Ward Rune', x: 0, y: 0, w: 200, h: 10})[0]?.name, 'Ward Rune');
+});
+
+test('Every rune tier in shared/runes.json is matched to itself, and never to a shorter name', () => {
+  assert.ok(RUNE_NAMES.length > 100, 'rune list loaded');
+  const full = buildNameIndex(RUNE_NAMES);
+  for (const name of RUNE_NAMES) {
+    const exact = namesInLine(full, {text: `2x ${name}`, x: 0, y: 0, w: 300, h: 10});
+    assert.deepEqual(exact.map(f => [f.name, f.quantity]), [[name, 2]], name);
+    // Same line with this one name missing from the index: no shorter name may take its place.
+    const without = buildNameIndex(RUNE_NAMES.filter(other => other !== name));
+    for (const hit of namesInLine(without, {text: `2x ${name}`, x: 0, y: 0, w: 300, h: 10})) {
+      assert.ok(!name.endsWith(hit.name) || hit.name === name, `${name} wrongly matched as ${hit.name}`);
+    }
+  }
 });

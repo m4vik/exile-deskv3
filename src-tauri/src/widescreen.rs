@@ -3,7 +3,10 @@ mod windows_mode {
     use std::{
         mem::size_of,
         ptr::null_mut,
-        sync::mpsc,
+        sync::{
+            atomic::{AtomicU32, Ordering},
+            mpsc,
+        },
         thread::{self, JoinHandle},
     };
     use windows_sys::Win32::{
@@ -24,12 +27,18 @@ mod windows_mode {
     const TOGGLE: u32 = WM_APP + 1;
     const MOVE: u32 = WM_APP + 2;
     const QUICK_REGEX: u32 = WM_APP + 3;
+    const DECODER: u32 = WM_APP + 4;
+    const MOUSE_HOOK: u32 = WM_APP + 5;
+    /// The hook thread, so settings changes can ask it to (un)install the mouse hook.
+    static THREAD: AtomicU32 = AtomicU32::new(0);
     const FRAME: isize = (WS_CAPTION | WS_THICKFRAME) as isize;
 
     thread_local! {
         static F2_DOWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
         static WIDE_WINDOW: std::cell::Cell<HWND> = const { std::cell::Cell::new(null_mut()) };
         static REGEX_DOWN: std::cell::Cell<(u32, HWND)> = const { std::cell::Cell::new((0, null_mut())) };
+        /// The decoder key (or mouse button) is held: swallow auto-repeat and the release.
+        static DECODER_DOWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     }
 
     pub struct Widescreen(Option<(u32, JoinHandle<()>)>);
@@ -55,11 +64,20 @@ mod windows_mode {
                         let _ = send.send(Err(std::io::Error::last_os_error()));
                         return;
                     }
-                    let _ = send.send(Ok(unsafe { GetCurrentThreadId() }));
+                    let thread_id = unsafe { GetCurrentThreadId() };
+                    THREAD.store(thread_id, Ordering::Relaxed);
+                    let _ = send.send(Ok(thread_id));
                     let mut window: Option<OriginalWindow> = None;
+                    // The mouse hook exists only while the decoder is bound to a side button.
+                    let mut mouse_hook: HHOOK = null_mut();
+                    sync_mouse_hook(&mut mouse_hook);
                     while unsafe { GetMessageW(&mut message, null_mut(), 0, 0) } > 0 {
                         let target = message.wParam as HWND;
                         match message.message {
+                            DECODER => {
+                                crate::decoder::handle(&app, crate::decoder::Action::from(message.lParam));
+                            }
+                            MOUSE_HOOK => sync_mouse_hook(&mut mouse_hook),
                             QUICK_REGEX if unsafe { GetForegroundWindow() } == target => {
                                 crate::regex_shortcuts::run_scoped(
                                     &app,
@@ -110,7 +128,13 @@ mod windows_mode {
                         restore(current);
                         report(&app, current.handle, None, current.layout);
                     }
-                    unsafe { UnhookWindowsHookEx(hook) };
+                    unsafe {
+                        if !mouse_hook.is_null() {
+                            UnhookWindowsHookEx(mouse_hook);
+                        }
+                        UnhookWindowsHookEx(hook);
+                    }
+                    THREAD.store(0, Ordering::Relaxed);
                 })?;
             match receive.recv() {
                 Ok(Ok(id)) => Ok(Self(Some((id, thread)))),
@@ -163,6 +187,19 @@ mod windows_mode {
         if key.flags & LLKHF_INJECTED == 0 {
             let key_code = key.vkCode as u16;
             let down = matches!(event as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
+            // Act-Decoder key: only while PoE 2 is in front, so the key keeps working everywhere else.
+            let decoder_key = crate::decoder::KEY.load(Ordering::Relaxed);
+            if decoder_key > 0x06 && u32::from(key_code) == decoder_key {
+                if !down {
+                    if DECODER_DOWN.replace(false) {
+                        return 1;
+                    }
+                } else if DECODER_DOWN.get() {
+                    return 1; // auto-repeat while held
+                } else if decoder_press() {
+                    return 1;
+                }
+            }
             let (held_code, origin) = REGEX_DOWN.get();
             if held_code != 0 && u32::from(key_code) == held_code & 0xFFFF {
                 if !down {
@@ -243,6 +280,70 @@ mod windows_mode {
             }
         }
         unsafe { CallNextHookEx(null_mut(), code, event, data) }
+    }
+
+    /// Posts a decoder action when PoE 2 is in front. Returns whether the press was taken.
+    fn decoder_press() -> bool {
+        if !poe2_window(unsafe { GetForegroundWindow() }) {
+            return false;
+        }
+        let held = |key| unsafe { GetAsyncKeyState(i32::from(key)) } < 0;
+        if held(VK_LWIN) || held(VK_RWIN) {
+            return false;
+        }
+        let action = crate::decoder::action_for(held(VK_MENU), held(VK_SHIFT), held(VK_CONTROL));
+        let posted = unsafe { PostThreadMessageW(GetCurrentThreadId(), DECODER, 0, action as isize) } != 0;
+        if posted {
+            DECODER_DOWN.set(true);
+        }
+        posted
+    }
+
+    /// Mouse side buttons for the decoder. Installed only while the decoder is bound to one.
+    unsafe extern "system" fn mouse(code: i32, event: WPARAM, data: LPARAM) -> LRESULT {
+        if code == HC_ACTION as i32 {
+            let message = event as u32;
+            if message == WM_XBUTTONDOWN || message == WM_XBUTTONUP {
+                let info = unsafe { &*(data as *const MSLLHOOKSTRUCT) };
+                let button = (info.mouseData >> 16) & 0xFFFF;
+                let wanted = match crate::decoder::KEY.load(Ordering::Relaxed) {
+                    0x05 => 1, // XBUTTON1
+                    0x06 => 2, // XBUTTON2
+                    _ => 0,
+                };
+                // 0x1 = LLMHF_INJECTED: ignore clicks that software (including us) sends.
+                if wanted != 0 && button == wanted && info.flags & 0x1 == 0 {
+                    if message == WM_XBUTTONUP {
+                        if DECODER_DOWN.replace(false) {
+                            return 1;
+                        }
+                    } else if decoder_press() {
+                        return 1;
+                    }
+                }
+            }
+        }
+        unsafe { CallNextHookEx(null_mut(), code, event, data) }
+    }
+
+    fn sync_mouse_hook(hook: &mut HHOOK) {
+        let wanted = matches!(crate::decoder::KEY.load(Ordering::Relaxed), 0x05 | 0x06);
+        unsafe {
+            if wanted && hook.is_null() {
+                *hook = SetWindowsHookExW(WH_MOUSE_LL, Some(mouse), GetModuleHandleW(null_mut()), 0);
+            } else if !wanted && !hook.is_null() {
+                UnhookWindowsHookEx(*hook);
+                *hook = null_mut();
+            }
+        }
+    }
+
+    /// The decoder key changed: (un)install the mouse hook on the hook thread.
+    pub fn mouse_buttons_changed() {
+        let thread = THREAD.load(Ordering::Relaxed);
+        if thread != 0 {
+            unsafe { PostThreadMessageW(thread, MOUSE_HOOK, 0, 0) };
+        }
     }
 
     /// Where the narrow game window sits on the monitor.
@@ -523,4 +624,4 @@ mod windows_mode {
 }
 
 #[cfg(windows)]
-pub use windows_mode::Widescreen;
+pub use windows_mode::{mouse_buttons_changed, Widescreen};

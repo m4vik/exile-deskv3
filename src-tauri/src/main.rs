@@ -5,6 +5,7 @@ use rusqlite::{params,Connection,OptionalExtension};
 use serde::{Deserialize,Serialize};
 use tauri::{Emitter,Manager,State};
 mod bands;
+mod decoder;
 mod hotkeys;
 mod item_clipboard;
 
@@ -213,6 +214,7 @@ fn log_follower_keeps_generated_id_on_localized_arrival(){
  assert_eq!(tracked_zone("] : You have entered Ogham Village.",&mut waiting),Some("Ogham Village"));
 }
 /// "<name> (<class>) is now level 15" — the character's level, for the HUD and level-aware guides.
+#[cfg(test)]
 fn parse_level(line:&str)->Option<u32>{parse_level_up(line).map(|(_,_,level)|level)}
 /// Name, class and level from the level-up line; the name lets the bars show whose numbers these are.
 fn parse_level_up(line:&str)->Option<(&str,&str,u32)>{
@@ -427,6 +429,8 @@ fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder
  let resource_dir=app.path().resource_dir()?;
  regex_shortcuts::init(&db)?;
  bands::init(&db)?;
+ decoder::init(&db)?;
+ let decoder_on=decoder::enabled(&db);
  let mut engine=Engine{db,run,since:None,log,offset:0,pending:vec![],awaiting_entry:false,zone:String::new(),log_error:None,edit:false};
  engine.align_log();
  app.manage(Mutex::new(engine));
@@ -437,6 +441,8 @@ fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder
  app.manage(Mutex::new(widescreen::Widescreen::start(app.handle().clone()).map_err(err)));
  // Create all configured windows up front in setup() before the Win32 event loop runs to avoid WebView2 sync-command deadlocks on Windows.
  for config in &app.config().app.windows {
+  // The decoder window costs a WebView2 process, so it only exists when the decoder is on.
+  if config.label==decoder::LABEL && !decoder_on {continue}
   let window=tauri::WebviewWindowBuilder::from_config(app,config).and_then(|builder|{
    let builder=if isolated.is_some(){builder.data_directory(dir.join("webview"))}else{builder};
    builder.build()
@@ -450,7 +456,7 @@ fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder
  app.manage(market_process::LocalMarket::start(&resource_dir,&dir,market_host,market_enabled));
  let h=app.handle().clone();std::thread::spawn(move||{let mut counter=0;loop{
   std::thread::sleep(Duration::from_millis(500));
-  let st=h.state::<Shared>();let mut e=st.lock().unwrap();
+  let st=h.state::<Shared>();let mut e=st.lock().unwrap_or_else(|poisoned|poisoned.into_inner());
   let old_error=e.log_error.take();
   let (changed,leveled,whispers)=match poll(&mut e){Ok(result)=>result,Err(error)=>{e.log_error=Some(error);(false,false,vec![])}};
   let report=changed||e.log_error!=old_error;
@@ -468,4 +474,4 @@ fn main(){tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,market_ocr::read_market_screenshot]).run(tauri::generate_context!()).expect("Exile Desk");}
+ .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::set_band_input,bands::paste_regex_to_game,decoder::decoder_settings,decoder::set_decoder,decoder::decoder_edit,market_ocr::read_market_screenshot]).run(tauri::generate_context!()).expect("Exile Desk");}

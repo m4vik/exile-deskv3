@@ -250,7 +250,7 @@ pub fn paste_overlay_regex(window: tauri::WebviewWindow, query: String) -> Resul
     Ok(())
 }
 
-fn paste(app: &AppHandle, target: isize, query: &str) -> Result<(), String> {
+pub(crate) fn paste(app: &AppHandle, target: isize, query: &str) -> Result<(), String> {
     paste_from_clipboard(target, write_clipboard(app, query)?)
 }
 

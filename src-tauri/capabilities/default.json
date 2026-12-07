@@ -1,1 +1,1 @@
-{"identifier":"desktop","windows":["main","hud","skills","guide","overlay","band-top","band-bottom"],"permissions":["core:default","core:window:allow-start-dragging"]}
+{"identifier":"desktop","windows":["main","hud","skills","guide","overlay","band-top","band-bottom","decoder"],"permissions":["core:default","core:window:allow-start-dragging"]}

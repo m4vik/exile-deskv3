@@ -19,7 +19,7 @@ pub struct Geometry {
 
 pub const BANDS: [&str; 2] = ["band-top", "band-bottom"];
 /// Every window that floats over the game and should leave with it.
-const FLOATING: [&str; 5] = ["hud", "guide", "skills", "band-top", "band-bottom"];
+const FLOATING: [&str; 6] = ["hud", "guide", "skills", "band-top", "band-bottom", "decoder"];
 /// A free strip thinner than this (physical px) is not worth a bar.
 const MIN_BAND: i32 = 48;
 
@@ -102,12 +102,67 @@ pub fn refresh(app: &AppHandle) {
                 let (left, _, right, _) = g.monitor;
                 let _ = window.set_size(PhysicalSize::new((right - left).max(1) as u32, h.max(1) as u32));
                 let _ = window.set_position(PhysicalPosition::new(left, y));
+                never_activate(&window);
+                let _ = window.set_ignore_cursor_events(CLICK_THROUGH.load(Ordering::Relaxed));
                 show_quiet(&window);
             }
             None => hide_window(&window),
         }
     }
     let _ = app.emit("bands-changed", geometry);
+}
+
+/// True when the bars should ignore the mouse entirely (display-only).
+static CLICK_THROUGH: AtomicBool = AtomicBool::new(false);
+
+/// Marks a floating window as one that never becomes the active window: clicks on its buttons and
+/// hovering for tooltips still work, but the keyboard stays with the game (WASD keeps moving).
+/// `WS_EX_TOOLWINDOW` keeps it out of Alt+Tab. Idempotent, cheap: one style read per call.
+#[cfg(windows)]
+pub fn never_activate(window: &WebviewWindow) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    };
+    if let Ok(handle) = window.hwnd() {
+        unsafe {
+            let style = GetWindowLongPtrW(handle.0 as _, GWL_EXSTYLE);
+            let wanted = style | (WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize;
+            if wanted != style {
+                SetWindowLongPtrW(handle.0 as _, GWL_EXSTYLE, wanted);
+            }
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub fn never_activate(_: &WebviewWindow) {}
+
+/// Bars: interactive without focus (default), or fully click-through.
+#[tauri::command]
+pub fn set_band_input(app: AppHandle, click_through: bool) {
+    CLICK_THROUGH.store(click_through, Ordering::Relaxed);
+    for label in BANDS {
+        if let Some(window) = app.get_webview_window(label) {
+            never_activate(&window);
+            let _ = window.set_ignore_cursor_events(click_through);
+        }
+    }
+}
+
+/// A regex chip in a bar: paste it into the game's search box (Ctrl+F, Ctrl+V, Enter), like the
+/// regex hotkeys do. The game keeps the focus because bars never activate.
+#[tauri::command]
+pub fn paste_regex_to_game(app: AppHandle, query: String) -> Result<(), String> {
+    if query.trim().is_empty() || query.len() > 4096 || query.contains(['\n', '\r', '\0']) {
+        return Err("In-game search needs a single non-empty line.".into());
+    }
+    let target = crate::overlay::find_poe_window();
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Err(message) = crate::regex_shortcuts::paste(&app, target, &query) {
+            let _ = app.emit("regex-hotkey-error", message);
+        }
+    });
+    Ok(())
 }
 
 /// Shows a floating window without taking the keyboard away from the game.

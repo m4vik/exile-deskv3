@@ -1,0 +1,2608 @@
+{
+ "patch": "0.5.5",
+ "imagePack": {
+  "repo": "Lailloken/Exile-UI",
+  "commit": "9fe2da26020e78b037664b89aa0c32963ebaa95a",
+  "path": "img/GUI/act-decoder/zones 2",
+  "lastImageCommit": "2026-05-09",
+  "updateBranch": "layouts_2 (version 2.json = {\"version\":1}, 2026-06-26)",
+  "license": "MIT (c) 2022 Lailloken: ship the MIT LICENSE text + attribution with any redistributed image",
+  "count": 331,
+  "format": "JPEG 600x600, ~13 MB total",
+  "naming": "\"<areaid> <n>\" = identifier (minimap clue near the entrance); \"<areaid> <n>_<m>[_...]\" = layout for that identifier (deeper suffix = further identifier level); names containing \"x\" = legend/info box",
+  "legend": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/explanation.jpg"
+ },
+ "ux": "Exile-UI: hold the widget key (or an alternative hotkey such as a mouse thumb button; a short tap passes the key through) in a supported zone. Number keys 1/2 pick the matching identifier, 3 cycles to the next identifier set, Q resets, Alt locks the overlay, scroll zooms, click/right-click flip/rotate. Orange-bordered images are inconclusive examples. Accuracy varies by patch: a rough guide, not a minimap replacement.",
+ "zones": {
+  "Hunting Grounds": {
+   "areaId": "G1_11",
+   "mode": "layouts",
+   "rule": "Both tasks lie along the outer edge; follow the edge to reach Freythorn. Locust trail. Completing this zone's small ritual encounter spawns a trail of locusts running straight to the Freythorn entrance. Ritual chains always point to the next-closest one — the same trick carries into endgame rituals. Blood trails + signpost. Crowbells peck at dead livestock and leave blood trails leading directly to the boss — a \"farm-to-table\" path straight to The Crowbell. A signpost on the road points the way onward to Ogham Farmlands — the Farmlands come first, the Village is the zone after.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_11%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_11%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Freythorn": {
+   "areaId": "G1_12",
+   "mode": "layouts",
+   "rule": "Smoke tendrils. The big central altar trails smoke that reaches out toward each of the three small Ritual Altars — follow a tendril and it leads you straight to one. No need to sweep the zone.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_12%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_12%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Ogham Farmlands": {
+   "areaId": "G1_13_1",
+   "mode": "layouts",
+   "rule": "Follow one of the roads: they lead to Ogham Village.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_1.jpg"
+      },
+      {
+       "id": "2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_1_1.jpg"
+      },
+      {
+       "id": "2_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_1_2.jpg"
+      },
+      {
+       "id": "2_1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_1_3.jpg"
+      },
+      {
+       "id": "2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_2.jpg"
+      },
+      {
+       "id": "2_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_2_1.jpg"
+      },
+      {
+       "id": "2_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_2_2.jpg"
+      },
+      {
+       "id": "2_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_3.jpg"
+      },
+      {
+       "id": "2_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_3_1.jpg"
+      },
+      {
+       "id": "2_3_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%202_3_2.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_1%20x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Ogham Village": {
+   "areaId": "G1_13_2",
+   "mode": "layouts",
+   "rule": "Follow the road to the workshop checkpoint. Cobble road. Follow the paved cobble road through the village — it runs straight to the smithing house. Stay on the stone rather than cutting between buildings and you land on the Smithing Tools and the Blacksmith's Chest without searching.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201_1.jpg"
+      },
+      {
+       "id": "1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201_1_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201_2.jpg"
+      },
+      {
+       "id": "1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201_2_1.jpg"
+      },
+      {
+       "id": "1_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201_2_2.jpg"
+      },
+      {
+       "id": "1_2_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%201_2_3.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%202_1.jpg"
+      },
+      {
+       "id": "2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%202_2.jpg"
+      },
+      {
+       "id": "2_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_13_2%202_3.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Manor Ramparts": {
+   "areaId": "G1_14",
+   "mode": "layouts",
+   "rule": "The gallows (support gem) sits on the outer edge.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%203_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "4",
+     "label": "Identifier 4",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%204.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_14%204_1.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Ogham Manor": {
+   "areaId": "G1_15",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%201_1.jpg"
+      },
+      {
+       "id": "1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%201_1_1.jpg"
+      },
+      {
+       "id": "1_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%201_1_1_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%202_1.jpg"
+      },
+      {
+       "id": "2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%202_1_1.jpg"
+      },
+      {
+       "id": "2_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%202_1_1_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%203_1.jpg"
+      },
+      {
+       "id": "3_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%203_1_1.jpg"
+      },
+      {
+       "id": "3_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%203_1_1_1.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_15%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Clearfell": {
+   "areaId": "G1_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%203_1.jpg"
+      },
+      {
+       "id": "3_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%203_2.jpg"
+      },
+      {
+       "id": "3_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_2%203_3.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Mud Burrow": {
+   "areaId": "G1_3",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_3%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_3%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Grelwood": {
+   "areaId": "G1_4",
+   "mode": "layouts",
+   "rule": "Glowing roots lead toward the Tree of Souls / waypoint; follow the river upstream to The Red Vale. Glowing roots. Magical roots with a subtle glow thread through the Grelwood and all lead the same way — toward the Tree of Souls. Separately, follow the river upstream and it always brings you to the Red Vale entrance.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_4%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_4%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_4%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Red Vale": {
+   "areaId": "G1_5",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_1.jpg"
+      },
+      {
+       "id": "1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_1_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_2.jpg"
+      },
+      {
+       "id": "1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_2_1.jpg"
+      },
+      {
+       "id": "1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_3.jpg"
+      },
+      {
+       "id": "1_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_3_1.jpg"
+      },
+      {
+       "id": "1_4",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_4.jpg"
+      },
+      {
+       "id": "1_4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_4_1.jpg"
+      },
+      {
+       "id": "1_5",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_5.jpg"
+      },
+      {
+       "id": "1_5_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_5_1.jpg"
+      },
+      {
+       "id": "1_6",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_6.jpg"
+      },
+      {
+       "id": "1_6_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_6_1.jpg"
+      },
+      {
+       "id": "1_7",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_7.jpg"
+      },
+      {
+       "id": "1_7_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_7_1.jpg"
+      },
+      {
+       "id": "1_8",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_8.jpg"
+      },
+      {
+       "id": "1_8_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_5%201_8_1.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Grim Tangle": {
+   "areaId": "G1_6",
+   "mode": "layouts",
+   "rule": "Mushrooms and caskets. Clusters of mushrooms on the ground mean the Grim Tangle entrance is nearby — follow them toward the Druid. A separate trail of caskets runs toward the Cemetery of the Eternals. The two diverge, so pick the trail matching your objective.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201_1.jpg"
+      },
+      {
+       "id": "1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201_1_1.jpg"
+      },
+      {
+       "id": "1_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201_1_2.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201_2.jpg"
+      },
+      {
+       "id": "1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201_2_1.jpg"
+      },
+      {
+       "id": "1_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_6%201_2_2.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Cemetery of the Eternals": {
+   "areaId": "G1_7",
+   "mode": "layouts",
+   "rule": "Lit pillar switch. The Forgotten Riches cache sits behind a large sarcophagus near a checkpoint. The hidden switch is on a nearby pillar and lights up as you approach it — that glow is the tell. Pure loot (gold + rare chests, no guaranteed item), and it is repeatable by resetting the zone from the waypoint.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_7%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_7%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_7%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Mausoleum of the Praetor": {
+   "areaId": "G1_8",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%201_2.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%203_1.jpg"
+      },
+      {
+       "id": "3_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%203_2.jpg"
+      }
+     ]
+    },
+    {
+     "id": "4",
+     "label": "Identifier 4",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%204.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%204_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "5",
+     "label": "Identifier 5",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%205.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "5_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%205_1.jpg"
+      },
+      {
+       "id": "5_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%205_2.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%20x.jpg"
+    },
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_8%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Tomb of the Consort": {
+   "areaId": "G1_9",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_9%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_9%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_9%201_2.jpg"
+      },
+      {
+       "id": "1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g1_9%201_3.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Vastiri Outskirts": {
+   "areaId": "G2_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_1%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_1%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_1%201_2.jpg"
+      },
+      {
+       "id": "1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_1%201_3.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Mawdun Quarry": {
+   "areaId": "G2_10_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_10_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_10_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Mawdun Mine": {
+   "areaId": "G2_10_2",
+   "mode": "layouts",
+   "rule": "Railroad tracks. Follow the railroad tracks through the mine. At each intersection take the turnout that connects the tracks — staying on connected rail keeps you on the critical path and skips the dead ends.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_10_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_10_2%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_10_2%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "G2_12_1": {
+   "areaId": "G2_12_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_12_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "zoneName": null,
+   "note": "Dreadnought sub-area; Client.txt display name unverified — match by areaId from the \"Generating level N area \\\"G2_12_x\\\"\" log line.",
+   "variantKind": "examples"
+  },
+  "G2_12_2": {
+   "areaId": "G2_12_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_12_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "zoneName": null,
+   "note": "Dreadnought sub-area; Client.txt display name unverified — match by areaId from the \"Generating level N area \\\"G2_12_x\\\"\" log line.",
+   "variantKind": "examples"
+  },
+  "Traitor's Passage": {
+   "areaId": "G2_2",
+   "mode": "layouts",
+   "rule": "Maraketh parchment. The passage now always generates with one guaranteed intersection. The branch strung with parchment — the paper the Maraketh use to bind djinns — leads to Balbala. The other branch is the exit. You cannot miss the split.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%203_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "4",
+     "label": "Identifier 4",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%204.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%204_1.jpg"
+      },
+      {
+       "id": "4_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_2%204_2.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Halani Gates": {
+   "areaId": "G2_3",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_3%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Keth": {
+   "areaId": "G2_4_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_1%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_1%201_1.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Lost City": {
+   "areaId": "G2_4_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_2%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_2%201_1.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Buried Shrines": {
+   "areaId": "G2_4_3",
+   "mode": "layouts",
+   "rule": "Find the checkpoint at the V-shaped bridge along the edge.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%201_2.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%203_1.jpg"
+      },
+      {
+       "id": "3_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%203_2.jpg"
+      }
+     ]
+    },
+    {
+     "id": "4",
+     "label": "Identifier 4",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%204.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%204_1.jpg"
+      },
+      {
+       "id": "4_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_4_3%204_2.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Mastodon Badlands": {
+   "areaId": "G2_5_1",
+   "mode": "layouts",
+   "rule": "Cracks in the ground. To find the Lightless Passage and track down the abyssal here, look for cracks in the ground — follow them and they lead straight to the lair, letting you find and unlock the Well of Souls.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_5_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_5_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Bone Pits": {
+   "areaId": "G2_5_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_5_2%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_5_2%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_5_2%201_2.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_5_2%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Valley of the Titans": {
+   "areaId": "G2_6",
+   "mode": "layouts",
+   "rule": "Titan heads. The giant buried titan heads are visible from the moment you enter. Each has an entrance nearby leading to a short linear canyon with a seal at the end and a portal back — so the whole zone's layout reads at a glance instead of being explored blind.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1.jpg"
+      },
+      {
+       "id": "1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1_1.jpg"
+      },
+      {
+       "id": "1_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1_1_1.jpg"
+      },
+      {
+       "id": "1_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1_2.jpg"
+      },
+      {
+       "id": "1_1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1_2_1.jpg"
+      },
+      {
+       "id": "1_1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1_3.jpg"
+      },
+      {
+       "id": "1_1_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_1_3_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2.jpg"
+      },
+      {
+       "id": "1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2_1.jpg"
+      },
+      {
+       "id": "1_2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2_1_1.jpg"
+      },
+      {
+       "id": "1_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2_2.jpg"
+      },
+      {
+       "id": "1_2_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2_2_1.jpg"
+      },
+      {
+       "id": "1_2_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2_3.jpg"
+      },
+      {
+       "id": "1_2_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%201_2_3_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1.jpg"
+      },
+      {
+       "id": "2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1_1.jpg"
+      },
+      {
+       "id": "2_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1_1_1.jpg"
+      },
+      {
+       "id": "2_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1_2.jpg"
+      },
+      {
+       "id": "2_1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1_2_1.jpg"
+      },
+      {
+       "id": "2_1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1_3.jpg"
+      },
+      {
+       "id": "2_1_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_1_3_1.jpg"
+      },
+      {
+       "id": "2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2.jpg"
+      },
+      {
+       "id": "2_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2_1.jpg"
+      },
+      {
+       "id": "2_2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2_1_1.jpg"
+      },
+      {
+       "id": "2_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2_2.jpg"
+      },
+      {
+       "id": "2_2_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2_2_1.jpg"
+      },
+      {
+       "id": "2_2_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2_3.jpg"
+      },
+      {
+       "id": "2_2_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_6%202_2_3_1.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Titan Grotto": {
+   "areaId": "G2_7",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_7%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_7%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Deshar": {
+   "areaId": "G2_8",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_8%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_8%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_8%201_2.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_8%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Path of Mourning": {
+   "areaId": "G2_9_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_9_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_9_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Spires of Deshar": {
+   "areaId": "G2_9_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_9_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_9_2%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g2_9_2%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Sandswept Marsh": {
+   "areaId": "G3_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_1%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_1%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_1%201_2.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_1%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Apex of Filth": {
+   "areaId": "G3_11",
+   "mode": "layouts",
+   "rule": "The objective is opposite the waypoint and the start area.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_11%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_11%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_11%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_11%202_1.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_11%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Temple of Kopec": {
+   "areaId": "G3_12",
+   "mode": "layouts",
+   "rule": "Exits are in the corner arenas; follow the stairs to Utzaal.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_12%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_12%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Utzaal": {
+   "areaId": "G3_14",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_14%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_14%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Aggorat": {
+   "areaId": "G3_16",
+   "mode": "layouts",
+   "rule": "Follow the voice to the plaza and its checkpoint.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_16%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_16%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_16%20x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Black Chambers": {
+   "areaId": "G3_17",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_17%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Infested Barrens": {
+   "areaId": "G3_2_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_2_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_2_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_2_1%20x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Jungle Ruins": {
+   "areaId": "G3_3",
+   "mode": "layouts",
+   "rule": "Follow the waterway edge for the waypoint; follow the snakes to the checkpoint near the Venom Crypts. Explorer camps. The jungle's explorer camps are no longer just vendors. Talk to the explorers — they point you toward the next area, and the destination is revealed on your minimap. Cuts most of the wandering out of the act.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1.jpg"
+      },
+      {
+       "id": "1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_1.jpg"
+      },
+      {
+       "id": "1_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_1_1.jpg"
+      },
+      {
+       "id": "1_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_2.jpg"
+      },
+      {
+       "id": "1_1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_2_1.jpg"
+      },
+      {
+       "id": "1_1_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_2_2.jpg"
+      },
+      {
+       "id": "1_1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_3.jpg"
+      },
+      {
+       "id": "1_1_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_3_1.jpg"
+      },
+      {
+       "id": "1_1_4",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_4.jpg"
+      },
+      {
+       "id": "1_1_4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%201_1_4_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1.jpg"
+      },
+      {
+       "id": "2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1_1.jpg"
+      },
+      {
+       "id": "2_1_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1_1_1.jpg"
+      },
+      {
+       "id": "2_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1_2.jpg"
+      },
+      {
+       "id": "2_1_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1_2_1.jpg"
+      },
+      {
+       "id": "2_1_3",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1_3.jpg"
+      },
+      {
+       "id": "2_1_3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_1_3_1.jpg"
+      },
+      {
+       "id": "2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_2.jpg"
+      },
+      {
+       "id": "2_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_2_1.jpg"
+      },
+      {
+       "id": "2_2_1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_2_1_1.jpg"
+      },
+      {
+       "id": "2_2_1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_2_1_2.jpg"
+      },
+      {
+       "id": "2_2_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_2_2.jpg"
+      },
+      {
+       "id": "2_2_2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%202_2_2_1.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x_x_x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_3%20x_x_x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Venom Crypts": {
+   "areaId": "G3_4",
+   "mode": "layouts",
+   "rule": "Follow the humanoid enemies.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_4%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_4%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_4%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Chimeral Wetlands": {
+   "areaId": "G3_5",
+   "mode": "layouts",
+   "rule": "Both tasks lie along the edge.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_5%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_5%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_5%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Jiquani's Machinarium": {
+   "areaId": "G3_6_1",
+   "mode": "layouts",
+   "rule": "Blackjaw arena is a room on a side edge; for the locked exit follow the red line.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_6_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_6_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Jiquani's Sanctum": {
+   "areaId": "G3_6_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_6_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Azak Bog": {
+   "areaId": "G3_7",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_7%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_7%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Drowned City": {
+   "areaId": "G3_8",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_8%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_8%201_1.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_8%20x.jpg"
+    },
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_8%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "The Molten Vault": {
+   "areaId": "G3_9",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g3_9%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Excavation": {
+   "areaId": "G4_10",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_10%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_10%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_10%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Ngakanu": {
+   "areaId": "G4_11_1b",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_1b%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_1b%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Heart of the Tribe": {
+   "areaId": "G4_11_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_2%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_2%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_2%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_2%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_2%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_11_2%203_1.jpg"
+      }
+     ]
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Isle of Kin": {
+   "areaId": "G4_1_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_1_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_1_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_1_1%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Volcanic Warrens": {
+   "areaId": "G4_1_2",
+   "mode": "layouts",
+   "rule": "Follow the lava upstream.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_1_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_1_2%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_1_2%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Kedge Bay": {
+   "areaId": "G4_2_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_2_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Journey's End": {
+   "areaId": "G4_2_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_2_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_2_2%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Whakapanu Island": {
+   "areaId": "G4_3_1",
+   "mode": "layouts",
+   "rule": "The Great White arena is on the edge.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_3_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_3_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_3_1%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Singing Caverns": {
+   "areaId": "G4_3_2",
+   "mode": "layouts",
+   "rule": "Follow the singing voice.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_3_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_3_2%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_3_2%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Eye of Hinekora": {
+   "areaId": "G4_4_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_4_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_4_1%20x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Halls of the Dead": {
+   "areaId": "G4_4_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_4_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_4_2%20x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Abandoned Prison": {
+   "areaId": "G4_5_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%201_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "label": "Identifier 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%202.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "2_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%202_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "label": "Identifier 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%203.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "3_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%203_1.jpg"
+      }
+     ]
+    },
+    {
+     "id": "4",
+     "label": "Identifier 4",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%204.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "4_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%204_1.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%20x.jpg"
+    },
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_1%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Solitary Confinement": {
+   "areaId": "G4_5_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_5_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Shrike Island": {
+   "areaId": "G4_7",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_7%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Arastas": {
+   "areaId": "G4_8b",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Identifier 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_8b%201.jpg",
+     "hint": "Match this minimap shape near the entrance, then pick one of its layouts.",
+     "layouts": [
+      {
+       "id": "1_1",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_8b%201_1.jpg"
+      },
+      {
+       "id": "1_2",
+       "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_8b%201_2.jpg"
+      }
+     ]
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_8b%20x.jpg"
+    },
+    {
+     "id": "x_x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/g4_8b%20x_x.jpg"
+    }
+   ],
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "decoder"
+  },
+  "Scorched Farmlands": {
+   "areaId": "P1_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_1%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Stones of Serle": {
+   "areaId": "P1_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Blackwood": {
+   "areaId": "P1_3",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_3%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Holten": {
+   "areaId": "P1_4",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_4%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_4%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Wolvenhold": {
+   "areaId": "P1_5",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_5%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Holten Estate": {
+   "areaId": "P1_6",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_6%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_6%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p1_6%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Khari Crossing": {
+   "areaId": "P2_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_1%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Pools of Khatal": {
+   "areaId": "P2_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Sel Khari Sanctuary": {
+   "areaId": "P2_3",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_3%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_3%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Galai Gates": {
+   "areaId": "P2_5",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_5%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Qimah": {
+   "areaId": "P2_6",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_6%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_6%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Qimah Reservoir": {
+   "areaId": "P2_7",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p2_7%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Ashen Forest": {
+   "areaId": "P3_1",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_1%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "2",
+     "label": "Example 2",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_1%202.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    },
+    {
+     "id": "3",
+     "label": "Example 3",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_1%203.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Kriar Village": {
+   "areaId": "P3_2",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_2%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Glacial Tarn": {
+   "areaId": "P3_3",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_3%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_3%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Howling Caves": {
+   "areaId": "P3_4",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_4%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Kriar Peaks": {
+   "areaId": "P3_5",
+   "mode": "layouts",
+   "rule": "The passage is marked by owls, on the edge.",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_5%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "legends": [
+    {
+     "id": "x",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_5%20x.jpg"
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Etched Ravine": {
+   "areaId": "P3_6",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_6%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "The Cuachic Vault": {
+   "areaId": "P3_7",
+   "mode": "layouts",
+   "variants": [
+    {
+     "id": "1",
+     "label": "Example 1",
+     "image": "https://raw.githubusercontent.com/Lailloken/Exile-UI/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202/p3_7%201.jpg",
+     "hint": "Example/possible layout (rough guide); compare with the minimap, mirror/rotate if needed.",
+     "layouts": []
+    }
+   ],
+   "removedIn": "1.0.0",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/img/GUI/act-decoder/zones%202",
+   "variantKind": "examples"
+  },
+  "Trial of the Ancestors": {
+   "areaId": "G4_4_3",
+   "mode": "rule",
+   "rule": "The bell (3 Regal Orbs) is on the opposite side.",
+   "source": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/data/english"
+  },
+  "The Riverbank": {
+   "areaId": "G1_1",
+   "mode": "none",
+   "source": "no layout images or verified reading rule"
+  },
+  "Trial of the Sekhemas": {
+   "areaId": "G2_13",
+   "mode": "none",
+   "source": "no layout images or verified reading rule"
+  },
+  "Dreadnought": {
+   "areaId": "G2_12",
+   "mode": "none",
+   "source": "no layout images or verified reading rule"
+  },
+  "Trial of Chaos": {
+   "areaId": "G3_10_Airlock",
+   "mode": "none",
+   "source": "no layout images or verified reading rule"
+  },
+  "The Matlan Waterways": {
+   "areaId": "G3_2_2",
+   "mode": "none",
+   "source": "no layout images or verified reading rule"
+  },
+  "Plunder's Point": {
+   "areaId": "G4_13",
+   "mode": "none",
+   "source": "no layout images or verified reading rule"
+  }
+ },
+ "matchBy": "Prefer the area id from Client.txt \"Generating level <n> area \\\"<ID>\\\" with seed <s>\" (exactly what Exile-UI uses) and fall back to the \"You have entered <Name>.\" name; keys of zones are display names, each entry carries areaId.",
+ "variantKinds": {
+  "decoder": "identifier images (match minimap shape near entrance) each leading to 1+ exact layouts",
+  "examples": "one or more full example layouts only; inconclusive, read together with the rule"
+ }
+}

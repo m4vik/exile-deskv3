@@ -1,0 +1,3459 @@
+{
+ "npc:wounded-man": {
+  "name": "Wounded Man",
+  "kind": "npc",
+  "summary": "Talk to Wounded Man, equip starter weapon",
+  "where": [
+   "The Riverbank"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-bloated-miller": {
+  "name": "The Bloated Miller",
+  "kind": "boss",
+  "summary": "Kill The Bloated Miller",
+  "where": [
+   "The Riverbank"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:clearfell-encampment": {
+  "name": "Clearfell Encampment",
+  "kind": "area",
+  "summary": "Enter Clearfell Encampment behind boss",
+  "where": [
+   "The Riverbank"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:renly": {
+  "name": "Renly",
+  "kind": "npc",
+  "summary": "Talk to Renly Skill Gem Lv1",
+  "where": [
+   "Clearfell Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:clearfell": {
+  "name": "Clearfell",
+  "kind": "area",
+  "summary": "Enter Clearfell",
+  "where": [
+   "Clearfell Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:beira-of-the-rotten-pack": {
+  "name": "Beira of the Rotten Pack",
+  "kind": "boss",
+  "summary": "Kill Beira of the Rotten Pack (north) +10% Cold Res",
+  "where": [
+   "Clearfell"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mud-burrow": {
+  "name": "Mud Burrow",
+  "kind": "area",
+  "summary": "(Opt) Mud Burrow → The Devourer Skill Gem Lv2",
+  "where": [
+   "Clearfell"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-devourer": {
+  "name": "The Devourer",
+  "kind": "boss",
+  "summary": "(Opt) Mud Burrow → The Devourer Skill Gem Lv2",
+  "where": [
+   "Clearfell"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:abandoned-stash": {
+  "name": "Abandoned Stash",
+  "kind": "obj",
+  "summary": "(Opt) Abandoned Stash (inside the Mysterious Campsite) Skill Gem Lv1",
+  "where": [
+   "Clearfell"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mysterious-campsite": {
+  "name": "Mysterious Campsite",
+  "kind": "area",
+  "summary": "(Opt) Abandoned Stash (inside the Mysterious Campsite) Skill Gem Lv1",
+  "where": [
+   "Clearfell"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-grelwood": {
+  "name": "The Grelwood",
+  "kind": "area",
+  "summary": "Enter The Grelwood",
+  "where": [
+   "Clearfell"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:una": {
+  "name": "Una",
+  "kind": "npc",
+  "summary": "Find/summon/talk Una",
+  "where": [
+   "The Grelwood",
+   "Clearfell Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:waypoint": {
+  "name": "waypoint",
+  "kind": "obj",
+  "summary": "Take waypoint",
+  "where": [
+   "The Grelwood",
+   "Cemetery of the Eternals",
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:grim-tangle": {
+  "name": "Grim Tangle",
+  "kind": "area",
+  "summary": "Enter Grim Tangle → take WP → return",
+  "where": [
+   "The Grelwood",
+   "Clearfell Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-red-vale": {
+  "name": "The Red Vale",
+  "kind": "area",
+  "summary": "Enter The Red Vale → take WP → return",
+  "where": [
+   "The Grelwood"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:gerung-the-brambleghast": {
+  "name": "Gerung, the Brambleghast",
+  "kind": "boss",
+  "summary": "(Opt) Kill Gerung, the Brambleghast Skill Gem Lv2",
+  "where": [
+   "The Grelwood"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:areagne": {
+  "name": "Areagne",
+  "kind": "boss",
+  "summary": "(Opt) Hut with Cauldron (medium life + mana flasks) → Areagne Support Gem Lv1",
+  "where": [
+   "The Grelwood"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:obelisks-of-rust": {
+  "name": "Obelisks of Rust",
+  "kind": "obj",
+  "summary": "Find 3 Obelisks of Rust, loot Runed Girdle each",
+  "where": [
+   "The Red Vale"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-rust-king": {
+  "name": "The Rust King",
+  "kind": "boss",
+  "summary": "The Rust King spawns on last obelisk Skill Gem Lv3",
+  "where": [
+   "The Red Vale"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:runed-spikes": {
+  "name": "Runed Spikes",
+  "kind": "obj",
+  "summary": "Talk to Renly, get Runed Spikes",
+  "where": [
+   "Clearfell Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:grelwood": {
+  "name": "Grelwood",
+  "kind": "area",
+  "summary": "TP to Grelwood",
+  "where": [
+   "Clearfell Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:runic-seals": {
+  "name": "Runic Seals",
+  "kind": "obj",
+  "summary": "Activate 3 Runic Seals",
+  "where": [
+   "The Grelwood"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:ervig-the-rotted-druid": {
+  "name": "Ervig, the Rotted Druid",
+  "kind": "boss",
+  "summary": "(Opt) Kill Ervig, the Rotted Druid Support Gem",
+  "where": [
+   "The Grim Tangle"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:cemetery-of-the-eternals": {
+  "name": "Cemetery of the Eternals",
+  "kind": "area",
+  "summary": "Enter Cemetery of the Eternals",
+  "where": [
+   "The Grim Tangle"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:lachlann-the-lost": {
+  "name": "Lachlann the Lost",
+  "kind": "npc",
+  "summary": "Talk to Lachlann the Lost",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:ancient-ruins": {
+  "name": "Ancient Ruins",
+  "kind": "item",
+  "summary": "(Opt) Ancient Ruins (sarcophagus near checkpoint) Iron or Lazuli Ring",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mausoleum-of-the-praetor": {
+  "name": "Mausoleum of the Praetor",
+  "kind": "area",
+  "summary": "Mausoleum of the Praetor → Draven → Draven's Memorial Key Piece, TP back",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:draven": {
+  "name": "Draven",
+  "kind": "boss",
+  "summary": "Mausoleum of the Praetor → Draven → Draven's Memorial Key Piece, TP back",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:dravens-memorial-key-piece": {
+  "name": "Draven's Memorial Key Piece",
+  "kind": "item",
+  "summary": "Mausoleum of the Praetor → Draven → Draven's Memorial Key Piece, TP back",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:forgotten-riches": {
+  "name": "Forgotten Riches",
+  "kind": "item",
+  "summary": "(Opt) Mausoleum of the Praetor — Forgotten Riches hidden cache Support Gem 1 Loot Gold",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:tomb-of-the-consort": {
+  "name": "Tomb of the Consort",
+  "kind": "area",
+  "summary": "Tomb of the Consort → Asinia → Asinia's Memorial Key Piece, TP back",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:asinia": {
+  "name": "Asinia",
+  "kind": "boss",
+  "summary": "Tomb of the Consort → Asinia → Asinia's Memorial Key Piece, TP back",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:asinias-memorial-key-piece": {
+  "name": "Asinia's Memorial Key Piece",
+  "kind": "item",
+  "summary": "Tomb of the Consort → Asinia → Asinia's Memorial Key Piece, TP back",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:haunted-treasure": {
+  "name": "Haunted Treasure",
+  "kind": "item",
+  "summary": "(Opt) Haunted Treasure secret Support Gem Lv1",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:memorial-gate": {
+  "name": "Memorial Gate",
+  "kind": "obj",
+  "summary": "Open Memorial Gate next to Lachlann",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:lachlann": {
+  "name": "Lachlann",
+  "kind": "boss",
+  "summary": "Kill Lachlann, loot Ring Skill Gem Lv3",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:hunting-grounds": {
+  "name": "Hunting Grounds",
+  "kind": "area",
+  "summary": "Exit to Hunting Grounds — take Waypoint WP",
+  "where": [
+   "Cemetery of the Eternals"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:finn": {
+  "name": "Finn",
+  "kind": "npc",
+  "summary": "Talk to Finn, Una, The Hooded One",
+  "where": [
+   "Clearfell Encampment",
+   "Freythorn"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:the-hooded-one": {
+  "name": "The Hooded One",
+  "kind": "npc",
+  "summary": "Talk to Finn, Una, The Hooded One",
+  "where": [
+   "Clearfell Encampment",
+   "Vastiri Outskirts",
+   "Sandswept Marsh"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:delwyn": {
+  "name": "Delwyn",
+  "kind": "npc",
+  "summary": "(Opt) Talk to Delwyn — starts the wisp mechanic only",
+  "where": [
+   "Hunting Grounds"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-crowbell": {
+  "name": "The Crowbell",
+  "kind": "boss",
+  "summary": "Kill The Crowbell +2 Skill Points",
+  "where": [
+   "Hunting Grounds"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:freythorn": {
+  "name": "Freythorn",
+  "kind": "area",
+  "summary": "Enter Freythorn → take WP → return",
+  "where": [
+   "Hunting Grounds"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ogham-farmlands": {
+  "name": "Ogham Farmlands",
+  "kind": "area",
+  "summary": "Enter Ogham Farmlands → take WP → return",
+  "where": [
+   "Hunting Grounds",
+   "Freythorn"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:ritual-altars": {
+  "name": "Ritual Altars",
+  "kind": "obj",
+  "summary": "Activate 3 small Ritual Altars",
+  "where": [
+   "Freythorn"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-king-in-the-mists": {
+  "name": "The King in the Mists",
+  "kind": "boss",
+  "summary": "Big Ritual Altar → kill The King in the Mists +30 Spirit Spirit Gem Lv4 (Persistent Buff)",
+  "where": [
+   "Freythorn"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:ominous-altars": {
+  "name": "Ominous Altars",
+  "kind": "obj",
+  "summary": "(Opt) Ominous Altars → cleanse, then claim a Charm from Finn in town Ruby/Sapphire/Topaz Charm",
+  "where": [
+   "Freythorn"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:unas-lute-box": {
+  "name": "Una's Lute Box",
+  "kind": "item",
+  "summary": "Una's Lute Box in house near checkpoint → Una's Lute +2 Skill Points",
+  "where": [
+   "Ogham Farmlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:unas-lute": {
+  "name": "Una's Lute",
+  "kind": "item",
+  "summary": "Una's Lute Box in house near checkpoint → Una's Lute +2 Skill Points",
+  "where": [
+   "Ogham Farmlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ogham-village": {
+  "name": "Ogham Village",
+  "kind": "area",
+  "summary": "Enter Ogham Village",
+  "where": [
+   "Ogham Farmlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:smithing-tools": {
+  "name": "Smithing Tools",
+  "kind": "item",
+  "summary": "(1st char) Smithing Tools in house Salvage Bench",
+  "where": [
+   "Ogham Village"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:blacksmiths-chest": {
+  "name": "Blacksmith's Chest",
+  "kind": "obj",
+  "summary": "(Opt) Blacksmith's Chest same house Blank Rune + Artificer's Orb",
+  "where": [
+   "Ogham Village"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-executioner": {
+  "name": "The Executioner",
+  "kind": "boss",
+  "summary": "Kill The Executioner Support Gem Lv1",
+  "where": [
+   "Ogham Village"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:leitis": {
+  "name": "Leitis",
+  "kind": "npc",
+  "summary": "Upstairs → Lever → talk to Leitis",
+  "where": [
+   "Ogham Village"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-manor-ramparts": {
+  "name": "The Manor Ramparts",
+  "kind": "area",
+  "summary": "Enter The Manor Ramparts",
+  "where": [
+   "Ogham Village"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:gallows": {
+  "name": "Gallows",
+  "kind": "item",
+  "summary": "(Opt) Gallows secret (rope on hanging man, near checkpoint) Support Gem Lv1",
+  "where": [
+   "The Manor Ramparts"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ogham-manor": {
+  "name": "Ogham Manor",
+  "kind": "area",
+  "summary": "Enter Ogham Manor",
+  "where": [
+   "The Manor Ramparts"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:candlemass": {
+  "name": "Candlemass",
+  "kind": "boss",
+  "summary": "Kill Candlemass (1st floor) +20 Max Life",
+  "where": [
+   "Ogham Manor"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:geonor": {
+  "name": "Geonor",
+  "kind": "boss",
+  "summary": "Downstairs → kill Geonor (Act Boss)",
+  "where": [
+   "Ogham Manor"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:rathbreaker": {
+  "name": "Rathbreaker",
+  "kind": "boss",
+  "summary": "Kill Rathbreaker",
+  "where": [
+   "Vastiri Outskirts"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:zarka": {
+  "name": "Zarka",
+  "kind": "npc",
+  "summary": "Talk to Zarka Uncut Skill Gem Lv5",
+  "where": [
+   "Vastiri Outskirts",
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-ardura-caravan": {
+  "name": "The Ardura Caravan",
+  "kind": "area",
+  "summary": "Enter The Ardura Caravan",
+  "where": [
+   "Vastiri Outskirts"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:hooded-one": {
+  "name": "Hooded One",
+  "kind": "npc",
+  "summary": "Talk to Hooded One + Sekhema Asala (×2)",
+  "where": [
+   "The Ardura Caravan",
+   "Ziggurat Encampment",
+   "Singing Caverns"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:sekhema-asala": {
+  "name": "Sekhema Asala",
+  "kind": "npc",
+  "summary": "Talk to Hooded One + Sekhema Asala (×2)",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:desert-map": {
+  "name": "Desert Map",
+  "kind": "item",
+  "summary": "Use Desert Map → travel to Halani Gates",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:halani-gates": {
+  "name": "Halani Gates",
+  "kind": "area",
+  "summary": "Use Desert Map → travel to Halani Gates",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mawdun-quarry": {
+  "name": "Mawdun Quarry",
+  "kind": "area",
+  "summary": "Travel to Mawdun Quarry",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:faridun-war-cache": {
+  "name": "Faridun War Cache",
+  "kind": "obj",
+  "summary": "(Opt) Faridun War Cache near checkpoint Artificer's Orb",
+  "where": [
+   "Mawdun Quarry"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mawdun-mine": {
+  "name": "Mawdun Mine",
+  "kind": "area",
+  "summary": "Enter Mawdun Mine (follow checkpoints)",
+  "where": [
+   "Mawdun Quarry"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:rudja": {
+  "name": "Rudja",
+  "kind": "boss",
+  "summary": "Kill Rudja Uncut Skill Gem Lv6",
+  "where": [
+   "Mawdun Mine"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:risu": {
+  "name": "Risu",
+  "kind": "npc",
+  "summary": "Talk to Risu in cage",
+  "where": [
+   "Mawdun Mine",
+   "The Ardura Caravan",
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:traitors-passage": {
+  "name": "Traitor's Passage",
+  "kind": "area",
+  "summary": "Travel to Traitor's Passage",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:ancient-seal": {
+  "name": "Ancient Seal",
+  "kind": "obj",
+  "summary": "Interact with Ancient Seal door + Runic Seals",
+  "where": [
+   "Traitor's Passage"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:balbala-the-traitor": {
+  "name": "Balbala, the Traitor",
+  "kind": "boss",
+  "summary": "(Opt) Kill Balbala, the Traitor Djinn Barya Uncut Skill Gem Lv6",
+  "where": [
+   "Traitor's Passage"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:bell-chest": {
+  "name": "Bell Chest",
+  "kind": "obj",
+  "summary": "(Opt) Bell Chest in dead end Random loot",
+  "where": [
+   "Traitor's Passage"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-halani-gates": {
+  "name": "The Halani Gates",
+  "kind": "area",
+  "summary": "Enter The Halani Gates (stairs up)",
+  "where": [
+   "Traitor's Passage"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:asala": {
+  "name": "Asala",
+  "kind": "npc",
+  "summary": "Summon Asala to open gates",
+  "where": [
+   "The Halani Gates",
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:jamanra": {
+  "name": "Jamanra",
+  "kind": "boss",
+  "summary": "Kill Jamanra (first encounter)",
+  "where": [
+   "The Halani Gates"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:shambrin": {
+  "name": "Shambrin",
+  "kind": "npc",
+  "summary": "Talk to Shambrin, Zarka, Sekhema Asala",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:trial-of-sekhemas": {
+  "name": "Trial of Sekhemas",
+  "kind": "area",
+  "summary": "Travel to Trial of Sekhemas → take WP Run later at Lvl 28",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mastodon-badlands": {
+  "name": "Mastodon Badlands",
+  "kind": "area",
+  "summary": "TP back → travel to Mastodon Badlands",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:shrine-of-bones": {
+  "name": "Shrine of Bones",
+  "kind": "obj",
+  "summary": "(Opt) Shrine of Bones (Effigy) near checkpoint Support Gem Lv2",
+  "where": [
+   "Mastodon Badlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-bone-pits": {
+  "name": "The Bone Pits",
+  "kind": "area",
+  "summary": "Enter The Bone Pits",
+  "where": [
+   "Mastodon Badlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:sun-clan-relic": {
+  "name": "Sun Clan Relic",
+  "kind": "item",
+  "summary": "Kill hyenas until Sun Clan Relic drops",
+  "where": [
+   "The Bone Pits"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:iktab-ekbab": {
+  "name": "Iktab & Ekbab",
+  "kind": "boss",
+  "summary": "Kill Iktab & Ekbab → loot Mastodon Tusks",
+  "where": [
+   "The Bone Pits"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:mastodon-tusks": {
+  "name": "Mastodon Tusks",
+  "kind": "item",
+  "summary": "Kill Iktab & Ekbab → loot Mastodon Tusks",
+  "where": [
+   "The Bone Pits"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:keth": {
+  "name": "Keth",
+  "kind": "area",
+  "summary": "Travel to Keth",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:kabala-clan-relic": {
+  "name": "Kabala Clan Relic",
+  "kind": "item",
+  "summary": "Kill snakes until Kabala Clan Relic drops",
+  "where": [
+   "Keth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:abandoned-prayer": {
+  "name": "Abandoned Prayer",
+  "kind": "item",
+  "summary": "(Opt) Abandoned Prayer (down the stairs) Magic Amulet",
+  "where": [
+   "Keth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:kabala-constrictor-queen": {
+  "name": "Kabala, Constrictor Queen",
+  "kind": "boss",
+  "summary": "Kill Kabala, Constrictor Queen (the Venom Pit) +2 Skill Points",
+  "where": [
+   "Keth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:venom-pit": {
+  "name": "Venom Pit",
+  "kind": "area",
+  "summary": "Kill Kabala, Constrictor Queen (the Venom Pit) +2 Skill Points",
+  "where": [
+   "Keth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-lost-city": {
+  "name": "The Lost City",
+  "kind": "area",
+  "summary": "Enter The Lost City",
+  "where": [
+   "Keth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:ninth-treasure-of-keth": {
+  "name": "Ninth Treasure of Keth",
+  "kind": "boss",
+  "summary": "(Opt) Kill Ninth Treasure of Keth (the Galleria) Jewel",
+  "where": [
+   "The Lost City"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:galleria": {
+  "name": "Galleria",
+  "kind": "area",
+  "summary": "(Opt) Kill Ninth Treasure of Keth (the Galleria) Jewel",
+  "where": [
+   "The Lost City"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:golden-tomb": {
+  "name": "Golden Tomb",
+  "kind": "item",
+  "summary": "(Opt) Golden Tomb Spirit Gem Lv7",
+  "where": [
+   "The Lost City"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:buried-shrines": {
+  "name": "Buried Shrines",
+  "kind": "area",
+  "summary": "Enter Buried Shrines",
+  "where": [
+   "The Lost City"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-heart-of-keth": {
+  "name": "The Heart of Keth",
+  "kind": "area",
+  "summary": "Enter The Heart of Keth",
+  "where": [
+   "Buried Shrines"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:azarian": {
+  "name": "Azarian",
+  "kind": "boss",
+  "summary": "Kill Azarian",
+  "where": [
+   "Buried Shrines"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:water-goddess-halani": {
+  "name": "Water Goddess (Halani)",
+  "kind": "npc",
+  "summary": "Talk Water Goddess (Halani) → Everburning Cinders → ignite Goddess Essence of Water",
+  "where": [
+   "Buried Shrines"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:everburning-cinders": {
+  "name": "Everburning Cinders",
+  "kind": "obj",
+  "summary": "Talk Water Goddess (Halani) → Everburning Cinders → ignite Goddess Essence of Water",
+  "where": [
+   "Buried Shrines"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:valley-of-the-titans": {
+  "name": "Valley of the Titans",
+  "kind": "area",
+  "summary": "Travel to Valley of the Titans",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:ancient-seals": {
+  "name": "Ancient Seals",
+  "kind": "obj",
+  "summary": "Find 3 Ancient Seals (perimeter)",
+  "where": [
+   "Valley of the Titans"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:medallion": {
+  "name": "Medallion",
+  "kind": "item",
+  "summary": "Find Medallion (Relic Altar), place both relics +1 Charm Slot + choose buff",
+  "where": [
+   "Valley of the Titans"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-titan-grotto": {
+  "name": "The Titan Grotto",
+  "kind": "area",
+  "summary": "Enter The Titan Grotto",
+  "where": [
+   "Valley of the Titans"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:zalmarath-the-colossus": {
+  "name": "Zalmarath, the Colossus",
+  "kind": "boss",
+  "summary": "Kill Zalmarath, the Colossus → loot Flame Ruby",
+  "where": [
+   "The Titan Grotto"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:flame-ruby": {
+  "name": "Flame Ruby",
+  "kind": "item",
+  "summary": "Kill Zalmarath, the Colossus → loot Flame Ruby",
+  "where": [
+   "The Titan Grotto"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:horn": {
+  "name": "Horn",
+  "kind": "item",
+  "summary": "Sound Horn at top of caravan",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:deshar": {
+  "name": "Deshar",
+  "kind": "area",
+  "summary": "Travel to Deshar",
+  "where": [
+   "The Ardura Caravan"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:fallen-dekhara": {
+  "name": "Fallen Dekhara",
+  "kind": "item",
+  "summary": "Find/loot Fallen Dekhara near tower +2 Skill Points",
+  "where": [
+   "Deshar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:vultures": {
+  "name": "Vultures",
+  "kind": "boss",
+  "summary": "Kill 2 Vultures on side area Backup Djinn Barya (Lvl 28)",
+  "where": [
+   "Deshar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:the-unremembered": {
+  "name": "The Unremembered",
+  "kind": "item",
+  "summary": "(Opt) The Unremembered (skeleton) near checkpoint Artificer's Orb",
+  "where": [
+   "Deshar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:path-of-mourning": {
+  "name": "Path of Mourning",
+  "kind": "area",
+  "summary": "Enter Path of Mourning",
+  "where": [
+   "Deshar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-spires-of-deshar": {
+  "name": "The Spires of Deshar",
+  "kind": "area",
+  "summary": "Enter The Spires of Deshar",
+  "where": [
+   "Path of Mourning"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:sisters-of-garukhan": {
+  "name": "Sisters of Garukhan",
+  "kind": "item",
+  "summary": "Interact with Sisters of Garukhan shrine +10% Lightning Res",
+  "where": [
+   "The Spires of Deshar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:tor-gul": {
+  "name": "Tor Gul",
+  "kind": "boss",
+  "summary": "Kill Tor Gul",
+  "where": [
+   "The Spires of Deshar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:lvl-28-djinn-barya": {
+  "name": "Lvl 28 Djinn Barya",
+  "kind": "item",
+  "summary": "On entry, manually pick the Lvl 28 Djinn Barya (Deshar vultures) — not the default Lvl 22 Balbala one",
+  "where": [
+   "Trial of the Sekhemas"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-dreadnought": {
+  "name": "The Dreadnought",
+  "kind": "area",
+  "summary": "Travel to The Dreadnought",
+  "where": [
+   "Dreadnought"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:jamanra-the-abomination": {
+  "name": "Jamanra, the Abomination",
+  "kind": "boss",
+  "summary": "Kill Jamanra, the Abomination (Act Boss)",
+  "where": [
+   "Dreadnought"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:rootdredge": {
+  "name": "Rootdredge",
+  "kind": "boss",
+  "summary": "(Opt) Kill Rootdredge Skill Gem Lv9",
+  "where": [
+   "Sandswept Marsh"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:basket": {
+  "name": "Basket",
+  "kind": "item",
+  "summary": "(Opt) Basket at Orok Campsite Lesser Jeweller's Orb",
+  "where": [
+   "Sandswept Marsh"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ziggurat-encampment": {
+  "name": "Ziggurat Encampment",
+  "kind": "area",
+  "summary": "Enter Ziggurat Encampment",
+  "where": [
+   "Sandswept Marsh"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:alva": {
+  "name": "Alva",
+  "kind": "npc",
+  "summary": "Talk Alva, Oswald, The Hooded One",
+  "where": [
+   "Ziggurat Encampment",
+   "Infested Barrens",
+   "Jiquani's Machinarium",
+   "Jiquani's Sanctum"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:oswald": {
+  "name": "Oswald",
+  "kind": "npc",
+  "summary": "Talk Alva, Oswald, The Hooded One",
+  "where": [
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:servi": {
+  "name": "Servi",
+  "kind": "npc",
+  "summary": "Lvl 30 flask upgrade from the town vendor (Servi) — increased recovery + charges",
+  "where": [
+   "Ziggurat Encampment",
+   "Jungle Ruins",
+   "The Matlan Waterways"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:jungle-ruins": {
+  "name": "Jungle Ruins",
+  "kind": "area",
+  "summary": "Enter Jungle Ruins (top exit)",
+  "where": [
+   "Ziggurat Encampment",
+   "Jiquani's Sanctum"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:mighty-silverfist": {
+  "name": "Mighty Silverfist",
+  "kind": "boss",
+  "summary": "Kill Mighty Silverfist +2 Skill Points",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:gwendolyn-albright": {
+  "name": "Gwendolyn Albright",
+  "kind": "npc",
+  "summary": "(Opt) Troubled Camp (Gwendolyn Albright) Guaranteed Rare Gloves",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:venom-crypts": {
+  "name": "Venom Crypts",
+  "kind": "area",
+  "summary": "Find WP near Venom Crypts → Enter The Venom Crypts",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-venom-crypts": {
+  "name": "The Venom Crypts",
+  "kind": "area",
+  "summary": "Find WP near Venom Crypts → Enter The Venom Crypts",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:orok-poison": {
+  "name": "Orok Poison",
+  "kind": "item",
+  "summary": "Find corpse → loot Orok Poison → head to the safe zone A Reprieve",
+  "where": [
+   "The Venom Crypts",
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:a-reprieve": {
+  "name": "A Reprieve",
+  "kind": "area",
+  "summary": "Find corpse → loot Orok Poison → head to the safe zone A Reprieve",
+  "where": [
+   "The Venom Crypts"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:infested-barrens": {
+  "name": "Infested Barrens",
+  "kind": "area",
+  "summary": "Head to the Infested Barrens (via the Jungle Ruins for now)",
+  "where": [
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:sebastian-carroway": {
+  "name": "Sebastian Carroway",
+  "kind": "npc",
+  "summary": "(Opt) Troubled Camp (Sebastian Carroway) Guaranteed Rare Boots",
+  "where": [
+   "Infested Barrens"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:chimeral-wetlands": {
+  "name": "Chimeral Wetlands",
+  "kind": "area",
+  "summary": "Enter Chimeral Wetlands",
+  "where": [
+   "Infested Barrens"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ravaged-camp": {
+  "name": "Ravaged Camp",
+  "kind": "area",
+  "summary": "(Opt) Ravaged Camp → Lost Temple Logbook (reveals the Temple of Chaos) + gold chest Guaranteed Rare Armour",
+  "where": [
+   "Chimeral Wetlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:lost-temple-logbook": {
+  "name": "Lost Temple Logbook",
+  "kind": "item",
+  "summary": "(Opt) Ravaged Camp → Lost Temple Logbook (reveals the Temple of Chaos) + gold chest Guaranteed Rare Armour",
+  "where": [
+   "Chimeral Wetlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:noxious-behemoth": {
+  "name": "Noxious Behemoth",
+  "kind": "boss",
+  "summary": "(Opt) Toxic Bloom point of interest (Noxious Behemoth) Magic Amulet",
+  "where": [
+   "Chimeral Wetlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:temple-of-chaos": {
+  "name": "Temple of Chaos",
+  "kind": "area",
+  "summary": "Enter Temple of Chaos → take WP → return 2nd Ascendancy",
+  "where": [
+   "Chimeral Wetlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:xyclucian-the-chimera": {
+  "name": "Xyclucian, the Chimera",
+  "kind": "boss",
+  "summary": "Kill Xyclucian, the Chimera → loot Inscribed Ultimatum",
+  "where": [
+   "Chimeral Wetlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:inscribed-ultimatum": {
+  "name": "Inscribed Ultimatum",
+  "kind": "item",
+  "summary": "Kill Xyclucian, the Chimera → loot Inscribed Ultimatum",
+  "where": [
+   "Chimeral Wetlands",
+   "Trial of Chaos"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:jiquanis-machinarium": {
+  "name": "Jiquani's Machinarium",
+  "kind": "area",
+  "summary": "Enter Jiquani's Machinarium behind boss",
+  "where": [
+   "Chimeral Wetlands"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:small-soul-core": {
+  "name": "Small Soul Core",
+  "kind": "item",
+  "summary": "Loot Small Soul Core → use on Stone Altar next to Alva",
+  "where": [
+   "Jiquani's Machinarium"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:small-soul-cores": {
+  "name": "Small Soul Cores",
+  "kind": "item",
+  "summary": "Loot the remaining Small Soul Cores (4 total) — 1 opens Jiquani's Sanctum, 2 for the optional Blackjaw door or a secret loot room",
+  "where": [
+   "Jiquani's Machinarium",
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:blackjaw-the-remnant": {
+  "name": "Blackjaw, the Remnant",
+  "kind": "boss",
+  "summary": "Open the Blackjaw door → kill Blackjaw, the Remnant → use Flame Core +10% Fire Res",
+  "where": [
+   "Jiquani's Machinarium"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:flame-core": {
+  "name": "Flame Core",
+  "kind": "item",
+  "summary": "Open the Blackjaw door → kill Blackjaw, the Remnant → use Flame Core +10% Fire Res",
+  "where": [
+   "Jiquani's Machinarium"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:jiquanis-sanctum": {
+  "name": "Jiquani's Sanctum",
+  "kind": "area",
+  "summary": "Open another door → enter Jiquani's Sanctum",
+  "where": [
+   "Jiquani's Machinarium"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:medium-soul-cores": {
+  "name": "Medium Soul Cores",
+  "kind": "item",
+  "summary": "Loot 2 Medium Soul Cores, place in Generators",
+  "where": [
+   "Jiquani's Sanctum"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:large-soul-core": {
+  "name": "Large Soul Core",
+  "kind": "item",
+  "summary": "Back to start → click Large Soul Core → kill Zicoatl, Warden of the Core → loot core",
+  "where": [
+   "Jiquani's Sanctum",
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:zicoatl-warden-of-the-core": {
+  "name": "Zicoatl, Warden of the Core",
+  "kind": "boss",
+  "summary": "Back to start → click Large Soul Core → kill Zicoatl, Warden of the Core → loot core",
+  "where": [
+   "Jiquani's Sanctum"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:stone-altar": {
+  "name": "Stone Altar",
+  "kind": "obj",
+  "summary": "Use the Large Soul Core on the Stone Altar → resurfaces the Matlan Waterways entrance",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:matlan-waterways": {
+  "name": "Matlan Waterways",
+  "kind": "area",
+  "summary": "Use the Large Soul Core on the Stone Altar → resurfaces the Matlan Waterways entrance",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-matlan-waterways": {
+  "name": "The Matlan Waterways",
+  "kind": "area",
+  "summary": "Enter The Matlan Waterways",
+  "where": [
+   "Jungle Ruins"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:narags-hut": {
+  "name": "Narag's Hut",
+  "kind": "area",
+  "summary": "(Opt) Narag's Hut → kill Narag of the Vile Word Rare Weapon Blacksmith's Whetstone",
+  "where": [
+   "The Matlan Waterways"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:narag-of-the-vile-word": {
+  "name": "Narag of the Vile Word",
+  "kind": "boss",
+  "summary": "(Opt) Narag's Hut → kill Narag of the Vile Word Rare Weapon Blacksmith's Whetstone",
+  "where": [
+   "The Matlan Waterways"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:pressure-pads": {
+  "name": "pressure pads",
+  "kind": "item",
+  "summary": "Walk over pressure pads (6–8 per layout) — auto-activate on contact",
+  "where": [
+   "The Matlan Waterways"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:ravaged-corpse": {
+  "name": "Ravaged Corpse",
+  "kind": "item",
+  "summary": "(Opt) Ravaged Corpse at the Azak Bog entrance → summon Servi Unidentified Rare Belt",
+  "where": [
+   "The Matlan Waterways"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:azak-bog": {
+  "name": "Azak Bog",
+  "kind": "area",
+  "summary": "Take the Azak Bog side entrance (off the Waterways)",
+  "where": [
+   "The Matlan Waterways"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:ignagduk-the-bog-witch": {
+  "name": "Ignagduk, the Bog Witch",
+  "kind": "boss",
+  "summary": "Kill Ignagduk, the Bog Witch → use Gemrot Skull +30 Spirit Uncut Spirit Gem Lv10",
+  "where": [
+   "The Azak Bog"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:gemrot-skull": {
+  "name": "Gemrot Skull",
+  "kind": "item",
+  "summary": "Kill Ignagduk, the Bog Witch → use Gemrot Skull +30 Spirit Uncut Spirit Gem Lv10",
+  "where": [
+   "The Azak Bog"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:ignagduks-ghastly-spear": {
+  "name": "Ignagduk's Ghastly Spear",
+  "kind": "item",
+  "summary": "Return Ignagduk's Ghastly Spear to Servi in town Charm (choice of 3)",
+  "where": [
+   "The Azak Bog"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-drowned-city": {
+  "name": "The Drowned City",
+  "kind": "area",
+  "summary": "Enter The Drowned City (bottom exit)",
+  "where": [
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:apex-of-filth": {
+  "name": "Apex of Filth",
+  "kind": "area",
+  "summary": "Find Apex of Filth → take WP → return",
+  "where": [
+   "The Drowned City",
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-molten-vault": {
+  "name": "The Molten Vault",
+  "kind": "area",
+  "summary": "Find The Molten Vault → take WP → return",
+  "where": [
+   "The Drowned City"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:drowned-quarters": {
+  "name": "Drowned Quarters",
+  "kind": "area",
+  "summary": "(Opt) Drowned Quarters — hidden rooms/doors with rare monsters, gold & chests Rune drops",
+  "where": [
+   "The Drowned City"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:mektul-the-forgemaster": {
+  "name": "Mektul, the Forgemaster",
+  "kind": "boss",
+  "summary": "(1st char) Kill Mektul, the Forgemaster Reforging Bench Uncut Skill Gem Lv10 Artificer's Orb",
+  "where": [
+   "The Molten Vault"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:cauldron-keeper": {
+  "name": "Cauldron Keeper",
+  "kind": "npc",
+  "summary": "(Opt) Find 3 Mushrooms → use the Cauldron (Cauldron Keeper) Quality Life/Mana Flasks",
+  "where": [
+   "Apex of Filth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:queen-of-filth": {
+  "name": "Queen of Filth",
+  "kind": "boss",
+  "summary": "Kill Queen of Filth → loot Temple Door Idol",
+  "where": [
+   "Apex of Filth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:temple-door-idol": {
+  "name": "Temple Door Idol",
+  "kind": "obj",
+  "summary": "Kill Queen of Filth → loot Temple Door Idol",
+  "where": [
+   "Apex of Filth"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:temple-of-kopec": {
+  "name": "Temple of Kopec",
+  "kind": "area",
+  "summary": "Door behind her → enter Temple of Kopec",
+  "where": [
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:ketzuli-high-priest-of-the-sun": {
+  "name": "Ketzuli, High Priest of the Sun",
+  "kind": "boss",
+  "summary": "Kill Ketzuli, High Priest of the Sun (upstairs)",
+  "where": [
+   "Temple of Kopec"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:utzaal": {
+  "name": "Utzaal",
+  "kind": "area",
+  "summary": "Downstairs → enter Utzaal",
+  "where": [
+   "Ziggurat Encampment"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:sacrificial-heart": {
+  "name": "Sacrificial Heart",
+  "kind": "item",
+  "summary": "(Opt) Farm Sacrificial Heart from Vaal Goliaths (canister on shoulder)",
+  "where": [
+   "Utzaal",
+   "Aggorat"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:viper-napuatzi": {
+  "name": "Viper Napuatzi",
+  "kind": "boss",
+  "summary": "Kill Viper Napuatzi",
+  "where": [
+   "Utzaal"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:aggorat": {
+  "name": "Aggorat",
+  "kind": "area",
+  "summary": "Enter Aggorat",
+  "where": [
+   "Utzaal"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:sacrificial-altar": {
+  "name": "Sacrificial Altar",
+  "kind": "obj",
+  "summary": "Find Sacrificial Altar (top right of map)",
+  "where": [
+   "Aggorat"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-black-chambers": {
+  "name": "The Black Chambers",
+  "kind": "area",
+  "summary": "Enter The Black Chambers (top left of map)",
+  "where": [
+   "Aggorat"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:doryani-royal-thaumaturge": {
+  "name": "Doryani, Royal Thaumaturge",
+  "kind": "boss",
+  "summary": "Kill Doryani, Royal Thaumaturge (Act Boss)",
+  "where": [
+   "The Black Chambers"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:doryani": {
+  "name": "Doryani",
+  "kind": "npc",
+  "summary": "Talk to Doryani",
+  "where": [
+   "Ziggurat Encampment",
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:tujen": {
+  "name": "Tujen",
+  "kind": "npc",
+  "summary": "Talk to Tujen → accept quest",
+  "where": [
+   "Kingsmarch",
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:farrow": {
+  "name": "Farrow",
+  "kind": "npc",
+  "summary": "Talk to Farrow → accept the Runeseeker quest Unlocks Verisium Anvil",
+  "where": [
+   "Kingsmarch",
+   "Plunder's Point"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:runeseeker": {
+  "name": "Runeseeker",
+  "kind": "obj",
+  "summary": "Talk to Farrow → accept the Runeseeker quest Unlocks Verisium Anvil",
+  "where": [
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:makoru": {
+  "name": "Makoru",
+  "kind": "npc",
+  "summary": "Talk to Makoru on ship, choose destination",
+  "where": [
+   "Kingsmarch",
+   "Plunder's Point"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:petrified-pirate": {
+  "name": "Petrified Pirate",
+  "kind": "item",
+  "summary": "Petrified Pirate on coast Torn Map (4 in total)",
+  "where": [
+   "Whakapanu Island"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:great-white-one": {
+  "name": "Great White One",
+  "kind": "boss",
+  "summary": "(Opt) Shark Pit: Great White One Shark Fin",
+  "where": [
+   "Whakapanu Island"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:clawcrunch": {
+  "name": "Clawcrunch",
+  "kind": "boss",
+  "summary": "(Opt) Crabshell Cavern: Clawcrunch Support Gem 4",
+  "where": [
+   "Whakapanu Island"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:singing-caverns": {
+  "name": "Singing Caverns",
+  "kind": "area",
+  "summary": "Enter Singing Caverns",
+  "where": [
+   "Whakapanu Island"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:beckoning-clam": {
+  "name": "Beckoning Clam",
+  "kind": "item",
+  "summary": "(Opt) Beckoning Clam → Humming Pearl (give to Rog)",
+  "where": [
+   "Singing Caverns"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:humming-pearl": {
+  "name": "Humming Pearl",
+  "kind": "item",
+  "summary": "(Opt) Beckoning Clam → Humming Pearl (give to Rog)",
+  "where": [
+   "Singing Caverns"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:diamora-song-of-death": {
+  "name": "Diamora, Song of Death",
+  "kind": "boss",
+  "summary": "Kill Diamora, Song of Death Fragment?",
+  "where": [
+   "Singing Caverns"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:ange": {
+  "name": "Ange",
+  "kind": "npc",
+  "summary": "Talk to Ange → Shoreline Hideout",
+  "where": [
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:shoreline-hideout": {
+  "name": "Shoreline Hideout",
+  "kind": "area",
+  "summary": "Talk to Ange → Shoreline Hideout",
+  "where": [
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:corpse-nest": {
+  "name": "Corpse Nest",
+  "kind": "item",
+  "summary": "Corpse Nest (Impaled Karui) Torn Map (4 in total)",
+  "where": [
+   "Shrike Island"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:scourge-of-the-skies": {
+  "name": "Scourge of the Skies",
+  "kind": "boss",
+  "summary": "Kill Scourge of the Skies Fragment?",
+  "where": [
+   "Shrike Island"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:chapel-key": {
+  "name": "Chapel Key",
+  "kind": "item",
+  "summary": "Kill mobs until Chapel Key drops",
+  "where": [
+   "Abandoned Prison"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:armoury": {
+  "name": "Armoury",
+  "kind": "area",
+  "summary": "(Opt) Side areas: Armoury (kill the elite for a Jewel + Blackstone) & Forgotten Cells (loot)",
+  "where": [
+   "Abandoned Prison"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:forgotten-cells": {
+  "name": "Forgotten Cells",
+  "kind": "area",
+  "summary": "(Opt) Side areas: Armoury (kill the elite for a Jewel + Blackstone) & Forgotten Cells (loot)",
+  "where": [
+   "Abandoned Prison"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:forael": {
+  "name": "Forael",
+  "kind": "boss",
+  "summary": "Open Chapel, kill Forael, use Goddess of Justice Flask choice",
+  "where": [
+   "Abandoned Prison"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:goddess-of-justice": {
+  "name": "Goddess of Justice",
+  "kind": "item",
+  "summary": "Open Chapel, kill Forael, use Goddess of Justice Flask choice",
+  "where": [
+   "Abandoned Prison"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:solitary-confinement": {
+  "name": "Solitary Confinement",
+  "kind": "area",
+  "summary": "Enter Solitary Confinement",
+  "where": [
+   "Abandoned Prison"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-prisoner": {
+  "name": "The Prisoner",
+  "kind": "boss",
+  "summary": "Kill The Prisoner Fragment?",
+  "where": [
+   "Solitary Confinement"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:isle-of-kin": {
+  "name": "Isle of Kin",
+  "kind": "area",
+  "summary": "Talk to Hooded One, sail to Isle of Kin",
+  "where": [
+   "Solitary Confinement"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:flayed-sailor": {
+  "name": "Flayed Sailor",
+  "kind": "item",
+  "summary": "Flayed Sailor near shore Torn Map (4 in total)",
+  "where": [
+   "Isle of Kin"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:doomed-mine": {
+  "name": "Doomed Mine",
+  "kind": "area",
+  "summary": "(Opt) Doomed Mine — abandoned delving site (Fossilised Formation) Lesser Jeweller's Orb",
+  "where": [
+   "Isle of Kin"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:mimok-the-enslaved": {
+  "name": "Mimok the Enslaved",
+  "kind": "boss",
+  "summary": "Kill Mimok the Enslaved (Beast Pen boss) Tier 4 Support Gem",
+  "where": [
+   "Isle of Kin"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:blind-beast": {
+  "name": "Blind Beast",
+  "kind": "boss",
+  "summary": "(Opt) Primal Arena: Blind Beast Greater Blank Rune",
+  "where": [
+   "Isle of Kin"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:volcanic-warrens": {
+  "name": "Volcanic Warrens",
+  "kind": "area",
+  "summary": "Enter Volcanic Warrens",
+  "where": [
+   "Isle of Kin"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:magma-twins": {
+  "name": "Magma Twins",
+  "kind": "boss",
+  "summary": "(Opt) Volcanic Nest: Magma Twins — kill order matters: Lightning first → Ruby Ring · Fire first → Topaz Ring Ruby / Topaz Ring",
+  "where": [
+   "Volcanic Warrens"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:krutog-lord-of-kin": {
+  "name": "Krutog, Lord of Kin",
+  "kind": "boss",
+  "summary": "Kill Krutog, Lord of Kin (The Tyrant Throne)",
+  "where": [
+   "Volcanic Warrens"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-tyrant-throne": {
+  "name": "The Tyrant Throne",
+  "kind": "area",
+  "summary": "Kill Krutog, Lord of Kin (The Tyrant Throne)",
+  "where": [
+   "Volcanic Warrens"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:kingsmarch": {
+  "name": "Kingsmarch",
+  "kind": "area",
+  "summary": "TP to Kingsmarch",
+  "where": [
+   "Volcanic Warrens",
+   "The Excavation",
+   "Completion"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:matiki": {
+  "name": "Matiki",
+  "kind": "npc",
+  "summary": "Talk to Matiki at the well (he's at the well, not in town), click well",
+  "where": [
+   "Eye of Hinekora"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:fire": {
+  "name": "Fire",
+  "kind": "item",
+  "summary": "Complete 3 Tests: Fire, Nature, Cold",
+  "where": [
+   "Eye of Hinekora"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:nature": {
+  "name": "Nature",
+  "kind": "item",
+  "summary": "Complete 3 Tests: Fire, Nature, Cold",
+  "where": [
+   "Eye of Hinekora"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:cold": {
+  "name": "Cold",
+  "kind": "item",
+  "summary": "Complete 3 Tests: Fire, Nature, Cold",
+  "where": [
+   "Eye of Hinekora"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:silent-hall": {
+  "name": "Silent Hall",
+  "kind": "area",
+  "summary": "Silent Hall altar (Pay Respects), talk to Navali +5% Max Mana",
+  "where": [
+   "Eye of Hinekora"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:navali": {
+  "name": "Navali",
+  "kind": "npc",
+  "summary": "Silent Hall altar (Pay Respects), talk to Navali +5% Max Mana",
+  "where": [
+   "Eye of Hinekora",
+   "Trial of the Ancestors"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:halls-of-the-dead": {
+  "name": "Halls of the Dead",
+  "kind": "area",
+  "summary": "Enter Halls of the Dead",
+  "where": [
+   "Eye of Hinekora"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:tattoos": {
+  "name": "Tattoos",
+  "kind": "item",
+  "summary": "Trial of Ngakanu (3 tests in clover-leaf), loot Tattoos — choose +5% Fire/Cold/Lightning Res (recommended) or +5 Str/Dex/Int",
+  "where": [
+   "Halls of the Dead"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:yama-the-white": {
+  "name": "Yama the White",
+  "kind": "boss",
+  "summary": "Fight Yama the White (low life pool — easy stun)",
+  "where": [
+   "Halls of the Dead"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:trial-of-ancestors": {
+  "name": "Trial of Ancestors",
+  "kind": "area",
+  "summary": "Enter Trial of Ancestors",
+  "where": [
+   "Halls of the Dead"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:hinekora": {
+  "name": "Hinekora",
+  "kind": "npc",
+  "summary": "Talk to Navali & Hinekora +2 Skill Points",
+  "where": [
+   "Trial of the Ancestors"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:kedge-bay": {
+  "name": "Kedge Bay",
+  "kind": "area",
+  "summary": "TP, sail to Kedge Bay",
+  "where": [
+   "Trial of the Ancestors"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:dead-mans-chest": {
+  "name": "Dead Man's Chest",
+  "kind": "obj",
+  "summary": "Dead Man's Chest / Smuggler's Stash Torn Map (4 in total)",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:smugglers-stash": {
+  "name": "Smuggler's Stash",
+  "kind": "obj",
+  "summary": "Dead Man's Chest / Smuggler's Stash Torn Map (4 in total)",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:abandoned-ship": {
+  "name": "Abandoned Ship",
+  "kind": "area",
+  "summary": "(Opt) Abandoned Ship (loot)",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:tidal-cay": {
+  "name": "Tidal Cay",
+  "kind": "area",
+  "summary": "(Opt) Tidal Cay with Tombgrowl (loot)",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:tombgrowl": {
+  "name": "Tombgrowl",
+  "kind": "boss",
+  "summary": "(Opt) Tidal Cay with Tombgrowl (loot)",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:doran-the-deft": {
+  "name": "Doran, the Deft",
+  "kind": "boss",
+  "summary": "(Opt) Doran, the Deft — challenging, highly mobile Rogue Exile near the entrance (loot)",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:journeys-end": {
+  "name": "Journey's End",
+  "kind": "area",
+  "summary": "Enter Journey's End",
+  "where": [
+   "Kedge Bay"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:captain-harlin": {
+  "name": "Captain Harlin",
+  "kind": "boss",
+  "summary": "Kill Captain Harlin, loot Verisium",
+  "where": [
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:verisium": {
+  "name": "Verisium",
+  "kind": "item",
+  "summary": "Kill Captain Harlin, loot Verisium",
+  "where": [
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:freya-hartlin": {
+  "name": "Freya Hartlin",
+  "kind": "npc",
+  "summary": "Talk to Freya Hartlin",
+  "where": [
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:dannig": {
+  "name": "Dannig",
+  "kind": "npc",
+  "summary": "Town → Dannig → Verisium Spikes",
+  "where": [
+   "Journey's End",
+   "Plunder's Point"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:verisium-spikes": {
+  "name": "Verisium Spikes",
+  "kind": "item",
+  "summary": "Town → Dannig → Verisium Spikes",
+  "where": [
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:freya": {
+  "name": "Freya",
+  "kind": "npc",
+  "summary": "Back to Journey's End → Freya",
+  "where": [
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:omniphobia": {
+  "name": "Omniphobia",
+  "kind": "boss",
+  "summary": "Totem → kill Omniphobia",
+  "where": [
+   "Journey's End"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:deserted-post": {
+  "name": "Deserted Post",
+  "kind": "area",
+  "summary": "Give 4 maps to Makoru → sail → Dannig → Expedition → Deserted Post → summon Farrow",
+  "where": [
+   "Plunder's Point"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:missionari-lorandis": {
+  "name": "Missionari Lorandis",
+  "kind": "npc",
+  "summary": "Missionari Lorandis → follow → destroy shield",
+  "where": [
+   "Arastas"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:evening-morning-bells": {
+  "name": "Evening / Morning Bells",
+  "kind": "item",
+  "summary": "(Opt) Evening / Morning Bells Evening → 3 Exalted · Morning → 3 Regal",
+  "where": [
+   "Arastas"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:torvian": {
+  "name": "Torvian",
+  "kind": "boss",
+  "summary": "Kill Torvian → enter Excavation",
+  "where": [
+   "Arastas"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:excavation": {
+  "name": "Excavation",
+  "kind": "area",
+  "summary": "Kill Torvian → enter Excavation",
+  "where": [
+   "Arastas"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:benedictus": {
+  "name": "Benedictus",
+  "kind": "boss",
+  "summary": "Kill Benedictus (Precursor Forge), talk to Hooded One",
+  "where": [
+   "The Excavation"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:precursor-forge": {
+  "name": "Precursor Forge",
+  "kind": "area",
+  "summary": "Kill Benedictus (Precursor Forge), talk to Hooded One",
+  "where": [
+   "The Excavation"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:excavated-cache": {
+  "name": "Excavated Cache",
+  "kind": "area",
+  "summary": "(Opt) Excavated Cache at the checkpoint (loot)",
+  "where": [
+   "The Excavation"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ngakanu": {
+  "name": "Ngakanu",
+  "kind": "area",
+  "summary": "TP to Kingsmarch → sail to Ngakanu",
+  "where": [
+   "The Excavation"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:abyss": {
+  "name": "Abyss",
+  "kind": "area",
+  "summary": "(Opt) Abyss → Abyssal Depths (loot)",
+  "where": [
+   "Ngakanu"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:abyssal-depths": {
+  "name": "Abyssal Depths",
+  "kind": "area",
+  "summary": "(Opt) Abyss → Abyssal Depths (loot)",
+  "where": [
+   "Ngakanu"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:mad-butcher": {
+  "name": "Mad Butcher",
+  "kind": "boss",
+  "summary": "(Opt) Mad Butcher in the large hut (loot)",
+  "where": [
+   "Ngakanu"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:heart-of-the-tribe": {
+  "name": "Heart of the Tribe",
+  "kind": "area",
+  "summary": "Enter Heart of the Tribe",
+  "where": [
+   "Ngakanu"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:meeting-house": {
+  "name": "Meeting House",
+  "kind": "area",
+  "summary": "(Opt) Meeting House in the Heart of the Tribe has chests (loot)",
+  "where": [
+   "Heart of the Tribe"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:tavakai": {
+  "name": "Tavakai",
+  "kind": "boss",
+  "summary": "Kill Tavakai (Final Act 4 Boss), talk to him",
+  "where": [
+   "Heart of the Tribe"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-refuge": {
+  "name": "The Refuge",
+  "kind": "area",
+  "summary": "Arrive at The Refuge (Ogham) via The Hooded One — talk to The Hooded One",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:scorched-farmlands": {
+  "name": "Scorched Farmlands",
+  "kind": "area",
+  "summary": "Enter Scorched Farmlands (WP). The Blackwood entrance (N) is sealed by Darkness — clear it via Stones of Serle first",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:blackwood": {
+  "name": "Blackwood",
+  "kind": "area",
+  "summary": "Enter Scorched Farmlands (WP). The Blackwood entrance (N) is sealed by Darkness — clear it via Stones of Serle first",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:isolde-heldra": {
+  "name": "Isolde & Heldra",
+  "kind": "boss",
+  "summary": "(Opt) boss duo Isolde & Heldra (E)",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:stones-of-serle": {
+  "name": "Stones of Serle",
+  "kind": "area",
+  "summary": "Stones of Serle (S) — activate the 6 Runed Megaliths to lift the Darkness curse",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:6-runed-megaliths": {
+  "name": "6 Runed Megaliths",
+  "kind": "obj",
+  "summary": "Stones of Serle (S) — activate the 6 Runed Megaliths to lift the Darkness curse",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:soul-of-the-ferryman": {
+  "name": "Soul of the Ferryman",
+  "kind": "npc",
+  "summary": "(Opt) Soul of the Ferryman (docks, inside Holten) Greater Runes ~2000g (cheap)",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:holten": {
+  "name": "Holten",
+  "kind": "area",
+  "summary": "Through Blackwood → reach Holten. Altars of Omen here drop Omens / Dark Omens",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:omens-dark-omens": {
+  "name": "Omens / Dark Omens",
+  "kind": "item",
+  "summary": "Through Blackwood → reach Holten. Altars of Omen here drop Omens / Dark Omens",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:godwin-sigbert": {
+  "name": "Godwin & Sigbert",
+  "kind": "boss",
+  "summary": "In Holten: boss duo Godwin & Sigbert (drops a Blacksmith's Whetstone — currency). Two routes branch here — clear both: Wolvenhold (Oswin) and Holten Estate (story)",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:blacksmiths-whetstone": {
+  "name": "Blacksmith's Whetstone",
+  "kind": "item",
+  "summary": "In Holten: boss duo Godwin & Sigbert (drops a Blacksmith's Whetstone — currency). Two routes branch here — clear both: Wolvenhold (Oswin) and Holten Estate (story)",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:wolvenhold": {
+  "name": "Wolvenhold",
+  "kind": "area",
+  "summary": "In Holten: boss duo Godwin & Sigbert (drops a Blacksmith's Whetstone — currency). Two routes branch here — clear both: Wolvenhold (Oswin) and Holten Estate (story)",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:holten-estate": {
+  "name": "Holten Estate",
+  "kind": "area",
+  "summary": "In Holten: boss duo Godwin & Sigbert (drops a Blacksmith's Whetstone — currency). Two routes branch here — clear both: Wolvenhold (Oswin) and Holten Estate (story)",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:oswin-the-dread-warden": {
+  "name": "Oswin, the Dread Warden",
+  "kind": "boss",
+  "summary": "Wolvenhold → slay Oswin, the Dread Warden → Warden's Ledger (use for +2 Skill Points); also drops a unique + Vaal Orb +2 Skill Points",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:wardens-ledger": {
+  "name": "Warden's Ledger",
+  "kind": "obj",
+  "summary": "Wolvenhold → slay Oswin, the Dread Warden → Warden's Ledger (use for +2 Skill Points); also drops a unique + Vaal Orb +2 Skill Points",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:thane-wulfric-lady-elswyth": {
+  "name": "Thane Wulfric & Lady Elswyth",
+  "kind": "boss",
+  "summary": "Holten Estate → up two staircases (maze → upper floor) → slay Thane Wulfric & Lady Elswyth (manor courtyard) — 5.1 story bosses",
+  "where": [
+   "Interlude 5.1 — Ogham, The Refuge"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:khari-crossing": {
+  "name": "Khari Crossing",
+  "kind": "area",
+  "summary": "Travel to Khari Crossing via Hooded One",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:akthi-anundr": {
+  "name": "Akthi & Anundr",
+  "kind": "boss",
+  "summary": "Slay Akthi & Anundr (Worm + Scorpion, SE) → talk to Risu. Nav: beetle chests / rune drop up the stairs (E); Wayfinder's Seals point W to Pools of Kathal +2 Skill Points",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:torbek": {
+  "name": "Torbek",
+  "kind": "npc",
+  "summary": "(Opt) Torbek (Khari Crossing) Discount rare caster weapons",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:pools-of-kathal": {
+  "name": "Pools of Kathal",
+  "kind": "area",
+  "summary": "Travel to Pools of Kathal (WP) — guaranteed Expedition spawn; entrance to Sel Khari Sanctuary here (needed to progress)",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:expedition": {
+  "name": "Expedition",
+  "kind": "item",
+  "summary": "Travel to Pools of Kathal (WP) — guaranteed Expedition spawn; entrance to Sel Khari Sanctuary here (needed to progress)",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar",
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:sel-khari-sanctuary": {
+  "name": "Sel Khari Sanctuary",
+  "kind": "area",
+  "summary": "Travel to Pools of Kathal (WP) — guaranteed Expedition spawn; entrance to Sel Khari Sanctuary here (needed to progress)",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:yoons-barya": {
+  "name": "Yoon's Barya",
+  "kind": "item",
+  "summary": "(Opt) Two Wishes — place Yoon's Barya & Rangeen's Barya on their pedestals for 2 rare jewelry picks (each: ring/amulet/jewel; 2nd wish excludes the 1st category) 2× Rare Ring/Amulet/Jewel",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:rangeens-barya": {
+  "name": "Rangeen's Barya",
+  "kind": "item",
+  "summary": "(Opt) Two Wishes — place Yoon's Barya & Rangeen's Barya on their pedestals for 2 rare jewelry picks (each: ring/amulet/jewel; 2nd wish excludes the 1st category) 2× Rare Ring/Amulet/Jewel",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:elzarah-the-cobra-lord": {
+  "name": "Elzarah, the Cobra Lord",
+  "kind": "boss",
+  "summary": "End of Sel Khari Sanctuary → slay Elzarah, the Cobra Lord → Asala & Jado appear; then back to Khari Bazaar / further into Khari Crossing",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:jado": {
+  "name": "Jado",
+  "kind": "npc",
+  "summary": "End of Sel Khari Sanctuary → slay Elzarah, the Cobra Lord → Asala & Jado appear; then back to Khari Bazaar / further into Khari Crossing",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:molten-ones-gift": {
+  "name": "Molten One's Gift",
+  "kind": "item",
+  "summary": "Activate Molten One's Gift — enter the Skullmaw Stairway in the Molten Shrine (NE; Galai Gate is the northern landmark); find seals, reset instance if bugged +5% Maximum Life",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:skullmaw-stairway": {
+  "name": "Skullmaw Stairway",
+  "kind": "area",
+  "summary": "Activate Molten One's Gift — enter the Skullmaw Stairway in the Molten Shrine (NE; Galai Gate is the northern landmark); find seals, reset instance if bugged +5% Maximum Life",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:molten-shrine": {
+  "name": "Molten Shrine",
+  "kind": "area",
+  "summary": "Activate Molten One's Gift — enter the Skullmaw Stairway in the Molten Shrine (NE; Galai Gate is the northern landmark); find seals, reset instance if bugged +5% Maximum Life",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:qimah": {
+  "name": "Qimah",
+  "kind": "area",
+  "summary": "Enter Qimah → use Orbala's Pillar — pick 1 of 7 Boons (swap anytime) Permanent Boon",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:orbalas-pillar": {
+  "name": "Orbala's Pillar",
+  "kind": "obj",
+  "summary": "Enter Qimah → use Orbala's Pillar — pick 1 of 7 Boons (swap anytime) Permanent Boon",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:qimah-reservoir": {
+  "name": "Qimah Reservoir",
+  "kind": "area",
+  "summary": "Summon Jado to open the entrance to Qimah Reservoir (if Jado is absent, finish the Sel Khari Sanctuary quest first)",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:sacred-wells": {
+  "name": "Sacred Wells",
+  "kind": "obj",
+  "summary": "(Opt) Qimah Reservoir — 2× Sacred Wells (loot Vials of Sacred Water, use in wells) Currency (Regal/Exalt/Alchemy)",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:bloodbilge": {
+  "name": "Bloodbilge",
+  "kind": "boss",
+  "summary": "(Opt) rare Bloodbilge (Qimah Reservoir) — click the giant vase to spawn it; safe to skip Exalt + Vaal Orb + Skill Gem",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:azmadi-the-faridun-prince": {
+  "name": "Azmadi, the Faridun Prince",
+  "kind": "boss",
+  "summary": "Slay final boss Azmadi, the Faridun Prince (≈70% HP: Zarokh appears and stops time) → interact with the Grand Barya → Jado / Asala",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:zarokh": {
+  "name": "Zarokh",
+  "kind": "boss",
+  "summary": "Slay final boss Azmadi, the Faridun Prince (≈70% HP: Zarokh appears and stops time) → interact with the Grand Barya → Jado / Asala",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:grand-barya": {
+  "name": "Grand Barya",
+  "kind": "item",
+  "summary": "Slay final boss Azmadi, the Faridun Prince (≈70% HP: Zarokh appears and stops time) → interact with the Grand Barya → Jado / Asala",
+  "where": [
+   "Interlude 5.2 — Khari Bazaar"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:mount-kriar": {
+  "name": "Mount Kriar",
+  "kind": "area",
+  "summary": "Travel to Mount Kriar via Hooded One → enter Ashen Forest through The Glade (no waypoint in Ashen Forest)",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:ashen-forest": {
+  "name": "Ashen Forest",
+  "kind": "area",
+  "summary": "Travel to Mount Kriar via Hooded One → enter Ashen Forest through The Glade (no waypoint in Ashen Forest)",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:ancient-monument": {
+  "name": "Ancient Monument",
+  "kind": "item",
+  "summary": "Find the Ancient Monument in Ashen Forest (a Vaal Beacon is also here — skippable: Vaal Chest or quadrilla encounter) Skill Gem (level scales with interlude order)",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:vaal-beacon": {
+  "name": "Vaal Beacon",
+  "kind": "obj",
+  "summary": "Find the Ancient Monument in Ashen Forest (a Vaal Beacon is also here — skippable: Vaal Chest or quadrilla encounter) Skill Gem (level scales with interlude order)",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:kriar-village": {
+  "name": "Kriar Village",
+  "kind": "area",
+  "summary": "Travel to Kriar Village (roving wisps — 2 to follow — show the way; Abyss + Vaal Beacon present) → slay Lythara, the Wayward Spear +40 Spirit Spirit Gem (order-dependent) + Gemcrust Skull",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:abyss": {
+  "name": "Abyss",
+  "kind": "item",
+  "summary": "Travel to Kriar Village (roving wisps — 2 to follow — show the way; Abyss + Vaal Beacon present) → slay Lythara, the Wayward Spear +40 Spirit Spirit Gem (order-dependent) + Gemcrust Skull",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:lythara-the-wayward-spear": {
+  "name": "Lythara, the Wayward Spear",
+  "kind": "boss",
+  "summary": "Travel to Kriar Village (roving wisps — 2 to follow — show the way; Abyss + Vaal Beacon present) → slay Lythara, the Wayward Spear +40 Spirit Spirit Gem (order-dependent) + Gemcrust Skull",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:glacial-tarn": {
+  "name": "Glacial Tarn",
+  "kind": "area",
+  "summary": "Travel to Glacial Tarn (guaranteed Expedition + Vaal Beacon) → enter Howling Caves (Vaal Beacon) → slay The Abominable Yeti → loot Icy Tusks",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:howling-caves": {
+  "name": "Howling Caves",
+  "kind": "area",
+  "summary": "Travel to Glacial Tarn (guaranteed Expedition + Vaal Beacon) → enter Howling Caves (Vaal Beacon) → slay The Abominable Yeti → loot Icy Tusks",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:the-abominable-yeti": {
+  "name": "The Abominable Yeti",
+  "kind": "boss",
+  "summary": "Travel to Glacial Tarn (guaranteed Expedition + Vaal Beacon) → enter Howling Caves (Vaal Beacon) → slay The Abominable Yeti → loot Icy Tusks",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:icy-tusks": {
+  "name": "Icy Tusks",
+  "kind": "item",
+  "summary": "Travel to Glacial Tarn (guaranteed Expedition + Vaal Beacon) → enter Howling Caves (Vaal Beacon) → slay The Abominable Yeti → loot Icy Tusks",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:hilda": {
+  "name": "Hilda",
+  "kind": "npc",
+  "summary": "Return Icy Tusks to Hilda → Book of Specialization +2 Skill Points",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:book-of-specialization": {
+  "name": "Book of Specialization",
+  "kind": "item",
+  "summary": "Return Icy Tusks to Hilda → Book of Specialization +2 Skill Points",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:rakkar-the-frozen-talon": {
+  "name": "Rakkar, the Frozen Talon",
+  "kind": "boss",
+  "summary": "Back to Glacial Tarn → slay Rakkar, the Frozen Talon (NW) to reveal the passage to Kriar Peaks",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:kriar-peaks": {
+  "name": "Kriar Peaks",
+  "kind": "area",
+  "summary": "Back to Glacial Tarn → slay Rakkar, the Frozen Talon (NW) to reveal the passage to Kriar Peaks",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "npc:elder-maddox": {
+  "name": "Elder Maddox",
+  "kind": "npc",
+  "summary": "Kriar Peaks (Vaal Beacon) → find Elder Maddox (10–11 o'clock; watch for blue spirit owls) Free Unique Item",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:etched-ravine": {
+  "name": "Etched Ravine",
+  "kind": "area",
+  "summary": "Travel to Etched Ravine (far end; Vaal Beacon) → slay Stormgore, the Guardian (lightning + reanimating robots) → unlocks The Cuachic Vault",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:stormgore-the-guardian": {
+  "name": "Stormgore, the Guardian",
+  "kind": "boss",
+  "summary": "Travel to Etched Ravine (far end; Vaal Beacon) → slay Stormgore, the Guardian (lightning + reanimating robots) → unlocks The Cuachic Vault",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "area:the-cuachic-vault": {
+  "name": "The Cuachic Vault",
+  "kind": "area",
+  "summary": "Travel to Etched Ravine (far end; Vaal Beacon) → slay Stormgore, the Guardian (lightning + reanimating robots) → unlocks The Cuachic Vault",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "obj:sealed-vaults": {
+  "name": "Sealed Vaults",
+  "kind": "obj",
+  "summary": "(Opt) Ancient Treasures: open Sealed Vaults at Stone Altars using Small Soul Cores found in the area Currency / loot",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "boss:zolin-zelina": {
+  "name": "Zolin & Zelina",
+  "kind": "boss",
+  "summary": "Reach the final boss Zolin & Zelina (\"Blood Priest\" duo) → defeat to advance the Fate of the Vaal storyline",
+  "where": [
+   "Interlude 5.3 — Mount Kriar, The Glade"
+  ],
+  "image": null,
+  "source": "https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:lesser-jewellers-orb": {
+  "name": "Lesser Jeweller's Orb",
+  "kind": "item",
+  "summary": "Currency: sets a Skill Gem to have 3 Support Gem sockets. Early copies come from optional campaign rewards (Orok Campsite basket, abandoned delving site, guarded sarcophagus).",
+  "where": [
+   "Act 2",
+   "Act 3"
+  ],
+  "image": null,
+  "source": "https://poe2db.tw/us/Lesser_Jewellers_Orb ; https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:artificers-orb": {
+  "name": "Artificer's Orb",
+  "kind": "item",
+  "summary": "Currency: adds a rune socket to a piece of equipment. Optional caches (Faridun War Cache, Blacksmith's Chest) give one.",
+  "where": [
+   "Mawdun Quarry",
+   "Ogham Village"
+  ],
+  "image": null,
+  "source": "https://poe2db.tw/us/Artificers_Orb ; https://github.com/domistae/poe2-leveling/tree/58eb4c93f71f4c76a064c2f5e52aa67a5caf53e5",
+  "verified": true
+ },
+ "item:lesser-jewel": {
+  "name": "Lesser Jewel (no such item)",
+  "kind": "item",
+  "aliasOf": "item:lesser-jewellers-orb",
+  "summary": "There is no \"Lesser Jewel\" in PoE 2; guides mean the Lesser Jeweller's Orb. Kept as an alias so old notes resolve.",
+  "where": [],
+  "image": null,
+  "source": "https://poe2db.tw/us/Lesser_Jewellers_Orb",
+  "verified": true
+ }
+}

@@ -14,3 +14,6 @@ ExileDesk/*.pdb
 /backup-*.tgz
 src-tauri/target-gnu/
 /research-sources/
+
+# CobraWeed guides have no licence: local test fixtures only, never committed or shipped
+shared/guideData/fixtures/cobraweed-*.json

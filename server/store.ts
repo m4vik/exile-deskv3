@@ -114,6 +114,35 @@ export class Archive {
     return {league,source:'GGG Currency Exchange',pairs,latest,points:points.map(p=>p.base===base?p:{...p,base:base!,quote:quote!,rate:1/p.rate,baseVolume:p.quoteVolume,quoteVolume:p.baseVolume})};
   }
 
+  /** Hourly units and currency amount of every item traded against `quote` in the last `hours`. */
+  flipSeries(league: string, currency: InvestmentQuote, hours = 168): {latest: number; series: {item: string; points: {hour: number; units: number; amount: number}[]}[]} {
+    const latest = Number(this.db.prepare('SELECT MAX(hour) AS h FROM pairs WHERE league=?').get(league)?.h ?? 0);
+    if (!latest) return {latest, series: []};
+    const quoteId = investmentQuotes[currency];
+    const rows = this.db.prepare(`
+      WITH quoted AS (
+        SELECT base,quote,hour,a,b,(base=? OR base GLOB ?) AS baseQuote,(quote=? OR quote GLOB ?) AS quoteQuote
+        FROM pairs WHERE league=? AND hour>?
+      ), paired AS (
+        SELECT CASE WHEN baseQuote THEN quote ELSE base END AS item, hour,
+          CASE WHEN baseQuote THEN a ELSE b END AS amount,
+          CASE WHEN baseQuote THEN b ELSE a END AS units,
+          ROW_NUMBER() OVER (PARTITION BY CASE WHEN baseQuote THEN quote ELSE base END, hour
+            ORDER BY CASE WHEN baseQuote THEN a ELSE b END DESC, baseQuote) AS rank
+        FROM quoted WHERE baseQuote != quoteQuote
+      )
+      SELECT item,hour,units,amount FROM paired WHERE rank=1 ORDER BY item,hour
+    `).all(quoteId, '*/' + quoteId, quoteId, '*/' + quoteId, league, latest - hours * 3600) as unknown as
+      {item: string; hour: number; units: number; amount: number}[];
+    const series = new Map<string, {hour: number; units: number; amount: number}[]>();
+    for (const row of rows) {
+      const points = series.get(row.item) ?? [];
+      points.push({hour: Number(row.hour), units: Number(row.units), amount: Number(row.amount)});
+      series.set(row.item, points);
+    }
+    return {latest, series: [...series].map(([item, points]) => ({item, points}))};
+  }
+
   marketLiquidity(league: string, currency: InvestmentQuote, end?: number): MarketLiquidity {
     const latest = end ?? Number(this.db.prepare('SELECT MAX(hour) AS h FROM pairs WHERE league=?').get(league)?.h ?? 0);
     if (!latest) return {league, latest, snapshotHours: 0, rows: []};

@@ -20,9 +20,11 @@ const RegionPicker = lazy(() => import('./regionPicker').then(m => ({default: m.
 // Vaal Street (?vaalstreet): panel over the in-game Currency Exchange.
 const vaalStreetWindow = new URLSearchParams(location.search).has('vaalstreet');
 const VaalStreetPanel = lazy(() => import('./vaalStreetPanel').then(m => ({default: m.VaalStreetPanel})));
+const vaalIdeasWindow = new URLSearchParams(location.search).has('vaalideas');
+const VaalIdeasWindow = lazy(() => import('./vaalIdeas').then(m => ({default: m.VaalIdeasWindow})));
 
 createRoot(document.getElementById('root')!).render(
   <Suspense fallback={null}>
-    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : vaalStreetWindow ? <VaalStreetPanel/> : <App/>}
+    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : vaalStreetWindow ? <VaalStreetPanel/> : vaalIdeasWindow ? <VaalIdeasWindow/> : <App/>}
   </Suspense>,
 );

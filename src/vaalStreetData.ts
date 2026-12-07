@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
-import {ratesFromExalted, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import {ratesFromExalted, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import type {FlipIdeas} from '../shared/flipIdeas';
 import {resolveInitialLeague} from './leagueState';
 import {broadcast, read, subscribe, write} from './native';
 
@@ -7,8 +8,8 @@ export const VS_LOG_KEY = 'vaal-street-log';
 export const VS_RATES_KEY = 'vaal-street-rates';
 export const VS_LOG_EVENT = 'vaal-street-log-changed';
 export const VS_RATES_EVENT = 'vaal-street-rates-changed';
-/** Last Alt+R read (lines and error), shown on the Vaal Street tab. */
-export const DEPTH_LAST_KEY = 'vaal-street-depth-last';
+/** Last Alt+R read (words, names, error), shown on the Vaal Street tab. */
+export const MARKET_LAST_KEY = 'vaal-street-market-last';
 
 /** Why the market service did not answer, in words the player can act on. */
 export function marketProblem(error: unknown, ratesBelow = true): string {
@@ -90,6 +91,41 @@ export function useVsRates(): VsRatesState {
     void write(VS_RATES_KEY, next).then(() => broadcast(VS_RATES_EVENT)).catch(() => {});
   };
   return {rates, source, league, problem, manual, saveManual};
+}
+
+/** A flip idea picked in the ideas window, for the panel's flip row. */
+export const VS_IDEA_KEY = 'vaal-street-idea';
+export const VS_IDEA_EVENT = 'vaal-street-idea-picked';
+export type VsIdea = {item: string; name: string; buy: number; sell: number | null; currency: VsCurrency; at: number};
+
+export type IdeasState = {ideas: FlipIdeas | null; loading: boolean; problem: string; reload: () => void};
+
+/** Flip ideas from the market service, refreshed when asked and every 10 minutes. */
+export function useFlipIdeas(quote: VsCurrency): IdeasState {
+  const [ideas, setIdeas] = useState<FlipIdeas | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    marketGet<FlipIdeas>('/v1/market/flips', {quote})
+      .then(({body}) => {
+        if (!live) return;
+        setIdeas(body);
+        setProblem(body.latest ? '' : 'The market archive is empty. Load it on the Market tab.');
+      })
+      .catch(error => {
+        if (live) setProblem(marketProblem(error, false));
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    const timer = window.setInterval(() => setVersion(value => value + 1), 600_000);
+    const sub = subscribe('vaal-ideas-open', () => setVersion(value => value + 1));
+    return () => {live = false; window.clearInterval(timer); void sub.then(stop => stop());};
+  }, [quote, version]);
+  return {ideas, loading, problem, reload: () => setVersion(value => value + 1)};
 }
 
 /** The trade log, shared by the in-game panel and the Vaal Street tab. */

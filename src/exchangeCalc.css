@@ -80,3 +80,9 @@
 .vs-depth-last { margin-top: 8px; }
 .vs-depth-last summary { cursor: pointer; color: #9aa7a2; }
 .vs-depth-last pre { max-height: 220px; overflow: auto; padding: 8px 10px; border: 1px solid #262e2b; border-radius: 6px; background: #0d110f; font: 12px/1.4 var(--mono, Consolas, monospace); white-space: pre-wrap; }
+.vs-steps { display: grid; gap: 6px; margin: 6px 0 10px; padding-left: 22px; }
+.vs-steps li { line-height: 1.45; }
+.vs-steps kbd, .vs-page kbd { padding: 0 5px; border: 1px solid #3a4440; border-radius: 4px; background: #1d2321; font: 600 12px/1.5 inherit; }
+.vs-depth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.vs-depth-grid small { color: #9aa7a2; }
+.vs-side small { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

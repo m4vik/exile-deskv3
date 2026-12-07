@@ -16,6 +16,9 @@ export type VsTrade = {
   /** Which side is a currency, for the balance; null for any other item. */
   wantCurrency: VsCurrency | null;
   haveCurrency: VsCurrency | null;
+  /** Item names read in the exchange fields when the order was placed. */
+  wantItem?: string;
+  haveItem?: string;
   note?: string;
 };
 
@@ -122,37 +125,142 @@ export function flipPlan(buyPrice: number, sellPrice: number, quantity: number):
   };
 }
 
-export type DepthRow = {
-  /** The two sides of the ratio as the game shows them ("1 : 122" → 1 and 122). */
-  left: number;
-  right: number;
-  /** right ÷ left: currency per item when the item is on the left. */
-  price: number;
-  /** Stock or order count on the same line, when there is one. */
+// ---- The exchange's market tables (Alt+R) --------------------------------------------------------
+
+/** An OCR word of the market tables: box in game-client heights from the exchange window's corner. */
+export type MarketWord = {text: string; x: number; y: number; w: number; h: number};
+
+export type BookRow = {
+  /** The ratio as the game shows it, in the fields' order: "I want" : "I have". */
+  want: number;
+  have: number;
   stock: number | null;
-  line: string;
+  /** The game's last row ("< 1 : 180"): everything at that ratio or worse, summed. */
+  worse: boolean;
+  text: string;
 };
 
-const NUMBER = String.raw`\d[\d,]*(?:\.\d+)?`;
-const RATIO_RE = new RegExp(String.raw`(${NUMBER})\s*[:：]\s*(${NUMBER})`);
-const toNumber = (text: string) => Number(text.replace(/[\s,]/g, ''));
+export type MarketBook = {available: BookRow[]; competing: BookRow[]};
+
+/** Left edge of the Stock column when its header is not read (client heights from the exchange). */
+export const STOCK_COLUMN_X = 0.38;
+const HEADER = /^(available|competing|trades?|ratio|stock)$/i;
+const digits = (text: string) => text.replace(/[Oo]/g, '0').replace(/[lI|!]/g, '1');
+
+/** "1 : 119", "<1:180", "1 119" (colon lost) → the two sides; null when it is not a ratio. */
+export function parseRatio(raw: string): {want: number; have: number; worse: boolean} | null {
+  let text = raw.trim();
+  const worse = /^[<>‹›«»]/.test(text);
+  text = digits(text.replace(/^[<>‹›«»(\s]+/, '')).replace(/[;：.¦]/g, ':');
+  const number = (part: string) => {
+    const clean = part.replace(/[\s,]/g, '');
+    return /^\d{1,9}$/.test(clean) ? Number(clean) : NaN;
+  };
+  let left: number;
+  let right: number;
+  if (text.includes(':')) {
+    const [a, ...rest] = text.split(':');
+    left = number(a);
+    right = number(rest.join(''));
+  } else {
+    const parts = text.split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return null;
+    left = number(parts[0]);
+    right = number(parts.slice(1).join(''));
+  }
+  return left > 0 && right > 0 ? {want: left, have: right, worse} : null;
+}
 
 /**
- * Rows of the exchange's market list as read by OCR: every line with an "a : b" ratio, plus the last
- * other whole number on that line as the stock. The layout of the list is not assumed beyond that.
+ * Rows of "Available trades" and "Competing trades" from the words read while Alt is held. Words are
+ * put into rows by height and into the Ratio or Stock column by position, so a row the OCR joined
+ * across columns ("1 : 119 2") or split apart still reads right.
  */
-export function parseDepthLines(lines: readonly string[]): DepthRow[] {
-  const rows: DepthRow[] = [];
-  for (const raw of lines) {
-    const line = raw.trim();
-    const match = line.match(RATIO_RE);
-    if (!match) continue;
-    const left = toNumber(match[1]);
-    const right = toNumber(match[2]);
-    if (!(left > 0 && right > 0)) continue;
-    const rest = (line.slice(0, match.index) + ' ' + line.slice((match.index ?? 0) + match[0].length)).match(/\d[\d,]*/g);
-    const stock = rest?.length ? toNumber(rest[rest.length - 1]) : null;
-    rows.push({left, right, price: right / left, stock: stock && stock > 0 ? stock : null, line});
+export function parseMarketWords(words: readonly MarketWord[]): MarketBook {
+  const centreY = (word: MarketWord) => word.y + word.h / 2;
+  const competing = words.find(word => /^compet/i.test(word.text));
+  const ratioHeaders = words.filter(word => /^ratio$/i.test(word.text)).sort((a, b) => a.y - b.y);
+  const split = competing ? competing.y : ratioHeaders.length > 1 ? ratioHeaders[1].y - ratioHeaders[1].h : Infinity;
+  const stockHeader = words.find(word => /^stock$/i.test(word.text));
+  const column = stockHeader ? stockHeader.x - stockHeader.h * 0.4 : STOCK_COLUMN_X;
+  const firstHeader = ratioHeaders[0] ?? words.find(word => /^availab/i.test(word.text));
+  const data = words
+    .filter(word => word.text.trim() && !HEADER.test(word.text.replace(/[^a-z]/gi, '')))
+    .filter(word => !firstHeader || centreY(word) > firstHeader.y + firstHeader.h)
+    .sort((a, b) => centreY(a) - centreY(b));
+  const heights = data.map(word => word.h).sort((a, b) => a - b);
+  const tolerance = Math.max(0.004, (heights[Math.floor(heights.length / 2)] ?? 0.012) * 0.55);
+  const rows: MarketWord[][] = [];
+  for (const word of data) {
+    const row = rows.at(-1);
+    if (row && Math.abs(centreY(word) - centreY(row[0])) <= tolerance) row.push(word);
+    else rows.push([word]);
   }
-  return rows;
+  const book: MarketBook = {available: [], competing: []};
+  for (const row of rows) {
+    const sorted = [...row].sort((a, b) => a.x - b.x);
+    const ratioText = sorted.filter(word => word.x + word.w / 2 < column).map(word => word.text).join(' ');
+    const stockText = sorted.filter(word => word.x + word.w / 2 >= column).map(word => word.text).join(' ');
+    const ratio = parseRatio(ratioText);
+    if (!ratio) continue;
+    const stock = Number(digits(stockText).replace(/[^\d]/g, '')) || null;
+    const entry: BookRow = {...ratio, stock, text: `${ratioText}  ${stockText}`.trim()};
+    (centreY(row[0]) > split ? book.competing : book.available).push(entry);
+  }
+  return book;
+}
+
+/** Which settlement currency an item name read on screen is, if any. */
+export function currencyOfName(name: string | null | undefined): VsCurrency | null {
+  const clean = (name ?? '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/(greater|perfect|lesser)/.test(clean)) return null;
+  if (/(^| )chaos orb$/.test(clean)) return 'chaos';
+  if (/(^| )divine orb$/.test(clean)) return 'divine';
+  if (/(^| )exalted orb$/.test(clean)) return 'exalted';
+  return null;
+}
+
+export type BookQuote = {price: number; stock: number | null; worse: boolean};
+export type BookPrices = {
+  /** Prices you can buy the item at now (people selling it), cheapest first. */
+  asks: BookQuote[];
+  /** Prices you can sell the item at now (people buying it), highest first. */
+  bids: BookQuote[];
+  bestAsk: number | null;
+  bestBid: number | null;
+  spreadPct: number | null;
+};
+
+/**
+ * Turns the tables into item prices in the currency side. With the item in "I want", Available trades
+ * are people selling it and Competing trades are other buyers; with the item in "I have" it is the
+ * other way round. One read shows both sides of the market.
+ */
+export function bookPrices(book: MarketBook, itemSide: 'want' | 'have'): BookPrices {
+  const price = (row: BookRow) => (itemSide === 'want' ? row.have / row.want : row.want / row.have);
+  const quote = (row: BookRow): BookQuote => ({price: price(row), stock: row.stock, worse: row.worse});
+  const sellers = itemSide === 'want' ? book.available : book.competing;
+  const buyers = itemSide === 'want' ? book.competing : book.available;
+  const asks = sellers.map(quote).sort((a, b) => Number(a.worse) - Number(b.worse) || a.price - b.price);
+  const bids = buyers.map(quote).sort((a, b) => Number(a.worse) - Number(b.worse) || b.price - a.price);
+  const bestAsk = asks.find(row => !row.worse)?.price ?? null;
+  const bestBid = bids.find(row => !row.worse)?.price ?? null;
+  return {asks, bids, bestAsk, bestBid, spreadPct: bestAsk && bestBid ? Math.round((bestAsk / bestBid - 1) * 1000) / 10 : null};
+}
+
+/** One price step on the exchange for an item worth `price`, for getting ahead of the best order. */
+export function priceStep(price: number): number {
+  return price >= 50 ? 1 : price >= 5 ? 0.1 : price >= 0.5 ? 0.01 : 0.001;
+}
+
+/**
+ * The flip the book allows: a buy order one step above the best buyer and a sell order one step under
+ * the cheapest seller. Null without both sides; `profitEach` ≤ 0 means the spread is too thin.
+ */
+export function bookFlip(prices: BookPrices): {buy: number; sell: number; profitEach: number; marginPct: number} | null {
+  if (prices.bestAsk === null || prices.bestBid === null) return null;
+  const step = priceStep(prices.bestBid);
+  const buy = Number((Math.round((prices.bestBid + step) / step) * step).toFixed(3));
+  const sell = Number((Math.round((prices.bestAsk - step) / step) * step).toFixed(3));
+  return {buy, sell, profitEach: Number((sell - buy).toFixed(3)), marginPct: Math.round((sell / buy - 1) * 1000) / 10};
 }

@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {timingSafeEqual} from 'node:crypto';
 import {Archive,type Digest} from './store.ts';
 import {BAR_TARGETS,cleanBarPins,exchangeCatalog,marketBarFromPairs,pinnedBarItems,ratesFromItems,type BarItem} from '../shared/marketBar.ts';
+import {archiveDays,rankLongIdeas,rankShortIdeas,type FlipIdeas} from '../shared/flipIdeas.ts';
 const root=process.env.DATA_DIR??'market-data'; mkdirSync(root,{recursive:true});
 // Per-request info logging wrote a line to market.log for every UI poll; keep warnings only.
 const store=new Archive(join(root,'market.sqlite'));const api=Fastify({logger:{level:process.env.MARKET_LOG_LEVEL??'warn'}});
@@ -283,6 +284,15 @@ api.get<{Querystring:{league:string;quote?:string;end?:string}}>('/v1/market/liq
   if(epoch!==undefined&&(!Number.isSafeInteger(epoch)||epoch<=0||epoch%3600!==0||epoch>Date.now()/1000))
     return reply.code(400).send({error:'Invalid snapshot hour.'});
   return store.marketLiquidity(league, quote as InvestmentQuote, epoch);
+});
+// Flip ideas for the Vaal Street window: swing trades of the last day and moves of the last week.
+api.get<{Querystring:{league?:string;quote?:string}}>('/v1/market/flips',async(req,reply)=>{
+  const {quote='chaos'}=req.query;
+  if(!Object.hasOwn(investmentQuotes,quote))return reply.code(400).send({error:'Unknown currency.'});
+  const league=isValidLeagueName(req.query.league)?req.query.league.trim():(await resolveLiveLeagues()).active;
+  const {latest,series}=store.flipSeries(league,quote as InvestmentQuote);
+  const result:FlipIdeas={league,quote,latest,short:rankShortIdeas(series,latest),long:rankLongIdeas(series,latest),days:archiveDays(series,latest)};
+  return result;
 });
 api.get<{Querystring:{league:string;launch:string}}>('/v1/investments',async(req,reply)=>{
   const {league,launch}=req.query;

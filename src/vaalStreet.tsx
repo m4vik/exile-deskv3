@@ -1,16 +1,17 @@
 import {useEffect, useState} from 'react';
-import {divineBalance, parseDepthLines, tradesOfDay, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
-import {CurrencyIcon} from './currencyArt';
+import {bookPrices, currencyOfName, divineBalance, parseMarketWords, tradesOfDay, type MarketWord, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import {CurrencyIcon, useCurrencyCatalog} from './currencyArt';
 import {BarPinsPicker, ExchangeCalcStandalone} from './exchangeCalc';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
-import {call, isTauri, read, subscribe, write} from './native';
-import {DEPTH_LAST_KEY, useVsLog, useVsRates} from './vaalStreetData';
+import {isTauri, read, subscribe} from './native';
+import {FlipIdeasList} from './vaalIdeas';
+import {MARKET_LAST_KEY, useVsLog, useVsRates} from './vaalStreetData';
 
-const ICON: Record<VsCurrency, string> = {chaos: 'chaos', divine: 'divine', exalted: 'exalted'};
-
-function Side({amount, currency}: {amount: number; currency: VsCurrency | null}) {
-  return <span className="vs-side">
-    <b>{amount}</b>{currency ? <CurrencyIcon id={ICON[currency]} size={18}/> : <small>item</small>}
+/** One side of a logged trade: amount, then the item's icon (the name read on screen, or the currency). */
+function Side({amount, currency, item}: {amount: number; currency: VsCurrency | null; item?: string}) {
+  const name = item ?? currency;
+  return <span className="vs-side" title={item ?? currency ?? 'item (name not read)'}>
+    <b>{amount}</b>{name ? <CurrencyIcon id={name} size={20}/> : null}<small>{item ?? (currency ? '' : 'item')}</small>
   </span>;
 }
 
@@ -65,8 +66,8 @@ function TradeLog() {
       <tbody>
         {recent.map(trade => <tr key={trade.at + ':' + trade.want + ':' + trade.have}>
           <td>{new Date(trade.at).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</td>
-          <td><Side amount={trade.want} currency={trade.wantCurrency}/></td>
-          <td><Side amount={trade.have} currency={trade.haveCurrency}/></td>
+          <td><Side amount={trade.want} currency={trade.wantCurrency} item={trade.wantItem}/></td>
+          <td><Side amount={trade.have} currency={trade.haveCurrency} item={trade.haveItem}/></td>
           <td><button type="button" className="vs-remove" onClick={() => remove(trade)} title="Remove this trade from the log">✕</button></td>
         </tr>)}
       </tbody>
@@ -75,70 +76,70 @@ function TradeLog() {
   </div>;
 }
 
-/** Market list area for Alt+R: the whole exchange window by default, or a narrower area drawn on screen. */
-function MarketListSettings() {
-  const [custom, setCustom] = useState(false);
-  const [last, setLast] = useState<{at: number; lines: string[]; error: string | null} | null>(null);
-  const [status, setStatus] = useState('');
+
+type MarketRead = {at: number; words: MarketWord[]; wantName: string; haveName: string; error: string | null};
+
+/** The last Alt+R read: what the tables gave, and the raw words to check the reading. */
+function LastMarketRead() {
+  const [last, setLast] = useState<MarketRead | null>(null);
   useEffect(() => {
     let live = true;
-    const load = () => {
-      void read<unknown>('exchange-depth-roi', null).then(value => {if (live) setCustom(!!value);}).catch(() => {});
-      void read<{at: number; lines: string[]; error: string | null} | null>(DEPTH_LAST_KEY, null).then(value => {if (live) setLast(value);}).catch(() => {});
-    };
+    const load = () => void read<MarketRead | null>(MARKET_LAST_KEY, null).then(value => {if (live) setLast(value);}).catch(() => {});
     load();
-    const subs = [subscribe('exchange-depth-roi-changed', load), subscribe('vaal-street-depth', () => window.setTimeout(load, 200))];
-    return () => {live = false; subs.forEach(sub => void sub.then(stop => stop()));};
+    const sub = subscribe('vaal-street-market', () => window.setTimeout(load, 300));
+    return () => {live = false; void sub.then(stop => stop());};
   }, []);
-  const rows = last ? parseDepthLines(last.lines) : [];
-  return <div className="vs-depth">
-    <p>Alt+R reads {custom ? 'the area you drew' : 'the whole exchange window'} once and keeps only lines with a ratio (“1 : 122”), with the stock next to it when there is one.</p>
-    <div className="actions">
-      {isTauri() && <button onClick={() => {setStatus(''); void call('region_pick_start', {target: 'exchange-depth'}).catch(error => setStatus(String(error)));}}>Select on screen</button>}
-      {custom && <button onClick={() => void write('exchange-depth-roi', null).then(() => setCustom(false))}>Use the whole exchange window</button>}
+  if (!last) return <p className="muted">Nothing read yet. Hold Alt over the exchange in game and press R with the panel open.</p>;
+  const book = parseMarketWords(last.words ?? []);
+  const prices = bookPrices(book, currencyOfName(last.wantName) ? 'have' : 'want');
+  const rows = (list: typeof book.available) => list.map(row => `${row.worse ? '≥ ' : ''}${row.want} : ${row.have}${row.stock !== null ? `  ×${row.stock}` : ''}`).join('\n') || '—';
+  return <details className="vs-depth-last" open={!!last.error || book.available.length + book.competing.length === 0}>
+    <summary>Last read {new Date(last.at).toLocaleTimeString()} · {last.error ? 'error' : `${book.available.length} available, ${book.competing.length} competing`}
+      {last.wantName || last.haveName ? ` · “${last.wantName || '?'}” ← “${last.haveName || '?'}”` : ''}
+      {prices.spreadPct !== null ? ` · spread ${prices.spreadPct}%` : ''}</summary>
+    {last.error && <p className="muted">{last.error}</p>}
+    <div className="vs-depth-grid">
+      <div><small>Available trades</small><pre>{rows(book.available)}</pre></div>
+      <div><small>Competing trades</small><pre>{rows(book.competing)}</pre></div>
     </div>
-    {status && <p className="muted" role="status">{status}</p>}
-    <p className="muted">Draw a narrower area only if other text gets mixed in. The list shows only while you hold Alt in game, so draw where it appears.</p>
-    {last && <details className="vs-depth-last" open={!!last.error || rows.length === 0}>
-      <summary>Last read: {new Date(last.at).toLocaleTimeString()} · {last.error ? 'error' : `${rows.length} ratio rows from ${last.lines.length} lines`}</summary>
-      {last.error && <p className="muted">{last.error}</p>}
-      {last.lines.length > 0 && <pre>{last.lines.join('\n')}</pre>}
-    </details>}
-  </div>;
+    <small className="muted">Words read: {(last.words ?? []).map(word => word.text).join(' ') || '—'}</small>
+  </details>;
 }
 
-/** Vaal Street: panel over the in-game Currency Exchange, its trade log, rates, calculator and ticker slots. */
+/** Vaal Street: the panel beside the in-game Currency Exchange, flip ideas, trade log, rates, calculator. */
 export function VaalStreetPage({bindings, onBindings}: {bindings: Bindings; onBindings: (next: Bindings) => void}) {
+  useCurrencyCatalog();
   const key = bindings['vaal-street']?.key;
+  const hotkey = key ? shortcutLabel(key) : 'Ctrl+Shift+X';
   return <div className="feature-tab vs-page">
     <section>
-      <h2>How it works</h2>
-      <p>Open the Currency Exchange in game and press <kbd>{key ? shortcutLabel(key) : 'Ctrl+Shift+X'}</kbd>. A panel appears above the exchange window, like Exile-UI's Vaal Street. It only reacts to your own clicks while it is open:</p>
+      <h2>How to use it</h2>
+      <ol className="vs-steps">
+        <li><b>Open the Currency Exchange</b> in game and pick the two items, e.g. <i>I want</i> Omen of Light, <i>I have</i> Chaos Orb.</li>
+        <li><b>Press <kbd>{hotkey}</kbd>.</b> The panel opens beside the exchange and reads the two item names. Drag it by its header anywhere; it remembers the spot.</li>
+        <li><b>Hold <kbd>Alt</kbd>, press <kbd>R</kbd>.</b> The game shows <i>Available trades</i> (people selling) and <i>Competing trades</i> (other buyers); the panel reads both once. You see the cheapest seller, the best buyer, the spread, and a ready flip: buy one step above the best buyer, sell one step under the cheapest seller.</li>
+        <li><b>Set buy order</b> (or <b>Set sell order</b>) puts the numbers in the panel. <b>Right-click</b> the game's <i>I want</i> and <i>I have</i> boxes: the numbers are typed in. Selling needs the items swapped in the exchange first.</li>
+        <li><b>Place order</b> in game: the trade is logged with both item names, and the panel starts again from 0 : 0.</li>
+      </ol>
+      <p>The line at the bottom of the panel always says what to do next.</p>
       <dl className="vs-keys">
-        <div><dt>Left-click an amount box</dt><dd>its number is copied into the panel</dd></div>
-        <div><dt>Right-click an amount box</dt><dd>the panel's number is typed into it</dd></div>
-        <div><dt>Space over an amount box</dt><dd>clears it</dd></div>
+        <div><dt>Left-click an amount box in game</dt><dd>copies its number into the panel</dd></div>
+        <div><dt>Right-click an amount box in game</dt><dd>types the panel's number into it</dd></div>
         <div><dt>Scroll on a panel number</dt><dd>±1, with Shift ±10</dd></div>
-        <div><dt>Ratio button</dt><dd>click locks the ratio (one box fills the other); scroll adds or removes a whole lot</dd></div>
-        <div><dt>Currency button next to a box</dt><dd>marks that side as Chaos / Divine / Exalted for the balance</dd></div>
-        <div><dt>The exchange's order button</dt><dd>logs the trade and resets the panel to 0 : 0</dd></div>
-        <div><dt>Hold Alt</dt><dd>hides the panel</dd></div>
-        <div><dt>Inv</dt><dd>tells the panel whether your inventory is open (it moves the exchange window)</dd></div>
+        <div><dt>Ratio button</dt><dd>click locks the ratio (typing one box fills the other); scroll adds or removes a whole lot</dd></div>
+        <div><dt>Hold Alt</dt><dd>hides the panel and the ideas window</dd></div>
+        <div><dt>Inv</dt><dd>tells the panel whether your inventory is open: the exchange window moves with it. Switch it if clicks miss the boxes</dd></div>
+        <div><dt>Ideas</dt><dd>opens the flip ideas window next to the panel</dd></div>
       </dl>
       {isTauri() && <HotkeyField command="vaal-street" label="Vaal Street panel" bindings={bindings} onChange={onBindings}/>}
-      <p className="muted">The box positions follow Exile-UI's PoE 2 layout and scale with the game window. Nothing is read while the panel is closed.</p>
+      <p className="muted">Space is not used: the game rolls on it. The panel reacts only to your own clicks and keys while it is open; nothing is read while it is closed.</p>
+      <h3>Last market read</h3>
+      <LastMarketRead/>
     </section>
     <section>
-      <h2>Flips</h2>
-      <p>Press <b>Flip</b> on the panel for a second row: the currency, the price you buy at, the price you sell at and how many. It shows the profit, each and in total, and the return. <b>Buy order</b> and <b>Sell order</b> put the two orders in the panel boxes; right-click the game's boxes to type them in.</p>
-      <dl className="vs-keys">
-        <div><dt>Alt+R (panel open)</dt><dd>while you hold Alt and the game shows the market list, reads it once: every ratio becomes a chip</dd></div>
-        <div><dt>Click a chip</dt><dd>uses it as the buy price</dd></div>
-        <div><dt>Right-click a chip</dt><dd>uses it as the sell price</dd></div>
-        <div><dt>⇄</dt><dd>flips the chips when the item is on the other side of the ratio</dd></div>
-      </dl>
-      <p className="muted">The trade log counts both legs: marking the currency side of each order shows the real profit of the flip in today's balance. For flips over hours and days, with volume and budget, use Market → Flip.</p>
-      <MarketListSettings/>
+      <h2>Flip ideas</h2>
+      <p className="muted"><b>Today</b>: items whose price swings during the day with trades every hour. Buy near the low, sell near the high. <b>This week</b>: steady risers to buy and hold, dips in a rising week, and fallers to sell. In game, click an idea in the Ideas window to fill the panel's flip row.</p>
+      <div className="vsi vsi-embedded"><FlipIdeasList embedded/></div>
     </section>
     <section>
       <h2>Trade log</h2>

@@ -6,6 +6,7 @@ import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {timingSafeEqual} from 'node:crypto';
 import {Archive,type Digest} from './store.ts';
+import {BAR_TARGETS,cleanBarPins,exchangeCatalog,marketBarFromPairs,pinnedBarItems,ratesFromItems,type BarItem} from '../shared/marketBar.ts';
 const root=process.env.DATA_DIR??'market-data'; mkdirSync(root,{recursive:true});
 // Per-request info logging wrote a line to market.log for every UI poll; keep warnings only.
 const store=new Archive(join(root,'market.sqlite'));const api=Fastify({logger:{level:process.env.MARKET_LOG_LEVEL??'warn'}});
@@ -161,17 +162,19 @@ api.get('/v1/status',async():Promise<MarketServerStatus>=>{
 });
 api.get('/v1/leagues/active',async()=>resolveLiveLeagues());
 
-api.get<{Querystring:{league?:string}}>('/v1/market/bar',async(req,reply)=>{
+api.get<{Querystring:{league?:string;pins?:string}}>('/v1/market/bar',async(req,reply)=>{
   const activeInfo=await resolveLiveLeagues();
   const league=isValidLeagueName(req.query.league)?req.query.league.trim():activeInfo.active;
-  const targets=[
-    {id:'divine',label:'Divine',match:/^divine orb$|CurrencyModValues/i},
-    {id:'chaos',label:'Chaos',match:/^chaos orb$|CurrencyRerollRare/i},
-    {id:'annul',label:'Annul',match:/^orb of annulment$|CurrencyRemoveMod/i},
-    {id:'vaal',label:'Vaal',match:/^vaal orb$|CurrencyCorrupt/i},
-    {id:'perfect-jeweller',label:'Perf. Jeweller',match:/^perfect jeweller'?s orb$|CurrencyAddSkillGemSocket5/i},
-    {id:'simulacrum',label:'Simulacrum',match:/simulacrum splinter/i},
-  ];
+  // Pinned slots always come from the GGG archive (exact exchange ids), whatever priced the main ticker.
+  const pins=cleanBarPins(String(req.query.pins??'').split(','));
+  const m=store.market(league);
+  const pinned=pins.length?pinnedBarItems(m.pairs,pins):[];
+  // Exact names / GGG ids only: a loose match took Chaos shards and Corrupted Essences for the orbs.
+  const scoutNames:Record<string,RegExp>={
+    divine:/^divine orb$/i,chaos:/^chaos orb$/i,annul:/^orb of annulment$/i,vaal:/^vaal orb$/i,
+    'perfect-jeweller':/^perfect jeweller'?s orb$/i,
+  };
+  const targets=BAR_TARGETS.map(t=>({...t,match:(value:string)=>scoutNames[t.id]?.test(value)||value.split('/').at(-1)===t.gggId}));
   // 1. Try poe2scout currency summary (10-minute cache)
   try{
     const url='https://api.poe2scout.com/api/items/currency/currency?'+new URLSearchParams({league,page:'1',perPage:'100'});
@@ -180,25 +183,26 @@ api.get<{Querystring:{league?:string}}>('/v1/market/bar',async(req,reply)=>{
     const items=targets.flatMap(t=>{
       const found=list.find(row=>{
         const r=row as {text?:string;name?:string;apiId?:string};
-        return t.match.test(String(r.text??r.name??r.apiId??''));
+        return t.match(String(r.text??r.name??'').trim())||t.match(String(r.apiId??''));
       }) as {currentPrice?:number;price?:number;text?:string;name?:string}|undefined;
       const price=Number(found?.currentPrice??found?.price);
       if(!found||!Number.isFinite(price)||price<=0)return [];
-      return [{id:t.id,label:t.label,name:String(found.text??found.name??t.label),priceEx:Number(price.toFixed(2))}];
+      return [{id:t.id,label:t.label,name:String(found.text??found.name??t.label),priceEx:Number(price.toFixed(4))}] as BarItem[];
     });
-    if(items.length)return {league,source:scout.source,received:scout.received,stale:scout.stale,items};
+    if(items.length)return {league,source:scout.source,received:scout.received,stale:scout.stale,items,rates:ratesFromItems(items),pinned};
   }catch{
     // Fall back to local GGG archive pairs
   }
+  const {items,rates}=marketBarFromPairs(m.pairs);
+  return {league,source:'GGG archive',received:m.latest?m.latest*1000:Date.now(),stale:!items.length,items,rates,pinned};
+});
+
+// Everything that traded on the exchange in the latest archive hour, for picking pinned ticker slots.
+api.get<{Querystring:{league?:string}}>('/v1/market/exchange-items',async req=>{
+  const activeInfo=await resolveLiveLeagues();
+  const league=isValidLeagueName(req.query.league)?req.query.league.trim():activeInfo.active;
   const m=store.market(league);
-  const items=targets.flatMap(t=>{
-    const pair=m.pairs.find(p=>(t.match.test(p.base)&&/CurrencyAddModToRare|exalted/i.test(p.quote))||(t.match.test(p.quote)&&/CurrencyAddModToRare|exalted/i.test(p.base)));
-    if(!pair)return [];
-    const priceEx=t.match.test(pair.base)?pair.rate:(pair.rate>0?1/pair.rate:0);
-    if(!Number.isFinite(priceEx)||priceEx<=0)return [];
-    return [{id:t.id,label:t.label,name:t.label,priceEx:Number(priceEx.toFixed(2))}];
-  });
-  return {league,source:'GGG archive',received:m.latest?m.latest*1000:Date.now(),stale:!items.length,items};
+  return {league,latest:m.latest,items:exchangeCatalog(m.pairs)};
 });
 
 api.post<{Body:{league?:string;query?:Record<string,unknown>}}>('/v1/price-check',async(req,reply)=>{

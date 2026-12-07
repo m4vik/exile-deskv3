@@ -5,9 +5,15 @@ import {ACT_META, detectStepAct, type ActId} from '../shared/campaignTracker';
 import {rewardsAt, tricksAt} from '../shared/campaignGuide';
 import {splitCampaignHint} from '../shared/campaignStarters';
 import {gemProgress, type GemAction} from '../shared/gemProgress';
-import {analyzeMapMods, analyzeMapModLines, type MapModReport, type OcrMapModReport} from '../shared/mapMods';
+import {analyzeMapMods, analyzeMapModLines, type KeyStat, type MapModReport, type OcrMapModReport} from '../shared/mapMods';
 import {mapValueIndex} from '../shared/mapValue';
 import {CampaignGemRow} from './gemChip';
+import {
+  BAR_CURRENCIES, BAR_CURRENCY_LABEL, BAR_CURRENCY_SHORT, BAR_TARGETS, barChangePct, cleanBarPins, convertBarPrice, formatBarPrice,
+  ratesFromItems, visibleBarItems, type BarCurrency, type BarItem, type BarRates,
+} from '../shared/marketBar';
+import {BAR_PINS_EVENT, BAR_PINS_KEY, ExchangeCalcPanel} from './exchangeCalc';
+import {currencyName, currencyShortName, useCurrencyCatalog} from './currencyArt';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
 import {exileUiPoe2Hints} from '../shared/exileUiPoe2Hints';
 import {
@@ -31,8 +37,11 @@ import './helperBands.css';
 type Role = 'character' | 'leveling' | 'all';
 type BandState = {role: Role | null; enabled: boolean; follow: boolean};
 type FarmStrategySummary = {name: string; investment?: string; atlas?: string | null; video?: string | null};
-type MarketBarItem = {id: string; label: string; name: string; priceEx: number};
-type MarketBarState = {league: string; source: string; received: number; stale?: boolean; items: MarketBarItem[]};
+type MarketBarItem = BarItem;
+type MarketBarState = {league: string; source: string; received: number; stale?: boolean; items: MarketBarItem[]; rates?: BarRates; pinned?: MarketBarItem[]};
+/** Browser preview with `demo=1`: one pinned slot, so the ticker layout can be checked without the market service. */
+const DEMO_PINNED: MarketBarItem[] = [{id: 'Currency/CurrencyBreachShard', label: 'CurrencyBreachShard', name: 'CurrencyBreachShard', priceEx: 0.9, prevEx: 1}];
+const BAR_CURRENCY_KEY = 'market-bar-currency';
 
 const OFFLINE_MARKET_ITEMS: MarketBarItem[] = [
   {id: 'divine', label: 'Divine', name: 'Divine Orb', priceEx: 118.5},
@@ -459,13 +468,17 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
 
 /** Live 1-line market ticker shared by the Endgame and Uber bars (refreshes every 5 minutes while visible). */
 function MarketStrip({nowMs}: {nowMs: number}) {
+  const demo = !isTauri() && new URLSearchParams(location.search).get('demo') === '1';
   const [marketBar, setMarketBar] = useState<MarketBarState>({
     league: '',
     source: 'offline summary',
     received: 0,
     stale: true,
     items: OFFLINE_MARKET_ITEMS,
+    pinned: demo ? DEMO_PINNED : [],
   });
+  const catalogReady = useCurrencyCatalog();
+  const [calc, setCalc] = useState<{id: string; name: string; price: number} | null>(null);
 
   // C2: 1-line endgame market ticker — refreshes every 5 minutes, paused when hidden.
   useEffect(() => {
@@ -475,8 +488,11 @@ function MarketStrip({nowMs}: {nowMs: number}) {
       try {
         const conn = await read<{host: string; token: string}>('connection', {host: 'http://127.0.0.1:4178', token: ''});
         const leagueState = await resolveInitialLeague(conn.host, conn.token);
+        const pins = cleanBarPins(await read<unknown[]>(BAR_PINS_KEY, []).catch(() => []));
+        const query = new URLSearchParams({league: leagueState.active});
+        if (pins.length) query.set('pins', pins.join(','));
         const res = await fetch(
-          conn.host + '/v1/market/bar?' + new URLSearchParams({league: leagueState.active}),
+          conn.host + '/v1/market/bar?' + query,
           {
             headers: conn.token ? {Authorization: 'Bearer ' + conn.token} : {},
             signal: AbortSignal.timeout(4500),
@@ -511,6 +527,7 @@ function MarketStrip({nowMs}: {nowMs: number}) {
       }
     };
     const sub = subscribe('league-changed', () => void loadMarketBar());
+    const pinsSub = subscribe(BAR_PINS_EVENT, () => void loadMarketBar());
     sync();
     document.addEventListener('visibilitychange', sync);
     return () => {
@@ -518,26 +535,71 @@ function MarketStrip({nowMs}: {nowMs: number}) {
       if (timer !== undefined) window.clearInterval(timer);
       document.removeEventListener('visibilitychange', sync);
       void sub.then(stop => stop());
+      void pinsSub.then(stop => stop());
     };
   }, []);
 
-  const ageMin = marketBar.received > 0 ? Math.max(0, Math.round((nowMs - marketBar.received) / 60000)) : null;
+  // Endgame settles in Chaos, so that is the default unit; the pick is saved for later launches.
+  const [currency, setCurrency] = useState<BarCurrency>('chaos');
+  useEffect(() => {
+    void read<BarCurrency | null>(BAR_CURRENCY_KEY, null).then(saved => {
+      if (saved && BAR_CURRENCIES.includes(saved)) setCurrency(saved);
+    }).catch(() => {});
+  }, []);
+  const pickCurrency = (next: BarCurrency) => {
+    setCurrency(next);
+    void write(BAR_CURRENCY_KEY, next).catch(() => {});
+  };
 
-  return <>
-    <div className="hb-market-strip" role="region" aria-label="Market bar">
-      <span className="hb-market-tag">Market · {marketBar.league || '0.5.5'}</span>
-      <ul className="hb-market-items">
-        {marketBar.items.slice(0, 5).map(item => (
-          <li key={item.id}>
+  const ageMin = marketBar.received > 0 ? Math.max(0, Math.round((nowMs - marketBar.received) / 60000)) : null;
+  const rates = marketBar.rates ?? ratesFromItems(marketBar.items);
+  const offline = marketBar.received <= 0;
+  const unit = BAR_CURRENCY_SHORT[currency];
+  // Pinned slots first (named from the item catalog), then the standard orbs; at most seven prices.
+  const named = (item: MarketBarItem, pinned: boolean) => pinned
+    ? {...item, label: catalogReady ? currencyShortName(item.id) : item.label, name: catalogReady ? currencyName(item.id) : item.name}
+    : item;
+  const iconId = (item: MarketBarItem) => BAR_TARGETS.find(target => target.id === item.id)?.gggId ?? item.id;
+  const entries = [
+    ...(marketBar.pinned ?? []).map(item => ({item: named(item, true), pinned: true})),
+    ...visibleBarItems(marketBar.items, currency).map(item => ({item, pinned: false})),
+  ];
+  const items = entries.flatMap(({item, pinned}) => {
+    const price = convertBarPrice(item.priceEx, currency, rates);
+    return price === null ? [] : [{item, pinned, price, change: barChangePct(item, currency, rates)}];
+  }).slice(0, 7);
+  const calcPrice = calc ? items.find(entry => entry.item.id === calc.id)?.price ?? calc.price : 0;
+
+  return <><div className={'hb-market-strip' + (offline ? ' hb-market-offline' : '')} role="region" aria-label="Market bar">
+    <span className="hb-market-tag">Market{marketBar.league ? ` · ${marketBar.league}` : ''}</span>
+    <span className="hb-unit-switch" role="group" aria-label="Show prices in">
+      {BAR_CURRENCIES.map(option => (
+        <button key={option} type="button" aria-pressed={option === currency} className={option === currency ? 'hb-primary' : ''}
+          title={`Show prices in ${BAR_CURRENCY_LABEL[option]}`} onClick={() => pickCurrency(option)}>{BAR_CURRENCY_SHORT[option]}</button>
+      ))}
+    </span>
+    <ul className="hb-market-items">
+      {items.length === 0 && <li className="hb-market-none">No {BAR_CURRENCY_LABEL[currency]} rate yet</li>}
+      {items.map(({item, pinned, price, change}) => (
+        <li key={item.id} className={pinned ? 'hb-pinned' : ''}>
+          <button type="button" className={calc?.id === iconId(item) ? 'hb-tick hb-tick-open' : 'hb-tick'}
+            title={`1 ${item.name} = ${formatBarPrice(price)} ${BAR_CURRENCY_LABEL[currency]}${change !== null ? ` · ${change > 0 ? '+' : ''}${change}% in the last hour` : ''} · click for the exchange calculator`}
+            onClick={() => setCalc(open => open?.id === iconId(item) ? null : {id: iconId(item), name: item.name, price})}>
             <span>{item.label}</span>
-            <strong>{item.priceEx >= 100 ? Math.round(item.priceEx) : item.priceEx} ex</strong>
-          </li>
-        ))}
-      </ul>
-      <small className="hb-market-meta">
-        {marketBar.source}{ageMin !== null ? ` · ${ageMin}m ago` : ''}
-      </small>
-    </div>
+            <strong>{formatBarPrice(price)}<em>{unit}</em></strong>
+            {change !== null && Math.abs(change) >= 0.5 && (
+              <i className={change > 0 ? 'hb-trend-up' : 'hb-trend-down'}>{change > 0 ? '▲' : '▼'}{Math.abs(change).toFixed(Math.abs(change) >= 10 ? 0 : 1)}%</i>
+            )}
+          </button>
+        </li>
+      ))}
+    </ul>
+    <small className="hb-market-meta">
+      {offline ? 'offline · sample prices' : marketBar.source}{ageMin !== null ? ` · ${ageMin}m ago` : ''}
+    </small>
+  </div>
+  {calc && calcPrice > 0 && <ExchangeCalcPanel key={calc.id + currency} itemId={calc.id} itemName={calc.name} pricePerItem={calcPrice}
+    currency={currency} onClose={() => setCalc(null)}/>}
   </>;
 }
 
@@ -670,11 +732,26 @@ type UberSource =
   | {kind: 'copy'; report: MapModReport; at: number}
   | {kind: 'ocr'; report: OcrMapModReport; at: number};
 
-/** Uber endgame bar: market ticker, mods of the newest map source (Ctrl+C copy or OCR of the map panel), session pace. No hints. */
+/** Browser preview only (`?mode=uber&demo=1`): a juiced map, so the layout can be checked without the game. */
+const DEMO_MAP_LINES = [
+  '30% increased Gold found in Map',
+  '48% increased Rarity of Items found in Map',
+  '22% increased Pack Size in Map',
+  'Map has 30% increased number of Rare Monsters',
+  'Monsters deal 22% of Damage as Extra Fire',
+  '-8% maximum Player Resistances',
+  'Monsters have 60% increased Stun Buildup',
+  '15% increased Experience gain',
+];
+
+const statText = (stat: KeyStat) => `+${stat.value}%`;
+
+/** Uber endgame bar: market, the newest map source (Ctrl+C copy or OCR of the map panel) and run pace. No hints. */
 function UberRow({data}: {data: ReturnType<typeof useBandData>}) {
-  const {session} = data;
+  const {session, level, areaLevel} = data;
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [latest, setLatest] = useState<UberSource | null>(null);
+  const demo = !isTauri() && new URLSearchParams(location.search).get('demo') === '1';
+  const [latest, setLatest] = useState<UberSource | null>(() => demo ? {kind: 'ocr', report: analyzeMapModLines(DEMO_MAP_LINES), at: Date.now() - 120_000} : null);
 
   // Only a Ctrl+C made in PoE 2 or an OCR hotkey press reaches here; nothing is read in the background.
   useEffect(() => {
@@ -710,44 +787,65 @@ function UberRow({data}: {data: ReturnType<typeof useBandData>}) {
   }, []);
 
   const stats = computeMapSessionStats(session, nowMs);
-  const mods = latest ? latest.report.mods : [];
-  const shown = mods.filter(mod => mod.kind !== 'neutral');
-  const otherCount = mods.length - shown.length;
-  const totals = latest?.kind === 'ocr' ? latest.report.totals : null;
-  const hasTotals = !!totals && (totals.rarity !== null || totals.packSize !== null || totals.quantity !== null);
+  const report = latest?.report ?? null;
+  const mods = report?.mods ?? [];
+  const valuable = mods.filter(mod => mod.kind === 'valuable');
+  const danger = mods.filter(mod => mod.kind === 'danger');
+  const neutralCount = mods.length - valuable.length - danger.length;
+  const [lead, ...restStats] = report?.keyStats ?? [];
   const ageMin = latest ? Math.max(0, Math.round((nowMs - latest.at) / 60000)) : null;
-  const sourceLabel = !latest ? '' : latest.kind === 'ocr' ? 'Read from map panel' : latest.report.item === 'tablet' ? 'Tablet copied' : 'Waystone copied';
-  // Value index from rarity/quantity only; shown only when the source gave one of them.
-  const value = totals && (totals.rarity !== null || totals.quantity !== null) ? mapValueIndex(totals) : null;
+  const sourceLabel = !latest ? '' : latest.kind === 'ocr' ? 'map panel' : latest.report.item === 'tablet' ? 'tablet copied' : 'waystone copied';
+  // Loot index from rarity / quantity only; shown only when the map has one of them.
+  const value = report && (report.totals.rarity !== null || report.totals.quantity !== null) ? mapValueIndex(report.totals) : null;
+  const thisMapMs = session.activeMapStartedAt !== null ? nowMs - session.activeMapStartedAt : 0;
+  const xp = level && areaLevel ? experience(level, areaLevel) : null;
 
   return <div className="hb-endgame-wrap hb-uber-wrap">
     <MarketStrip nowMs={nowMs}/>
     <div className="hb-cards hb-cards-uber" aria-label="Uber bar">
-      <Card kicker="Current map" tone="now" headerAction={latest ? <small>{sourceLabel}{ageMin !== null ? ` · ${ageMin}m ago` : ''}</small> : undefined}>
-        {!latest && <p className="hb-uber-empty">Copy a map (Ctrl+C) or press the map-mods OCR key to see its mods.</p>}
-        {latest && <>
-          {hasTotals && totals && <p className="hb-uber-totals">
-            {totals.rarity !== null && <span>Rarity <strong>+{totals.rarity}%</strong></span>}
-            {totals.packSize !== null && <span>Pack <strong>+{totals.packSize}%</strong></span>}
-            {totals.quantity !== null && <span>Quantity <strong>+{totals.quantity}%</strong></span>}
-          </p>}
-          {value && <p className="hb-uber-value" title={value.basis.join(' · ')}>Value <strong>×{value.multiplier}</strong> <small>{value.label}</small></p>}
-          <p className="hb-uber-verdict">
-            <strong className="hb-uber-danger">{latest.report.dangerCount}</strong> <small>dangerous</small>
-            {' · '}
-            <strong className="hb-uber-valuable">{latest.report.valuableCount}</strong> <small>valuable</small>
-          </p>
+      <Card kicker="Map" tone="now" className="hb-uber-map"
+        headerAction={latest ? <small>{sourceLabel}{ageMin !== null ? ` · ${ageMin}m ago` : ''}</small> : undefined}>
+        {!report && <p className="hb-uber-empty">Copy a waystone (Ctrl+C) or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> in a map to read its mods.</p>}
+        {report && <>
+          <div className="hb-stat-row">
+            {lead && <span className={`hb-stat hb-stat-lead hb-stat-${lead.id}`} title={`${lead.label} from this map's mods`}>
+              <b>{statText(lead)}</b><small>{lead.label}</small>
+            </span>}
+            {restStats.slice(0, 5).map(stat => (
+              <span key={stat.id} className={`hb-stat hb-stat-${stat.id}`}><b>{statText(stat)}</b><small>{stat.label}</small></span>
+            ))}
+            {value && <span className="hb-stat hb-stat-value" title={value.basis.join(' · ')}><b>×{value.multiplier}</b><small>Loot index</small></span>}
+            {!lead && !value && <span className="hb-uber-empty">No loot scaling on this map</span>}
+          </div>
           <ul className="hb-mod-list">
-            {shown.slice(0, 8).map((mod, i) => <li key={i} className={`hb-mod hb-mod-${mod.kind}`} title={mod.reason}>{mod.line}</li>)}
+            {valuable.slice(0, 3).map((mod, i) => <li key={i} className={`hb-mod hb-mod-valuable hb-tier-${mod.tier ?? 'medium'}`} title={mod.reason}>{mod.line}</li>)}
           </ul>
-          {otherCount > 0 && <small className="hb-uber-other">+{otherCount} other mods</small>}
+          {(valuable.length > 3 || neutralCount > 0) && <small className="hb-uber-other">
+            {valuable.length > 3 ? `+${valuable.length - 3} more valuable` : ''}{valuable.length > 3 && neutralCount > 0 ? ' · ' : ''}{neutralCount > 0 ? `${neutralCount} neutral` : ''}
+          </small>}
         </>}
       </Card>
-      <Card kicker="Session" tone="now">
-        <div className="hb-session-grid">
-          <div><small>Maps</small><strong>{stats.mapsCompleted}</strong></div>
-          <div><small>Maps/hr</small><strong>{stats.mapsPerHour || '—'}</strong></div>
+
+      <Card kicker={<>Danger{report ? <b className={danger.length ? 'hb-count-bad' : 'hb-count-ok'}>{danger.length}</b> : null}</>}
+        className={'hb-uber-danger-card' + (danger.length ? ' hb-has-danger' : '')}>
+        {!report && <p className="hb-uber-empty">Dangerous mods show here in red.</p>}
+        {report && danger.length === 0 && <p className="hb-uber-safe">No dangerous mods for your rules</p>}
+        {danger.length > 0 && <ul className="hb-mod-list">
+          {danger.slice(0, 5).map((mod, i) => <li key={i} className="hb-mod hb-mod-danger" title={mod.reason}>{mod.line}</li>)}
+        </ul>}
+        {danger.length > 5 && <small className="hb-uber-other">+{danger.length - 5} more</small>}
+      </Card>
+
+      <Card kicker="Run" className="hb-uber-run">
+        <div className="hb-run-grid">
+          <div><small>This map</small><strong>{thisMapMs > 0 ? formatShortDuration(thisMapMs) : '—'}</strong></div>
           <div><small>Avg map</small><strong>{formatShortDuration(stats.avgMapMs)}</strong></div>
+          <div><small>Maps / hr</small><strong>{stats.mapsPerHour || '—'}</strong></div>
+          <div><small>Maps</small><strong>{stats.mapsCompleted}</strong></div>
+          <div><small>Area</small><strong>{areaLevel ?? '—'}</strong></div>
+          <div title={xp ? `Level ${level} in an area level ${areaLevel}: ${xp.percent}% experience` : 'Needs level and area level from Client.txt'}>
+            <small>XP</small><strong className={xp && xp.percent < 100 ? 'hb-warn' : ''}>{xp ? `${xp.percent}%` : '—'}</strong>
+          </div>
         </div>
       </Card>
     </div>

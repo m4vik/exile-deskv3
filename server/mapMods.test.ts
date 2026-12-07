@@ -74,9 +74,56 @@ test('OCR lines: header and noise lines are ignored', () => {
 
 test('OCR lines: empty input gives null totals and no mods', () => {
   const report = analyzeMapModLines([]);
-  assert.deepEqual(report.totals, {rarity: null, packSize: null, quantity: null});
+  assert.equal(Object.values(report.totals).every(value => value === null), true);
+  assert.equal(report.keyStats.length, 0);
   assert.equal(report.mods.length, 0);
   assert.equal(report.dangerCount, 0);
   assert.equal(report.valuableCount, 0);
   assert.equal(report.scaling.length, 0);
+});
+
+test('Item Rarity outranks Gold among valuable mods', () => {
+  const report = analyzeMapModLines([
+    '30% increased Gold found in Map',
+    '15% increased Experience gain',
+    '45% increased Rarity of Items found in Map',
+    '20% increased Pack Size',
+  ]);
+  const valuable = report.mods.filter(mod => mod.kind === 'valuable').map(mod => mod.ruleId);
+  assert.equal(valuable[0], 'item-rarity');
+  assert.equal(valuable.at(-1), 'gold');
+  assert.deepEqual(report.keyStats.map(stat => stat.id).slice(0, 2), ['rarity', 'packSize']);
+  assert.equal(report.totals.gold, 30);
+});
+
+test('copied waystone: the property block gives the totals and stays out of the mod list', () => {
+  const report = analyzeMapMods([
+    'Item Class: Waystones',
+    'Rarity: Rare',
+    'Waystone (Tier 15)',
+    '--------',
+    'Waystone Tier: 15',
+    'Revives Available: 0',
+    'Monster Pack Size: +18% (augmented)',
+    'Item Rarity: +64% (augmented)',
+    'Rare Monsters: +30% (augmented)',
+    '--------',
+    'Item Level: 80',
+    '--------',
+    '40% increased Rarity of Items found in Map',
+    '18% increased Pack Size in Map',
+    '-8% maximum Player Resistances',
+  ].join('\n'));
+  assert.ok(report);
+  assert.equal(report.totals.rarity, 64);
+  assert.equal(report.totals.packSize, 18);
+  assert.equal(report.totals.rareMonsters, 30);
+  assert.equal(report.mods.some(mod => /Item Rarity:|Pack Size:|Revives/.test(mod.line)), false);
+  assert.equal(report.keyStats[0].id, 'rarity');
+  assert.equal(report.dangerCount, 1);
+});
+
+test('a russian mod with a colon is still a mod', () => {
+  const report = analyzeMapModLines(['Карта имеет дополнительных случайных свойств: 2']);
+  assert.equal(report.mods.length, 1);
 });

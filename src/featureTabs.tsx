@@ -1,9 +1,10 @@
 import {useEffect, useState} from 'react';
 import {BandSettings} from './helperBands';
+import {BarPinsPicker} from './exchangeCalc';
 import {DEFAULT_MAP_ROI_PERCENT, roiFractionToPercent, roiPercentToFraction, validateRoiPercent, type RoiFraction, type RoiPercent} from '../shared/mapRegion';
 import {DEFAULT_GUIDE_SETTINGS, saveGuideSettings, useGuideState, type GuideSettings} from './guideStore';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
-import {isTauri, read, write} from './native';
+import {call, isTauri, read, subscribe, write} from './native';
 import './featureTabs.css';
 
 type HotkeyProps = {bindings: Bindings; onBindings: (bindings: Bindings) => void};
@@ -38,6 +39,7 @@ export function InfoBarsPage({bindings, onBindings}: HotkeyProps) {
       <h2>Settings</h2>
       <HotkeyField command="help-bars" label="Info bars on/off" bindings={bindings} onChange={onBindings}/>
       <BandSettings/>
+      <BarPinsPicker/>
       <label>Show a picture while holding
         <select value={settings.previewModifier} onChange={e => update({previewModifier: e.target.value as GuideSettings['previewModifier']})}>
           <option value="shift">Shift</option><option value="ctrl">Ctrl</option><option value="alt">Alt (may not register while the game has focus)</option>
@@ -45,7 +47,7 @@ export function InfoBarsPage({bindings, onBindings}: HotkeyProps) {
       </label>
       <label>Bars and the mouse
         <select value={settings.barInput} onChange={e => update({barInput: e.target.value as GuideSettings['barInput']})}>
-          <option value="interactive">Hover and click, never take the keyboard (recommended)</option>
+          <option value="interactive">Hover and click; the keyboard stays with the game except while you type in the exchange calculator (recommended)</option>
           <option value="click-through">Click-through: display only</option>
         </select>
       </label>
@@ -62,11 +64,24 @@ function MapRoiSettings() {
   const [status, setStatus] = useState('');
   useEffect(() => {
     let live = true;
-    void read<RoiFraction | null>('map-mods-roi', null).then(saved => {
-      if (live && saved) setForm(roiFractionToPercent(saved));
+    const load = (fromPicker: boolean) => void read<RoiFraction | null>('map-mods-roi', null).then(saved => {
+      if (!live || !saved) return;
+      setForm(roiFractionToPercent(saved));
+      if (fromPicker) setStatus('Saved from the screen. Used from the next press.');
     }).catch(() => {});
-    return () => {live = false;};
+    load(false);
+    // The on-screen picker saves the same key; refresh the numbers when it does.
+    const sub = subscribe('map-mods-roi-changed', () => load(true));
+    return () => {live = false; void sub.then(stop => stop());};
   }, []);
+  async function pickOnScreen() {
+    setStatus('');
+    try {
+      await call('region_pick_start');
+    } catch (error) {
+      setStatus(String(error));
+    }
+  }
   const field = (key: keyof RoiPercent, label: string) => <label>{label}
     <input type="number" min={0} max={100} step={0.5} value={Number.isNaN(form[key]) ? '' : form[key]}
       onChange={e => setForm({...form, [key]: parseFloat(e.target.value)})}/>
@@ -83,7 +98,8 @@ function MapRoiSettings() {
     setStatus('Reset to default.');
   }
   return <div className="map-roi">
-    <p className="muted">Map mod panel region, in percent of the game window. Press Ctrl+Shift+M in game when the mod panel is open; the result appears on the Uber bar.</p>
+    <p className="muted">Map mod panel region. Easiest: open a map in game, then press <b>Select on screen</b> and drag a rectangle around the mod list under the minimap. Press Ctrl+Shift+M in game to read it; the result appears on the Uber bar.</p>
+    {isTauri() && <div className="actions"><button className="primary" onClick={() => void pickOnScreen()}>Select on screen</button></div>}
     <div className="actions">
       {field('left', 'Left')}{field('top', 'Top')}{field('right', 'Right')}{field('bottom', 'Bottom')}
       <button onClick={() => void save()}>Save</button>

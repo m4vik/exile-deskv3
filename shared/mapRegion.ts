@@ -28,3 +28,23 @@ export function roiFractionToPercent(f: RoiFraction): RoiPercent {
   const p = (v: number) => Math.round(v * 10000) / 100;
   return {left: p(f.left), top: p(f.top), right: p(f.right), bottom: p(f.bottom)};
 }
+
+/** Smallest rectangle the mouse picker accepts, in window pixels (a stray click is not a region). */
+export const MIN_PICK_PX = {width: 40, height: 20};
+
+/**
+ * A rectangle dragged in a window of `width` × `height` pixels (any corner order) as stored fractions,
+ * clamped to the window. Null when it is smaller than MIN_PICK_PX.
+ */
+export function dragToRoiFraction(x1: number, y1: number, x2: number, y2: number, width: number, height: number): RoiFraction | null {
+  if (!(width > 0 && height > 0) || ![x1, y1, x2, y2].every(Number.isFinite)) return null;
+  const clampX = (v: number) => Math.min(width, Math.max(0, v));
+  const clampY = (v: number) => Math.min(height, Math.max(0, v));
+  const left = Math.min(clampX(x1), clampX(x2));
+  const right = Math.max(clampX(x1), clampX(x2));
+  const top = Math.min(clampY(y1), clampY(y2));
+  const bottom = Math.max(clampY(y1), clampY(y2));
+  if (right - left < MIN_PICK_PX.width || bottom - top < MIN_PICK_PX.height) return null;
+  const f = (v: number, size: number) => Math.round(v / size * 10000) / 10000;
+  return {left: f(left, width), top: f(top, height), right: f(right, width), bottom: f(bottom, height)};
+}

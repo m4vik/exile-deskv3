@@ -5,7 +5,7 @@
 use crate::reward_ocr::{max_dimension, prepare, recognise, upscale};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 
 pub const EVENT: &str = "map-mods-ocr";
 
@@ -120,6 +120,40 @@ pub fn trigger(app: &AppHandle) {
         BUSY.store(false, Ordering::SeqCst);
         let _ = app.emit(EVENT, payload);
     });
+}
+
+/// Transparent window laid over the game for drawing the mod-panel region with the mouse.
+pub const PICK_LABEL: &str = "region-pick";
+
+/// "Select on screen": brings the game to the front and lays the picker over its client area, so the
+/// player draws the rectangle on the live game picture. Saving is done by the page (same `kv` key).
+#[tauri::command]
+pub fn region_pick_start(app: AppHandle) -> Result<(), String> {
+    let window = app
+        .get_webview_window(PICK_LABEL)
+        .ok_or("Restart Exile Desk to create the region picker window.")?;
+    let (left, top, width, height) = crate::screen_capture::game_client_rect()?;
+    if width < 200 || height < 200 {
+        return Err("The game window is too small. Open Path of Exile 2 first.".into());
+    }
+    crate::overlay::restore_focus(crate::overlay::find_poe_window());
+    let _ = window.set_position(PhysicalPosition::new(left, top));
+    let _ = window.set_size(PhysicalSize::new(width as u32, height as u32));
+    let _ = window.set_always_on_top(true);
+    let _ = window.set_ignore_cursor_events(false);
+    window.show().map_err(|error| error.to_string())?;
+    let _ = window.set_focus();
+    let _ = window.emit("region-pick-start", ());
+    Ok(())
+}
+
+/// Hides the picker and gives the keyboard back to the game.
+#[tauri::command]
+pub fn region_pick_close(app: AppHandle) {
+    if let Some(window) = app.get_webview_window(PICK_LABEL) {
+        let _ = window.hide();
+    }
+    crate::overlay::restore_focus(crate::overlay::find_poe_window());
 }
 
 #[cfg(test)]

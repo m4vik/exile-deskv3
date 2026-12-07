@@ -142,6 +142,19 @@ function resolveCoreLocal(id: string, fallbackId?: string): string | undefined {
   return undefined;
 }
 
+/** Loads the item catalog once and re-renders when it arrives, so currencyName() gives real names. */
+export function useCurrencyCatalog(): boolean {
+  const [ready, setReady] = useState(() => !!loadedCatalog);
+  useEffect(() => {
+    if (loadedCatalog) return;
+    const onLoad = () => setReady(true);
+    listeners.add(onLoad);
+    void ensureCatalog().catch(() => {});
+    return () => { listeners.delete(onLoad); };
+  }, []);
+  return ready;
+}
+
 export function currencyName(id: string): string {
   const cleanKey = nameKey(id).replace(/^metadata\/items\//, '');
   return lookup(id)?.[1] ?? aliases.get(cleanKey) ?? (id.split('/').at(-1) ?? id).replace(/([a-z])([A-Z])/g, '$1 $2');

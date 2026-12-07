@@ -3,7 +3,15 @@ export const iceNovaTreeUrl = 'https://www.poe-vault.com/poe2/tools/passive-tree
 export const iceNovaBuildFilename = 'ExileDesk_IceNova_Stormweaver_0.5.5.build';
 
 /** One campaign stage of a leveling guide; `act` picks the drop-priority table for it. */
-export type LevelingStage = {title: string; act: string; summary: string; actions: string[]; tree: string};
+export type LevelingStage = {
+  title: string;
+  act: string;
+  summary: string;
+  actions: string[];
+  tree: string;
+  /** Character level of the guide variant file this stage should be played with (see the guide's `variants`). */
+  variantLevel?: number;
+};
 
 export const iceNovaStages: LevelingStage[] = [
   {

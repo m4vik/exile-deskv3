@@ -4,6 +4,17 @@ import type {LevelingStage} from './iceNovaLeveling.ts';
 export const monkGuideUrl = 'https://mobalytics.gg/poe-2/builds/hollow-palm-levelling';
 export const monkBuildFilename = 'ExileDesk_GlacialCascade_Monk_0.5.5.build';
 
+/**
+ * One .build per guide variant, exported from the guide's "Download Build File" (files in public/).
+ * `level` is the variant's character level; stages point at it through `variantLevel`.
+ */
+export type GuideVariant = {label: string; level: number; file: string};
+export const monkVariants: GuideVariant[] = [
+  {label: 'Level 1–14 (Act 1)', level: 14, file: 'ExileDesk_GlacialCascade_Monk_0.5.5_L1-14.build'},
+  {label: 'Level 15–28 (Act 2)', level: 28, file: 'ExileDesk_GlacialCascade_Monk_0.5.5_L15-28.build'},
+  {label: 'Level 58 (final tree)', level: 58, file: 'ExileDesk_GlacialCascade_Monk_0.5.5_L58.build'},
+];
+
 export const monkStages: LevelingStage[] = [
   {
     title: 'Act 1 · lvl 1–14',
@@ -18,7 +29,8 @@ export const monkStages: LevelingStage[] = [
       'Leitis (lvl 5) upgrades Glacial Cascade. League mechanic on The Manor Ramparts (lvl 5) — Tempest Flurry + Lightning Attunement. Gallows → Shock in Tempest Flurry (from 14).',
       'Weapon or focus: % physical damage / added damage > +skill levels. After Hollow Palm Technique you remove the weapon.',
     ],
-    tree: '17 nodes: through attack speed to Hollow Palm Technique, then to Concussive Attack. All nodes are in the .build; the planner highlights them from level 1.',
+    tree: 'Load the Level 1–14 file. It holds only the Act 1 nodes and links: attack speed nodes through to Hollow Palm Technique, then Concussive Attack.',
+    variantLevel: 14,
   },
   {
     title: 'Act 2 · lvl 15–28',
@@ -32,12 +44,13 @@ export const monkStages: LevelingStage[] = [
       'On bosses: Freezing Mark, shock with Tempest Flurry, freeze with Frozen Locus (detonate it with Glacial Cascade), then Glacial Cascade on the frozen target — it consumes the freeze.',
       'Gem upgrades: Glacial Cascade > Frozen Locus > Tempest Flurry > Freezing Mark. Supports: 10 STR, 10 DEX, 30 INT.',
     ],
-    tree: 'From level 15 the planner switches to the Act 2 tree: INT and cold on the main tree, attacks/area on set I, lightning and shock on set II. Ascendancy after the Sekhemas: Invoker → I am the Thunder… or Martial Artist → Mountain Teachings.',
+    tree: 'Load the Level 15–28 file, which has the Act 2 tree: INT and cold on the main tree, attacks/area on set I, lightning and shock on set II. Ascendancy after the Sekhemas: Invoker → I am the Thunder… or Martial Artist → Mountain Teachings.',
+    variantLevel: 28,
   },
   {
     title: 'Acts 3–4 and interludes',
     act: 'act3',
-    summary: 'Same links; add the final supports as you get sockets (the guide has a level 58 version).',
+    summary: 'Same links; add the final supports as you get sockets.',
     actions: [
       'Glacial Cascade: Concentrated Area, Cold Attunement, Elemental Armament II, Elemental Focus.',
       'Frozen Locus: Ice Bite II, Elemental Armament II, Freeze. Cold Attunement moves out of it.',
@@ -46,6 +59,7 @@ export const monkStages: LevelingStage[] = [
       'From level 31: Hand of Chayula with Freezing Mark and Elemental Weakness. It is in the .build, but GGG says the planner does not support meta gems yet — if it is missing, add it by hand.',
       'Final supports: 15 STR, 15 DEX, 40 INT. Gloves and amulet: +skill levels; rings: added damage; boots: movement speed; Rawhide Belt. The build is very fragile — keep resistances and life up.',
     ],
-    tree: 'From level 29 the planner shows the guide’s final tree (lvl 58): evasion/ES, DEX and elemental damage on the main tree, attacks on set I, shock and lightning on set II.',
+    tree: 'Load the Level 58 file for the final tree: evasion/ES, DEX and elemental damage on the main tree, attacks on set I, shock and lightning on set II.',
+    variantLevel: 58,
   },
 ];

@@ -1,9 +1,12 @@
 import {RandomGemPlan} from './randomGemPlan';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
+import {frozenTipperGear, frozenTipperGuideUrl, frozenTipperStages, gemName} from '../shared/frozenTipperMonk';
 import {applyCampaignStarter, campaignStarters} from '../shared/campaignStarters';
 import {iceNovaBuildFilename, iceNovaStages, iceNovaTreeUrl, type LevelingStage} from '../shared/iceNovaLeveling';
-import {monkBuildFilename, monkGuideUrl, monkStages} from '../shared/monkLeveling';
+import {monkBuildFilename, monkGuideUrl, monkStages, monkVariants, type GuideVariant} from '../shared/monkLeveling';
 import {toProgressiveBuild, type PlannerBuild} from '../shared/buildPlannerFile';
+import {zipStore} from '../shared/zipStore';
+import {monkEndgameGuideUrl, monkEndgameVariants} from '../shared/monkEndgame';
 import type {Step} from './native';
 
 export function CampaignPrep() {
@@ -77,30 +80,136 @@ export function StarterHints({steps, onApply, editing}: {
       {error && <p role="alert">{error}</p>}
       {guides[starter.id] && <StarterLeveling key={starter.id} guide={guides[starter.id]} />}
     </details>
+    <details>
+      <summary>Endgame · Martial Artist monk (WHIRLING)</summary>
+      <EndgameGuide />
+    </details>
+    <details>
+      <summary>Leveling · Frozen Tipper monk (1–90)</summary>
+      <FrozenTipperLeveling />
+    </details>
   </section>;
 }
 
-type LevelingGuide = {title: string; stages: LevelingStage[]; buildFile: string; storageKey: string; treeUrl?: string; treeNote?: string};
+function FrozenTipperLeveling() {
+  const [index, setIndex] = useState(0);
+  const [gems, setGems] = useState<{main: string; supports: string[]}[]>([]);
+  const [error, setError] = useState('');
+  const stage = frozenTipperStages[index];
+
+  useEffect(() => {
+    let cancelled = false;
+    setGems([]);
+    setError('');
+    readText(stage.file).then(text => {
+      if (cancelled) return;
+      const build = JSON.parse(text) as PlannerBuild;
+      setGems((build.skills ?? []).map(skill => ({
+        main: gemName(skill.id),
+        supports: (skill.support_skills ?? []).map(support => gemName(support.id)),
+      })));
+    }).catch(e => { if (!cancelled) setError(String(e)); });
+    return () => { cancelled = true; };
+  }, [stage.file]);
+
+  const run = (task: () => Promise<void>) => { setError(''); task().catch(e => setError(String(e))); };
+
+  return <section>
+    <label>
+      Leveling stage
+      <select value={index} onChange={event => setIndex(Number(event.target.value))}>
+        {frozenTipperStages.map((entry, i) => <option key={entry.file} value={i}>{entry.title}</option>)}
+      </select>
+    </label>
+    <p><strong>{stage.summary}</strong></p>
+    <ul>{stage.actions.map(action => <li key={action}>{action}</li>)}</ul>
+    <ul>{gems.map(group => <li key={group.main}><strong>{group.main}</strong>{group.supports.length ? `: ${group.supports.join(', ')}` : ''}</li>)}</ul>
+    <div className="actions">
+      <button type="button" className="primary" onClick={() => run(() => downloadVariant(stage.file))}>Download {stage.title} .build</button>
+      <button type="button" onClick={() => run(() => downloadBundle(frozenTipperStages.map(entry => entry.file), 'ExileDesk_FrozenTipperMonk_0.5.5.zip'))}>Download all four (.zip)</button>
+      <a className="link-btn" href={frozenTipperGuideUrl} target="_blank" rel="noopener noreferrer">Guide ↗</a>
+    </div>
+    {error && <p role="alert">{error}</p>}
+    <p className="muted">Gear priorities from the guide:</p>
+    <ul>{frozenTipperGear.map(line => <li key={line}>{line}</li>)}</ul>
+  </section>;
+}
+
+function EndgameGuide() {
+  const [index, setIndex] = useState(0);
+  const variant = monkEndgameVariants[index];
+  const [error, setError] = useState('');
+  const run = (task: () => Promise<void>) => { setError(''); task().catch(e => setError(String(e))); };
+
+  return <section>
+    <label>
+      Endgame version
+      <select value={index} onChange={event => setIndex(Number(event.target.value))}>
+        {monkEndgameVariants.map((entry, i) => <option key={entry.title} value={i}>{entry.title}</option>)}
+      </select>
+    </label>
+    <p><strong>{variant.summary}</strong></p>
+    <ul>{variant.gems.map(group => <li key={group.main}><strong>{group.main}</strong>: {group.supports.join(', ')}</li>)}</ul>
+    <ul>{variant.gear.map(line => <li key={line}>{line}</li>)}</ul>
+    <p><strong>Tree.</strong> {variant.tree}</p>
+    <p><strong>How it plays.</strong> {variant.howToPlay}</p>
+    <div className="actions">
+      <button type="button" className="primary" onClick={() => run(() => downloadVariant(variant.buildFile))}>Download {variant.title} .build</button>
+      <button type="button" onClick={() => run(() => downloadBundle(monkEndgameVariants.map(entry => entry.buildFile), 'ExileDesk_WhirlingMonk_Endgame_0.5.5.zip'))}>Download all four (.zip)</button>
+      <a className="link-btn" href={monkEndgameGuideUrl} target="_blank" rel="noopener noreferrer">Guide ↗</a>
+    </div>
+    {error && <p role="alert">{error}</p>}
+}
+
+type LevelingGuide = {title: string; stages: LevelingStage[]; buildFile: string; storageKey: string; treeUrl?: string; treeNote?: string;
+  /** One static .build per variant; the in-game planner doesn't switch files by level. */
+  variants?: GuideVariant[]};
 const guides: Record<string, LevelingGuide> = {
   'ice-nova-stormweaver': {title: 'Ice Nova Stormweaver', stages: iceNovaStages, buildFile: iceNovaBuildFilename, storageKey: 'ice-nova-guide', treeUrl: iceNovaTreeUrl},
   'glacial-cascade-monk': {title: 'Glacial Cascade Monk', stages: monkStages, buildFile: monkBuildFilename, storageKey: 'monk-guide',
     treeUrl: monkGuideUrl,
-    treeNote: 'Tree from the mobalytics exports: levels 1–14, 15–28 and final (29+). Weapon set I/II nodes are marked separately in the planner.'},
+    variants: monkVariants,
+    treeNote: 'One file per variant, the same split as the Build Variants on mobalytics: Level 1–14, 15–28 and 58. Weapon set I/II nodes are marked separately in the planner.'},
 };
 
-/** Downloads the plan as a .build whose level ranges don't overlap, so the in-game planner follows the character level. */
-async function downloadPlanner(file: string) {
+async function readPlan(file: string): Promise<PlannerBuild> {
   const response = await fetch(import.meta.env.BASE_URL + file);
   if (!response.ok) throw new Error(`Could not read ${file}: ${response.status}`);
-  const build = toProgressiveBuild(await response.json() as PlannerBuild);
-  const url = URL.createObjectURL(new Blob([JSON.stringify(build, null, 1)], {type: 'application/json'}));
+  return await response.json() as PlannerBuild;
+}
+
+function saveDownload(name: string, data: Blob) {
+  const url = URL.createObjectURL(data);
   const link = document.createElement('a');
   link.href = url;
-  link.download = file;
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+async function readText(file: string): Promise<string> {
+  const response = await fetch(import.meta.env.BASE_URL + file);
+  if (!response.ok) throw new Error(`Could not read ${file}: ${response.status}`);
+  return await response.text();
+}
+
+/** One variant as its own .build, exactly as exported from the guide's "Download Build File". */
+async function downloadVariant(file: string) {
+  saveDownload(file, new Blob([await readText(file)], {type: 'application/json'}));
+}
+
+/** All variants in one .zip, the same kind of archive Mobalytics downloads for a guide. */
+async function downloadBundle(files: string[], zipName: string) {
+  const entries = await Promise.all(files.map(async file => ({name: file, text: await readText(file)})));
+  saveDownload(zipName, new Blob([zipStore(entries)], {type: 'application/zip'}));
+}
+
+/** Guides without variants: the plan as one .build whose level ranges don't overlap, so the planner follows the level. */
+async function downloadPlanner(file: string) {
+  const build = toProgressiveBuild(await readPlan(file));
+  saveDownload(file, new Blob([JSON.stringify(build, null, 1)], {type: 'application/json'}));
 }
 
 function StarterLeveling({guide}: {guide: LevelingGuide}) {
@@ -108,6 +217,8 @@ function StarterLeveling({guide}: {guide: LevelingGuide}) {
   const [error, setError] = useState('');
   const stage = guide.stages[stageIndex];
   const starterId = Object.keys(guides).find(id => guides[id] === guide)!;
+  const stageVariant = guide.variants?.find(variant => variant.level === stage.variantLevel);
+  const run = (task: () => Promise<void>) => { setError(''); task().catch(e => setError(String(e))); };
 
   return <section>
     <h3>Leveling {guide.title}</h3>
@@ -123,10 +234,14 @@ function StarterLeveling({guide}: {guide: LevelingGuide}) {
     <p><strong>Tree.</strong> {stage.tree}</p>
     <div className="actions">
       {guide.treeUrl && <a className="link-btn" href={guide.treeUrl} target="_blank" rel="noopener noreferrer">Node order ↗</a>}
-      <button type="button" onClick={() => { setError(''); downloadPlanner(guide.buildFile).catch(e => setError(String(e))); }}>Download .build for PoE 2</button>
+      {guide.variants ? <>
+        {stageVariant && <button type="button" className="primary" onClick={() => run(() => downloadVariant(stageVariant.file))}>Download {stageVariant.label} .build</button>}
+        <button type="button" onClick={() => run(() => downloadBundle((guide.variants ?? []).map(variant => variant.file), guide.buildFile.replace(/\.build$/, '.zip')))}>Download all versions (.zip)</button>
+      </> : <button type="button" onClick={() => run(() => downloadPlanner(guide.buildFile))}>Download .build for PoE 2</button>}
     </div>
     {error && <p role="alert">{error}</p>}
     {guide.treeNote && <p className="muted">{guide.treeNote}</p>}
-    <p className="muted">Put the file in <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (replace any old file with the same name), relog your character and pick the build in the Build Planner on the passive tree (P). Nodes and links in the file are split into non-overlapping level ranges, so the planner shows the next nodes as you level. The allocation order is in the hover tooltip.</p>
+    {guide.variants ? <p className="muted">Unzip the archive into <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (or copy the single file there, replacing any old file with the same name). Relog, then open the Build Planner on the passive tree (P) and pick the file for your level. Each file is fixed: the planner does not switch between them as you level, so swap files at level 15 and 29. The allocation order is in the hover tooltip.</p>
+    : <p className="muted">Put the file in <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (replace any old file with the same name), relog your character and pick the build in the Build Planner on the passive tree (P). Nodes and links in the file are split into non-overlapping level ranges, so the planner shows the next nodes as you level. The allocation order is in the hover tooltip.</p>}
   </section>;
 }

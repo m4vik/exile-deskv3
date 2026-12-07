@@ -56,3 +56,26 @@ test('level stages are contiguous and cover 1–100',()=>{
   const stages=levelStages([{level_interval:[1,100]},{level_interval:[14,43]},{level_interval:[6,19]}]);
   assert.deepEqual(stages,[[1,5],[6,13],[14,19],[20,43],[44,100]]);
 });
+
+test('monk variant files are the guide exports and parse as builds',async()=>{
+  const {monkVariants}=await import('../shared/monkLeveling.ts');
+  const files=monkVariants.map(variant=>variant.file);
+  assert.equal(new Set(files).size,files.length);
+  for(const variant of monkVariants){
+    const build=plan(variant.file);
+    assert.equal(build.author,'GuyThatDies');
+    assert.ok(Array.isArray(build.passives)&&build.passives.length>0,variant.file);
+  }
+  assert.equal(plan(monkVariants[0].file).passives.length,17);
+});
+
+test('zip bundle: CRC and central directory match the stored files',async()=>{
+  const {crc32,zipStore}=await import('../shared/zipStore.ts');
+  assert.equal(crc32(new TextEncoder().encode('123456789')),0xCBF43926);
+  const zip=zipStore([{name:'a.build',text:'{"x":1}'},{name:'b.build',text:'{"y":2}'}]);
+  const view=new DataView(zip.buffer,zip.byteOffset,zip.byteLength);
+  const eocd=zip.length-22;
+  assert.equal(view.getUint32(eocd,true),0x06054b50);
+  assert.equal(view.getUint16(eocd+10,true),2);
+  assert.equal(view.getUint32(0,true),0x04034b50);
+});

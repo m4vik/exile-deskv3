@@ -92,7 +92,7 @@ export function FloatingHudPreview({
       </div>
 
       <CampaignRewardHint zone={zone || (run ? stepLocations(run.steps)[run.times.length] : undefined)} />
-        <HudStepHint run={run} hint={current?.hint} />
+        <HudStepHint run={run} hint={current?.hint} zone={zone} />
 
       {nextStep && !run?.finished && (
         <div className="hud-next-line">

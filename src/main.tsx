@@ -491,7 +491,7 @@ function App() {
           <strong>{current?.name || (run?.finished ? 'Finish' : 'Waiting for zone entry')}</strong>
         </div>
         <CampaignLevel zone={snap?.zone} edit={!!snap?.edit}/><CampaignRewardHint zone={snap?.zone || (run ? stepLocations(run.steps)[run.times.length] : undefined)} />
-        <HudStepHint run={run} hint={current?.hint} />
+        <HudStepHint run={run} hint={current?.hint} zone={snap?.zone} />
         {nextStep && !run?.finished && (
           <div className="hud-next-line">
             <span>Next →</span>

@@ -1,19 +1,11 @@
-import {zoneMatches} from './campaignZoneMatch.ts';
+import {nearestStep, stepHere} from './guide/position.ts';
 
-/** Route steps describe work in the previous destination, not in their own destination. */
-export function guideSources(steps:readonly {zone:string}[],start:string){
-  let here=start;
-  return steps.map(step=>{const source=here;if(step.zone)here=step.zone;return source});
+/** Route steps describe work in the previous destination, not in their own destination. Same as `stepHere`. */
+export function guideSources(steps: readonly {zone: string}[], start: string) {
+  return stepHere(steps, start);
 }
 
-/** Read-only cursor: never manufactures timer splits or assumes a boss died. */
-export function locateGuide(sources:readonly string[],observed:string,anchor:number){
-  if(!observed)return null;
-  let best:number|null=null;
-  for(let i=0;i<sources.length;i++){
-    if(!zoneMatches(sources[i],observed))continue;
-    if(best===null || Math.abs(i-anchor)<Math.abs(best-anchor) ||
-       (Math.abs(i-anchor)===Math.abs(best-anchor) && i>=anchor))best=i;
-  }
-  return best;
+/** Read-only cursor: never manufactures timer splits or assumes a boss died. Same as `nearestStep`. */
+export function locateGuide(sources: readonly string[], observed: string, anchor: number) {
+  return nearestStep(sources, observed, anchor);
 }

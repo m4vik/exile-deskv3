@@ -63,6 +63,7 @@ function gemAction(value: Record<string, unknown>): BuildGemAction | null {
   if (kind) action.kind = kind;
   if (str(value.replace)) action.replace = str(value.replace);
   if (str(value.from)) action.from = str(value.from);
+  if (num(value.minLevel) !== undefined) action.minLevel = num(value.minLevel);
   return action;
 }
 
@@ -79,6 +80,7 @@ function gemPlan(value: unknown): BuildGemPlan | undefined {
   if (!isRecord(value)) return undefined;
   const points = Array.isArray(value.points) ? value.points.filter(isRecord).map(point => ({
     zone: str(point.zone),
+    ...(str(point.step) ? {step: str(point.step)} : {}),
     actions: Array.isArray(point.actions) ? point.actions.filter(isRecord).map(gemAction).filter((a): a is BuildGemAction => !!a) : [],
   })).filter(point => point.zone && point.actions.length) : [];
   let drops: BuildDropPlan | undefined;

@@ -107,6 +107,12 @@ export type BuildGemAction = {
   kind?: 'Skill' | 'Support' | 'Spirit';
   replace?: string;
   from?: string;
+  /**
+   * Character level from which the action makes sense ("level 14" in the guide). Without it, a Skill or
+   * Spirit action with an uncut `level` needs that gem level's requirement (see `gemLevelRequirement`).
+   * Only marks readiness; it never moves the action along the route.
+   */
+  minLevel?: number;
 };
 
 /** [uncut gem level (0 = level-up only), gem, target skill, note]: one random-drop pick. */
@@ -124,7 +130,14 @@ export type BuildDropPlan = {
  * order) and what to cut from random drops per act (`drops`). Drives the gem icons, CURRENT LINKS and the
  * drop priority column for any build, the same way the built-in starters do.
  */
-export type BuildGemPlan = {points: {zone: string; actions: BuildGemAction[]}[]; drops?: BuildDropPlan};
+export type BuildGemPlan = {points: BuildGemPoint[]; drops?: BuildDropPlan};
+
+/**
+ * One route point of a gem plan. `zone` is the zone the player is IN when the action happens (where the
+ * gem drops or is handed over, or where it is socketed). `step` is a route step name (`src/act*Route.ts`)
+ * that picks the visit when the zone is visited several times; without it the next visit in plan order wins.
+ */
+export type BuildGemPoint = {zone: string; step?: string; actions: BuildGemAction[]};
 
 export const BUILD_FORMAT = 'exile-desk-build/1';
 

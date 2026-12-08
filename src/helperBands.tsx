@@ -1,14 +1,13 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import levels from '../shared/campaignAreaLevels.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
-import {ACT_META, detectStepAct, type ActId} from '../shared/campaignTracker';
+import {ACT_META, type ActId} from '../shared/campaignTracker';
 import {rewardsAt, tricksAt} from '../shared/campaignGuide';
 import {splitCampaignHint} from '../shared/campaignStarters';
-import {withoutStarterHints} from '../shared/starterGate';
-import {gemProgress, type GemAction} from '../shared/gemProgress';
 import {analyzeMapMods, analyzeMapModLines, type KeyStat, type MapModReport, type OcrMapModReport} from '../shared/mapMods';
 import {mapValueIndex} from '../shared/mapValue';
 import {CampaignGemRow} from './gemChip';
+import {FULL_ROUTE, useCampaignPosition} from './campaignPosition';
 import {
   BAR_CURRENCIES, BAR_CURRENCY_LABEL, BAR_CURRENCY_SHORT, BAR_TARGETS, barChangePct, cleanBarPins, convertBarPrice, formatBarPrice,
   ratesFromItems, visibleBarItems, type BarCurrency, type BarItem, type BarRates,
@@ -202,43 +201,53 @@ function guideLines(zone: string, act: ActId, nextZoneName?: string): string[] {
   return [];
 }
 
-/** Everything the campaign strip shows, worked out once per render of the bar. */
+/**
+ * Everything the campaign strip shows, worked out once per render of the bar.
+ *
+ * The step comes from the shared campaign position (pinned zone, else the running timer, else Client.txt
+ * near the saved cursor), the same one the tracker, mini guide and HUD use. Generic lines follow the zone
+ * shown; the build layer (notes, gems, regexes, act) follows the position's step, so they move together.
+ */
 function useCampaignView(data: BandData) {
   const guide = useGuideData();
-  const {steps, snap, zone, level} = data;
+  const {snap, zone, level} = data;
   const guideState = useGuideState();
-  // Only a starter picked on the Builds tab brings its tips and gems; the route's own hints show without them.
+  // Only a starter picked on the Builds tab brings its tips; the route's own hints show without them.
   const starterOn = starterPicked(guideState);
   const starter = starterOn && guideState.active ? starterOfBuild(guideState.active.id) : undefined;
   const run = snap?.run;
-  const runIndex = run?.steps.length ? run.times.length : -1;
-  const runStep = runIndex >= 0 && !data.pinned ? run!.steps[runIndex] : undefined;
-  const runNext = runIndex >= 0 && !data.pinned ? run!.steps[runIndex + 1] : undefined;
-  const act: ActId = runStep ? detectStepAct(runStep) : actOfZone(zone);
+  const steps = data.steps.length ? data.steps : FULL_ROUTE;
+  const {position, start} = useCampaignPosition({steps, run, observed: data.observedZone, pinned: data.pinned ? zone : null, level});
+  // A pinned zone that is not on this route keeps its own act; otherwise the step decides.
+  const onStep = !!position && (!data.pinned || position.source === 'pinned');
+  const step = onStep ? steps[position!.stepIndex] : undefined;
+  const stepNext = onStep ? steps[position!.stepIndex + 1] : undefined;
+  const act: ActId = (onStep && position!.act) || actOfZone(zone);
 
   return useMemo(() => {
     const route = guide?.route ?? null;
     const location: ZoneLocation | undefined = locateZone(route, zone);
     const following = route && location ? nextZone(route, location) : undefined;
-    const nextName = runStep?.zone || following?.zone.zone;
-    const instruction = runStep ? splitCampaignHint(runStep.hint).instruction : '';
+    const nextName = step?.zone || following?.zone.zone;
+    const instruction = step ? splitCampaignHint(step.hint).instruction : '';
     const fallback = [...(instruction ? [instruction] : []), ...guideLines(zone, act, nextName)];
     const build = guideState.settings.showBuildLayer ? guideState.active : null;
-    const hints = zoneHints({zone, level, route, build, act, fallbackGeneric: fallback});
+    const buildZone = onStep && !position!.offRoute && position!.here ? position!.here : zone;
+    const hints = zoneHints({zone, buildZone, level, route, build, act, fallbackGeneric: fallback});
     // With a route entry, the Exile-UI lines still add useful tips (they were the fallback otherwise).
     if (location) for (const line of guideLines(zone, act, nextName)) hints.push({layer: 'generic', kind: 'note', text: line});
     // Layout tells and skips from the curated campaign guide belong to the generic layer too.
     for (const trick of tricksAt(zone).slice(0, 2)) hints.push({layer: 'generic', kind: 'note', text: `${trick.title}: ${trick.how}`});
     // Gems to pick up now are drawn as icon chips (CampaignGemRow in the Build card), not as text hints.
-    // A build with a gem plan brings its own gems (any build); otherwise only a picked starter's route gems show.
+    // Any build with a gem plan brings them (built-in starters carry theirs too), with or without a running timer.
     const gemPlan = build?.gemPlan;
-    const gemRun = run && !run.finished && runIndex >= 0 ? {steps: starterOn || gemPlan ? run.steps : withoutStarterHints(run.steps), index: runIndex, plan: gemPlan} : null;
+    const gemRun = gemPlan && onStep && !run?.finished ? {steps, index: position!.stepIndex, plan: gemPlan, start, level} : null;
     return {
       route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
       settings: guideState.settings, entities: guide?.entities ?? {}, stage: buildActNotes(guideState.active, act),
-      nextName: runNext?.zone || nextName, starter, gemRun,
+      nextName: stepNext?.zone || nextName, starter, gemRun, position,
     };
-  }, [guide, zone, level, act, runStep, runNext, run, runIndex, guideState, starter, starterOn]);
+  }, [guide, zone, level, act, step, stepNext, run, guideState, starter, steps, position, onStep, start]);
 }
 type CampaignView = ReturnType<typeof useCampaignView>;
 
@@ -339,7 +348,7 @@ function RouteStrip({data, view}: {data: BandData; view: CampaignView}) {
   const all = useMemo(() => flattenRoute(view.route), [view.route]);
   let items: {key: string; label: string; state: 'done' | 'now' | 'next'; title: string; reward: boolean}[] = [];
   if (fromRun) {
-    const index = run!.times.length;
+    const index = view.position && view.position.source !== 'pinned' ? view.position.stepIndex : run!.times.length;
     const from = Math.max(0, index - 2);
     items = run!.steps.slice(from, Math.min(run!.steps.length, index + 12)).map((step, k) => {
       const i = from + k;
@@ -443,7 +452,7 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
       </Card>
 
       <Card kicker={view.build ? <>Build · {view.build.name}</> : 'Build'} className="hb-col-build">
-        {view.gemRun && <CampaignGemRow steps={view.gemRun.steps} index={view.gemRun.index} plan={view.gemRun.plan}/>}
+        {view.gemRun && <CampaignGemRow steps={view.gemRun.steps} index={view.gemRun.index} plan={view.gemRun.plan} start={view.gemRun.start} level={view.gemRun.level}/>}
         {view.build
           ? <>
             {view.stage?.summary && <p className="hb-stage"><HintText text={view.stage.summary}/></p>}

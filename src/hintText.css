@@ -24,3 +24,17 @@
 .ht-noimg { color: var(--ui-muted) !important; font-style: italic; }
 .ht-tip { display: block; color: var(--ui-muted); font-size: 10.5px; }
 .ht-tag { margin: 0 1px; padding: 0 4px; border-radius: 3px; background: var(--ui-positive-soft); color: var(--ui-positive); font-size: .92em; white-space: nowrap; }
+
+/* Gems, items and rewards as chips: small picture + highlighted name. Wraps with the text, never wider than the line. */
+.ht-chip { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; vertical-align: -3px; margin: 0 1px; padding: 0 5px 0 2px;
+  border: 1px solid var(--ui-line-strong); border-bottom-style: solid; border-radius: 4px; background: var(--ui-surface-2); line-height: 18px; }
+.ht-chip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ht-chip .ht-art { flex: none; width: 16px; height: 16px; }
+.ht-chip span.ht-art:not(.item-art-sprite) { display: none; }
+.ht-chip:has(span.ht-art:not(.item-art-sprite)), .ht-chip:not(:has(.ht-art)) { padding-left: 5px; }
+.ht-chip.ht-gem { border-color: color-mix(in srgb, var(--ui-r-gem) 45%, transparent); }
+.ht-chip.ht-item { color: var(--ui-accent); border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent); }
+.ht-chip.ht-reward { border-color: color-mix(in srgb, var(--ui-positive) 45%, transparent); }
+.ht-chip:hover { color: var(--ui-text-strong); }
+.ht-tag-gem { display: inline-flex; align-items: center; gap: 3px; vertical-align: -3px; padding-left: 2px; background: color-mix(in srgb, var(--ui-r-gem) 14%, transparent); color: var(--ui-r-gem); font-weight: 600; }
+.ht-tag-gem .ht-art { width: 16px; height: 16px; }

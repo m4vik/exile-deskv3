@@ -31,3 +31,15 @@ body:has(.rpk) #root { height: 100vh; }
 .rpk-bar button:first-of-type:not(:disabled) { background: var(--ui-accent-line); border-color: var(--ui-accent-line); color: var(--ui-text-strong); }
 .rpk-bar button:disabled { opacity: .5; cursor: default; }
 .rpk-bar button:hover:not(:disabled) { border-color: var(--ui-accent-line); }
+
+/* Vaal Street calibration: the frozen game picture fills the window; the reader preview sits top right. */
+.rpk-frozen { background: #000; }
+.vcal-image { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.rpk-saved.vcal-current { border-color: var(--ui-accent); border-style: solid; }
+.vcal-preview {
+  position: absolute; top: 16px; right: 16px; max-width: 560px; max-height: calc(100% - 120px); overflow: auto; display: grid; gap: 8px;
+  padding: 10px 12px; border: 1px solid var(--ui-accent-line); border-radius: 6px; background: rgba(16, 15, 11, .95); cursor: default;
+}
+.vcal-preview > b { color: var(--ui-accent); }
+.vcal-grid { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.vcal-muted { color: var(--ui-muted); font-size: 12px; }

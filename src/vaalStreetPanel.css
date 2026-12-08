@@ -116,3 +116,15 @@ html:has(.vsp, .vsi:not(.vsi-embedded)), body:has(.vsp, .vsi:not(.vsi-embedded))
 /* On the Vaal Street tab the list is part of the page: no inner scroll box, the tab scrolls. */
 .vsi-embedded .vsi-body { max-height: none; overflow: visible; padding-left: 0; padding-right: 0; }
 .vsi-embedded .vsi-tabs { padding-left: 0; padding-right: 0; }
+
+/* Market columns: the order each column is shown in, and the turn-round button. */
+.vsp-market-tools { display: inline-flex; align-items: center; gap: 4px; }
+.vsp-book-head { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
+.vsp-book-head > small { font-size: 10.5px; color: var(--ui-muted); }
+.vsp .vsp-orient { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; background: transparent; border-color: var(--ui-line); color: var(--ui-muted); font-weight: 400; }
+.vsp .vsp-orient span { font-size: 10.5px; }
+.vsp .vsp-orient span:last-child { margin-left: 2px; color: var(--ui-accent); }
+.vsp .vsp-worse { font-style: normal; font-size: 11px; color: var(--ui-muted); }
+.vsp-flip { align-items: end; }
+.vsp .vsp-unit { padding: 4px 6px; font-size: 11px; white-space: nowrap; }
+.vsp .vsp-orient b { font-size: 10.5px; color: var(--ui-text-strong); }

@@ -91,3 +91,9 @@
 .vs-log { display: grid; gap: var(--ui-space-3); }
 .vs-log .actions { margin: 0; }
 .vs-page .ui-keys > div { grid-template-columns: 150px 1fr; }
+
+/* Vaal Street tab: calibration status and the reader picture. */
+.vs-depth-grid:has(> div:nth-child(3)) { grid-template-columns: auto 1fr 1fr; }
+.vs-depth-grid > div { display: grid; gap: 4px; align-content: start; }
+.vs-calibration p { margin: 0 0 8px; }
+.vs-calibration-steps { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 22px; color: var(--ui-text); }

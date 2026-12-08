@@ -510,3 +510,8 @@ export function useOverlayFit(ref: React.RefObject<HTMLElement | null>, target: 
     return () => {observer.disconnect(); cancelAnimationFrame(frame);};
   }, [ref, target]);
 }
+
+/** Browser preview only: deliver an event as if the desktop app had sent it. */
+export function emitInBrowser<T>(event: string, payload: T): void {
+  if (!isTauri()) bus.dispatchEvent(new CustomEvent(event, {detail: payload}));
+}

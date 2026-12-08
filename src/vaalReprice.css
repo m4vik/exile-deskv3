@@ -1,0 +1,21 @@
+/* Quick-reprice window: a small card under the cursor; the window is sized to it. */
+html:has(.vrp), body:has(.vrp) { margin: 0; background: transparent; overflow: hidden; }
+.vrp {
+  box-sizing: border-box; display: inline-grid; gap: 6px; min-width: 200px; max-width: 420px; padding: 6px 8px 8px;
+  border: 1px solid var(--ui-accent-line); border-radius: 8px; background: var(--ui-overlay); color: var(--ui-text); font: 13px/1.35 var(--ui-font);
+}
+.vrp *, .vrp *::before { box-sizing: border-box; }
+.vrp button { font: 600 12px/1 var(--ui-font); color: var(--ui-text); background: var(--ui-surface-2); border: 1px solid var(--ui-line-strong); border-radius: 4px; cursor: pointer; padding: 5px 8px; }
+.vrp button:hover { border-color: var(--ui-accent); }
+.vrp-head { display: flex; align-items: center; gap: 8px; }
+.vrp-head b { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-text-strong); }
+.vrp-now { margin-left: auto; color: var(--ui-warning); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vrp-head button { padding: 3px 6px; background: transparent; border-color: transparent; color: var(--ui-muted); }
+.vrp-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.vrp .vrp-options button { display: grid; justify-items: center; gap: 2px; min-width: 48px; padding: 6px 6px 5px; }
+.vrp-options b { font-size: 14px; color: var(--ui-text-strong); font-variant-numeric: tabular-nums; }
+.vrp-options small { font-size: 10.5px; color: var(--ui-positive); font-weight: 400; }
+.vrp-alt small { color: var(--ui-muted); }
+.vrp-muted { color: var(--ui-muted); font-size: 11px; }
+.vrp-error { margin: 0; color: var(--ui-negative); font-size: 12px; max-width: 300px; }
+.vrp-history { margin: 0; font-size: 11px; color: var(--ui-muted); }

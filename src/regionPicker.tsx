@@ -2,6 +2,7 @@ import {useEffect, useRef, useState, type PointerEvent as ReactPointerEvent} fro
 import {DEFAULT_MAP_ROI_PERCENT, dragToRoiFraction, roiPercentToFraction, type RoiFraction} from '../shared/mapRegion';
 import {broadcast, call, isTauri, read, subscribe, write} from './native';
 import './regionPicker.css';
+import {VaalCalibrator} from './vaalCalibrator';
 
 export const MAP_ROI_KEY = 'map-mods-roi';
 export const MAP_ROI_EVENT = 'map-mods-roi-changed';
@@ -30,6 +31,8 @@ export function RegionPicker() {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
+  // Vaal Street calibration: a new frozen picture each time it opens.
+  const [vaal, setVaal] = useState(() => new URLSearchParams(location.search).get('pick') === 'vaal-street' ? 1 : 0);
 
   const reset = (next: PickTarget) => {
     setTarget(next);
@@ -45,7 +48,14 @@ export function RegionPicker() {
 
   useEffect(() => {
     reset(target);
-    const sub = subscribe<string>('region-pick-start', payload => reset(payload === 'exchange-depth' ? 'exchange-depth' : 'map-mods'));
+    const sub = subscribe<string>('region-pick-start', payload => {
+      if (payload === 'vaal-street') {
+        setVaal(count => count + 1);
+        return;
+      }
+      setVaal(0);
+      reset(payload === 'exchange-depth' ? 'exchange-depth' : 'map-mods');
+    });
     return () => {void sub.then(stop => stop());};
   }, []);
 
@@ -88,6 +98,8 @@ export function RegionPicker() {
     left: Math.min(start.x, end.x), top: Math.min(start.y, end.y),
     width: Math.abs(end.x - start.x), height: Math.abs(end.y - start.y),
   } : null;
+
+  if (vaal) return <VaalCalibrator key={vaal}/>;
 
   return <div ref={rootRef} className={'rpk' + (live ? ' rpk-has-pick' : '')}
     onPointerDown={event => {

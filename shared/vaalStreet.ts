@@ -108,20 +108,45 @@ export type FlipPlan = {
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
- * Buy `quantity` items at `buyPrice` currency each and sell them at `sellPrice`: profit and the two
- * orders to post (whole numbers, as the exchange needs). Null when a number is missing.
+ * The smallest whole-number lot (items, currency) whose ratio is the price within half a percent (the
+ * closest one when none is), repeated to about `quantity` items: the exchange only takes whole numbers,
+ * so 25 items for 1 Chaos is a price of 0.04 that a single item can never have.
+ */
+export function wholeOrder(price: number, quantity: number): {items: number; currency: number} | null {
+  if (!(price > 0 && quantity > 0) || !Number.isFinite(price)) return null;
+  let best: {items: number; currency: number; miss: number} | null = null;
+  for (let items = 1; items <= 5000; items++) {
+    const currency = Math.round(price * items);
+    if (currency < 1) continue;
+    const miss = Math.abs(currency / items - price) / price;
+    if (!best || miss < best.miss - 1e-12) best = {items, currency, miss};
+    if (miss <= 0.005) break;
+  }
+  if (!best) return null;
+  const lots = Math.max(1, Math.round(quantity / best.items));
+  return {items: best.items * lots, currency: best.currency * lots};
+}
+
+/**
+ * Buy about `quantity` items at `buyPrice` currency each and sell them at `sellPrice`: profit and the two
+ * orders to post, in whole lots (see `wholeOrder`). Null when a number is missing.
  */
 export function flipPlan(buyPrice: number, sellPrice: number, quantity: number): FlipPlan | null {
   const qty = Math.floor(quantity);
   if (!(buyPrice > 0 && sellPrice > 0 && qty > 0)) return null;
-  const pay = Math.max(1, Math.round(buyPrice * qty));
-  const receive = Math.max(1, Math.round(sellPrice * qty));
+  const buy = wholeOrder(buyPrice, qty);
+  if (!buy) return null;
+  const sell = wholeOrder(sellPrice, buy.items);
+  if (!sell) return null;
+  const paid = buy.currency / buy.items;
+  const got = sell.currency / sell.items;
+  const items = Math.min(buy.items, sell.items);
   return {
-    profitEach: round2((receive - pay) / qty),
-    profitTotal: round2(receive - pay),
-    roiPct: Math.round((receive / pay - 1) * 1000) / 10,
-    buy: {want: qty, have: pay, unitPrice: pay / qty},
-    sell: {want: receive, have: qty, unitPrice: receive / qty},
+    profitEach: Number((got - paid).toFixed(4)),
+    profitTotal: round2((got - paid) * items),
+    roiPct: Math.round((got / paid - 1) * 1000) / 10,
+    buy: {want: buy.items, have: buy.currency, unitPrice: paid},
+    sell: {want: sell.currency, have: sell.items, unitPrice: got},
   };
 }
 
@@ -307,6 +332,59 @@ export function chooseReadings(rows: readonly (readonly RatioReading[])[]): {cho
 
 type RowRead = {y: number; texts: string[]; readings: RatioReading[]; stock: number | null; marked: boolean};
 
+/** A line of the tables as the grid reader (Rust) found it: see `src-tauri/src/market_grid.rs`. */
+export type GridRow = {
+  y0: number;
+  y1: number;
+  kind: 'title' | 'header' | 'row';
+  table: 'available' | 'competing' | null;
+  /** "6.90:1", surest first; without a colon only one side was seen. */
+  ratios: string[];
+  stock: number | null;
+  worse: boolean;
+  /** Colon seen as two dots and every digit group read with the right number of digits. */
+  sure: boolean;
+  text: string;
+  marks: {kind: string; x0: number; y0: number; x1: number; y1: number}[];
+};
+export type GridRead = {
+  width: number;
+  height: number;
+  /** The line between the Ratio and Stock columns, in capture pixels. */
+  split: number;
+  splitFound: boolean;
+  digitHeight: number;
+  rows: GridRow[];
+  /** The capture as a PNG data URL (for drawing the grid over it). */
+  image?: string | null;
+  millis: number;
+};
+
+/** A grid row's readings: the reader's own (a sure one costs nothing), then what the OCR slips allow. */
+export function gridReadings(row: GridRow): RatioReading[] {
+  const best = new Map<string, RatioReading>();
+  row.ratios.forEach((text, index) => {
+    for (const reading of ratioReadings(text)) {
+      const cost = Math.max(0, reading.cost + index * 0.4 + (row.sure && index === 0 ? -0.3 : 0.3));
+      const key = `${reading.want}:${reading.have}`;
+      if (!best.has(key) || best.get(key)!.cost > cost) best.set(key, {...reading, cost});
+    }
+  });
+  return [...best.values()].sort((a, b) => a.cost - b.cost);
+}
+
+/**
+ * The order book from the grid reader. The tables come from the titles it found; the order of the rows
+ * still picks among the readings of an unsure row, and a row no reading fits is left out (`dropped`).
+ */
+export function bookFromGrid(grid: GridRead): MarketBook & {dropped: number} {
+  const lines = grid.rows.filter(row => row.kind === 'row');
+  const rows: RowRead[] = lines.map(row => ({y: row.y0, texts: [`${row.ratios[0] ?? ''} | ${row.stock ?? ''}`], readings: gridReadings(row), stock: row.stock, marked: row.worse}));
+  const known = lines.length > 0 && lines.every(row => row.table);
+  const count = known ? lines.filter(row => row.table === 'available').length : null;
+  return bookOfRows(rows, count);
+}
+
 /**
  * Rows of "Available trades" and "Competing trades" from one or more OCR passes of the tables (Alt
  * held): the whole tables at a few contrasts, and the Ratio and Stock columns on their own. Words of all
@@ -369,6 +447,16 @@ export function readMarketBook(passes: readonly (readonly MarketWord[])[]): Mark
     const stock = [...stocks.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]?.[0];
     rows.push({y: cluster.y, texts, readings, stock: stock ? Number(stock) : null, marked});
   }
+  const banner = all.filter(word => /^c\W*o\W*m/i.test(word.text) && !/\d/.test(word.text)).map(centreY).sort((a, b) => a - b)[0];
+  return bookOfRows(rows, banner !== undefined ? rows.filter(row => row.y < banner).length : null);
+}
+
+/**
+ * Rows top to bottom → the two tables: one reading per row so the book makes sense. `availableCount` is
+ * how many of the first rows are Available trades when that is known (the Competing title was seen);
+ * otherwise the split that makes the best book wins, with a small lean towards the widest gap.
+ */
+function bookOfRows(rows: RowRead[], availableCount: number | null): MarketBook & {dropped: number} {
   // A row read without its "1": put the 1 on the side the other rows have it.
   const sides = rows.flatMap(row => row.readings.filter(reading => !reading.assumed && reading.cost <= 0.5).slice(0, 1))
     .map(reading => (reading.have === 1 ? 'have' : reading.want === 1 ? 'want' : null));
@@ -379,11 +467,8 @@ export function readMarketBook(passes: readonly (readonly MarketWord[])[]): Mark
     const sequence = [...rows.slice(0, count)].reverse().concat(rows.slice(count));
     return {count, sequence, ...chooseReadings(sequence.map(row => row.readings))};
   };
-  // The two tables: below the "Competing" banner; without it, the split that makes the best book,
-  // with a small lean towards the widest gap between rows (the banner's place).
-  const banner = all.filter(word => /^c\W*o\W*m/i.test(word.text) && !/\d/.test(word.text)).map(centreY).sort((a, b) => a - b)[0];
   let solved: ReturnType<typeof solve>;
-  if (banner !== undefined) solved = solve(rows.filter(row => row.y < banner).length);
+  if (availableCount !== null) solved = solve(Math.min(availableCount, rows.length));
   else {
     const gaps = rows.slice(1).map((row, i) => row.y - rows[i].y);
     const widest = gaps.length ? gaps.indexOf(Math.max(...gaps)) + 1 : -1;
@@ -490,6 +575,28 @@ export function priceDisplay(price: number): {value: number; perUnit: boolean} {
   return {value: Math.round(inverse * 100) / 100, perUnit: true};
 }
 
+/** A number as the game writes ratios: whole, or two decimals at most. */
+export function ratioNumber(value: number): string {
+  if (!(value > 0) || !Number.isFinite(value)) return '—';
+  if (value >= 1000) return String(Math.round(value));
+  const fixed = value >= 100 ? value.toFixed(1) : value.toFixed(2);
+  return fixed.replace(/\.?0+$/, '');
+}
+
+/**
+ * A price (`unit` per item) as the game writes a ratio, the smaller side as 1: "7.8 : 1" or "1 : 25".
+ * `itemFirst` puts the item on the left (item : unit), as the game does with the item in "I want".
+ */
+export function ratioOfPrice(price: number, itemFirst: boolean): {left: string; right: string; text: string} {
+  if (!(price > 0) || !Number.isFinite(price)) return {left: '—', right: '—', text: '—'};
+  // unit : item = price : 1
+  let [left, right] = itemFirst ? [1, price] : [price, 1];
+  if (left < right && left !== 1) [left, right] = [1, right / left];
+  else if (right < left && right !== 1) [left, right] = [left / right, 1];
+  const text = `${ratioNumber(left)} : ${ratioNumber(right)}`;
+  return {left: ratioNumber(left), right: ratioNumber(right), text};
+}
+
 export type BookQuote = {price: number; stock: number | null; worse: boolean};
 export type BookPrices = {
   /** Prices you can buy the item at now (people selling it), cheapest first. */
@@ -536,4 +643,44 @@ export function bookFlip(prices: BookPrices): {buy: number; sell: number; profit
   const sell = Number((Math.round((prices.bestAsk - down) / down) * down).toFixed(4));
   if (!(sell > 0)) return null;
   return {buy, sell, profitEach: Number((sell - buy).toFixed(4)), marginPct: Math.round((sell / buy - 1) * 1000) / 10};
+}
+
+// ---- Charts ---------------------------------------------------------------------------------------
+
+/** Running Divine balance through the local day of `now`: one point per counted trade, from 0. */
+export function dayBalanceSeries(trades: readonly VsTrade[], rates: VsRates, now: number): {at: number; balance: number}[] {
+  const day = tradesOfDay(trades, now).sort((a, b) => a.at - b.at);
+  const points: {at: number; balance: number}[] = [];
+  let balance = 0;
+  for (const trade of day) {
+    const {balance: delta, counted} = divineBalance([trade], rates);
+    if (!counted) continue;
+    balance = Math.round((balance + delta) * 100) / 100;
+    points.push({at: trade.at, balance});
+  }
+  return points;
+}
+
+/** Divine balance of each of the last `days` local days, oldest first. */
+export function dailyBalances(trades: readonly VsTrade[], rates: VsRates, now: number, days = 7): {day: number; balance: number; trades: number}[] {
+  const out: {day: number; balance: number; trades: number}[] = [];
+  const today = new Date(now);
+  for (let back = days - 1; back >= 0; back--) {
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back).getTime();
+    const list = tradesOfDay(trades, start);
+    out.push({day: start, balance: divineBalance(list, rates).balance, trades: list.length});
+  }
+  return out;
+}
+
+/** One Alt+R read of a pair, for its price chart. */
+export type QuotePoint = {at: number; item: string; unit: string; bid: number | null; ask: number | null};
+export const QUOTE_LIMIT = 2000;
+
+/** The quote log with a new read (a read within a minute of the last one of the pair replaces it). */
+export function appendQuote(log: readonly QuotePoint[], point: QuotePoint): QuotePoint[] {
+  if (point.bid === null && point.ask === null) return [...log];
+  const last = [...log].reverse().find(entry => entry.item === point.item && entry.unit === point.unit);
+  const kept = last && point.at - last.at < 60_000 ? log.filter(entry => entry !== last) : log;
+  return [...kept, point].slice(-QUOTE_LIMIT);
 }

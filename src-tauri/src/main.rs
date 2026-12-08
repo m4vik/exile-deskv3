@@ -5,7 +5,6 @@ use rusqlite::{params,Connection,OptionalExtension};
 use serde::{Deserialize,Serialize};
 use tauri::{Emitter,Manager,State};
 mod bands;
-mod decoder;
 mod screen_capture;
 mod hotkeys;
 mod item_clipboard;
@@ -15,6 +14,8 @@ mod market_ocr;
 mod overlay;
 mod regex_shortcuts;
 mod reward_ocr;
+mod map_mods_ocr;
+mod vaal_street;
 mod zones;
 #[cfg(windows)]
 mod widescreen;
@@ -433,8 +434,6 @@ fn main(){
  let resource_dir=app.path().resource_dir()?;
  regex_shortcuts::init(&db)?;
  bands::init(&db)?;
- decoder::init(&db)?;
- let decoder_on=decoder::enabled(&db);
  let mut engine=Engine{db,run,since:None,log,offset:0,pending:vec![],awaiting_entry:false,zone:String::new(),log_error:None,edit:false};
  engine.align_log();
  app.manage(Mutex::new(engine));
@@ -449,8 +448,6 @@ fn main(){
  app.manage(market_process::LocalMarket::start(&resource_dir,&dir,market_host,market_enabled));
  // Create all configured windows up front in setup() before the Win32 event loop runs to avoid WebView2 sync-command deadlocks on Windows.
  for config in &app.config().app.windows {
-  // The decoder window costs a WebView2 process, so it only exists when the decoder is on.
-  if config.label==decoder::LABEL && !decoder_on {continue}
   let window=tauri::WebviewWindowBuilder::from_config(app,config).and_then(|builder|{
    let builder=if isolated.is_some(){builder.data_directory(dir.join("webview"))}else{builder};
    builder.build()
@@ -480,7 +477,7 @@ fn main(){
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::set_band_input,bands::paste_regex_to_game,decoder::decoder_settings,decoder::set_decoder,decoder::decoder_edit,decoder::decoder_save_position,decoder::decoder_fit,decoder::decoder_capture_minimap,decoder::decoder_capture_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
+ .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
 
 /// Where crash and startup logs go: the isolated profile, else %APPDATA%\work.exiledesk.personal.
 fn log_dir()->PathBuf{

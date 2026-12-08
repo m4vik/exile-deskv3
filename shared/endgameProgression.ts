@@ -23,7 +23,7 @@ export type EndgameStage = {
   verifiedAt: string;
 };
 
-export type BandMode = 'campaign' | 'endgame';
+export type BandMode = 'campaign' | 'endgame' | 'uber';
 
 export const ENDGAME_STAGES: readonly EndgameStage[] = progressionData as EndgameStage[];
 
@@ -47,7 +47,7 @@ export function isEndgameZone(zone: string): boolean {
 
 /** Resolves active helper-band mode; explicit user choice always wins (ADR-007). */
 export function resolveBandMode(savedMode: BandMode | null | undefined): BandMode {
-  return savedMode === 'endgame' ? 'endgame' : 'campaign';
+  return savedMode === 'endgame' || savedMode === 'uber' ? savedMode : 'campaign';
 }
 
 /** Picks the selected stage, or the first stage that still has unchecked items. */

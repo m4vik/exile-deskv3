@@ -9,6 +9,8 @@ const actions = {
   edit: 'Move or lock HUD',
   'help-bars': 'Info bars in widescreen mode',
   rewards: 'Reward prices on screen (Expedition, vendors, Ritual)',
+  'map-mods': 'Map mods under the minimap (read once when you press it)',
+  'vaal-street': 'Vaal Street panel over the Currency Exchange',
 
   'regex-menu': 'Regex menu',
   'regex-quick': 'Paste selected regex',

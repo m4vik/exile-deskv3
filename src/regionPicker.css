@@ -1,0 +1,33 @@
+/* Region picker (?pick): transparent window over the game; the live game shows through. */
+html:has(.rpk), body:has(.rpk) { margin: 0; background: transparent; overflow: hidden; }
+body:has(.rpk) #root { height: 100vh; }
+.rpk {
+  position: relative; width: 100vw; height: 100vh; cursor: crosshair; user-select: none;
+  background: rgba(0, 0, 0, .28); font: 13px/1.35 "Segoe UI", sans-serif; color: #ece7da;
+}
+.rpk.rpk-has-pick { background: transparent; }
+.rpk-saved {
+  position: absolute; border: 2px dashed rgba(211, 188, 130, .85); background: rgba(211, 188, 130, .08); pointer-events: none;
+}
+.rpk-saved span {
+  position: absolute; left: 0; top: -22px; padding: 2px 6px; border-radius: 3px; background: rgba(12, 12, 11, .9);
+  color: #d3bc82; font-size: 11px; white-space: nowrap;
+}
+/* Everything outside the rectangle is dimmed; the inside stays clear so the panel text is readable. */
+.rpk-live { position: absolute; border: 2px solid #d3bc82; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45); pointer-events: none; }
+.rpk-live.rpk-too-small { border-color: #e2765f; }
+.rpk-bar {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  max-width: calc(100% - 40px); padding: 9px 12px 9px 16px; border: 1px solid #8a7a4e; border-radius: 6px;
+  background: rgba(16, 15, 11, .95); box-shadow: 0 6px 18px rgba(0, 0, 0, .6); cursor: default;
+}
+.rpk-bar b { color: #d3bc82; white-space: nowrap; }
+.rpk-bar span { color: #b5ad99; }
+.rpk-bar .rpk-error { color: #e2765f; }
+.rpk-bar button {
+  font: 600 12px/1 "Segoe UI", sans-serif; color: #ece7da; background: #24221c; border: 1px solid #4a4536;
+  border-radius: 4px; padding: 7px 12px; cursor: pointer;
+}
+.rpk-bar button:first-of-type:not(:disabled) { background: #4b4126; border-color: #8a7a4e; color: #fff3cf; }
+.rpk-bar button:disabled { opacity: .5; cursor: default; }
+.rpk-bar button:hover:not(:disabled) { border-color: #6b6046; }

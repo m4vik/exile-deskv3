@@ -60,7 +60,7 @@ pub fn upscale(width: u32, height: u32, pixels: &[u8], factor: u32) -> Vec<u8> {
 }
 
 #[cfg(windows)]
-fn recognise(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Line>, String> {
+pub fn recognise(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Line>, String> {
     use windows::{
         core::HSTRING,
         Globalization::Language,
@@ -110,17 +110,77 @@ fn recognise(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Line>, String
 }
 
 #[cfg(not(windows))]
-fn recognise(_: u32, _: u32, _: &[u8]) -> Result<Vec<Line>, String> {
+pub fn recognise(_: u32, _: u32, _: &[u8]) -> Result<Vec<Line>, String> {
+    Err("Reading the screen is only available on Windows.".into())
+}
+
+/// One recognised word with its box in image pixels and the index of its OCR line.
+#[derive(Clone, Debug, Serialize)]
+pub struct Word {
+    pub text: String,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub line: u32,
+}
+
+/// Every word Windows OCR finds, with its own box: for tables, where one OCR line can run across
+/// columns and only the word positions tell the columns apart.
+#[cfg(windows)]
+pub fn recognise_words(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<Word>, String> {
+    use windows::{
+        core::HSTRING,
+        Globalization::Language,
+        Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap},
+        Media::Ocr::OcrEngine,
+        Storage::Streams::DataWriter,
+        Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED},
+    };
+    struct Runtime;
+    impl Drop for Runtime {
+        fn drop(&mut self) {
+            unsafe { RoUninitialize() };
+        }
+    }
+    let initialised = unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.is_ok();
+    let _runtime = initialised.then_some(Runtime);
+    let run = || -> windows::core::Result<Vec<Word>> {
+        let engine = Language::CreateLanguage(&HSTRING::from("en-US"))
+            .and_then(|language| OcrEngine::TryCreateFromLanguage(&language))
+            .or_else(|_| OcrEngine::TryCreateFromUserProfileLanguages())?;
+        let writer = DataWriter::new()?;
+        writer.WriteBytes(pixels)?;
+        let buffer = writer.DetachBuffer()?;
+        let bitmap = SoftwareBitmap::CreateCopyFromBuffer(&buffer, BitmapPixelFormat::Bgra8, width as i32, height as i32)?;
+        let result = engine.RecognizeAsync(&bitmap)?.join()?;
+        let lines = result.Lines()?;
+        let mut out = Vec::new();
+        for index in 0..lines.Size()? {
+            let words = lines.GetAt(index)?.Words()?;
+            for position in 0..words.Size()? {
+                let word = words.GetAt(position)?;
+                let rect = word.BoundingRect()?;
+                out.push(Word { text: word.Text()?.to_string(), x: rect.X, y: rect.Y, w: rect.Width, h: rect.Height, line: index });
+            }
+        }
+        Ok(out)
+    };
+    run().map_err(|error| format!("Windows OCR: {error}"))
+}
+
+#[cfg(not(windows))]
+pub fn recognise_words(_: u32, _: u32, _: &[u8]) -> Result<Vec<Word>, String> {
     Err("Reading the screen is only available on Windows.".into())
 }
 
 #[cfg(windows)]
-fn max_dimension() -> u32 {
+pub fn max_dimension() -> u32 {
     windows::Media::Ocr::OcrEngine::MaxImageDimension().unwrap_or(4000)
 }
 
 #[cfg(not(windows))]
-fn max_dimension() -> u32 {
+pub fn max_dimension() -> u32 {
     4000
 }
 

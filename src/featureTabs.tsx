@@ -1,20 +1,12 @@
 import {useEffect, useState} from 'react';
-import {DecoderMatchSettings} from './actDecoderSettings';
 import {BandSettings} from './helperBands';
+import {DEFAULT_MAP_ROI_PERCENT, roiFractionToPercent, roiPercentToFraction, validateRoiPercent, type RoiFraction, type RoiPercent} from '../shared/mapRegion';
 import {DEFAULT_GUIDE_SETTINGS, saveGuideSettings, useGuideState, type GuideSettings} from './guideStore';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
-import {call, isTauri} from './native';
+import {call, isTauri, read, subscribe, write} from './native';
 import './featureTabs.css';
 
 type HotkeyProps = {bindings: Bindings; onBindings: (bindings: Bindings) => void};
-
-const DECODER_KEY_OPTIONS: {code: number; label: string}[] = [
-  ...Array.from({length: 10}, (_, i) => ({code: 0x72 + i, label: `F${i + 3}`})),
-  {code: 0x05, label: 'Mouse back (side button 1)'},
-  {code: 0x06, label: 'Mouse forward (side button 2)'},
-  {code: 0xC0, label: '` (backquote)'},
-];
-const keyLabel = (code: number) => DECODER_KEY_OPTIONS.find(k => k.code === code)?.label ?? 'F3';
 
 function Keys({rows}: {rows: [string, string][]}) {
   return <dl className="ft-keys">{rows.map(([key, what]) => <div key={key}><dt><kbd>{key}</kbd></dt><dd>{what}</dd></div>)}</dl>;
@@ -53,7 +45,7 @@ export function InfoBarsPage({bindings, onBindings}: HotkeyProps) {
       </label>
       <label>Bars and the mouse
         <select value={settings.barInput} onChange={e => update({barInput: e.target.value as GuideSettings['barInput']})}>
-          <option value="interactive">Hover and click, never take the keyboard (recommended)</option>
+          <option value="interactive">Hover and click; the keyboard stays with the game except while you type in the exchange calculator (recommended)</option>
           <option value="click-through">Click-through: display only</option>
         </select>
       </label>
@@ -63,59 +55,58 @@ export function InfoBarsPage({bindings, onBindings}: HotkeyProps) {
   </div>;
 }
 
-type DecoderState = {enabled: boolean; key: number; window: boolean};
-
-/** Act-Decoder: key, controls, minimap matching. */
-export function ActDecoderPage() {
-  const [decoder, setDecoder] = useState<DecoderState | null>(null);
-  const [error, setError] = useState('');
+/** Reward prices: OCR of reward and vendor windows with price tags over the game. */
+/** Map-mod OCR region (percent of the game window), saved as fractions under `map-mods-roi`. */
+function MapRoiSettings() {
+  const [form, setForm] = useState<RoiPercent>(DEFAULT_MAP_ROI_PERCENT);
+  const [status, setStatus] = useState('');
   useEffect(() => {
-    if (isTauri()) void call<DecoderState>('decoder_settings').then(setDecoder).catch(e => setError(String(e)));
+    let live = true;
+    const load = (fromPicker: boolean) => void read<RoiFraction | null>('map-mods-roi', null).then(saved => {
+      if (!live || !saved) return;
+      setForm(roiFractionToPercent(saved));
+      if (fromPicker) setStatus('Saved from the screen. Used from the next press.');
+    }).catch(() => {});
+    load(false);
+    // The on-screen picker saves the same key; refresh the numbers when it does.
+    const sub = subscribe('map-mods-roi-changed', () => load(true));
+    return () => {live = false; void sub.then(stop => stop());};
   }, []);
-  const save = (next: DecoderState) => {
-    setError('');
-    void call('set_decoder', {enabled: next.enabled, key: next.key}).then(() => setDecoder(next)).catch(e => setError(String(e)));
-  };
-  const key = keyLabel(decoder?.key ?? 0x72);
-  return <div className="feature-tab">
-    <section>
-      <h2>How it works</h2>
-      <p>Shows layout pictures for the zone you are in (from Client.txt), under the minimap. The key only works while PoE 2 is in front; everywhere else it stays a normal key. No game memory is read.</p>
-      <Keys rows={[
-        [`Hold ${key}`, 'Show while held'],
-        [`${key} + 1 / 2`, 'Pick picture 1 or 2 (while holding)'],
-        [`${key} + 3`, 'Next pair of pictures'],
-        [`${key} + Q`, 'Reset the zone'],
-        [`Tap ${key}`, 'Pin the panel / unpin'],
-        [`Alt+${key}`, 'Lock: click-through, see-through, follows zone changes'],
-        ['Click / right-click', 'Pick / discard a picture (pinned panel)'],
-        ['⇋ / ⟳', 'Mirror / rotate a picture (right-click: other direction)'],
-        ['Wheel · middle button', 'Zoom · show the legend'],
-      ]}/>
-      <p className="muted">Identifier pictures show the minimap shape near the entrance; picking one shows its exact layouts. Orange borders mark example layouts only (the zone is random): mirror or rotate them to match. Move the panel by dragging its title, or in HUD edit mode.</p>
-    </section>
-    <section>
-      <h2>Settings</h2>
-      {!isTauri() ? <p className="muted">Available in the Windows app.</p> : decoder && <>
-        <label><input type="checkbox" checked={decoder.enabled} onChange={e => save({...decoder, enabled: e.target.checked})}/> Act-Decoder on</label>
-        <label>Key
-          <select value={decoder.key} disabled={!decoder.enabled} onChange={e => save({...decoder, key: Number(e.target.value)})}>
-            {DECODER_KEY_OPTIONS.map(k => <option key={k.code} value={k.code}>{k.label}</option>)}
-          </select>
-        </label>
-        {decoder.enabled && !decoder.window && <p role="status">Restart Exile Desk to create the decoder window.</p>}
-      </>}
-      {error && <p role="alert">{error}</p>}
-    </section>
-    <section>
-      <h2>Auto-match from the minimap</h2>
-      <DecoderMatchSettings/>
-    </section>
-    <p className="muted">Layout pictures: Exile-UI by Lailloken, bundled for offline use. Data for patch 0.5.5.</p>
+  async function pickOnScreen() {
+    setStatus('');
+    try {
+      await call('region_pick_start');
+    } catch (error) {
+      setStatus(String(error));
+    }
+  }
+  const field = (key: keyof RoiPercent, label: string) => <label>{label}
+    <input type="number" min={0} max={100} step={0.5} value={Number.isNaN(form[key]) ? '' : form[key]}
+      onChange={e => setForm({...form, [key]: parseFloat(e.target.value)})}/>
+  </label>;
+  async function save() {
+    const error = validateRoiPercent(form);
+    if (error) { setStatus(error); return; }
+    await write('map-mods-roi', roiPercentToFraction(form));
+    setStatus('Saved. Used from the next press.');
+  }
+  async function reset() {
+    setForm(DEFAULT_MAP_ROI_PERCENT);
+    await write('map-mods-roi', roiPercentToFraction(DEFAULT_MAP_ROI_PERCENT));
+    setStatus('Reset to default.');
+  }
+  return <div className="map-roi">
+    <p className="muted">Map mod panel region. Easiest: open a map in game, then press <b>Select on screen</b> and drag a rectangle around the mod list under the minimap. Press Ctrl+Shift+M in game to read it; the result appears on the Uber bar.</p>
+    {isTauri() && <div className="actions"><button className="primary" onClick={() => void pickOnScreen()}>Select on screen</button></div>}
+    <div className="actions">
+      {field('left', 'Left')}{field('top', 'Top')}{field('right', 'Right')}{field('bottom', 'Bottom')}
+      <button onClick={() => void save()}>Save</button>
+      <button onClick={() => void reset()}>Reset to default</button>
+    </div>
+    {status && <p className="muted" role="status">{status}</p>}
   </div>;
 }
 
-/** Reward prices: OCR of reward and vendor windows with price tags over the game. */
 export function RewardPricesPage({bindings, onBindings}: HotkeyProps) {
   const key = bindings.rewards?.key;
   return <div className="feature-tab">
@@ -124,6 +115,7 @@ export function RewardPricesPage({bindings, onBindings}: HotkeyProps) {
       <p>Open a reward choice in game: an Expedition Remnant (runes, Fluxes, Alloys…), a vendor (Rog, Gwennen, Tujen, Dannig), the Ritual altar or a reward chest. Press the hotkey: Exile Desk reads the item names from the screen (Windows text recognition, no memory reading) and puts a price tag next to each one, with a list sorted by value and the best pick starred.</p>
       <Keys rows={[
         [key ? shortcutLabel(key) : 'Ctrl+Shift+E', 'Read the screen and show prices; again to hide'],
+        [bindings['map-mods']?.key ? shortcutLabel(bindings['map-mods'].key) : 'Ctrl+Shift+M', 'Read the map mods under the minimap once you enter a map'],
         ['Ctrl+D', 'Full price check of the item under the cursor'],
       ]}/>
       <p className="muted">Prices come from the market server (poe.ninja snapshots for the league picked in Settings) and are kept for offline use. Items without a market price show “no price”. The tags hide by themselves after 12 seconds.</p>
@@ -132,6 +124,8 @@ export function RewardPricesPage({bindings, onBindings}: HotkeyProps) {
     <section>
       <h2>Settings</h2>
       <HotkeyField command="rewards" label="Reward prices" bindings={bindings} onChange={onBindings}/>
+      <HotkeyField command="map-mods" label="Map mods under the minimap" bindings={bindings} onChange={onBindings}/>
+      <MapRoiSettings/>
       <p className="muted">Tip: text recognition works best with the in-game UI scale at 100% or more and the reward window fully visible.</p>
     </section>
   </div>;

@@ -1,0 +1,787 @@
+//! Vaal Street: a panel next to the in-game Currency Exchange, modelled on Exile-UI's module of the
+//! same name, plus a "flip ideas" window. While the panel is open (hotkey toggles it) low-level hooks
+//! watch only the player's own input on a few spots of the exchange window:
+//! - left click on an amount box: the game focuses the box, we copy its number (Ctrl+A, Ctrl+C) into
+//!   the panel;
+//! - right click on an amount box: the panel's number is typed into the box (Ctrl+A, digits);
+//! - left click on the order button: the panel logs the trade, with the two item names read on screen;
+//! - holding Alt hides our windows; Alt+R reads the game's "Available / Competing trades" tables and
+//!   the two item names once (OCR) for flips.
+//! Clicks and keys reach the game unchanged except R while Alt is held. Space is never touched: the
+//! game rolls on it. Nothing is read or sent while the panel is closed; every action follows one input
+//! of the player.
+use crate::reward_ocr::{max_dimension, prepare, recognise, recognise_words, upscale};
+use serde::Serialize;
+use std::sync::{
+    atomic::{AtomicBool, AtomicU32, Ordering},
+    Mutex,
+};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+
+pub const LABEL: &str = "vaal-street";
+pub const IDEAS_LABEL: &str = "vaal-ideas";
+
+/// A screen rectangle: left, top, width, height in physical pixels.
+pub type Rect = (i32, i32, i32, i32);
+/// A window position relative to the exchange window's top-left corner, in game-client heights.
+pub type Offset = (f64, f64);
+
+/// The exchange window and the spots we use on it, for a game client area (left, top, width, height).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Layout {
+    /// The exchange window itself.
+    pub exchange: Rect,
+    pub want: Rect,
+    pub have: Rect,
+    pub order: Rect,
+    /// Where the game draws "Available trades" and "Competing trades" while Alt is held.
+    pub tables: Rect,
+    /// The item names in the "I want" and "I have" fields (text only, icons left out).
+    pub want_name: Rect,
+    pub have_name: Rect,
+    /// Client height, the unit of every proportion here.
+    pub unit: f64,
+}
+
+/// Proportions follow Exile-UI's PoE 2 exchange layout, which scales with the client height, checked
+/// against screenshots of the exchange at 2.4:1. With the inventory open the exchange window sits left
+/// of centre; closed, it is centred.
+pub fn layout(client: Rect, inventory: bool) -> Layout {
+    let (left, top, width, height) = client;
+    let h = height as f64;
+    let w_ui = h * 0.725;
+    let shift = if inventory { h * 0.3083 } else { 0.0 };
+    let x0 = left as f64 + width as f64 / 2.0 - w_ui / 2.0 - shift;
+    let y0 = top as f64 + h * 0.1055;
+    let box_w = h * 0.069;
+    let box_h = h / 40.0;
+    let gap = h * 0.1;
+    let want_x = x0 + h * 0.2444;
+    let boxes_y = y0 + h * 0.1069;
+    let r = |x: f64, y: f64, w: f64, h: f64| (x.round() as i32, y.round() as i32, w.round() as i32, h.round() as i32);
+    Layout {
+        exchange: r(x0, y0, w_ui, h * 0.8),
+        want: r(want_x, boxes_y, box_w, box_h),
+        have: r(want_x + box_w + gap - 1.0, boxes_y, box_w, box_h),
+        order: r(x0 + h * 0.2819, y0 + h * 0.176, h * 0.1625, h * 0.0375),
+        tables: r(x0 + h * 0.265, y0 + h * 0.035, h * 0.22, h * 0.50),
+        want_name: r(x0 + h * 0.056, boxes_y - h * 0.004, h * 0.18, box_h + h * 0.008),
+        have_name: r(x0 + h * 0.528, boxes_y - h * 0.004, h * 0.165, box_h + h * 0.008),
+        unit: h,
+    }
+}
+
+/// Where the panel goes until the player drags it: left of the exchange window, level with its
+/// boxes, when there is room; otherwise over the empty lower part of the exchange window.
+pub fn default_panel_offset(client: Rect, spots: &Layout, panel_width: i32) -> Offset {
+    let room = spots.exchange.0 - client.0;
+    if room >= panel_width + 12 {
+        (-(panel_width as f64 + 8.0) / spots.unit, 0.08)
+    } else {
+        (0.03, 0.52)
+    }
+}
+
+/// Screen position for a window `size` at `offset` from the exchange window, kept inside the client.
+pub fn position_at(client: Rect, spots: &Layout, offset: Offset, size: (i32, i32)) -> (i32, i32) {
+    let x = spots.exchange.0 as f64 + offset.0 * spots.unit;
+    let y = spots.exchange.1 as f64 + offset.1 * spots.unit;
+    let max_x = (client.0 + client.2 - size.0).max(client.0);
+    let max_y = (client.1 + client.3 - size.1).max(client.1);
+    ((x.round() as i32).clamp(client.0, max_x), (y.round() as i32).clamp(client.1, max_y))
+}
+
+/// The offset of a window at screen `position` from the exchange window.
+pub fn offset_of(spots: &Layout, position: (i32, i32)) -> Offset {
+    let round = |value: f64| (value * 10_000.0).round() / 10_000.0;
+    (round((position.0 - spots.exchange.0) as f64 / spots.unit), round((position.1 - spots.exchange.1) as f64 / spots.unit))
+}
+
+fn inside(rect: Rect, x: i32, y: i32) -> bool {
+    x >= rect.0 && y >= rect.1 && x < rect.0 + rect.2 && y < rect.1 + rect.3
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Target {
+    Want,
+    Have,
+    Order,
+}
+
+pub fn hit(layout: &Layout, x: i32, y: i32) -> Option<Target> {
+    if inside(layout.want, x, y) {
+        Some(Target::Want)
+    } else if inside(layout.have, x, y) {
+        Some(Target::Have)
+    } else if inside(layout.order, x, y) {
+        Some(Target::Order)
+    } else {
+        None
+    }
+}
+
+/// Whole number in what the game copied from an amount box ("1,250" → 1250), or None.
+pub fn parse_amount(text: &str) -> Option<u64> {
+    let digits: String = text.trim().chars().filter(|c| !matches!(c, ',' | ' ' | '\u{a0}' | '.')).collect();
+    if digits.is_empty() || digits.len() > 9 || !digits.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
+}
+
+#[derive(Clone, Serialize)]
+struct FieldPayload {
+    side: &'static str,
+    value: u64,
+}
+
+#[derive(Clone, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+struct NamesPayload {
+    want_name: String,
+    have_name: String,
+}
+
+/// A word of the market tables, its box in client heights from the exchange window's corner.
+#[derive(Clone, Serialize)]
+pub struct MarketWord {
+    text: String,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MarketPayload {
+    words: Vec<MarketWord>,
+    want_name: String,
+    have_name: String,
+    error: Option<String>,
+}
+
+#[derive(Clone, Copy)]
+struct Placement {
+    offset: Option<Offset>,
+    /// Physical size the page asked for.
+    size: (i32, i32),
+}
+
+static LAYOUT: Mutex<Option<Layout>> = Mutex::new(None);
+/// Numbers the panel wants typed into the boxes on a right click: want, have.
+static VALUES: Mutex<(u64, u64)> = Mutex::new((0, 0));
+static OPEN: AtomicBool = AtomicBool::new(false);
+static IDEAS_OPEN: AtomicBool = AtomicBool::new(false);
+static INVENTORY: AtomicBool = AtomicBool::new(true);
+static PANEL: Mutex<Placement> = Mutex::new(Placement { offset: None, size: (330, 300) });
+static IDEAS: Mutex<Placement> = Mutex::new(Placement { offset: None, size: (360, 440) });
+/// Window position when a drag started.
+static DRAG_START: Mutex<Option<(i32, i32)>> = Mutex::new(None);
+static HOOK_THREAD: AtomicU32 = AtomicU32::new(0);
+
+fn placement(label: &str) -> Option<&'static Mutex<Placement>> {
+    match label {
+        LABEL => Some(&PANEL),
+        IDEAS_LABEL => Some(&IDEAS),
+        _ => None,
+    }
+}
+
+/// The panel keeps the hook informed of its numbers, for typing them into the game.
+#[tauri::command]
+pub fn vaal_street_values(want: u64, have: u64) {
+    if let Ok(mut values) = VALUES.lock() {
+        *values = (want.min(999_999_999), have.min(999_999_999));
+    }
+}
+
+/// Inventory open or closed (moves the exchange window and everything placed relative to it).
+#[tauri::command]
+pub fn vaal_street_layout(app: AppHandle, inventory: bool) {
+    INVENTORY.store(inventory, Ordering::SeqCst);
+    if OPEN.load(Ordering::SeqCst) {
+        place(&app);
+    }
+}
+
+/// A Vaal Street window reports the size of its content (CSS pixels) and its saved position.
+#[tauri::command]
+pub fn vaal_street_fit(app: AppHandle, window: WebviewWindow, width: f64, height: f64, offset: Option<Offset>) {
+    let Some(slot) = placement(window.label()) else {
+        return;
+    };
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let size = ((width * scale).round().clamp(200.0, 2000.0) as i32, (height * scale).round().clamp(60.0, 2000.0) as i32);
+    if let Ok(mut current) = slot.lock() {
+        current.size = size;
+        if offset.is_some() {
+            current.offset = offset;
+        }
+    }
+    let _ = window.set_size(PhysicalSize::new(size.0 as u32, size.1 as u32));
+    if OPEN.load(Ordering::SeqCst) {
+        place(&app);
+    }
+}
+
+/// Dragging a window by its header: "start", then "move" with the pointer's offset from where it
+/// started (CSS pixels), then "end", which returns the new position to save.
+#[tauri::command]
+pub fn vaal_street_drag(window: WebviewWindow, phase: String, dx: f64, dy: f64) -> Option<Offset> {
+    let slot = placement(window.label())?;
+    let scale = window.scale_factor().unwrap_or(1.0);
+    match phase.as_str() {
+        "start" => {
+            let position = window.outer_position().ok()?;
+            *DRAG_START.lock().ok()? = Some((position.x, position.y));
+            None
+        }
+        "move" => {
+            let (x, y) = (*DRAG_START.lock().ok()?)?;
+            let _ = window.set_position(PhysicalPosition::new(x + (dx * scale).round() as i32, y + (dy * scale).round() as i32));
+            None
+        }
+        _ => {
+            DRAG_START.lock().ok()?.take();
+            let position = window.outer_position().ok()?;
+            let spots = (*LAYOUT.lock().ok()?)?;
+            let offset = offset_of(&spots, (position.x, position.y));
+            slot.lock().ok()?.offset = Some(offset);
+            Some(offset)
+        }
+    }
+}
+
+/// Opens or closes the flip ideas window; returns whether it is open.
+#[tauri::command]
+pub fn vaal_ideas_toggle(app: AppHandle) -> bool {
+    let Some(window) = app.get_webview_window(IDEAS_LABEL) else {
+        return false;
+    };
+    if IDEAS_OPEN.swap(false, Ordering::SeqCst) {
+        crate::bands::hide_window(&window);
+        let _ = app.emit("vaal-ideas-state", false);
+        return false;
+    }
+    IDEAS_OPEN.store(true, Ordering::SeqCst);
+    crate::bands::never_activate(&window);
+    place(&app);
+    let _ = app.emit("vaal-ideas-open", ());
+    let _ = app.emit("vaal-ideas-state", true);
+    crate::bands::show_quiet(&window);
+    true
+}
+
+/// Closes the panel (its ✕ button or Esc) and gives the keyboard back to the game.
+#[tauri::command]
+pub fn vaal_street_close(app: AppHandle) {
+    close(&app);
+    crate::bands::return_to_game();
+}
+
+fn close(app: &AppHandle) {
+    OPEN.store(false, Ordering::SeqCst);
+    IDEAS_OPEN.store(false, Ordering::SeqCst);
+    stop_hook();
+    for label in [LABEL, IDEAS_LABEL] {
+        if let Some(window) = app.get_webview_window(label) {
+            crate::bands::hide_window(&window);
+        }
+    }
+}
+
+/// Positions the panel, the ideas window and the click targets for the current game window; false
+/// when there is no game.
+fn place(app: &AppHandle) -> bool {
+    let Ok(client) = crate::screen_capture::game_client_rect() else {
+        return false;
+    };
+    if client.3 < 400 {
+        return false;
+    }
+    let spots = layout(client, INVENTORY.load(Ordering::SeqCst));
+    if let Ok(mut saved) = LAYOUT.lock() {
+        *saved = Some(spots);
+    }
+    let panel = PANEL.lock().map(|value| *value).unwrap_or(Placement { offset: None, size: (330, 300) });
+    let panel_offset = panel.offset.unwrap_or_else(|| default_panel_offset(client, &spots, panel.size.0));
+    let panel_at = position_at(client, &spots, panel_offset, panel.size);
+    if let Some(window) = app.get_webview_window(LABEL) {
+        let _ = window.set_position(PhysicalPosition::new(panel_at.0, panel_at.1));
+    }
+    if IDEAS_OPEN.load(Ordering::SeqCst) {
+        let ideas = IDEAS.lock().map(|value| *value).unwrap_or(Placement { offset: None, size: (360, 440) });
+        // Until dragged: under the panel, or beside it when there is no room below.
+        let offset = ideas.offset.unwrap_or_else(|| {
+            let below = panel_at.1 + panel.size.1 + 8;
+            let at = if below + ideas.size.1 <= client.1 + client.3 {
+                (panel_at.0, below)
+            } else if panel_at.0 + panel.size.0 + 8 + ideas.size.0 <= client.0 + client.2 {
+                (panel_at.0 + panel.size.0 + 8, panel_at.1)
+            } else {
+                (panel_at.0 - ideas.size.0 - 8, panel_at.1)
+            };
+            offset_of(&spots, at)
+        });
+        let at = position_at(client, &spots, offset, ideas.size);
+        if let Some(window) = app.get_webview_window(IDEAS_LABEL) {
+            let _ = window.set_position(PhysicalPosition::new(at.0, at.1));
+        }
+    }
+    true
+}
+
+/// Hotkey: open the panel next to the exchange window, or close it.
+pub fn toggle(app: &AppHandle) {
+    let Some(window) = app.get_webview_window(LABEL) else {
+        return;
+    };
+    if OPEN.load(Ordering::SeqCst) {
+        close(app);
+        return;
+    }
+    if !place(app) {
+        let _ = app.emit("vaal-street-error", "Path of Exile 2 is not running.");
+        return;
+    }
+    crate::bands::never_activate(&window);
+    OPEN.store(true, Ordering::SeqCst);
+    start_hook(app.clone());
+    let _ = window.emit("vaal-street-open", ());
+    crate::bands::show_quiet(&window);
+}
+
+/// Captures a screen rectangle, scaled up for small text (×3 at most, within the OCR size limit).
+fn grab_scaled(rect: Rect) -> Result<(u32, u32, u32, Vec<u8>), String> {
+    let (x, y, w, h) = rect;
+    if w < 8 || h < 8 {
+        return Err("The game window is too small to read.".into());
+    }
+    let (cw, ch, mut pixels) = crate::screen_capture::grab(x, y, w, h)?;
+    prepare(&mut pixels);
+    let limit = max_dimension();
+    let factor = (1..=3).rev().find(|f| cw * f <= limit && ch * f <= limit).unwrap_or(1);
+    Ok((cw * factor, ch * factor, factor, upscale(cw, ch, &pixels, factor)))
+}
+
+/// Text in one item name field; empty when nothing reads.
+fn read_name(rect: Rect) -> String {
+    grab_scaled(rect)
+        .and_then(|(w, h, _, pixels)| recognise(w, h, &pixels))
+        .map(|lines| lines.into_iter().map(|line| line.text).collect::<Vec<_>>().join(" "))
+        .unwrap_or_default()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn read_names() -> NamesPayload {
+    let Some(spots) = LAYOUT.lock().ok().and_then(|saved| *saved) else {
+        return NamesPayload::default();
+    };
+    NamesPayload { want_name: read_name(spots.want_name), have_name: read_name(spots.have_name) }
+}
+
+/// Alt+R: read the two market tables (word by word, with positions) and the item names once.
+fn read_market(app: &AppHandle) {
+    let Some(spots) = LAYOUT.lock().ok().and_then(|saved| *saved) else {
+        return;
+    };
+    let names = read_names();
+    let payload = match grab_scaled(spots.tables).and_then(|(w, h, factor, pixels)| Ok((factor, recognise_words(w, h, &pixels)?))) {
+        Ok((factor, words)) => {
+            let f = factor as f32;
+            let unit = spots.unit as f32;
+            let dx = (spots.tables.0 - spots.exchange.0) as f32;
+            let dy = (spots.tables.1 - spots.exchange.1) as f32;
+            let words = words
+                .into_iter()
+                .map(|word| MarketWord {
+                    text: word.text,
+                    x: (word.x / f + dx) / unit,
+                    y: (word.y / f + dy) / unit,
+                    w: word.w / f / unit,
+                    h: word.h / f / unit,
+                })
+                .collect();
+            MarketPayload { words, want_name: names.want_name, have_name: names.have_name, error: None }
+        }
+        Err(error) => MarketPayload { words: vec![], want_name: names.want_name, have_name: names.have_name, error: Some(error) },
+    };
+    let _ = app.emit("vaal-street-market", payload);
+}
+
+fn set_visible(app: &AppHandle, visible: bool) {
+    for (label, open) in [(LABEL, &OPEN), (IDEAS_LABEL, &IDEAS_OPEN)] {
+        if let Some(window) = app.get_webview_window(label) {
+            if !visible {
+                let _ = window.hide();
+            } else if open.load(Ordering::SeqCst) {
+                crate::bands::show_quiet(&window);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+mod hook {
+    use super::*;
+    use std::{mem::size_of, mem::zeroed, ptr::null_mut, sync::mpsc, thread, time::Duration};
+    use windows_sys::Win32::{
+        Foundation::{LPARAM, LRESULT, WPARAM},
+        System::{LibraryLoader::GetModuleHandleW, Threading::GetCurrentThreadId},
+        UI::{
+            Input::KeyboardAndMouse::{
+                GetAsyncKeyState, MapVirtualKeyW, SendInput, INPUT, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+                MAPVK_VK_TO_VSC, VK_CONTROL, VK_LMENU, VK_MENU, VK_RMENU,
+            },
+            WindowsAndMessaging::*,
+        },
+    };
+
+    enum Job {
+        Copy(&'static str),
+        Type(&'static str),
+        Order,
+        Names,
+        AltDown,
+        AltUp,
+        Market,
+    }
+
+    static SENDER: Mutex<Option<mpsc::Sender<Job>>> = Mutex::new(None);
+    static ALT_HELD: AtomicBool = AtomicBool::new(false);
+
+    pub(super) fn post_names() {
+        post(Job::Names);
+    }
+
+    fn post(job: Job) {
+        if let Ok(sender) = SENDER.lock() {
+            if let Some(sender) = sender.as_ref() {
+                // Never block a hook: the work happens on another thread.
+                let _ = sender.send(job);
+            }
+        }
+    }
+
+    fn spot_at(x: i32, y: i32) -> Option<Target> {
+        LAYOUT.lock().ok().and_then(|saved| *saved).and_then(|spots| hit(&spots, x, y))
+    }
+
+    fn game_in_front() -> bool {
+        let window = unsafe { GetForegroundWindow() };
+        window as isize != 0 && window as isize == crate::overlay::find_poe_window()
+    }
+
+    unsafe extern "system" fn mouse(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+        if code >= 0 {
+            let message = wparam as u32;
+            let info = &*(lparam as *const MSLLHOOKSTRUCT);
+            if info.flags & LLMHF_INJECTED == 0 && (message == WM_LBUTTONUP || message == WM_RBUTTONUP) {
+                let right = message == WM_RBUTTONUP;
+                match spot_at(info.pt.x, info.pt.y) {
+                    Some(Target::Want) => post(if right { Job::Type("want") } else { Job::Copy("want") }),
+                    Some(Target::Have) => post(if right { Job::Type("have") } else { Job::Copy("have") }),
+                    Some(Target::Order) if !right => post(Job::Order),
+                    _ => {}
+                }
+            }
+        }
+        CallNextHookEx(null_mut(), code, wparam, lparam)
+    }
+
+    unsafe extern "system" fn keyboard(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+        if code >= 0 {
+            let info = &*(lparam as *const KBDLLHOOKSTRUCT);
+            let message = wparam as u32;
+            let down = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
+            let up = message == WM_KEYUP || message == WM_SYSKEYUP;
+            let vk = info.vkCode as u16;
+            // Alt and R are never injected by us, so the on-screen keyboard counts too.
+            if vk == VK_LMENU || vk == VK_RMENU || vk == VK_MENU {
+                if down && !ALT_HELD.swap(true, Ordering::SeqCst) {
+                    post(Job::AltDown);
+                } else if up && ALT_HELD.swap(false, Ordering::SeqCst) {
+                    post(Job::AltUp);
+                }
+            } else if vk == 0x52 && ALT_HELD.load(Ordering::SeqCst) && game_in_front() {
+                if down {
+                    post(Job::Market);
+                }
+                return 1;
+            }
+        }
+        CallNextHookEx(null_mut(), code, wparam, lparam)
+    }
+
+    fn key(vk: u16, up: bool) -> INPUT {
+        unsafe {
+            let mut value: INPUT = zeroed();
+            value.r#type = INPUT_KEYBOARD;
+            value.Anonymous.ki = KEYBDINPUT {
+                wVk: vk,
+                // PoE ignores injected keys without a hardware scan code.
+                wScan: MapVirtualKeyW(u32::from(vk), MAPVK_VK_TO_VSC) as u16,
+                dwFlags: if up { KEYEVENTF_KEYUP } else { 0 },
+                ..zeroed()
+            };
+            value
+        }
+    }
+
+    fn send(keys: &[INPUT]) -> bool {
+        for input in keys {
+            if unsafe { SendInput(1, input, size_of::<INPUT>() as i32) } != 1 {
+                return false;
+            }
+            thread::sleep(Duration::from_millis(6));
+        }
+        true
+    }
+
+    fn select_all() -> Vec<INPUT> {
+        vec![key(VK_CONTROL, false), key(0x41, false), key(0x41, true), key(VK_CONTROL, true)]
+    }
+
+    /// Left click on a box: copy its number into the panel.
+    fn copy_box(app: &AppHandle, side: &'static str) {
+        // Let the game focus the box first.
+        thread::sleep(Duration::from_millis(60));
+        let before = crate::item_clipboard::sequence_number();
+        let mut keys = select_all();
+        keys.extend([key(VK_CONTROL, false), key(0x43, false), key(0x43, true), key(VK_CONTROL, true)]);
+        if !send(&keys) {
+            return;
+        }
+        for _ in 0..30 {
+            thread::sleep(Duration::from_millis(10));
+            if crate::item_clipboard::sequence_number() != before {
+                thread::sleep(Duration::from_millis(15));
+                if let Some(value) = crate::item_clipboard::read_clipboard_text().ok().and_then(|text| parse_amount(&text)) {
+                    let _ = app.emit("vaal-street-field", FieldPayload { side, value });
+                }
+                return;
+            }
+        }
+    }
+
+    /// Right click on a box: type the panel's number into it.
+    fn type_box(side: &'static str) {
+        let value = VALUES.lock().map(|values| if side == "want" { values.0 } else { values.1 }).unwrap_or(0);
+        if value == 0 {
+            return;
+        }
+        thread::sleep(Duration::from_millis(60));
+        let mut keys = select_all();
+        for digit in value.to_string().bytes() {
+            keys.push(key(u16::from(digit), false));
+            keys.push(key(u16::from(digit), true));
+        }
+        send(&keys);
+    }
+
+    pub fn start(app: AppHandle) {
+        if HOOK_THREAD.load(Ordering::SeqCst) != 0 {
+            return;
+        }
+        let (sender, receiver) = mpsc::channel::<Job>();
+        if let Ok(mut slot) = SENDER.lock() {
+            *slot = Some(sender);
+        }
+        ALT_HELD.store(unsafe { GetAsyncKeyState(i32::from(VK_MENU)) } < 0, Ordering::SeqCst);
+        let worker_app = app.clone();
+        thread::spawn(move || {
+            for job in receiver {
+                if !OPEN.load(Ordering::SeqCst) {
+                    continue;
+                }
+                match job {
+                    Job::Copy(side) => {
+                        copy_box(&worker_app, side);
+                        let _ = worker_app.emit("vaal-street-names", read_names());
+                    }
+                    Job::Type(side) => type_box(side),
+                    Job::Names => {
+                        let _ = worker_app.emit("vaal-street-names", read_names());
+                    }
+                    // The names are still in the fields right after the click: they go into the log.
+                    Job::Order => {
+                        let _ = worker_app.emit("vaal-street-order", read_names());
+                    }
+                    // Holding Alt hides our windows so they never cover what the game shows then.
+                    Job::AltDown => set_visible(&worker_app, false),
+                    Job::AltUp => set_visible(&worker_app, true),
+                    Job::Market => {
+                        // Give the screen a moment to drop our hidden windows before the capture.
+                        thread::sleep(Duration::from_millis(60));
+                        read_market(&worker_app);
+                    }
+                }
+            }
+        });
+        thread::spawn(move || unsafe {
+            let mut message = MSG::default();
+            PeekMessageW(&mut message, null_mut(), 0, 0, PM_NOREMOVE);
+            let module = GetModuleHandleW(null_mut());
+            let mouse_hook = SetWindowsHookExW(WH_MOUSE_LL, Some(mouse), module, 0);
+            let keyboard_hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard), module, 0);
+            if mouse_hook.is_null() || keyboard_hook.is_null() {
+                if !mouse_hook.is_null() {
+                    UnhookWindowsHookEx(mouse_hook);
+                }
+                if !keyboard_hook.is_null() {
+                    UnhookWindowsHookEx(keyboard_hook);
+                }
+                let _ = app.emit("vaal-street-error", "Couldn't watch the exchange window clicks.");
+                return;
+            }
+            HOOK_THREAD.store(GetCurrentThreadId(), Ordering::SeqCst);
+            // The names already in the fields, for the panel header.
+            post(Job::Names);
+            while GetMessageW(&mut message, null_mut(), 0, 0) > 0 {}
+            UnhookWindowsHookEx(mouse_hook);
+            UnhookWindowsHookEx(keyboard_hook);
+            HOOK_THREAD.store(0, Ordering::SeqCst);
+            if let Ok(mut slot) = SENDER.lock() {
+                *slot = None;
+            }
+        });
+    }
+
+    pub fn stop() {
+        let thread = HOOK_THREAD.load(Ordering::SeqCst);
+        if thread != 0 {
+            unsafe { PostThreadMessageW(thread, WM_QUIT, 0, 0) };
+        }
+    }
+}
+
+/// The panel's "read names" button: the item names in the exchange fields, read once.
+#[tauri::command]
+pub fn vaal_street_read_names() {
+    #[cfg(windows)]
+    if OPEN.load(Ordering::SeqCst) {
+        hook::post_names();
+    }
+}
+
+#[cfg(windows)]
+fn start_hook(app: AppHandle) {
+    hook::start(app);
+}
+#[cfg(not(windows))]
+fn start_hook(_: AppHandle) {}
+
+#[cfg(windows)]
+fn stop_hook() {
+    hook::stop();
+}
+#[cfg(not(windows))]
+fn stop_hook() {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HD: Rect = (0, 0, 1920, 1080);
+
+    fn within(inner: Rect, outer: Rect) -> bool {
+        inner.0 >= outer.0 && inner.1 >= outer.1 && inner.0 + inner.2 <= outer.0 + outer.2 && inner.1 + inner.3 <= outer.1 + outer.3
+    }
+
+    #[test]
+    fn layout_scales_with_the_client_height() {
+        let spots = layout(HD, true);
+        assert_eq!(spots.want.1, spots.have.1);
+        assert!(spots.have.0 > spots.want.0 + spots.want.2);
+        assert!(spots.order.1 > spots.want.1 + spots.want.3);
+        let big = layout((0, 0, 3840, 2160), true);
+        assert!((big.want.2 - spots.want.2 * 2).abs() <= 1);
+    }
+
+    #[test]
+    fn layout_follows_the_client_position() {
+        let a = layout(HD, true);
+        let b = layout((100, 50, 1920, 1080), true);
+        assert_eq!((b.want.0 - a.want.0, b.want.1 - a.want.1), (100, 50));
+        assert_eq!((b.tables.0 - a.tables.0, b.tables.1 - a.tables.1), (100, 50));
+    }
+
+    #[test]
+    fn closed_inventory_centres_the_exchange() {
+        let open = layout(HD, true);
+        let closed = layout(HD, false);
+        assert_eq!(closed.want.0 - open.want.0, (1080.0f64 * 0.3083).round() as i32);
+        assert_eq!(closed.want.1, open.want.1);
+        assert_eq!(closed.exchange.0 + closed.exchange.2 / 2, 960);
+    }
+
+    #[test]
+    fn reading_areas_sit_inside_the_exchange_window() {
+        let spots = layout(HD, true);
+        for rect in [spots.want, spots.have, spots.order, spots.tables, spots.want_name, spots.have_name] {
+            assert!(within(rect, spots.exchange), "{rect:?} outside {:?}", spots.exchange);
+        }
+        // The name fields are left of the want box and right of the have box.
+        assert!(spots.want_name.0 + spots.want_name.2 <= spots.want.0);
+        assert!(spots.have_name.0 >= spots.have.0 + spots.have.2);
+        // The tables are between the two name fields, centred on the exchange.
+        let centre = spots.tables.0 + spots.tables.2 / 2;
+        assert!((centre - (spots.exchange.0 + spots.exchange.2 / 2)).abs() < spots.exchange.2 / 10);
+    }
+
+    #[test]
+    fn panel_goes_left_of_the_exchange_when_there_is_room() {
+        // 2.4:1 client: room on the left even with the inventory open.
+        let wide = (0, 0, 2520, 1050);
+        let spots = layout(wide, true);
+        let offset = default_panel_offset(wide, &spots, 330);
+        assert!(offset.0 < 0.0);
+        let at = position_at(wide, &spots, offset, (330, 300));
+        assert!(at.0 + 330 <= spots.exchange.0);
+        // 16:9 with the inventory open: no room, so over the empty lower part of the exchange.
+        let spots = layout(HD, true);
+        let offset = default_panel_offset(HD, &spots, 330);
+        let at = position_at(HD, &spots, offset, (330, 300));
+        assert!(at.0 >= spots.exchange.0 && at.1 > spots.order.1 + spots.order.3);
+        // 16:9 with the inventory closed: room on the left again.
+        let spots = layout(HD, false);
+        assert!(default_panel_offset(HD, &spots, 330).0 < 0.0);
+    }
+
+    #[test]
+    fn saved_positions_follow_the_exchange_and_stay_on_screen() {
+        let open = layout(HD, true);
+        let offset = offset_of(&open, (open.exchange.0 - 100, open.exchange.1 + 40));
+        assert_eq!(position_at(HD, &open, offset, (50, 50)), (open.exchange.0 - 100, open.exchange.1 + 40));
+        let closed = layout(HD, false);
+        let moved = position_at(HD, &closed, offset, (50, 50));
+        assert_eq!(moved.0 - (open.exchange.0 - 100), closed.exchange.0 - open.exchange.0);
+        assert_eq!(position_at(HD, &open, (-5.0, -5.0), (50, 50)), (0, 0));
+        assert_eq!(position_at(HD, &open, (5.0, 5.0), (50, 50)), (1870, 1030));
+    }
+
+    #[test]
+    fn hit_finds_each_target() {
+        let spots = layout(HD, true);
+        let centre = |r: Rect| (r.0 + r.2 / 2, r.1 + r.3 / 2);
+        let (x, y) = centre(spots.want);
+        assert_eq!(hit(&spots, x, y), Some(Target::Want));
+        let (x, y) = centre(spots.have);
+        assert_eq!(hit(&spots, x, y), Some(Target::Have));
+        let (x, y) = centre(spots.order);
+        assert_eq!(hit(&spots, x, y), Some(Target::Order));
+        assert_eq!(hit(&spots, 5, 5), None);
+    }
+
+    #[test]
+    fn amounts_from_the_game_box() {
+        assert_eq!(parse_amount("134"), Some(134));
+        assert_eq!(parse_amount(" 1,250 "), Some(1250));
+        assert_eq!(parse_amount(""), None);
+        assert_eq!(parse_amount("abc"), None);
+        assert_eq!(parse_amount("12345678901"), None);
+    }
+}

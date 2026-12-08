@@ -1,1 +1,1 @@
-{"identifier":"desktop","windows":["main","hud","skills","guide","overlay","band-top","band-bottom","decoder","rewards"],"permissions":["core:default","core:window:allow-start-dragging"]}
+{"identifier":"desktop","windows":["main","hud","skills","guide","overlay","band-top","band-bottom","rewards","region-pick","vaal-street","vaal-ideas"],"permissions":["core:default","core:window:allow-start-dragging"]}

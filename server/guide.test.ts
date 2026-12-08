@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {autoTag, entityIds, parseHintText, plainHintText} from '../shared/guide/tokens.ts';
-import {buildZoneNotes, cycleVariant, decoderFor, flattenRoute, locateZone, nextZone, zoneHints} from '../shared/guide/resolve.ts';
+import {buildZoneNotes, flattenRoute, locateZone, nextZone, zoneHints} from '../shared/guide/resolve.ts';
 import {builtinBuilds} from '../shared/guide/builtinBuilds.ts';
 import {BUILD_FORMAT, type BuildGuide, type GenericRoute} from '../shared/guide/schema.ts';
 
@@ -68,18 +68,8 @@ test('Built-in starters become build guides with zone and act notes', () => {
   assert.ok(builds.every(b => b.format === BUILD_FORMAT && b.origin === 'builtin'));
 });
 
-test('Act-Decoder lookup and variant cycling', () => {
-  const data = {patch: 't', zones: {'The Grelwood': {mode: 'rule' as const, rule: 'Roots lead to the waypoint'}}};
-  assert.equal(decoderFor(data, 'The Grelwood').mode, 'rule');
-  assert.equal(decoderFor(data, 'Unknown').mode, 'none');
-  assert.equal(cycleVariant(0, 3, -1), 2);
-  assert.equal(cycleVariant(2, 3, 1), 0);
-  assert.equal(cycleVariant(0, 0, 1), 0);
-});
-
 import {existsSync, readFileSync} from 'node:fs';
 import {cleanExileUiLine, importBuild} from '../shared/guide/importers.ts';
-import {stepDecoder} from '../shared/guide/resolve.ts';
 
 test('Exile-UI line markup becomes readable text', () => {
   assert.equal(cleanExileUiLine('(img:in-out2) enter areaidg1_2 ;; clearfell').text, 'Enter Clearfell');
@@ -112,14 +102,6 @@ test('Imports a CobraWeed build guide: only the build section, keyed by zone', {
   assert.equal(result.warnings.some(w => w.includes('No build section')), false);
   const all = Object.values(result.build.zones!).flatMap(z => [...z.notes!, ...z.gems!]);
   assert.ok(all.length > 10);
-});
-
-test('Decoder stepping: identifiers cycle and reset the layout; Ctrl walks layouts', () => {
-  const entry = {mode: 'layouts' as const, variants: [{id: '1', label: 'a', hint: '', layouts: [{id: '1_1', image: 'x'}, {id: '1_2', image: 'y'}]}, {id: '2', label: 'b', hint: ''}]};
-  assert.deepEqual(stepDecoder(entry, {variant: 0, layout: 0}, 'layout'), {variant: 0, layout: 1});
-  assert.deepEqual(stepDecoder(entry, {variant: 0, layout: 1}, 'layout'), {variant: 0, layout: 0});
-  assert.deepEqual(stepDecoder(entry, {variant: 0, layout: 1}, 'next'), {variant: 1, layout: 0});
-  assert.deepEqual(stepDecoder(entry, {variant: 0, layout: 0}, 'prev'), {variant: 1, layout: 0});
 });
 
 test('Shipped guide data is well formed', async () => {

@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
-import {formatPrice, parseOverview, priceRewards, REWARD_CATEGORIES, type OcrLine, type PriceBook, type PriceQuote, type RewardMatch} from '../shared/rewardPrices';
+import {formatPrice, parseOverview, priceRewards, RUNE_NAMES, REWARD_CATEGORIES, type OcrLine, type PriceBook, type PriceQuote, type RewardMatch} from '../shared/rewardPrices';
 import {call, isTauri, read, subscribe, write} from './native';
 import './rewardPrices.css';
 
@@ -113,7 +113,7 @@ export function RewardOverlay() {
   }, [scan, demo]);
 
   const matches: RewardMatch[] = useMemo(
-    () => scan && book ? priceRewards(scan.lines, book, KNOWN_UNPRICED) : [],
+    () => scan && book ? priceRewards(scan.lines, book, [...KNOWN_UNPRICED, ...RUNE_NAMES]) : [],
     [scan, book],
   );
   if (!scan) return null;

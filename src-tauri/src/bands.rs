@@ -19,7 +19,7 @@ pub struct Geometry {
 
 pub const BANDS: [&str; 2] = ["band-top", "band-bottom"];
 /// Every window that floats over the game and should leave with it.
-const FLOATING: [&str; 7] = ["hud", "guide", "skills", "band-top", "band-bottom", "decoder", "rewards"];
+const FLOATING: [&str; 6] = ["hud", "guide", "skills", "band-top", "band-bottom", "rewards"];
 /// A free strip thinner than this (physical px) is not worth a bar.
 const MIN_BAND: i32 = 48;
 
@@ -137,6 +137,41 @@ pub fn never_activate(window: &WebviewWindow) {
 #[cfg(not(windows))]
 pub fn never_activate(_: &WebviewWindow) {}
 
+/// Lets a bar become the active window, so a text box in it can take the keyboard.
+#[cfg(windows)]
+fn allow_activate(window: &WebviewWindow) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE};
+    if let Ok(handle) = window.hwnd() {
+        unsafe {
+            let style = GetWindowLongPtrW(handle.0 as _, GWL_EXSTYLE);
+            let wanted = style & !(WS_EX_NOACTIVATE as isize);
+            if wanted != style {
+                SetWindowLongPtrW(handle.0 as _, GWL_EXSTYLE, wanted);
+            }
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn allow_activate(_: &WebviewWindow) {}
+
+/// Typing in a bar (the exchange calculator): `true` after the player clicks a text box lets this bar
+/// take the keyboard; `false` (Enter, Esc, closing the panel) restores the no-focus style and gives the
+/// keyboard back to the game. Only the bar windows can ask for it.
+#[tauri::command]
+pub fn band_keyboard(window: WebviewWindow, enabled: bool) {
+    if !BANDS.contains(&window.label()) && window.label() != crate::vaal_street::LABEL {
+        return;
+    }
+    if enabled {
+        allow_activate(&window);
+        let _ = window.set_focus();
+    } else {
+        never_activate(&window);
+        return_to_game();
+    }
+}
+
 /// Bars: interactive without focus (default), or fully click-through.
 #[tauri::command]
 pub fn set_band_input(app: AppHandle, click_through: bool) {
@@ -244,7 +279,7 @@ fn front(app: &AppHandle) -> Front {
     if length > 0 && name[..length as usize].iter().copied().eq("POEWindowClass".encode_utf16()) {
         return Front::Game;
     }
-    let ours = FLOATING.iter().chain(["overlay"].iter()).any(|label| {
+    let ours = FLOATING.iter().chain(["overlay", "region-pick", "vaal-street", "vaal-ideas"].iter()).any(|label| {
         app.get_webview_window(label)
             .and_then(|window| window.hwnd().ok())
             .is_some_and(|own| own.0 as isize == handle as isize)

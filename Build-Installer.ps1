@@ -36,9 +36,11 @@ try {
 
 New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'server') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared') | Out-Null
-foreach ($file in 'package.json','package-lock.json','server/main.ts','server/store.ts','shared/market.ts','shared/investments.ts','shared/trade2Leagues.json','shared/tradeRateLimit.ts') {
+foreach ($file in 'package.json','package-lock.json','server/main.ts','server/store.ts','shared/market.ts','shared/marketBar.ts','shared/investments.ts','shared/flipIdeas.ts','shared/trade2Leagues.json','shared/tradeRateLimit.ts') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
 }
+# New id for every build. The app stops a market server left running by an older install when the id differs.
+[guid]::NewGuid().ToString() | Set-Content -LiteralPath (Join-Path $runtime 'build-id.txt') -Encoding ascii -NoNewline
 npm.cmd ci --prefix $runtime --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline
 if ($LASTEXITCODE) { throw "Failed to prepare runtime dependencies ($LASTEXITCODE)." }
 

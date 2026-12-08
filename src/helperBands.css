@@ -216,3 +216,67 @@ body:has(.helper-band) #root { height: 100vh; }
 .hb-role-all .hb-strip .hb-card { max-height: none; }
 .helper-band .hb-card .hb-hints li button.hb-regex { display: flex; padding: 3px 7px; background: #1b1913; border-color: #3a362c; }
 .hb-card .hb-hints li button.hb-regex::before { content: none; }
+
+/* Uber endgame bar: market ticker, then Map | Danger | Run. Read at a glance: number + colour, details on hover. */
+.hb-uber-wrap { display: grid; gap: 7px; }
+.hb-cards-uber { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.15fr) minmax(0, .95fr); gap: 8px; }
+@media (max-width: 1280px) {
+  .hb-cards-uber { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1fr); }
+  .hb-cards-uber > :last-child { display: flex; }
+}
+.hb-uber-empty, .hb-uber-other { color: var(--hb-muted); font-size: 12px; margin: 0; }
+.hb-uber-other { display: block; margin-top: 4px; font-size: 11px; }
+.hb-uber-safe { margin: 2px 0 0; color: var(--hb-good); font-weight: 600; font-size: 12px; }
+
+/* Key stats: Item Rarity leads, the rest follow in farming order. */
+.hb-stat-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 7px; }
+.hb-stat { display: inline-grid; gap: 1px; padding: 3px 8px 4px; border-radius: 4px; background: #1c1a13; border: 1px solid #2f2c24; min-width: 62px; }
+.hb-stat b { font: 700 14px/1.1 "Segoe UI", sans-serif; color: #fff7e2; font-variant-numeric: tabular-nums; }
+.hb-stat small { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--hb-muted); white-space: nowrap; }
+.hb-stat-lead { background: #2a2414; border-color: #8a7a4e; }
+.hb-stat-lead b { font-size: 18px; color: var(--hb-gold); }
+.hb-stat-value b { color: var(--hb-gold); }
+
+.hb-mod-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.hb-mod { font-size: 12px; line-height: 1.3; padding-left: 8px; border-left: 2px solid var(--hb-line); color: var(--hb-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-mod-valuable { border-left-color: #6b6046; color: #e6dcc0; }
+.hb-mod-valuable.hb-tier-top, .hb-mod-valuable.hb-tier-high { border-left-color: var(--hb-gold); color: var(--hb-gold); }
+.hb-mod-danger { border-left-color: var(--hb-low); color: var(--hb-low); }
+
+.hb-uber-danger-card.hb-has-danger { border-color: #6b3328; background: linear-gradient(#1f1310, #14130f); }
+.hb-card-head b { margin-left: 7px; padding: 1px 6px; border-radius: 9px; font-size: 10.5px; letter-spacing: 0; }
+.hb-count-bad { background: #4a2219; color: #ffb7a6; }
+.hb-count-ok { background: #1f3019; color: var(--hb-good); }
+
+.hb-run-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 6px; margin-top: 2px; }
+.hb-run-grid div { display: grid; gap: 1px; padding: 3px 7px; border-radius: 4px; background: #1a1914; min-width: 0; }
+.hb-run-grid small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-run-grid strong { font: 700 15px/1.1 "Segoe UI", sans-serif; color: #fff7e2; font-variant-numeric: tabular-nums; }
+
+/* Market ticker: unit switch + price + hourly trend. */
+.hb-unit-switch { display: inline-flex; gap: 2px; flex-shrink: 0; }
+.helper-band .hb-unit-switch button { padding: 2px 6px; font-size: 10.5px; line-height: 1.2; text-transform: none; }
+.hb-market-items em { font-style: normal; font-weight: 600; font-size: 10.5px; margin-left: 1px; color: var(--hb-muted); }
+.hb-market-items i { font-style: normal; font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hb-trend-up { color: var(--hb-good); }
+.hb-trend-down { color: var(--hb-low); }
+.hb-market-none { color: var(--hb-muted); font-size: 11.5px; }
+.hb-market-offline .hb-market-items strong { color: var(--hb-muted); }
+/* Source / age next to a card title: quiet, not a second title. */
+.hb-cards-uber .hb-card-head small { font: 400 11px/1.2 "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; color: var(--hb-muted); white-space: nowrap; }
+/* Narrow game windows: smaller chips and three mod lines, so nothing is cut at the bottom of the card. */
+@media (max-width: 1280px) {
+  .hb-stat { min-width: 0; padding: 2px 6px 3px; }
+  .hb-stat b { font-size: 13px; }
+  .hb-stat-lead b { font-size: 16px; }
+  .hb-stat-row { gap: 4px; margin-bottom: 5px; }
+  .hb-stat-row .hb-stat:nth-child(n+4):not(.hb-stat-value) { display: none; }
+}
+
+/* Ticker prices are buttons: click one for the exchange calculator. */
+.hb-endgame-wrap { position: relative; }
+.helper-band .hb-market-items .hb-tick { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 5px; margin: -1px -5px; background: none; border: 1px solid transparent; border-radius: 3px; font: inherit; color: inherit; white-space: nowrap; }
+.helper-band .hb-market-items .hb-tick:hover { background: #24221c; border-color: #4a4536; }
+.helper-band .hb-market-items .hb-tick-open { background: #2d291f; border-color: #8a7a4e; }
+.hb-market-items .hb-pinned span { color: var(--hb-gold); }
+.hb-market-items .hb-pinned + li:not(.hb-pinned) { padding-left: 14px; border-left: 1px solid var(--hb-line); }

@@ -15,3 +15,12 @@
 .skill-board .hudtop{flex-wrap:wrap}
 
 .gear-strip{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #494438;margin-top:5px;padding-top:7px;color:#dedbce;font-size:12px}.gear-strip b{display:block;color:#efcd93;margin-bottom:2px}
+/* Campaign gem icon row (CampaignGemRow): icons with tooltips, the current unlock is highlighted. */
+.gem-icon-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.gem-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border-radius:4px;background:#1c1f25;border:1px solid #3a3f48}
+.gem-icon img{width:22px;height:22px}
+.gem-icon-now{border-color:#e6c696;box-shadow:0 0 0 1px #e6c696}
+.gem-icon-next{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;color:#ccc5b8;font-size:11px}
+.gem-icon-next .gem-icon{opacity:.7}
+.gem-chip-text{padding:0 6px;height:28px;box-sizing:border-box;color:#f1eee8;font:600 11px/26px system-ui;background:#262a30;border:1px solid #3a3f48;border-radius:4px}
+.gem-icon-now.gem-chip-text{border-color:#e6c696}

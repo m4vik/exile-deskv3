@@ -1,3 +1,0 @@
-.decoder-match .decoder-shot { position: relative; width: 100%; max-width: 960px; cursor: crosshair; border-radius: 4px; overflow: hidden; }
-.decoder-match .decoder-shot img { display: block; width: 100%; height: 100%; pointer-events: none; }
-.decoder-match .decoder-rect { position: absolute; border: 2px solid #8fca7c; background: rgba(143, 202, 124, .15); pointer-events: none; }

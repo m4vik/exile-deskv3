@@ -8,3 +8,19 @@
 .feature-tab label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; }
 .feature-tab label > input[type="checkbox"] { margin: 0; flex: none; width: auto; }
 .feature-tab label:has(> input[type="checkbox"]) > :not(input) { flex: 1; }
+
+/* Ticker slots picker (Info bars tab). */
+.feature-tab .bar-pins { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px 12px; margin: 12px 0; }
+.feature-tab .bar-pins legend { padding: 0 6px; font-weight: 700; }
+.feature-tab .bar-pins p { margin: 2px 0 8px; }
+.bar-pins-chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.bar-pin { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--mint); background: var(--surface); color: var(--mint-strong); cursor: pointer; }
+.bar-pin:hover { background: var(--surface-hover); }
+.bar-pin span { color: var(--muted); font-size: 11px; }
+.feature-tab .bar-pins input[type="search"] { width: min(420px, 100%); margin-bottom: 8px; }
+.bar-pins-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; }
+.bar-pins-list button { width: 100%; display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; padding: 4px 8px; text-align: left; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.bar-pins-list button:hover:not(:disabled) { border-color: var(--line); background: var(--surface); }
+.bar-pins-list button:disabled { opacity: .5; cursor: default; }
+.bar-pins-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-pins-list small { color: var(--muted); font-variant-numeric: tabular-nums; }

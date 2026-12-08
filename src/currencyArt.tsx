@@ -142,9 +142,60 @@ function resolveCoreLocal(id: string, fallbackId?: string): string | undefined {
   return undefined;
 }
 
+/** Loads the item catalog once and re-renders when it arrives, so currencyName() gives real names. */
+export function useCurrencyCatalog(): boolean {
+  const [ready, setReady] = useState(() => !!loadedCatalog);
+  useEffect(() => {
+    if (loadedCatalog) return;
+    const onLoad = () => setReady(true);
+    listeners.add(onLoad);
+    void ensureCatalog().catch(() => {});
+    return () => { listeners.delete(onLoad); };
+  }, []);
+  return ready;
+}
+
 export function currencyName(id: string): string {
   const cleanKey = nameKey(id).replace(/^metadata\/items\//, '');
   return lookup(id)?.[1] ?? aliases.get(cleanKey) ?? (id.split('/').at(-1) ?? id).replace(/([a-z])([A-Z])/g, '$1 $2');
+}
+
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({length: b.length + 1}, (_, index) => index);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+/**
+ * The catalog item whose name is closest to text read on screen (OCR slips, an icon read as "®" or
+ * "@" in front). Null when nothing is close enough to be sure.
+ */
+export async function matchItemName(text: string): Promise<string | null> {
+  const letters = (value: string) => value.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Drop one- or two-letter noise words in front (the item icon read as letters).
+  const wanted = letters(text).replace(/^(?:[a-z]{1,2} )+(?=[a-z]{3})/, '');
+  if (wanted.length < 3) return null;
+  const catalog = await ensureCatalog().catch(() => null);
+  if (!catalog) return null;
+  const exact = catalog.index.get(wanted);
+  if (exact) return exact[1];
+  let best: {name: string; distance: number} | null = null;
+  const seen = new Set<string>();
+  for (const [, name] of catalog.index.values()) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const candidate = letters(name);
+    if (Math.abs(candidate.length - wanted.length) > 3) continue;
+    const distance = editDistance(candidate, wanted);
+    if (!best || distance < best.distance) best = {name, distance};
+  }
+  return best && best.distance <= Math.max(1, Math.floor(wanted.length * 0.2)) ? best.name : null;
 }
 
 export function currencyShortName(id: string): string {

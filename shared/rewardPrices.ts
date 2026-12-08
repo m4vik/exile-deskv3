@@ -8,6 +8,13 @@
  * "0rb" for "Orb"); short or generic lines never match.
  */
 
+import runeData from './runes.json' with {type: 'json'};
+
+/** Rune names of the current PoE 2 patch (see shared/runes.json; update the data there, not here). */
+export const RUNE_NAMES: readonly string[] = runeData.entries;
+// Compared in normalized form, like every key ("Lesser" is stored as "iesser": l is folded to i).
+const TIER_WORDS = new Set(runeData.tierWords.map(word => normalizeName(word)));
+
 export type OcrLine = {text: string; x: number; y: number; w: number; h: number};
 export type PriceQuote = {name: string; divine: number; category: string};
 export type PriceBook = {quotes: PriceQuote[]; exaltedPerDivine: number | null; league: string; received: number; stale: boolean};
@@ -104,6 +111,17 @@ export function matchName(index: NameIndex, text: string): {name: string; score:
 }
 
 /**
+ * True when a shorter name sits inside a longer one: "Ward Rune" in "Lesser Ward Rune" (a tier word
+ * right before it) or in any longer name that the index knows. Such a match would price the wrong item.
+ */
+function isPartOfLongerName(index: NameIndex, key: string, at: number, name: string): boolean {
+  const word = key.slice(0, at).trim().split(' ').pop() ?? '';
+  if (!word) return false;
+  if (TIER_WORDS.has(word)) return true;
+  return index.exact.has(normalizeName(`${word} ${name}`));
+}
+
+/**
  * Item names inside one OCR line. OCR often joins neighbouring rewards into one line, so after the
  * whole line, known names are also searched as substrings (longest first); their tag is placed at
  * the matching part of the line box, estimated from the character position.
@@ -120,6 +138,7 @@ export function namesInLine(index: NameIndex, line: OcrLine): {name: string; sco
     if (entry.key.length < 8) continue;
     const at = key.indexOf(entry.key);
     if (at < 0 || taken.some(([a, b]) => at < b && at + entry.key.length > a)) continue;
+    if (isPartOfLongerName(index, key, at, entry.key)) continue;
     taken.push([at, at + entry.key.length]);
     // Digits are folded away in the key, so the stack size is read from the original text.
     const first = entry.name.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

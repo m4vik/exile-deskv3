@@ -1,6 +1,5 @@
 //! Screen capture of a rectangle (GDI BitBlt of the desktop). Read-only: it copies pixels that are
-//! already on screen, never touches the game process. Used by the Act-Decoder minimap match and the
-//! Expedition reward reader.
+//! already on screen, never touches the game process. Used by the Expedition reward reader.
 
 /// Captures a screen rectangle in physical pixels. Returns (width, height, BGRA pixels, top-down rows).
 #[cfg(windows)]

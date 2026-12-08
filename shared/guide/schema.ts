@@ -76,6 +76,56 @@ export type Breakpoint = {text: string; act?: GuideActId; minLevel?: number; max
 
 export type BossNote = {boss: string; zone?: string; text: string};
 
+/** One skill group: the main gem and the supports linked to it, as the planner exports them. */
+export type BuildSkill = {
+  gem: string;
+  supports: string[];
+  /** Weapon set the group sits on; omitted when it does not matter. */
+  weaponSet?: 1 | 2 | 'both';
+  /** Level from which the group is in the bar. */
+  level?: number;
+};
+
+/** One equipment slot with its base item and the mods the build wants on it. */
+export type BuildGear = {slot: string; item: string; level?: number; mods: string[]};
+
+/**
+ * One variant of the build (per act, or endgame). The Builds tab shows them as tabs. `act` ties the
+ * variant to a campaign act so the bars can pick it; without it the label ("Act 2", "Interlude") decides.
+ */
+export type BuildLoadout = {label: string; act?: GuideActId; skills: BuildSkill[]; gear: BuildGear[]};
+
+/**
+ * One thing to do with a gem at a route point: cut a skill (`gem`), socket a support (`gem` into `target`),
+ * move a support (`from` → `target`) or replace a skill (`replace`). `source` says where the gem comes from.
+ */
+export type BuildGemAction = {
+  source: string;
+  gem: string;
+  target?: string;
+  level?: number;
+  kind?: 'Skill' | 'Support' | 'Spirit';
+  replace?: string;
+  from?: string;
+};
+
+/** [uncut gem level (0 = level-up only), gem, target skill, note]: one random-drop pick. */
+export type BuildDropPick = readonly [tier: number, gem: string, target?: string, note?: string];
+
+/** Random-drop priorities, target links and swap notes per act (keys act1…act4, interlude). */
+export type BuildDropPlan = {
+  plans: Record<string, {Skill: BuildDropPick[]; Support: BuildDropPick[]}>;
+  targets: Record<string, string[][]>;
+  swaps: Record<string, [string, string]>;
+};
+
+/**
+ * The build's gem pipeline through the campaign: what to take and socket at each zone (`points`, in route
+ * order) and what to cut from random drops per act (`drops`). Drives the gem icons, CURRENT LINKS and the
+ * drop priority column for any build, the same way the built-in starters do.
+ */
+export type BuildGemPlan = {points: {zone: string; actions: BuildGemAction[]}[]; drops?: BuildDropPlan};
+
 export const BUILD_FORMAT = 'exile-desk-build/1';
 
 export type BuildGuide = {
@@ -100,6 +150,10 @@ export type BuildGuide = {
   bosses?: BossNote[];
   /** Exile-UI / CobraWeed gem lists, kept for the Builds tab: level → gems. */
   gemsByLevel?: {level: number; gems: string[]}[];
+  /** Skill links and gear per variant (planner export). Shown as a loadout section on the Builds tab. */
+  loadouts?: BuildLoadout[];
+  /** Where each gem is taken, socketed, moved or upgraded, and the random-drop priorities per act. */
+  gemPlan?: BuildGemPlan;
 };
 
 export type HintLayer = 'generic' | 'build';

@@ -255,7 +255,7 @@ pub(crate) fn paste(app: &AppHandle, target: isize, query: &str) -> Result<(), S
 }
 
 #[cfg(windows)]
-fn write_clipboard(app: &AppHandle, query: &str) -> Result<u32, String> {
+pub(crate) fn write_clipboard(app: &AppHandle, query: &str) -> Result<u32, String> {
     use std::mem::size_of;
     use windows_sys::Win32::{
         Foundation::GlobalFree,
@@ -509,7 +509,7 @@ fn game_is_elevated(pid: u32) -> bool {
 }
 
 #[cfg(not(windows))]
-fn write_clipboard(_: &AppHandle, _: &str) -> Result<u32, String> {
+pub(crate) fn write_clipboard(_: &AppHandle, _: &str) -> Result<u32, String> {
     Err("Global paste is only available on Windows.".into())
 }
 

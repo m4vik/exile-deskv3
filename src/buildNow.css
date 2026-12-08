@@ -1,0 +1,10 @@
+/* Build lines shown under the route's lines (tracker, mini guide, HUD). Tokens: ui/ui.css. */
+.build-zone { margin-top: var(--ui-space-2); padding: 6px 8px; border-left: 2px solid var(--ui-accent-line); background: var(--ui-accent-soft); border-radius: var(--ui-radius-sm); }
+.build-zone-head { display: block; color: var(--ui-accent-strong); font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; font-size: var(--ui-text-xs); }
+.build-zone ul { margin: 2px 0 0; padding-left: 16px; display: grid; gap: 2px; color: var(--ui-text); font-size: var(--ui-text-sm); }
+.build-links { margin-top: var(--ui-space-2); }
+.build-zone ul.build-zone-gems { list-style: none; padding-left: 0; gap: 4px; }
+.build-zone-gems li { display: grid; gap: 1px; }
+.build-zone-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.build-zone-chain i { color: var(--ui-muted); font-style: normal; }
+.build-zone-gems small { color: var(--ui-muted); }

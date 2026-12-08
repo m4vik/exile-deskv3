@@ -208,3 +208,34 @@
 .hotkey-row input { font-family:var(--ui-mono); font-size:var(--ui-text-sm); }
 @media (max-width: 620px) { .hotkey-row { grid-template-columns:minmax(0, 1fr) auto auto; } .hotkey-row .hotkey-name { grid-column:1 / -1; } }
 .settings-path { display:block; font-family:var(--ui-mono); word-break:break-all; color:var(--ui-faint); }
+
+/* Steps by location: a folding header per location, and the Now / Next line above the list. */
+.pace-group.loc-head { padding: 0; }
+.loc-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 10px 8px; border: 0; background: transparent; color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; }
+.loc-toggle b { font-size: var(--ui-text-sm); color: var(--ui-text-strong); }
+.loc-toggle small { font-size: 11px; color: var(--ui-muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.loc-toggle span { margin-left: auto; color: var(--ui-muted); }
+.pace-group.loc-head[data-state="current"] .loc-toggle b { color: var(--ui-accent); }
+.pace-group.loc-head[data-state="done"] .loc-toggle b { color: var(--ui-muted); }
+.loc-now { margin: 8px 0 0; font-size: 12px; color: var(--ui-muted); }
+.loc-now b { color: var(--ui-text-strong); font-weight: 600; }
+
+/* Reward lines: each kind has its own frame colour and a short name; chests and drops take the rarity colour. */
+.reward .reward-icon { width:auto; min-width:28px; height:26px; padding:0 4px; display:inline-grid; place-items:center; border:1px solid var(--k, var(--ui-line-strong)); border-radius:5px; color:var(--k, var(--ui-accent)); background:rgba(255,255,255,.03); }
+.reward .reward-tag { color:var(--k, var(--ui-accent)); }
+.reward[data-kind='passive'] { --k:#d3bc82; }
+.reward[data-kind='weapon-set'] { --k:#e08a3c; }
+.reward[data-kind='spirit'] { --k:#9b7fe0; }
+.reward[data-kind='life'] { --k:#e5534b; }
+.reward[data-kind='mana'] { --k:#4a9fd8; }
+.reward[data-kind='resist'] { --k:#5cb85c; }
+.reward[data-kind='choice'] { --k:#c7d36a; }
+.reward[data-kind='ascendancy'] { --k:#f08fbf; }
+.reward[data-kind='league'] { --k:#c58cff; }
+.reward[data-kind='gem'] { --k:#6fa8a0; }
+.reward[data-kind='side'] { --k:#8a8a8a; }
+.reward[data-kind='item'], .reward[data-kind='chest'] { --k:#c8c8c8; }
+.reward .reward-icon[data-rarity='normal'] { --k:#c8c8c8; }
+.reward .reward-icon[data-rarity='magic'] { --k:#4d7cfe; }
+.reward .reward-icon[data-rarity='rare'] { --k:#e8c547; }
+.reward .reward-icon[data-rarity='unique'] { --k:#c77a3a; }

@@ -1,0 +1,3164 @@
+{
+  "format": "exile-desk-build/1",
+  "name": "Pohx's Permafrost SSF Witchhunter / Shatter Tactician",
+  "className": "Mercenary",
+  "ascendancy": "Tactician (leveling) → Witchhunter",
+  "author": "Pohx",
+  "source": "https://mobalytics.gg/poe-2/builds/pohx-shatter-tactician",
+  "patch": "0.5.5",
+  "updated": "2026-09-07",
+  "summary": "Freeze with Permafrost Bolts on Weapon 1, shatter with Herald of Ice, finish with Fragmentation Rounds on Weapon 2. One crossbow, locked to both sets.",
+  "acts": {
+    "act1": {
+      "summary": "Freeze early with Permafrost Bolts; Fragmentation Rounds clears what is left.",
+      "notes": [
+        "Weapon 1 = Permafrost Bolts (freeze and shoot). Weapon 2 = Fragmentation Rounds (finish rares, bosses).",
+        "Herald of Ice from Lv 10 goes on both sets until you find Shard Scavenger."
+      ]
+    },
+    "act2": {
+      "summary": "Tactician for leveling: Supporting Fire clears screens. Crossbow upgrades at Lv 16 and Lv 26.",
+      "notes": [
+        "Thunderstorm (level 14+) on Weapon 2 with Prolonged Duration I.",
+        "Permafrost Bolts: Ice Bite I, Elemental Armament II, Freeze. Fragmentation Rounds: Elemental Armament II, Concentrated Area.",
+        "Later in the act, take Suppressing Fire to help build Freeze."
+      ]
+    },
+    "act3": {
+      "summary": "Construct Crossbow at Lv 38. Freezing Mark and Shard Scavenger are the core additions.",
+      "notes": [
+        "Single target: Freezing Mark on the freeze, then pop the frozen target with Fragmentation Rounds.",
+        "Shard Scavenger on Weapon 2: a Fragmentation kill gives about 6 seconds of Permafrost Bolts with no reload.",
+        "Boss fights: place Freezing Mark first. It freezes targets already primed for freeze, so the second freeze comes sooner.",
+        "Cold Attunement over Freeze only if your weapon is mostly physical/cold.",
+        "Big respec here: Catapult projectile speed; trade Rapid Reload for Reusable Ammunition. Without the gold, stop at Reusable Ammunition."
+      ]
+    },
+    "act4": {
+      "summary": "Closed Helm and Knight Armour at Lv 45. Halls of the Dead tests give resistances.",
+      "notes": [
+        "Permafrost Bolts: Ice Bite II, Elemental Armament II, Cold Attunement. Herald of Ice: Elemental Focus replaces Cold Attunement.",
+        "Interlude: same setup. Cannonade Crossbow (level 59+) after the interludes.",
+        "After the campaign, spirit: 100 Eternal Rage, 130 Herald of Ice on Weapon 1 with Shard Scavenger on Weapon 2, 160 Wind Dancer, 190 Berserk (Weapon 2 only)."
+      ]
+    }
+  },
+  "zones": {
+    "The Riverbank": {
+      "notes": [
+        "Right-click the lock icon at the top left of the crossbow to lock it to both weapon sets.",
+        "Put Load on the bar for Permafrost Bolts and Fragmentation Rounds: it refills after a death or a weapon change."
+      ]
+    },
+    "The Red Vale": {
+      "notes": [
+        "Mail Sabatons (boots) from Lv 6."
+      ]
+    },
+    "Cemetery of the Eternals": {
+      "notes": [
+        "Jade Amulet from Lv 8."
+      ]
+    },
+    "Hunting Grounds": {
+      "notes": [
+        "Face Mask (helm) from Lv 10.",
+        "Keep the Dryadic Ritual support for Herald of Ice (Magnified Area I)."
+      ]
+    },
+    "Freythorn": {
+      "notes": [
+        "Firm Bracers (gloves) from Lv 11."
+      ]
+    },
+    "Vastiri Outskirts": {},
+    "Mawdun Mine": {
+      "notes": [
+        "Varnished Crossbow (Lv 16+) is the new Weapon 1 base.",
+        "Shrouded Vest (body) and Aged Cuffs (gloves) from Lv 16."
+      ]
+    },
+    "The Lost City": {
+      "notes": [
+        "Giant Life Flask from Lv 23.",
+        "Keep the Golden Tomb Uncut Spirit Gem for Shard Scavenger (level 26)."
+      ]
+    },
+    "Valley of the Titans": {
+      "notes": [
+        "Quest reward: Medallion, +1 Charm Slot (charm duration +30%)."
+      ]
+    },
+    "Deshar": {
+      "notes": [
+        "Alloy Crossbow (Lv 26+) replaces the Varnished Crossbow."
+      ]
+    },
+    "Trial of the Sekhemas": {
+      "notes": [
+        "First ascendancy trial: take Tactician for leveling (Supporting Fire)."
+      ]
+    },
+    "Sandswept Marsh": {
+      "notes": [
+        "Colossal Mana Flask from Lv 30.",
+        "Cloaked Mail (body) from Lv 26."
+      ]
+    },
+    "Jungle Ruins": {},
+    "Chimeral Wetlands": {
+      "notes": [
+        "Second ascendancy trial: keep Tactician for leveling. Witchhunter (Zealous Inquisition, No Mercy) comes later."
+      ]
+    },
+    "Jiquani's Sanctum": {
+      "notes": [
+        "Goldcast Cuffs and Stacked Sabatons from Lv 33."
+      ]
+    },
+    "The Venom Crypts": {
+      "notes": [
+        "Quest reward: Venom Draught, +30% Elemental Ailment Threshold."
+      ]
+    },
+    "Utzaal": {
+      "notes": [
+        "Construct Crossbow (Lv 38+) is the Weapon 1 base from here."
+      ]
+    },
+    "The Black Chambers": {
+      "notes": [
+        "Gargantuan Life Flask from Lv 40."
+      ]
+    },
+    "Whakapanu Island": {
+      "notes": [
+        "Quest reward: Great White One, 2 choices. The guide does not say which one to take."
+      ]
+    },
+    "Abandoned Prison": {
+      "notes": [
+        "Quest reward: Goddess of Justice, +30% life recovery from flasks."
+      ]
+    },
+    "Isle of Kin": {
+      "notes": [
+        "Closed Helm and Knight Armour from Lv 45."
+      ]
+    },
+    "Halls of the Dead": {
+      "notes": [
+        "Tests: Tawhoa's +5% Lightning Resistance, Tasalio's +5% Cold Resistance, Ngamahu's +5% Fire Resistance.",
+        "Tribal Medicine: +30% global armour, evasion and energy shield."
+      ]
+    },
+    "The Manor Ramparts": {
+      "notes": [
+        "Keep the Gallows support for Thunderstorm in Act 2 (Prolonged Duration I)."
+      ]
+    },
+    "Buried Shrines": {
+      "notes": [
+        "Keep the Azarian support for Supporting Fire (Brutality I)."
+      ]
+    },
+    "The Titan Grotto": {
+      "notes": [
+        "Keep the Zalmarath support for Supporting Fire (Bidding I)."
+      ]
+    }
+  },
+  "breakpoints": [],
+  "vendorRegex": [
+    {
+      "label": "Campaign regex (Mobalytics)",
+      "regex": "\"y: \\+|ts: S|y: r|\\d+% i.+mov|^\\+.*ile skills$|spiri|ck spe|\\d.+life|s: cr|o att\" !block"
+    }
+  ],
+  "bosses": [],
+  "loadouts": [
+    {
+      "label": "Act 1",
+      "act": "act1",
+      "skills": [
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament I",
+            "Concentrated Area"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite I",
+            "Elemental Armament I"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Frost Bomb",
+          "supports": []
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Varnished Crossbow",
+          "mods": [
+            "Adds 1 to 4 Lightning Damage",
+            "Gain 4 Life per enemy killed",
+            "+21 to Accuracy Rating",
+            "36% increased Elemental Damage with Attacks",
+            "10% increased Light Radius"
+          ],
+          "level": 16
+        },
+        {
+          "slot": "Helmet",
+          "item": "Face Mask",
+          "mods": [
+            "+6% to Fire Resistance",
+            "1 Life Regeneration per second",
+            "+6 to maximum Mana",
+            "21% increased Evasion and Energy Shield"
+          ],
+          "level": 10
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Chain Mail",
+          "mods": [
+            "+6% to Cold Resistance",
+            "+6% to Lightning Resistance",
+            "1 to 3 Physical Thorns damage",
+            "+9 to Armour",
+            "+6 to Evasion Rating"
+          ],
+          "level": 1
+        },
+        {
+          "slot": "Gloves",
+          "item": "Firm Bracers",
+          "mods": [
+            "6% increased Rarity of Items found",
+            "+20 to maximum Life",
+            "Adds 2 to 4 Physical Damage to Attacks",
+            "+18 to Evasion Rating"
+          ],
+          "level": 11
+        },
+        {
+          "slot": "Boots",
+          "item": "Mail Sabatons",
+          "mods": [
+            "+10 to maximum Life",
+            "10% increased Movement Speed",
+            "1 Life Regeneration per second",
+            "+15 to maximum Mana"
+          ],
+          "level": 6
+        },
+        {
+          "slot": "Amulet",
+          "item": "Jade Amulet",
+          "mods": [],
+          "level": 8
+        },
+        {
+          "slot": "Belt",
+          "item": "Linen Belt",
+          "mods": [
+            "+9 to Strength"
+          ]
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Iron Ring",
+          "mods": [
+            "+5 to Intelligence",
+            "+15 to maximum Mana"
+          ]
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Iron Ring",
+          "mods": [
+            "Gain 2 Mana per enemy killed",
+            "+15 to maximum Mana"
+          ]
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Medium Life Flask",
+          "mods": [],
+          "level": 4
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Medium Mana Flask",
+          "mods": [],
+          "level": 4
+        },
+        {
+          "slot": "Charm",
+          "item": "Sapphire Charm",
+          "mods": [],
+          "level": 5
+        }
+      ]
+    },
+    {
+      "label": "Act 2",
+      "act": "act2",
+      "skills": [
+        {
+          "gem": "Supporting Fire",
+          "supports": [
+            "Brutality I",
+            "Bidding I"
+          ]
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite I",
+            "Elemental Armament II",
+            "Freeze"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Frost Bomb",
+          "supports": []
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Prolonged Duration I"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Alloy Crossbow",
+          "mods": [
+            "Adds 1 to 4 Lightning Damage",
+            "8% increased Attack Speed",
+            "+10 to Accuracy Rating",
+            "80% increased Physical Damage",
+            "+16 to Accuracy Rating",
+            "+1.01% to Critical Hit Chance",
+            "5% increased Light Radius"
+          ],
+          "level": 26
+        },
+        {
+          "slot": "Helmet",
+          "item": "Horned Crown",
+          "mods": [
+            "+4% to Chaos Resistance",
+            "+11% to Cold Resistance",
+            "+11% to Lightning Resistance",
+            "27% increased Armour and Energy Shield"
+          ],
+          "level": 10
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Shrouded Vest",
+          "mods": [
+            "+30 to maximum Life",
+            "+11% to Cold Resistance",
+            "+34 to Spirit",
+            "+5 to Dexterity",
+            "+50 to Stun Threshold"
+          ],
+          "level": 16
+        },
+        {
+          "slot": "Gloves",
+          "item": "Aged Cuffs",
+          "mods": [
+            "Gain 6 Mana per enemy killed",
+            "+6% to Fire Resistance",
+            "Adds 2 to 4 Physical Damage to Attacks",
+            "+5 to Intelligence"
+          ],
+          "level": 16
+        },
+        {
+          "slot": "Boots",
+          "item": "Mail Sabatons",
+          "mods": [
+            "+10 to maximum Life",
+            "10% increased Movement Speed",
+            "1 Life Regeneration per second",
+            "+15 to maximum Mana"
+          ],
+          "level": 6
+        },
+        {
+          "slot": "Amulet",
+          "item": "Amber Amulet",
+          "mods": [
+            "+34 to Spirit",
+            "+9 to Strength"
+          ],
+          "level": 8
+        },
+        {
+          "slot": "Belt",
+          "item": "Linen Belt",
+          "mods": [
+            "+9 to Strength"
+          ]
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Iron Ring",
+          "mods": [
+            "+5 to Intelligence",
+            "+15 to maximum Mana"
+          ]
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Sapphire Ring",
+          "mods": [
+            "Gain 10 Life per enemy killed",
+            "Adds 1 to 3 Physical Damage to Attacks",
+            "+33 to Accuracy Rating",
+            "Adds 1 to 2 Cold damage to Attacks",
+            "Leech 5% of Physical Attack Damage as Life"
+          ],
+          "level": 12
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Giant Life Flask",
+          "mods": [
+            "23% increased Charges gained",
+            "46% increased Amount Recovered"
+          ],
+          "level": 23
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Medium Mana Flask",
+          "mods": [],
+          "level": 4
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Breath of the Mountains",
+          "mods": []
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        }
+      ]
+    },
+    {
+      "label": "Act 3",
+      "act": "act3",
+      "skills": [
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite I",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Supporting Fire",
+          "supports": [
+            "Bidding I"
+          ]
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area I",
+            "Elemental Armament I",
+            "Cold Attunement"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Prolonged Duration I",
+            "Precision I"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        },
+        {
+          "gem": "Oil Grenade",
+          "supports": [
+            "Potent Exposure"
+          ],
+          "level": 31
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Prolonged Duration I"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Construct Crossbow",
+          "mods": [
+            "Gain 10 Life per enemy killed",
+            "+14% to Critical Damage Bonus",
+            "Adds 11 to 17 Cold Damage",
+            "65% increased Physical Damage",
+            "Adds 8 to 14 Physical Damage",
+            "+3 to Level of all Projectile Skills"
+          ],
+          "level": 38
+        },
+        {
+          "slot": "Helmet",
+          "item": "Horned Crown",
+          "mods": [
+            "+4% to Chaos Resistance",
+            "+11% to Cold Resistance",
+            "+11% to Lightning Resistance",
+            "27% increased Armour and Energy Shield"
+          ],
+          "level": 10
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Cloaked Mail",
+          "mods": [
+            "+8% to Chaos Resistance",
+            "+60 to maximum Life",
+            "+50 to Stun Threshold",
+            "5 to 7 Physical Thorns damage",
+            "+17 to Armour",
+            "+15 to Evasion Rating",
+            "21% increased Armour and Evasion",
+            "36% reduced Ignite Duration on you"
+          ],
+          "level": 26
+        },
+        {
+          "slot": "Gloves",
+          "item": "Goldcast Cuffs",
+          "mods": [
+            "+40 to maximum Life",
+            "+11% to Fire Resistance",
+            "+16% to Cold Resistance",
+            "+17 to Dexterity",
+            "+6 to Armour",
+            "+5 to maximum Energy Shield",
+            "14% increased Armour and Energy Shield"
+          ],
+          "level": 33
+        },
+        {
+          "slot": "Boots",
+          "item": "Stacked Sabatons",
+          "mods": [
+            "+20 to maximum Life",
+            "20% increased Movement Speed",
+            "2.1 Life Regeneration per second",
+            "+5 to Strength",
+            "+73 to Stun Threshold",
+            "+47 to Armour",
+            "+42 to Evasion Rating"
+          ],
+          "level": 33
+        },
+        {
+          "slot": "Amulet",
+          "item": "Amber Amulet",
+          "mods": [
+            "+34 to Spirit",
+            "+9 to Strength"
+          ],
+          "level": 8
+        },
+        {
+          "slot": "Belt",
+          "item": "Linen Belt",
+          "mods": [
+            "+9 to Strength"
+          ]
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Topaz Ring",
+          "mods": [
+            "12% increased Rarity of Items found",
+            "+13 to Strength",
+            "+17 to Dexterity",
+            "+39 to Evasion Rating",
+            "8% increased Fire Damage"
+          ],
+          "level": 16
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+6% to Fire Resistance",
+            "+21% to Cold Resistance",
+            "Adds 6 to 10 Fire damage to Attacks",
+            "+13 to Dexterity",
+            "+52 to Evasion Rating"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Gargantuan Life Flask",
+          "mods": [
+            "31% increased Charges",
+            "51% increased Amount Recovered"
+          ],
+          "level": 40
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Colossal Mana Flask",
+          "mods": [
+            "39% increased Charges gained"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Breath of the Mountains",
+          "mods": []
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        }
+      ]
+    },
+    {
+      "label": "Act 4",
+      "act": "act4",
+      "skills": [
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Prolonged Duration I"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area I",
+            "Elemental Armament I",
+            "Elemental Focus"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Prolonged Duration I"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Construct Crossbow",
+          "mods": [
+            "Gain 10 Life per enemy killed",
+            "+14% to Critical Damage Bonus",
+            "Adds 11 to 17 Cold Damage",
+            "65% increased Physical Damage",
+            "Adds 8 to 14 Physical Damage",
+            "+3 to Level of all Projectile Skills"
+          ],
+          "level": 38
+        },
+        {
+          "slot": "Helmet",
+          "item": "Closed Helm",
+          "mods": [
+            "+40 to maximum Life",
+            "+16% to Lightning Resistance",
+            "+17 to Intelligence",
+            "+6 to maximum Mana",
+            "6% increased Armour and Evasion"
+          ],
+          "level": 45
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Knight Armour",
+          "mods": [
+            "+85 to maximum Life",
+            "+16% to Cold Resistance",
+            "+43 to Spirit",
+            "2.1 Life Regeneration per second",
+            "+21 to Strength",
+            "+17 to Armour",
+            "+11 to Evasion Rating"
+          ],
+          "level": 45
+        },
+        {
+          "slot": "Gloves",
+          "item": "Goldcast Cuffs",
+          "mods": [
+            "+40 to maximum Life",
+            "+11% to Fire Resistance",
+            "+16% to Cold Resistance",
+            "+17 to Dexterity",
+            "+6 to Armour",
+            "+5 to maximum Energy Shield",
+            "14% increased Armour and Energy Shield"
+          ],
+          "level": 33
+        },
+        {
+          "slot": "Boots",
+          "item": "Stacked Sabatons",
+          "mods": [
+            "+20 to maximum Life",
+            "20% increased Movement Speed",
+            "2.1 Life Regeneration per second",
+            "+5 to Strength",
+            "+73 to Stun Threshold",
+            "+47 to Armour",
+            "+42 to Evasion Rating"
+          ],
+          "level": 33
+        },
+        {
+          "slot": "Amulet",
+          "item": "Pearlescent Amulet",
+          "mods": [
+            "+21% to Lightning Resistance",
+            "+38 to Spirit",
+            "+17 to Strength",
+            "+13 to Dexterity",
+            "12% increased Spell Damage",
+            "5% increased maximum Energy Shield"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Belt",
+          "item": "Plate Belt",
+          "mods": [
+            "+60 to maximum Life",
+            "23% increased Charm Charges gained"
+          ],
+          "level": 24
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Topaz Ring",
+          "mods": [
+            "+3% to all Elemental Resistances",
+            "8% increased Mana Regeneration Rate",
+            "+16% to Lightning Resistance",
+            "Adds 1 to 4 Lightning damage to Attacks",
+            "5% increased Light Radius"
+          ],
+          "level": 16
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+6% to Fire Resistance",
+            "+21% to Cold Resistance",
+            "Adds 6 to 10 Fire damage to Attacks",
+            "+13 to Dexterity",
+            "+52 to Evasion Rating"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Gargantuan Life Flask",
+          "mods": [
+            "31% increased Charges",
+            "51% increased Amount Recovered"
+          ],
+          "level": 40
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Colossal Mana Flask",
+          "mods": [
+            "39% increased Charges gained"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Breath of the Mountains",
+          "mods": []
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        }
+      ]
+    },
+    {
+      "label": "Interlude",
+      "act": "interlude",
+      "skills": [
+        {
+          "gem": "Crossbow Shot",
+          "supports": [
+            "Concentrated Area",
+            "Ice Bite I"
+          ]
+        },
+        {
+          "gem": "Crossbow Shot",
+          "supports": [
+            "Cold Attunement",
+            "Magnified Area II"
+          ]
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration I",
+            "Eternal Mark",
+            "Charged Mark"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area I",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus",
+            "Close Combat II"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Oil Grenade",
+          "supports": [
+            "Potent Exposure",
+            "Prolonged Duration II"
+          ],
+          "level": 31
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Blazing Critical",
+            "Inexorable Critical II",
+            "Prolonged Duration II"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Precision I"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Cannonade Crossbow",
+          "mods": [
+            "Gain 4 Mana per enemy killed",
+            "Grants 3 Life per Enemy Hit",
+            "Adds 40 to 62 Cold Damage",
+            "35% increased Physical Damage",
+            "+73 to Accuracy Rating",
+            "Adds 10 to 18 Physical Damage",
+            "20% reduced Attribute Requirements"
+          ],
+          "level": 59
+        },
+        {
+          "slot": "Helmet",
+          "item": "Closed Helm",
+          "mods": [
+            "+40 to maximum Life",
+            "+16% to Lightning Resistance",
+            "+17 to Intelligence",
+            "+6 to maximum Mana",
+            "6% increased Armour and Evasion"
+          ],
+          "level": 45
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Knight Armour",
+          "mods": [
+            "+85 to maximum Life",
+            "+16% to Cold Resistance",
+            "+43 to Spirit",
+            "2.1 Life Regeneration per second",
+            "+21 to Strength",
+            "+17 to Armour",
+            "+11 to Evasion Rating"
+          ],
+          "level": 45
+        },
+        {
+          "slot": "Gloves",
+          "item": "Goldcast Cuffs",
+          "mods": [
+            "+40 to maximum Life",
+            "+11% to Fire Resistance",
+            "+16% to Cold Resistance",
+            "+17 to Dexterity",
+            "+6 to Armour",
+            "+5 to maximum Energy Shield",
+            "14% increased Armour and Energy Shield"
+          ],
+          "level": 33
+        },
+        {
+          "slot": "Boots",
+          "item": "Elegant Greaves",
+          "mods": [
+            "+85 to maximum Life",
+            "+11% to Cold Resistance",
+            "+11% to Lightning Resistance",
+            "25% increased Movement Speed",
+            "+21 to Strength",
+            "+99 to Armour"
+          ],
+          "level": 54
+        },
+        {
+          "slot": "Amulet",
+          "item": "Pearlescent Amulet",
+          "mods": [
+            "+21% to Lightning Resistance",
+            "+38 to Spirit",
+            "+17 to Strength",
+            "+13 to Dexterity",
+            "12% increased Spell Damage",
+            "5% increased maximum Energy Shield"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Belt",
+          "item": "Plate Belt",
+          "mods": [
+            "+60 to maximum Life",
+            "23% increased Charm Charges gained"
+          ],
+          "level": 24
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Topaz Ring",
+          "mods": [
+            "+3% to all Elemental Resistances",
+            "8% increased Mana Regeneration Rate",
+            "+16% to Lightning Resistance",
+            "Adds 1 to 4 Lightning damage to Attacks",
+            "5% increased Light Radius"
+          ],
+          "level": 16
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+6% to Fire Resistance",
+            "+21% to Cold Resistance",
+            "Adds 6 to 10 Fire damage to Attacks",
+            "+13 to Dexterity",
+            "+52 to Evasion Rating"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Colossal Mana Flask",
+          "mods": [
+            "39% increased Charges gained"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Transcendent Life Flask",
+          "mods": [
+            "21% Chance to gain a Charge when you kill an enemy",
+            "61% increased Life Recovered",
+            "Removes 15% of Life Recovered from Mana when used"
+          ],
+          "level": 50
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Breath of the Mountains",
+          "mods": []
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        }
+      ]
+    },
+    {
+      "label": "Early/Mid Mapping",
+      "skills": [
+        {
+          "gem": "Crossbow Shot",
+          "supports": [
+            "Cold Attunement",
+            "Magnified Area II",
+            "Concentrated Area"
+          ]
+        },
+        {
+          "gem": "Oil Grenade",
+          "supports": [
+            "Potent Exposure",
+            "Prolonged Duration II"
+          ],
+          "level": 31
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration II",
+            "Eternal Mark"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area II",
+            "Cold Attunement",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement",
+            "Projectile Acceleration III",
+            "Ricochet II"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus",
+            "Rageforged II"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Eternal Rage",
+          "supports": [],
+          "weaponSet": "both",
+          "level": 58
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Blazing Critical",
+            "Inexorable Critical II",
+            "Pinpoint Critical",
+            "Expanse"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Prolonged Duration II"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Cannonade Crossbow",
+          "mods": [
+            "+10 to Accuracy Rating",
+            "Adds 31 to 47 Cold Damage",
+            "65% increased Physical Damage",
+            "Adds 1 to 4 Physical Damage",
+            "Grenades have 15% chance to activate a second time",
+            "+3 to Level of all Projectile Skills",
+            "5% increased Light Radius"
+          ],
+          "level": 59
+        },
+        {
+          "slot": "Helmet",
+          "item": "Cassis Helm",
+          "mods": [
+            "+120 to maximum Life",
+            "+21% to Lightning Resistance",
+            "+15 to maximum Mana",
+            "+38% of Armour also applies to Elemental Damage",
+            "Enemies you Mark take 4% increased Damage"
+          ],
+          "level": 59
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Dastard Armour",
+          "mods": [
+            "+90 to maximum Life",
+            "+21% to Fire Resistance",
+            "+31% to Cold Resistance",
+            "+26% to Lightning Resistance",
+            "+24 to Armour",
+            "+22 to Evasion Rating",
+            "48% increased Armour and Evasion"
+          ],
+          "level": 65
+        },
+        {
+          "slot": "Gloves",
+          "item": "Plate Gauntlets",
+          "mods": [
+            "+120 to maximum Life",
+            "Adds 10 to 18 Physical Damage to Attacks",
+            "11% increased Attack Speed",
+            "+5 to Dexterity",
+            "Adds 21 to 32 Cold damage to Attacks",
+            "Leech 6% of Physical Attack Damage as Life"
+          ],
+          "level": 45
+        },
+        {
+          "slot": "Boots",
+          "item": "Elegant Greaves",
+          "mods": [
+            "+8% to Chaos Resistance",
+            "+60 to maximum Life",
+            "+26% to Fire Resistance",
+            "+26% to Lightning Resistance",
+            "20% increased Movement Speed",
+            "+90 to maximum Mana"
+          ],
+          "level": 54
+        },
+        {
+          "slot": "Amulet",
+          "item": "Pearlescent Amulet",
+          "mods": [
+            "+21% to Lightning Resistance",
+            "+38 to Spirit",
+            "+17 to Strength",
+            "+13 to Dexterity",
+            "12% increased Spell Damage",
+            "5% increased maximum Energy Shield"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Belt",
+          "item": "Heavy Belt",
+          "mods": [
+            "+150 to maximum Life",
+            "6.1 Life Regeneration per second",
+            "+17 to Strength",
+            "+10 to maximum Mana",
+            "+141 to Armour",
+            "+13% to Fire and Chaos Resistances"
+          ],
+          "level": 50
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Prismatic Ring",
+          "mods": [
+            "Gain 10 Life per enemy killed",
+            "Adds 5 to 9 Physical Damage to Attacks",
+            "+21 to Strength",
+            "+25 to Dexterity",
+            "+65 to maximum Mana",
+            "Adds 1 to 4 Lightning damage to Attacks"
+          ],
+          "level": 35
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+6% to Fire Resistance",
+            "+21% to Cold Resistance",
+            "Adds 6 to 10 Fire damage to Attacks",
+            "+13 to Dexterity",
+            "+52 to Evasion Rating"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Ultimate Life Flask",
+          "mods": [
+            "81% more Recovery if used while on Low Life"
+          ],
+          "level": 60
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Lavianga's Spirits",
+          "mods": []
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Breath of the Mountains",
+          "mods": []
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        },
+        {
+          "slot": "Charm 3",
+          "item": "Sanguis Heroum",
+          "mods": []
+        }
+      ]
+    },
+    {
+      "label": "Red Maps",
+      "skills": [
+        {
+          "gem": "Crossbow Shot",
+          "supports": []
+        },
+        {
+          "gem": "Crossbow Shot",
+          "supports": [
+            "Cold Attunement"
+          ]
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark",
+            "Lightning Exposure"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Prolonged Duration II"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area II",
+            "Cold Attunement",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite II",
+            "Cold Attunement",
+            "Elemental Armament II",
+            "Projectile Acceleration III",
+            "Ricochet II"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus",
+            "Rageforged II",
+            "Close Combat II"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Eternal Rage",
+          "supports": [],
+          "weaponSet": "both",
+          "level": 58
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Blazing Critical",
+            "Inexorable Critical II",
+            "Prolonged Duration II"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Gemini Crossbow",
+          "mods": [
+            "Gain 69 Life per enemy killed",
+            "Adds 22 to 34 Cold Damage",
+            "85% increased Physical Damage",
+            "Leeches 6% of Physical Damage as Life",
+            "Adds 16 to 28 Physical Damage",
+            "+2 to Level of all Projectile Skills"
+          ],
+          "level": 78
+        },
+        {
+          "slot": "Helmet",
+          "item": "Cryptic Helm",
+          "mods": [
+            "+16% to Chaos Resistance",
+            "+120 to maximum Life",
+            "+34 to Intelligence",
+            "+125 to maximum Mana",
+            "+86 to Armour",
+            "+79 to Evasion Rating",
+            "Enemies you Mark take 4% increased Damage"
+          ],
+          "level": 70
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Dastard Armour",
+          "mods": [
+            "+90 to maximum Life",
+            "+21% to Fire Resistance",
+            "+31% to Cold Resistance",
+            "+26% to Lightning Resistance",
+            "+24 to Armour",
+            "+22 to Evasion Rating",
+            "48% increased Armour and Evasion"
+          ],
+          "level": 65
+        },
+        {
+          "slot": "Gloves",
+          "item": "Plate Gauntlets",
+          "mods": [
+            "+120 to maximum Life",
+            "Adds 10 to 18 Physical Damage to Attacks",
+            "11% increased Attack Speed",
+            "+5 to Dexterity",
+            "Adds 21 to 32 Cold damage to Attacks",
+            "Leech 6% of Physical Attack Damage as Life"
+          ],
+          "level": 45
+        },
+        {
+          "slot": "Boots",
+          "item": "Drakeskin Boots",
+          "mods": [
+            "+42 to maximum Life",
+            "+31% to Cold Resistance",
+            "30% increased Movement Speed",
+            "18.1 Life Regeneration per second",
+            "+31 to Dexterity",
+            "66% increased Evasion Rating"
+          ],
+          "level": 80
+        },
+        {
+          "slot": "Amulet",
+          "item": "Pearlescent Amulet",
+          "mods": [
+            "+21% to Lightning Resistance",
+            "+38 to Spirit",
+            "+17 to Strength",
+            "+13 to Dexterity",
+            "12% increased Spell Damage",
+            "5% increased maximum Energy Shield"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Belt",
+          "item": "Long Belt",
+          "mods": [
+            "+150 to maximum Life",
+            "+31% to Fire Resistance",
+            "+36% to Lightning Resistance",
+            "+90 to maximum Mana",
+            "+254 to Stun Threshold",
+            "23% increased Flask Life Recovery rate"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+16% to Chaos Resistance",
+            "+100 to maximum Life",
+            "Adds 10 to 18 Physical Damage to Attacks",
+            "+31 to Dexterity",
+            "18% increased Cold Damage",
+            "+13% to Lightning and Chaos Resistances"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Sapphire Ring",
+          "mods": [
+            "+3% to all Elemental Resistances",
+            "+100 to maximum Life",
+            "Gain 10 Life per enemy killed",
+            "+6% to Lightning Resistance",
+            "Adds 11 to 21 Fire damage to Attacks",
+            "+85 to Accuracy Rating"
+          ],
+          "level": 12
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Ultimate Life Flask",
+          "mods": [
+            "Gains 0.25 Charges per Second",
+            "Instant Recovery",
+            "50% reduced Amount Recovered"
+          ],
+          "level": 60
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Lavianga's Spirits",
+          "mods": []
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Dousing Charm",
+          "mods": [
+            "Gains 0.25 Charges per Second",
+            "36% increased Duration"
+          ],
+          "level": 32
+        }
+      ]
+    },
+    {
+      "label": "Sorc Ward Swap",
+      "skills": [
+        {
+          "gem": "Sorcery Ward",
+          "supports": []
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Potent Exposure",
+            "Blazing Critical",
+            "Inexorable Critical II"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        },
+        {
+          "gem": "Eternal Rage",
+          "supports": [],
+          "weaponSet": "both",
+          "level": 58
+        },
+        {
+          "gem": "Wind Dancer",
+          "supports": [
+            "Elemental Armament II",
+            "Freeze",
+            "Embitter"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark",
+            "Lightning Exposure"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Prolonged Duration II",
+            "Precision II"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Freeze",
+            "Elemental Armament II",
+            "Projectile Acceleration III",
+            "Ice Bite II",
+            "Ricochet II"
+          ],
+          "weaponSet": 1
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area II",
+            "Elemental Focus",
+            "Elemental Armament II",
+            "Execute II",
+            "Cold Attunement"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus",
+            "Rageforged II",
+            "Close Combat II"
+          ],
+          "weaponSet": 2
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Gemini Crossbow",
+          "mods": [
+            "Adds 1 to 239 Lightning Damage",
+            "Gain 10 Life per enemy killed",
+            "Adds 84 to 126 Cold Damage",
+            "Adds 16 to 28 Physical Damage",
+            "+4 to Level of all Projectile Skills",
+            "20% chance to gain Onslaught on Killing Hits with this Weapon"
+          ],
+          "level": 78
+        },
+        {
+          "slot": "Helmet",
+          "item": "Heatshiver",
+          "mods": []
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Slipstrike Vest",
+          "mods": [
+            "+20% to Chaos Resistance",
+            "+31% to Lightning Resistance",
+            "+175 to Evasion Rating",
+            "Gain Deflection Rating equal to 18% of Evasion Rating",
+            "+71 to Evasion Rating",
+            "107% increased Evasion Rating"
+          ],
+          "level": 70
+        },
+        {
+          "slot": "Gloves",
+          "item": "Polished Bracers",
+          "mods": [
+            "+42 to maximum Life",
+            "+16% to Cold Resistance",
+            "+31% to Lightning Resistance",
+            "+31 to Dexterity",
+            "Adds 1 to 4 Lightning damage to Attacks",
+            "+108 to Evasion Rating",
+            "39% increased Evasion Rating"
+          ],
+          "level": 80
+        },
+        {
+          "slot": "Boots",
+          "item": "Drakeskin Boots",
+          "mods": [
+            "+42 to maximum Life",
+            "+31% to Cold Resistance",
+            "30% increased Movement Speed",
+            "18.1 Life Regeneration per second",
+            "+31 to Dexterity",
+            "66% increased Evasion Rating"
+          ],
+          "level": 80
+        },
+        {
+          "slot": "Amulet",
+          "item": "Solar Amulet",
+          "mods": [
+            "+9% to all Elemental Resistances",
+            "+36% to Fire Resistance",
+            "+47 to Spirit",
+            "+25 to Strength",
+            "+85 to Accuracy Rating",
+            "39% increased Armour"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Belt",
+          "item": "Long Belt",
+          "mods": [
+            "+150 to maximum Life",
+            "+31% to Fire Resistance",
+            "+36% to Lightning Resistance",
+            "+90 to maximum Mana",
+            "+254 to Stun Threshold",
+            "23% increased Flask Life Recovery rate"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+16% to Chaos Resistance",
+            "+100 to maximum Life",
+            "Adds 10 to 18 Physical Damage to Attacks",
+            "+31 to Dexterity",
+            "18% increased Cold Damage",
+            "+13% to Lightning and Chaos Resistances"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Sapphire Ring",
+          "mods": [
+            "+31% to Fire Resistance",
+            "+41% to Cold Resistance",
+            "Adds 6 to 12 Physical Damage to Attacks",
+            "1 Life Regeneration per second",
+            "+124 to Accuracy Rating",
+            "Adds 14 to 22 Cold damage to Attacks"
+          ],
+          "level": 12
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Ultimate Life Flask",
+          "mods": [
+            "Gains 0.25 Charges per Second",
+            "Instant Recovery",
+            "50% reduced Amount Recovered"
+          ],
+          "level": 60
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Lavianga's Spirits",
+          "mods": []
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Thawing Charm",
+          "mods": [],
+          "level": 12
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Dousing Charm",
+          "mods": [
+            "Gains 0.25 Charges per Second",
+            "36% increased Duration"
+          ],
+          "level": 32
+        }
+      ]
+    },
+    {
+      "label": "Constricting Command + Rakiata's",
+      "skills": [
+        {
+          "gem": "Sorcery Ward",
+          "supports": []
+        },
+        {
+          "gem": "Eternal Rage",
+          "supports": [],
+          "weaponSet": "both",
+          "level": 58
+        },
+        {
+          "gem": "Wind Dancer",
+          "supports": [
+            "Elemental Armament II",
+            "Freeze",
+            "Blind II",
+            "Magnified Area II",
+            "Close Combat II"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Freezing Mark",
+          "supports": [
+            "Prolonged Duration II",
+            "Eternal Mark",
+            "Charged Mark",
+            "Mark of Siphoning II"
+          ],
+          "weaponSet": 2,
+          "level": 22
+        },
+        {
+          "gem": "Shard Scavenger",
+          "supports": [
+            "Prolonged Duration II",
+            "Precision II",
+            "Herbalism I"
+          ],
+          "weaponSet": 2,
+          "level": 26
+        },
+        {
+          "gem": "Fragmentation Rounds",
+          "supports": [
+            "Rigwald's Ferocity",
+            "Concentrated Area",
+            "Elemental Armament III",
+            "Close Combat II",
+            "Rageforged II"
+          ],
+          "weaponSet": 2
+        },
+        {
+          "gem": "Thunderstorm",
+          "supports": [
+            "Prolonged Duration II",
+            "Stormfire",
+            "Blazing Critical",
+            "Inexorable Critical II"
+          ],
+          "weaponSet": 2,
+          "level": 14
+        },
+        {
+          "gem": "Herald of Ice",
+          "supports": [
+            "Magnified Area II",
+            "Elemental Focus",
+            "Elemental Armament II",
+            "Cold Attunement",
+            "Execute II"
+          ],
+          "weaponSet": "both",
+          "level": 10
+        },
+        {
+          "gem": "Permafrost Bolts",
+          "supports": [
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Projectile Acceleration III",
+            "Rakiata's Flow",
+            "Ricochet II"
+          ],
+          "weaponSet": 1
+        }
+      ],
+      "gear": [
+        {
+          "slot": "Weapon",
+          "item": "Gemini Crossbow",
+          "mods": [
+            "Gain 28% of Damage as Extra Cold Damage",
+            "155% increased Physical Damage",
+            "+3 to Level of all Attack Skills",
+            "20% chance to gain Onslaught on Killing Hits with this Weapon",
+            "17% increased Reload Speed"
+          ],
+          "level": 78
+        },
+        {
+          "slot": "Helmet",
+          "item": "Constricting Command",
+          "mods": []
+        },
+        {
+          "slot": "Body Armour",
+          "item": "Slipstrike Vest",
+          "mods": [
+            "+16% to Chaos Resistance",
+            "+175 to Evasion Rating",
+            "Gain Deflection Rating equal to 21% of Evasion Rating",
+            "+71 to Evasion Rating",
+            "82% increased Evasion Rating",
+            "56% reduced Ignite Duration on you"
+          ],
+          "level": 70
+        },
+        {
+          "slot": "Gloves",
+          "item": "Polished Bracers",
+          "mods": [
+            "+82 to maximum Life",
+            "+31% to Lightning Resistance",
+            "14% increased Attack Speed",
+            "+28 to Dexterity",
+            "+54 to Evasion Rating",
+            "72% increased Evasion Rating"
+          ],
+          "level": 80
+        },
+        {
+          "slot": "Boots",
+          "item": "Drakeskin Boots",
+          "mods": [
+            "+31% to Lightning Resistance",
+            "35% increased Movement Speed",
+            "+21 to Dexterity",
+            "+90 to maximum Mana",
+            "+142 to Evasion Rating",
+            "Gain Deflection Rating equal to 21% of Evasion Rating"
+          ],
+          "level": 80
+        },
+        {
+          "slot": "Amulet",
+          "item": "Solar Amulet",
+          "mods": [
+            "+9% to all Elemental Resistances",
+            "+36% to Fire Resistance",
+            "+47 to Spirit",
+            "+25 to Strength",
+            "+85 to Accuracy Rating",
+            "39% increased Armour"
+          ],
+          "level": 30
+        },
+        {
+          "slot": "Belt",
+          "item": "Plate Belt",
+          "mods": [
+            "+150 to maximum Life",
+            "+31% to Cold Resistance",
+            "+36% to Lightning Resistance",
+            "+65 to maximum Mana",
+            "64 to 98 Physical Thorns damage",
+            "+13% to Fire and Chaos Resistances"
+          ],
+          "level": 24
+        },
+        {
+          "slot": "Ring 1",
+          "item": "Amethyst Ring",
+          "mods": [
+            "+16% to Chaos Resistance",
+            "+100 to maximum Life",
+            "Adds 10 to 18 Physical Damage to Attacks",
+            "+34 to Dexterity",
+            "18% increased Cold Damage",
+            "+13% to Lightning and Chaos Resistances"
+          ],
+          "level": 20
+        },
+        {
+          "slot": "Ring 2",
+          "item": "Sapphire Ring",
+          "mods": [
+            "16% increased Rarity of Items found",
+            "+31% to Fire Resistance",
+            "+41% to Cold Resistance",
+            "Adds 11 to 21 Fire damage to Attacks",
+            "25% increased Cold Damage",
+            "+13% to Fire and Chaos Resistances"
+          ],
+          "level": 12
+        },
+        {
+          "slot": "Flask 1",
+          "item": "Ultimate Life Flask",
+          "mods": [
+            "Gains 0.25 Charges per Second",
+            "Instant Recovery",
+            "50% reduced Amount Recovered"
+          ],
+          "level": 60
+        },
+        {
+          "slot": "Flask 2",
+          "item": "Lavianga's Spirits",
+          "mods": []
+        },
+        {
+          "slot": "Charm 1",
+          "item": "Dousing Charm",
+          "mods": [
+            "63% increased Charges",
+            "21% increased Duration"
+          ],
+          "level": 32
+        },
+        {
+          "slot": "Charm 2",
+          "item": "Golden Charm",
+          "mods": [
+            "32% reduced Charges per use",
+            "Recover 150 Mana when Used"
+          ],
+          "level": 50
+        },
+        {
+          "slot": "Charm 3",
+          "item": "Thawing Charm",
+          "mods": [
+            "Gains 0.15 Charges per Second",
+            "Also grants 265 Guard"
+          ],
+          "level": 12
+        }
+      ]
+    }
+  ],
+  "gemPlan": {
+    "points": [
+      {
+        "zone": "Clearfell Encampment",
+        "actions": [
+          {
+            "source": "The Riverbank · Bloated Miller · Uncut Skill Gem (Lv 1) · Weapon 1",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "zone": "Clearfell",
+        "actions": [
+          {
+            "source": "Abandoned Stash, Mysterious Campsite · Uncut Skill Gem (Lv 1) · Weapon 2",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 1
+          },
+          {
+            "source": "The Devourer (Mud Burrow) → Renly · Uncut Support (Tier 1)",
+            "gem": "Ice Bite I",
+            "target": "Permafrost Bolts",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "The Grelwood",
+        "actions": [
+          {
+            "source": "Areagne's hut · Uncut Support (Tier 1)",
+            "gem": "Elemental Armament I",
+            "target": "Permafrost Bolts",
+            "kind": "Support"
+          },
+          {
+            "source": "The Brambleghast · Uncut Skill Gem (Lv 2)",
+            "gem": "Frost Bomb",
+            "kind": "Skill",
+            "level": 2
+          }
+        ]
+      },
+      {
+        "zone": "The Red Vale",
+        "actions": [
+          {
+            "source": "The Rust King · Uncut Skill Gem (Lv 3) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 3
+          }
+        ]
+      },
+      {
+        "zone": "The Grim Tangle",
+        "actions": [
+          {
+            "source": "Ervig, the Rotten Druid · Uncut Support (Tier 1)",
+            "gem": "Elemental Armament I",
+            "target": "Fragmentation Rounds",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Cemetery of the Eternals",
+        "actions": [
+          {
+            "source": "Lachlann (both keys) · Uncut Support",
+            "gem": "Concentrated Area",
+            "target": "Fragmentation Rounds",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Hunting Grounds",
+        "actions": [
+          {
+            "source": "Ritual altar · Uncut Skill Gem (Lv 4) · level up",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 4
+          },
+          {
+            "source": "The Trail of Corruption · Uncut Skill Gem (Lv 5) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 5
+          }
+        ]
+      },
+      {
+        "zone": "Ogham Farmlands",
+        "actions": [
+          {
+            "source": "After King in the Mists · 30 Spirit · level 10 · both weapon sets",
+            "gem": "Herald of Ice",
+            "kind": "Spirit"
+          },
+          {
+            "source": "Dryadic Ritual support from Hunting Grounds (kept)",
+            "gem": "Magnified Area I",
+            "target": "Herald of Ice",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Ogham Village",
+        "actions": [
+          {
+            "source": "The Executioner · Uncut Support (Tier 1)",
+            "gem": "Elemental Armament I",
+            "target": "Herald of Ice",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Vastiri Outskirts",
+        "actions": [
+          {
+            "source": "Rathbreaker · Uncut Skill Gem (Lv 5) · level 14 · Weapon 2",
+            "gem": "Thunderstorm",
+            "kind": "Skill",
+            "level": 5
+          },
+          {
+            "source": "Gallows support from The Manor Ramparts (kept)",
+            "gem": "Prolonged Duration I",
+            "target": "Thunderstorm",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Mawdun Mine",
+        "actions": [
+          {
+            "source": "Rudja, Dread Engineer · Uncut Skill Gem (Lv 6) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 6
+          }
+        ]
+      },
+      {
+        "zone": "The Halani Gates",
+        "actions": [
+          {
+            "source": "Jamanra · Uncut Skill Gem (Lv 7) · level up",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 7
+          }
+        ]
+      },
+      {
+        "zone": "Mastodon Badlands",
+        "actions": [
+          {
+            "source": "Bone Effigy chest · Uncut Support (Tier 2)",
+            "gem": "Elemental Armament II",
+            "target": "Permafrost Bolts",
+            "kind": "Support",
+            "replace": "Elemental Armament I"
+          }
+        ]
+      },
+      {
+        "zone": "The Bone Pits",
+        "actions": [
+          {
+            "source": "Ekbab, Ancient Steed · Uncut Support",
+            "gem": "Freeze",
+            "target": "Permafrost Bolts",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Buried Shrines",
+        "actions": [
+          {
+            "source": "Suspicious Sarcophagus · Uncut Support (Tier 2)",
+            "gem": "Elemental Armament II",
+            "target": "Fragmentation Rounds",
+            "kind": "Support",
+            "replace": "Elemental Armament I"
+          }
+        ]
+      },
+      {
+        "zone": "Dreadnought",
+        "actions": [
+          {
+            "source": "Tactician · first Trial of the Sekhemas (ascendancy node)",
+            "gem": "Supporting Fire",
+            "kind": "Skill"
+          },
+          {
+            "source": "Azarian (Buried Shrines) support, kept",
+            "gem": "Brutality I",
+            "target": "Supporting Fire",
+            "kind": "Support"
+          },
+          {
+            "source": "Zalmarath (The Titan Grotto) support, kept",
+            "gem": "Bidding I",
+            "target": "Supporting Fire",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Sandswept Marsh",
+        "actions": [
+          {
+            "source": "Rootdredge · Uncut Skill Gem (Lv 9) · Weapon 2 · boss setup",
+            "gem": "Freezing Mark",
+            "kind": "Skill",
+            "level": 9
+          },
+          {
+            "source": "Uncut Spirit Gem from The Lost City (kept) · level 26 · Weapon 2",
+            "gem": "Shard Scavenger",
+            "kind": "Spirit",
+            "level": 7
+          }
+        ]
+      },
+      {
+        "zone": "Jungle Ruins",
+        "actions": [
+          {
+            "source": "Mighty Silverfist · Uncut Skill Gem (Lv 9) · level 31",
+            "gem": "Oil Grenade",
+            "kind": "Skill",
+            "level": 9
+          }
+        ]
+      },
+      {
+        "zone": "Utzaal",
+        "actions": [
+          {
+            "source": "Viper Napuatzi · Uncut Support (Lv 3)",
+            "gem": "Cold Attunement",
+            "target": "Permafrost Bolts",
+            "kind": "Support",
+            "replace": "Freeze"
+          },
+          {
+            "source": "Viper Napuatzi · Uncut Skill Gem (Lv 11) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 11
+          }
+        ]
+      },
+      {
+        "zone": "Whakapanu Island",
+        "actions": [
+          {
+            "source": "Clawcrunch, Crabshell Cavern · Uncut Support (Tier 4)",
+            "gem": "Ice Bite II",
+            "target": "Permafrost Bolts",
+            "kind": "Support",
+            "replace": "Ice Bite I"
+          }
+        ]
+      },
+      {
+        "zone": "Singing Caverns",
+        "actions": [
+          {
+            "source": "Egg Cave · Uncut Support (Tier 4)",
+            "gem": "Elemental Focus",
+            "target": "Herald of Ice",
+            "kind": "Support",
+            "replace": "Cold Attunement"
+          }
+        ]
+      },
+      {
+        "zone": "Shrike Island",
+        "actions": [
+          {
+            "source": "Explore the island · Uncut Skill Gem (Lv 12) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "zone": "Abandoned Prison",
+        "actions": [
+          {
+            "source": "Quest · Uncut Skill Gem (Lv 12) · level up",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "zone": "Isle of Kin",
+        "actions": [
+          {
+            "source": "Mimbok, Beast Pen · Uncut Skill Gem (Lv 12) · level up",
+            "gem": "Freezing Mark",
+            "kind": "Skill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "zone": "Heart of the Tribe",
+        "actions": [
+          {
+            "source": "Tavakai · Uncut Skill Gem (Lv 13) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 13
+          }
+        ]
+      }
+    ],
+    "drops": {
+      "plans": {
+        "act1": {
+          "Skill": [
+            [
+              1,
+              "Permafrost Bolts",
+              null,
+              "Weapon 1"
+            ],
+            [
+              1,
+              "Fragmentation Rounds",
+              null,
+              "Weapon 2"
+            ],
+            [
+              1,
+              "Frost Bomb",
+              null,
+              null
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ]
+          ],
+          "Support": [
+            [
+              1,
+              "Ice Bite I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ]
+          ]
+        },
+        "act2": {
+          "Skill": [
+            [
+              5,
+              "Thunderstorm",
+              null,
+              "From level 14 · Weapon 2"
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ]
+          ],
+          "Support": [
+            [
+              1,
+              "Ice Bite I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              "Replaces Elemental Armament I"
+            ],
+            [
+              1,
+              "Freeze",
+              "Permafrost Bolts",
+              "New this act"
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              "Replaces Elemental Armament I"
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Brutality I",
+              "Supporting Fire",
+              "New this act"
+            ],
+            [
+              1,
+              "Bidding I",
+              "Supporting Fire",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Thunderstorm",
+              "New this act"
+            ]
+          ]
+        },
+        "act3": {
+          "Skill": [
+            [
+              7,
+              "Freezing Mark",
+              null,
+              "From level 22 · Weapon 2"
+            ],
+            [
+              9,
+              "Oil Grenade",
+              null,
+              "From level 31"
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ],
+            [
+              0,
+              "Freezing Mark",
+              null,
+              "Level up third"
+            ]
+          ],
+          "Support": [
+            [
+              1,
+              "Ice Bite I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Permafrost Bolts",
+              "Replaces Freeze"
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Fragmentation Rounds",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Freezing Mark",
+              "New this act"
+            ],
+            [
+              1,
+              "Eternal Mark",
+              "Freezing Mark",
+              "New this act"
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Herald of Ice",
+              "New this act"
+            ],
+            [
+              1,
+              "Bidding I",
+              "Supporting Fire",
+              null
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Shard Scavenger",
+              "New this act"
+            ],
+            [
+              1,
+              "Precision I",
+              "Shard Scavenger",
+              "New this act"
+            ],
+            [
+              1,
+              "Potent Exposure",
+              "Oil Grenade",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Thunderstorm",
+              null
+            ]
+          ]
+        },
+        "act4": {
+          "Skill": [
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ],
+            [
+              0,
+              "Freezing Mark",
+              null,
+              "Level up third"
+            ]
+          ],
+          "Support": [
+            [
+              3,
+              "Ice Bite II",
+              "Permafrost Bolts",
+              "Replaces Ice Bite I"
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Eternal Mark",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Herald of Ice",
+              "Replaces Cold Attunement"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Thunderstorm",
+              null
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Shard Scavenger",
+              null
+            ]
+          ]
+        },
+        "interlude": {
+          "Skill": [
+            [
+              9,
+              "Oil Grenade",
+              null,
+              "From level 31"
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ],
+            [
+              0,
+              "Freezing Mark",
+              null,
+              "Level up third"
+            ]
+          ],
+          "Support": [
+            [
+              3,
+              "Ice Bite II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              2,
+              "Close Combat II",
+              "Fragmentation Rounds",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Eternal Mark",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Charged Mark",
+              "Freezing Mark",
+              "New this act"
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Herald of Ice",
+              "Replaces Elemental Armament I"
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Potent Exposure",
+              "Oil Grenade",
+              "New this act"
+            ],
+            [
+              2,
+              "Prolonged Duration II",
+              "Oil Grenade",
+              "New this act"
+            ],
+            [
+              1,
+              "Blazing Critical",
+              "Thunderstorm",
+              "Replaces Prolonged Duration I"
+            ],
+            [
+              2,
+              "Inexorable Critical II",
+              "Thunderstorm",
+              "New this act"
+            ],
+            [
+              2,
+              "Prolonged Duration II",
+              "Thunderstorm",
+              "New this act"
+            ],
+            [
+              1,
+              "Precision I",
+              "Shard Scavenger",
+              "Replaces Prolonged Duration I"
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Crossbow Shot",
+              "New this act"
+            ],
+            [
+              1,
+              "Ice Bite I",
+              "Crossbow Shot",
+              "New this act"
+            ]
+          ]
+        }
+      },
+      "targets": {
+        "act1": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite I",
+            "Elemental Armament I"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament I",
+            "Concentrated Area"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          [
+            "Frost Bomb"
+          ]
+        ],
+        "act2": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite I",
+            "Elemental Armament II",
+            "Freeze"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          [
+            "Supporting Fire",
+            "Brutality I",
+            "Bidding I"
+          ],
+          [
+            "Thunderstorm",
+            "Prolonged Duration I"
+          ],
+          [
+            "Frost Bomb"
+          ]
+        ],
+        "act3": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite I",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus"
+          ],
+          [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I",
+            "Cold Attunement"
+          ],
+          [
+            "Supporting Fire",
+            "Bidding I"
+          ],
+          [
+            "Shard Scavenger",
+            "Prolonged Duration I",
+            "Precision I"
+          ],
+          [
+            "Oil Grenade",
+            "Potent Exposure"
+          ],
+          [
+            "Thunderstorm",
+            "Prolonged Duration I"
+          ]
+        ],
+        "act4": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus"
+          ],
+          [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I",
+            "Elemental Focus"
+          ],
+          [
+            "Thunderstorm",
+            "Prolonged Duration I"
+          ],
+          [
+            "Shard Scavenger",
+            "Prolonged Duration I"
+          ]
+        ],
+        "interlude": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus",
+            "Close Combat II"
+          ],
+          [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark",
+            "Charged Mark"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          [
+            "Oil Grenade",
+            "Potent Exposure",
+            "Prolonged Duration II"
+          ],
+          [
+            "Thunderstorm",
+            "Blazing Critical",
+            "Inexorable Critical II",
+            "Prolonged Duration II"
+          ],
+          [
+            "Shard Scavenger",
+            "Precision I"
+          ],
+          [
+            "Crossbow Shot",
+            "Concentrated Area",
+            "Ice Bite I"
+          ]
+        ]
+      },
+      "swaps": {
+        "act1": [
+          "Weapon 1: Permafrost Bolts (freeze and clear). Weapon 2: Fragmentation Rounds (rares, bosses). Herald of Ice on both sets from level 10.",
+          "Lock the crossbow to both weapon sets. High physical or cold damage crossbow."
+        ],
+        "act2": [
+          "Thunderstorm on Weapon 2 from level 14. Supporting Fire after the first Trial of the Sekhemas (Tactician).",
+          "Dyad Crossbow from about level 20 (extra bolt). Alloy Crossbow from level 26."
+        ],
+        "act3": [
+          "Freezing Mark and Shard Scavenger on Weapon 2. Herald of Ice stays on both sets until Shard Scavenger is in. Cold Attunement over Freeze only with a mostly physical/cold weapon.",
+          "Construct Crossbow from level 38. Big respec: Catapult projectile speed; trade Rapid Reload for Reusable Ammunition."
+        ],
+        "act4": [
+          "Ice Bite II replaces Ice Bite I on Permafrost Bolts. Elemental Focus replaces Cold Attunement on Herald of Ice.",
+          "Keep the Construct Crossbow; look for Twin or Gemini Crossbow (extra bolt)."
+        ],
+        "interlude": [
+          "Optional: Permafrost Bolts on left click and Fragmentation Rounds on right click: load each, then switch the button to Crossbow Shot.",
+          "Cannonade Crossbow from level 59."
+        ]
+      }
+    }
+  }
+}

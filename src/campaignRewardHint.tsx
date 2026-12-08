@@ -1,14 +1,35 @@
 import {useEffect, useState} from 'react';
-import {kindIcons, pickLabels, rewardsAt, tricksAt, type CampaignReward, type CampaignTrick} from '../shared/campaignGuide';
+import {dropIconOf, kindLabels, pickLabels, rewardsAt, tricksAt, type CampaignReward, type CampaignTrick} from '../shared/campaignGuide';
+import {ItemIcon} from './ui/components';
 import {broadcast, read, subscribe, write} from './native';
 
 export type GuideMode = 'full' | 'speed' | 'off';
 const key = 'campaign-guide-mode';
 const event = 'campaign-guide-mode-changed';
 
-function RewardIcon({item}:{item:CampaignReward}) {
+/** A plain chest, drawn in the frame's colour. */
+function ChestGlyph() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 10v8.5a1.5 1.5 0 0 0 1.5 1.5h15a1.5 1.5 0 0 0 1.5-1.5V10z" fill="none" stroke="currentColor" strokeWidth="1.8"/>
+    <path d="M3 10V7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10" fill="none" stroke="currentColor" strokeWidth="1.8"/>
+    <rect x="10" y="12.5" width="4" height="4" rx="0.6" fill="currentColor"/>
+  </svg>;
+}
+
+/** The reward's picture: a gem's own icon, the base type or currency it drops, or a plain chest. Items
+ *  without a picture show only their kind label. */
+function rewardPicture(item:CampaignReward) {
   const gem = item.reward.match(/Uncut (Support|Skill|Spirit) Gem/);
-  return gem ? <img alt="" width="22" height="22" src={"/icons/uncut-"+gem[1]+".png"}/> : <>{kindIcons[item.kind]}</>;
+  if (gem) return <img alt="" width="22" height="22" src={"/icons/uncut-"+gem[1]+".png"}/>;
+  if (item.kind !== 'chest' && item.kind !== 'item') return null;
+  const drop = dropIconOf(item.reward);
+  if (drop.type === 'chest') return item.kind === 'chest' ? <ChestGlyph/> : null;
+  return <ItemIcon id={drop.name} size={22} link={false}/>;
+}
+
+/** The rarity frame of a chest or item reward (its base type or chest). */
+function rarityOf(item: CampaignReward) {
+  return item.kind === 'chest' || item.kind === 'item' ? dropIconOf(item.reward).rarity : null;
 }
 
 /** Shared between the main window and the in-game HUD. */
@@ -33,11 +54,10 @@ export function RewardChips({items, mode, detailed = false}: {items: CampaignRew
   return <ul className="reward-list" data-mode={mode} data-detailed={detailed}>
     {items.map(item => <li key={item.zone + item.reward} className="reward" data-pick={item.pick} data-kind={item.kind}
       title={`${item.task}${item.note ? ' · ' + item.note : ''}`}>
-      <span className="reward-icon" aria-hidden="true"><RewardIcon item={item}/></span>
+      {rewardPicture(item) && <span className="reward-icon" aria-hidden="true" data-rarity={rarityOf(item) ?? undefined}>{rewardPicture(item)}</span>}
       <span className="reward-body">
         <span className="reward-main">
-          {item.kind === 'league' && <span className="reward-tag">Mechanic</span>}
-          {item.kind === 'chest' && <span className="reward-tag">Chest</span>}
+          <span className="reward-tag">{kindLabels[item.kind]}</span>
           {item.detour && <span className="reward-detour">{item.detour} ·</span>}
           <b>{item.reward}</b>
           {mode === 'speed' && <span className="reward-pick">{pickLabels[item.pick].short}</span>}

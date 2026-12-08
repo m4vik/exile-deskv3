@@ -1,0 +1,23 @@
+/* Vaal Street charts: balance by day and week, prices of a pair over its reads. */
+.vsc-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.vsc-charts figure, .vsc-quotes { margin: 0; display: grid; gap: 4px; }
+.vsc-charts figcaption { font-size: 11px; color: var(--ui-muted); text-transform: uppercase; letter-spacing: .06em; }
+.vsc-charts svg, .vsc-quotes svg { width: 100%; height: auto; background: var(--ui-bg-deep); border: 1px solid var(--ui-line); border-radius: 6px; }
+.vsc-zero { stroke: var(--ui-line-strong); stroke-dasharray: 3 3; }
+.vsc-tick { fill: var(--ui-muted); font: 9px var(--ui-font); }
+.vsc-mid { text-anchor: middle; }
+.vsc-end { text-anchor: end; }
+.vsc-empty { fill: var(--ui-faint); font: 11px var(--ui-font); text-anchor: middle; }
+.vsc-up, .vsc-down, .vsc-ask, .vsc-bid { fill: none; stroke-width: 1.6; }
+.vsc-up { stroke: var(--ui-positive); }
+.vsc-down { stroke: var(--ui-negative); }
+.vsc-bar-up { fill: var(--ui-positive); opacity: .8; }
+.vsc-bar-down { fill: var(--ui-negative); opacity: .8; }
+.vsc-ask { stroke: #d9734f; }
+.vsc-bid { stroke: #5fb36b; }
+.vsc-ask-dot { fill: #d9734f; }
+.vsc-bid-dot { fill: #5fb36b; }
+.vsc-quotes label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ui-muted); }
+.vsc-key { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+.vsc-key-ask { background: #d9734f; }
+.vsc-key-bid { background: #5fb36b; }

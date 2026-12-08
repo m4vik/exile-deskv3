@@ -11,7 +11,7 @@
 //! game rolls on it. Nothing is read or sent while the panel is closed; every action follows one input
 //! of the player.
 use crate::reward_ocr::{max_dimension, prepare, recognise, recognise_words, upscale};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::{
     atomic::{AtomicBool, AtomicU32, Ordering},
     Mutex,
@@ -161,6 +161,249 @@ struct MarketPayload {
     want_name: String,
     have_name: String,
     error: Option<String>,
+    /// The tables read as a grid (rows, column line, titles), with the capture for the diagnostic view.
+    grid: Option<crate::market_grid_read::GridRead>,
+    /// The tables area came from the player's calibration.
+    calibrated: bool,
+}
+
+/// Areas the player drew on a frozen capture, relative to the exchange window's top-left corner in
+/// client heights (x, y, width, height), so they follow the exchange when the inventory opens.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Calibration {
+    pub tables: (f64, f64, f64, f64),
+    pub want_name: Option<(f64, f64, f64, f64)>,
+    pub have_name: Option<(f64, f64, f64, f64)>,
+}
+
+pub const CALIBRATION_KEY: &str = "vaal-street-calibration";
+static CALIBRATION: Mutex<Option<Calibration>> = Mutex::new(None);
+/// The next Alt+R freezes the game picture for calibrating instead of reading the market.
+static CALIBRATING: AtomicBool = AtomicBool::new(false);
+/// The frozen picture: client rectangle, the built-in layout then, and BGRA pixels.
+static FROZEN: Mutex<Option<(Rect, Layout, u32, u32, Vec<u8>)>> = Mutex::new(None);
+
+/// A calibrated area (exchange-relative) on screen.
+fn place_area(spots: &Layout, area: (f64, f64, f64, f64)) -> Rect {
+    let (x, y, w, h) = area;
+    let u = spots.unit;
+    (
+        (spots.exchange.0 as f64 + x * u).round() as i32,
+        (spots.exchange.1 as f64 + y * u).round() as i32,
+        (w * u).round().max(1.0) as i32,
+        (h * u).round().max(1.0) as i32,
+    )
+}
+
+/// A screen rectangle as an exchange-relative area.
+fn area_of(spots: &Layout, rect: Rect) -> (f64, f64, f64, f64) {
+    let u = spots.unit;
+    let round = |value: f64| (value * 100_000.0).round() / 100_000.0;
+    (
+        round((rect.0 - spots.exchange.0) as f64 / u),
+        round((rect.1 - spots.exchange.1) as f64 / u),
+        round(rect.2 as f64 / u),
+        round(rect.3 as f64 / u),
+    )
+}
+
+/// The layout with the player's calibrated areas in place of the built-in ones.
+pub fn calibrated(mut spots: Layout, calibration: Option<Calibration>) -> Layout {
+    if let Some(c) = calibration {
+        spots.tables = place_area(&spots, c.tables);
+        if let Some(area) = c.want_name {
+            spots.want_name = place_area(&spots, area);
+        }
+        if let Some(area) = c.have_name {
+            spots.have_name = place_area(&spots, area);
+        }
+    }
+    spots
+}
+
+fn load_calibration(app: &AppHandle) -> Option<Calibration> {
+    let state = app.state::<crate::Shared>();
+    let raw = state.lock().ok().and_then(|engine| crate::get(&engine.db, CALIBRATION_KEY).ok().flatten());
+    let value = raw.and_then(|text| serde_json::from_str::<Calibration>(&text).ok());
+    if let Ok(mut slot) = CALIBRATION.lock() {
+        *slot = value;
+    }
+    value
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize, Debug)]
+pub struct Fraction {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+}
+
+fn rect_of_fraction(client: Rect, f: Fraction) -> Option<Rect> {
+    let ok = |v: f64| (0.0..=1.0).contains(&v);
+    if !(ok(f.left) && ok(f.top) && ok(f.right) && ok(f.bottom) && f.left < f.right && f.top < f.bottom) {
+        return None;
+    }
+    let x = client.0 + (f.left * client.2 as f64).round() as i32;
+    let y = client.1 + (f.top * client.3 as f64).round() as i32;
+    let w = ((f.right - f.left) * client.2 as f64).round() as i32;
+    let h = ((f.bottom - f.top) * client.3 as f64).round() as i32;
+    (w >= 8 && h >= 8).then_some((x, y, w, h))
+}
+
+fn fraction_of_rect(client: Rect, r: Rect) -> Fraction {
+    let fx = |v: i32| ((v - client.0) as f64 / client.2 as f64).clamp(0.0, 1.0);
+    let fy = |v: i32| ((v - client.1) as f64 / client.3 as f64).clamp(0.0, 1.0);
+    Fraction { left: fx(r.0), top: fy(r.1), right: fx(r.0 + r.2), bottom: fy(r.1 + r.3) }
+}
+
+/// The panel's "Calibrate" button: the next Alt+R freezes the game picture and opens the area picker.
+#[tauri::command]
+pub fn vaal_street_calibrate(app: AppHandle) -> Result<(), String> {
+    if !OPEN.load(Ordering::SeqCst) {
+        return Err("Open the Vaal Street panel in game first (its hotkey), then calibrate.".into());
+    }
+    CALIBRATING.store(true, Ordering::SeqCst);
+    let _ = app.emit("vaal-street-calibrating", true);
+    Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Frozen {
+    image: String,
+    width: u32,
+    height: u32,
+    tables: Fraction,
+    want_name: Fraction,
+    have_name: Fraction,
+    calibrated: bool,
+}
+
+/// The frozen game picture for the picker, with the areas in use now (client fractions).
+#[tauri::command]
+pub async fn vaal_street_frozen() -> Result<Frozen, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let frozen = FROZEN.lock().map_err(|e| e.to_string())?;
+        let (client, spots, w, h, pixels) = frozen.as_ref().ok_or("Nothing captured yet: hold Alt over the exchange and press R.")?;
+        let calibration = CALIBRATION.lock().ok().and_then(|c| *c);
+        let spots = calibrated(*spots, calibration);
+        Ok(Frozen {
+            image: crate::market_grid_read::png_data_url(*w, *h, pixels, true),
+            width: *w,
+            height: *h,
+            tables: fraction_of_rect(*client, spots.tables),
+            want_name: fraction_of_rect(*client, spots.want_name),
+            have_name: fraction_of_rect(*client, spots.have_name),
+            calibrated: calibration.is_some(),
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Crops the frozen picture (client fractions) to BGRA pixels.
+fn frozen_crop(area: Fraction) -> Result<(u32, u32, Vec<u8>), String> {
+    let frozen = FROZEN.lock().map_err(|e| e.to_string())?;
+    let (client, _, w, h, pixels) = frozen.as_ref().ok_or("Nothing captured yet.")?;
+    let rect = rect_of_fraction(*client, area).ok_or("Draw a bigger rectangle.")?;
+    let (x0, y0) = (((rect.0 - client.0).max(0) as u32).min(*w), ((rect.1 - client.1).max(0) as u32).min(*h));
+    let (cw, ch) = ((rect.2 as u32).min(w - x0), (rect.3 as u32).min(h - y0));
+    if cw < 8 || ch < 8 {
+        return Err("Draw a bigger rectangle.".into());
+    }
+    let mut out = Vec::with_capacity((cw * ch * 4) as usize);
+    for y in y0..y0 + ch {
+        let start = ((y * w + x0) * 4) as usize;
+        out.extend_from_slice(&pixels[start..start + (cw * 4) as usize]);
+    }
+    Ok((cw, ch, out))
+}
+
+/// Reads the tables in an area of the frozen picture, with the grid it found (the picker's preview).
+#[tauri::command]
+pub async fn vaal_street_test_tables(tables: Fraction) -> Result<crate::market_grid_read::GridRead, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (w, h, pixels) = frozen_crop(tables)?;
+        crate::market_grid_read::read(w, h, &pixels, true)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Saves the areas drawn on the frozen picture (client fractions).
+#[tauri::command]
+pub fn vaal_street_save_calibration(app: AppHandle, tables: Fraction, want_name: Option<Fraction>, have_name: Option<Fraction>) -> Result<Calibration, String> {
+    let (client, spots) = {
+        let frozen = FROZEN.lock().map_err(|e| e.to_string())?;
+        let (client, spots, ..) = frozen.as_ref().ok_or("Nothing captured yet.")?;
+        (*client, *spots)
+    };
+    let area = |f: Fraction| rect_of_fraction(client, f).map(|r| area_of(&spots, r));
+    let calibration = Calibration {
+        tables: area(tables).ok_or("Draw the tables area again: it is too small.")?,
+        want_name: want_name.and_then(area),
+        have_name: have_name.and_then(area),
+    };
+    let text = serde_json::to_string(&calibration).map_err(|e| e.to_string())?;
+    {
+        let state = app.state::<crate::Shared>();
+        let engine = state.lock().map_err(|e| e.to_string())?;
+        crate::put(&engine.db, CALIBRATION_KEY, &text)?;
+    }
+    if let Ok(mut slot) = CALIBRATION.lock() {
+        *slot = Some(calibration);
+    }
+    if OPEN.load(Ordering::SeqCst) {
+        place(&app);
+    }
+    let _ = app.emit("vaal-street-calibrated", true);
+    Ok(calibration)
+}
+
+/// Back to the built-in areas.
+#[tauri::command]
+pub fn vaal_street_reset_calibration(app: AppHandle) -> Result<(), String> {
+    {
+        let state = app.state::<crate::Shared>();
+        let engine = state.lock().map_err(|e| e.to_string())?;
+        crate::put(&engine.db, CALIBRATION_KEY, "null")?;
+    }
+    if let Ok(mut slot) = CALIBRATION.lock() {
+        *slot = None;
+    }
+    if OPEN.load(Ordering::SeqCst) {
+        place(&app);
+    }
+    let _ = app.emit("vaal-street-calibrated", false);
+    Ok(())
+}
+
+/// Alt+R while calibrating: freeze the whole game picture (tables showing) and open the picker over it.
+fn freeze(app: &AppHandle) {
+    let Ok(client) = crate::screen_capture::game_client_rect() else {
+        let _ = app.emit("vaal-street-error", "Path of Exile 2 is not running.");
+        return;
+    };
+    match crate::screen_capture::grab(client.0, client.1, client.2, client.3) {
+        Ok((w, h, pixels)) => {
+            if let Ok(mut slot) = FROZEN.lock() {
+                // The built-in layout: new areas are stored relative to its exchange window.
+                *slot = Some((client, layout(client, INVENTORY.load(Ordering::SeqCst)), w, h, pixels));
+            }
+            let _ = app.emit("vaal-street-calibrating", false);
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                if let Err(error) = crate::map_mods_ocr::region_pick_start(handle.clone(), Some("vaal-street".into())) {
+                    let _ = handle.emit("vaal-street-error", error);
+                }
+            });
+        }
+        Err(error) => {
+            let _ = app.emit("vaal-street-error", error);
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -302,7 +545,8 @@ fn place(app: &AppHandle) -> bool {
     if client.3 < 400 {
         return false;
     }
-    let spots = layout(client, INVENTORY.load(Ordering::SeqCst));
+    let calibration = CALIBRATION.lock().ok().and_then(|c| *c);
+    let spots = calibrated(layout(client, INVENTORY.load(Ordering::SeqCst)), calibration);
     if let Ok(mut saved) = LAYOUT.lock() {
         *saved = Some(spots);
     }
@@ -343,6 +587,8 @@ pub fn toggle(app: &AppHandle) {
         close(app);
         return;
     }
+    load_calibration(app);
+    CALIBRATING.store(false, Ordering::SeqCst);
     if !place(app) {
         let _ = app.emit("vaal-street-error", "Path of Exile 2 is not running.");
         return;
@@ -536,11 +782,46 @@ fn read_tables(spots: &Layout) -> Result<Vec<Vec<MarketWord>>, String> {
 
 /// Alt+R: read the two market tables (word by word, with positions) and the item names. The tables fade
 /// in after Alt goes down, so a read with almost no numbers is taken again a moment later.
+/// The tables area captured once and read as a grid.
+fn read_grid(spots: &Layout) -> Result<crate::market_grid_read::GridRead, String> {
+    let (x, y, w, h) = spots.tables;
+    let (cw, ch, pixels) = crate::screen_capture::grab(x, y, w, h)?;
+    crate::market_grid_read::read(cw, ch, &pixels, true)
+}
+
+/// Rows of the grid with a ratio read.
+fn grid_rows(grid: &crate::market_grid_read::GridRead) -> usize {
+    grid.rows.iter().filter(|row| row.kind == crate::market_grid::Kind::Row && !row.ratios.is_empty()).count()
+}
+
 fn read_market(app: &AppHandle) {
+    if CALIBRATING.swap(false, Ordering::SeqCst) {
+        freeze(app);
+        return;
+    }
     let Some(spots) = LAYOUT.lock().ok().and_then(|saved| *saved) else {
         return;
     };
+    let calibrated = CALIBRATION.lock().ok().and_then(|c| *c).is_some();
     let names = read_names();
+    // The grid reader first. The tables fade in after Alt goes down, so a nearly empty read is taken
+    // again a moment later.
+    let mut grid = read_grid(&spots);
+    if grid.as_ref().map_or(true, |g| grid_rows(g) < 2) {
+        std::thread::sleep(std::time::Duration::from_millis(180));
+        if let Ok(again) = read_grid(&spots) {
+            if grid.as_ref().map_or(true, |g| grid_rows(&again) > grid_rows(g)) {
+                grid = Ok(again);
+            }
+        }
+    }
+    let grid = grid.ok();
+    // Calibrated and read: the grid alone. Otherwise the older whole-table passes ride along too.
+    if calibrated && grid.as_ref().is_some_and(|g| grid_rows(g) >= 2) {
+        let payload = MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name, error: None, grid, calibrated };
+        let _ = app.emit("vaal-street-market", payload);
+        return;
+    }
     let mut result = read_tables(&spots);
     let sparse = |passes: &Vec<Vec<MarketWord>>| passes.iter().map(|words| digit_words(words)).max().unwrap_or(0) < 4;
     if matches!(&result, Ok(passes) if sparse(passes)) {
@@ -557,9 +838,9 @@ fn read_market(app: &AppHandle) {
             // The richest pass goes first in `words` for older pages; every pass rides along in `passes`.
             passes.sort_by_key(|words| std::cmp::Reverse(digit_words(words)));
             let words = passes.first().cloned().unwrap_or_default();
-            MarketPayload { words, passes, want_name: names.want_name, have_name: names.have_name, error: None }
+            MarketPayload { words, passes, want_name: names.want_name, have_name: names.have_name, error: None, grid, calibrated }
         }
-        Err(error) => MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name, error: Some(error) },
+        Err(error) => MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name, error: Some(error), grid, calibrated },
     };
     let _ = app.emit("vaal-street-market", payload);
 }

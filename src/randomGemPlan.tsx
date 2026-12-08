@@ -1,10 +1,11 @@
 import React,{useState} from 'react';
 import {dropPlans,nextDrops,pickKey} from '../shared/dropPriority';
 import {Gem} from './gemChip';
+import type {BuildDropPlan} from '../shared/guide/schema';
 
-/** `starter` picks the guide data (campaignStarters id); `build` only keys the saved ✓ marks. */
-export function RandomGemPlan({act,build,starter}:{act:string;build:string;starter:string}){
- const guide=dropPlans[starter];
+/** `plan` is the active build's drop plan; without one `starter` picks the built-in data. `build` only keys the saved ✓ marks. */
+export function RandomGemPlan({act,build,starter,plan:buildPlan}:{act:string;build:string;starter:string;plan?:BuildDropPlan}){
+ const guide=buildPlan??dropPlans[starter];
  const plan=guide?.plans[act];
  const key='exile:drop-plan:'+JSON.stringify([build,act]);
  const [done,setDone]=useState<string[]>(()=>{try{const v=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(v)?v:[]}catch{return []}});

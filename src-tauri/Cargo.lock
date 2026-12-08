@@ -802,6 +802,7 @@ dependencies = [
 name = "exile-desk"
 version = "1.0.0"
 dependencies = [
+ "png",
  "roxmltree",
  "rusqlite",
  "serde",

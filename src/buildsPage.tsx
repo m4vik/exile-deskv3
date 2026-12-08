@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {importBuild} from '../shared/guide/importers';
 import type {BuildGuide} from '../shared/guide/schema';
 import {displayZone} from './actOneRoute';
+import {BuildLoadoutView} from './buildLoadout';
 import {saveImportedBuilds, setActiveBuild, useGuideData, useGuideState} from './guideStore';
 import {HintText, HintTooltipLayer} from './hintText';
 import {Help} from './ui/components';
@@ -37,8 +38,8 @@ export function BuildsPage() {
 
   return <div className="builds">
     <section>
-      <div className="ui-card-head"><h2 className="ui-row">Active build <Help><p>The active build adds its gems, regex, breakpoints and notes to the info bars, under the generic route.</p><p>Without a pick, the starter chosen on the Campaign tab is used.</p></Help></h2>
-        <button aria-pressed={!state.explicit} onClick={() => void setActiveBuild(null)} title="Bars show the generic route, plus the starter picked on the Campaign tab if any">Generic only</button>
+      <div className="ui-card-head"><h2 className="ui-row">Active build <Help><p>The active build adds its gems, regex, breakpoints and notes to the info bars, under the generic route.</p><p>Without a pick, the bars show the campaign hints only: no starter gems or tips.</p></Help></h2>
+        <button aria-pressed={!state.explicit} onClick={() => void setActiveBuild(null)} title="Bars show the campaign hints only: no starter gems or tips">Generic only</button>
       </div>
       <ul className="build-list">
         {state.builds.map(build => {
@@ -86,6 +87,7 @@ function BuildDetail({build, onRemove}: {build: BuildGuide; onRemove?: () => voi
       </div>
     </div>
     {build.summary && <p>{build.summary}</p>}
+    {build.loadouts && <BuildLoadoutView loadouts={build.loadouts}/>}
     {acts.map(([act, notes]) => <details key={act} open={acts.length <= 2}>
       <summary>{act.replace(/^act(\d)/, 'Act $1').replace(/^interlude/, 'Interlude ')}{notes.summary ? ` — ${notes.summary}` : ''}</summary>
       <ul>{notes.notes?.map((line, i) => <li key={i}><HintText text={line}/></li>)}</ul>

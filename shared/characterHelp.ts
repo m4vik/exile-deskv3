@@ -94,6 +94,12 @@ export function routeStarter(steps: readonly {hint: string}[]): StarterInfo | un
   return found && {id: found.id, title: found.title, defence: DEFENCES[found.id] ?? 'evasion'};
 }
 
+/** The starter a picked build belongs to (its id is `builtin:<starter id>`). */
+export function starterOfBuild(buildId: string): StarterInfo | undefined {
+  const found = campaignStarters.find(starter => 'builtin:' + starter.id === buildId);
+  return found && {id: found.id, title: found.title, defence: DEFENCES[found.id] ?? 'evasion'};
+}
+
 export type VendorCheck = {id: string; level: number; act?: ActId; title: string; detail: string};
 
 const martial = (bases: {early: string; l11: string; l16: string; l33: string; late: string; l11Level?: number}): VendorCheck[] => [

@@ -1,6 +1,7 @@
 import {ZoneObjectives} from './zoneObjectives';
 import {GuideLegend, RewardChips, TrickList, useGuideMode} from './campaignRewardHint';
 import {rewardsAt, rewardsBySteps, stepLocations, tricksAt, tricksBySteps} from '../shared/campaignGuide';
+import {groupByLocation} from '../shared/campaignBlocks';
 import React, {useMemo, useState} from 'react';
 import {
   classifyStepKind,
@@ -16,7 +17,9 @@ import {actThreeRoute} from './actThreeRoute';
 import {actTwoRoute} from './actTwoRoute';
 import {BuildImport} from './buildImport';
 import {BuildProfilePanel} from './buildProfile';
-import {CampaignPrep, StarterHints} from './campaignPrep';
+import {starterPicked, useGuideState} from './guideStore';
+import {stripStarterHint} from '../shared/starterGate';
+import {BuildZoneLines} from './buildNow';
 import {CurrencyIcon} from './currencyArt';
 import {StepKindIcon, StepKindLabel} from './gameIcons';
 import {HudStepHint} from './hudStepHint';
@@ -211,10 +214,20 @@ export function CampaignTracker({
 }) {
   const [selectedAct, setSelectedAct] = useState<ActId | 'all'>();
   const [editor, setEditor] = useState(false);
-  const [drawerTab, setDrawerTab] = useState<'none' | 'starters' | 'pob' | 'editor' | 'board' | 'history'>('none');
+  const [drawerTab, setDrawerTab] = useState<'none' | 'pob' | 'editor' | 'board' | 'history'>('none');
   const [logNotice, setLogNotice] = useState('');
   const [comparisonId, setComparisonId] = useState<Comparison['id']>();
   const [detailView, setDetailView] = useState<'steps' | 'zones'>('steps');
+  // Starter tips in a step's tooltip only when a starter build is picked on the Builds tab.
+  const guideOn = starterPicked(useGuideState());
+  // Locations whose open state the player flipped: finished ones start folded, the rest open.
+  const [toggledBlocks, setToggledBlocks] = useState<Set<string>>(new Set());
+  const toggleBlock = (key: string) => setToggledBlocks(current => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  });
   const [guideMode, setGuideMode] = useGuideMode();
 
   const sourceSteps = active ? run!.steps : steps;
@@ -369,6 +382,7 @@ export function CampaignTracker({
               {!(run?.finished && !active) && <>
                 <HudStepHint hint={current?.hint} />
                 {guideMode !== 'off' && hereZone && <ZoneObjectives zone={hereZone}/>}
+                <BuildZoneLines zone={current?.zone}/>
                 {guideMode !== 'off' && (hereRewards.length > 0 || hereTricks.length > 0) && <div className="run-here-rewards">
                   <small>{hereRewards.length ? 'Rewards' : 'Skips'} in zone{hereZone ? ' · ' + displayZone(hereZone).replace(/ \([^)]*\)$/, '') : ''}</small>
                   <RewardChips items={hereRewards} mode={guideMode} detailed/>
@@ -482,6 +496,17 @@ export function CampaignTracker({
           </div>;
         })}
 
+        {detailView === 'steps' && active && (() => {
+          const nowIndex = paces.findIndex(row => row.status === 'current');
+          if (nowIndex < 0) return null;
+          const here = sourceSteps[nowIndex];
+          const next = sourceSteps[nowIndex + 1];
+          return <p className="loc-now">
+            Now: <b>{here.zone || here.name}</b> · {here.name}
+            {next ? <> · Next: <b>{next.zone || next.name}</b></> : ' · last step'}
+          </p>;
+        })()}
+
         {detailView === 'steps' ? <div className="pace-table" role="table" aria-label="Steps and times">
           <div className="pace-row pace-row-head" role="row">
             <span role="columnheader">Step</span>
@@ -490,15 +515,30 @@ export function CampaignTracker({
           </div>
           {detailActs.map(act => <React.Fragment key={act.id}>
             {shownAct === 'all' && <div className="pace-group" role="row"><span role="cell">{act.label}</span></div>}
-            {sourceSteps.slice(act.startIndex, act.endIndex + 1).map((step, offset) => {
-              const index = act.startIndex + offset;
+            {groupByLocation(sourceSteps, act.startIndex, act.endIndex).map(block => {
+              const states = block.steps.map(index => paces[index].status);
+              const state = states.includes('current') ? 'current' : states.every(status => status === 'done') ? 'done' : 'todo';
+              const key = `${act.id}:${block.key}`;
+              const open = (state !== 'done') !== toggledBlocks.has(key);
+              const lastEnd = paces[block.steps[block.steps.length - 1]].endMs;
+              return <React.Fragment key={key}>
+                <div className="pace-group loc-head" role="row" data-state={state}>
+                  <button type="button" className="loc-toggle" aria-expanded={open} onClick={() => toggleBlock(key)}>
+                    <b>{block.title}</b>
+                    <small>{block.steps.filter(index => paces[index].status === 'done').length}/{block.steps.length} steps</small>
+                    {state === 'done' && lastEnd !== null && <small className="mono">{short(lastEnd)}</small>}
+                    <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+                  </button>
+                </div>
+                {open && block.steps.map(index => {
+              const step = sourceSteps[index];
               const row = paces[index];
               const isCurrent = row.status === 'current';
               return <div key={index} role="row" className="pace-row" data-status={row.status}>
                 <span role="cell" className="pace-step">
                   <span className="pace-index">{row.status === 'done' ? '✓' : index + 1}</span>
                   <StepKindIcon kind={classifyStepKind(step)} size={16}/>
-                  <span className="pace-name" title={!isCurrent && step.hint ? step.hint : undefined}>
+                  <span className="pace-name" title={!isCurrent && step.hint ? (guideOn ? step.hint : stripStarterHint(step.hint)) : undefined}>
                     <strong>{step.name}</strong>
                     {step.zone && <small>{displayZone(step.zone)}</small>}
                     {isCurrent && step.hint && <HudStepHint hint={step.hint}/>}
@@ -515,6 +555,8 @@ export function CampaignTracker({
                     : row.targetEndMs !== null ? <small className="mono">plan {short(row.targetEndMs)}</small> : <small>{step.zone ? 'auto' : 'auto on next zone'}</small>}
                 </span>
               </div>;
+                })}
+              </React.Fragment>;
             })}
           </React.Fragment>)}
         </div> : <LocationList zones={zones} target={comparison?.run.locationTimes} currentZone={run?.running ? run.locationEntry?.zone : undefined}
@@ -551,7 +593,6 @@ export function CampaignTracker({
           <div className="ui-segmented" role="group" aria-label="More campaign tools">
             {(
               [
-                ['starters', 'Starters 0.5.5'],
                 ['pob', 'PoB2 build'],
                 ['board', 'Zone map'],
                 ['editor', 'Route editor'],
@@ -574,12 +615,6 @@ export function CampaignTracker({
           </div>
         </div>
 
-        {drawerTab === 'starters' && (
-          <>
-            <StarterHints steps={steps} onApply={onApplyHints} editing={false} />
-            <CampaignPrep />
-          </>
-        )}
 
         {drawerTab === 'pob' && (
           <BuildProfilePanel steps={steps} onApplyRoute={onApplyHints} />

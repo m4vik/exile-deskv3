@@ -125,3 +125,34 @@ export function buildActNotes(build: BuildGuide | null | undefined, act: GuideAc
   return build.acts[act] ?? Object.entries(build.acts).find(([key]) => key.toLowerCase() === act.toLowerCase())?.[1];
 }
 
+/** The campaign act a variant label names ("Act 2" → act2, "Interlude" → interlude). Endgame labels name none. */
+export function actOfLoadoutLabel(label: string): string | undefined {
+  const text = label.trim().toLowerCase();
+  const act = /^act\s*(\d)\b/.exec(text);
+  if (act) return 'act' + act[1];
+  if (/^interlude/.test(text)) return 'interlude';
+  return undefined;
+}
+
+/**
+ * The planner variant (skill links and gear) for a campaign act, if the build has one. An explicit
+ * `act` on the variant wins; otherwise its label is read. Endgame variants match no act.
+ */
+export function loadoutForAct(build: BuildGuide | null | undefined, act: string | undefined) {
+  if (!build?.loadouts || !act) return undefined;
+  return build.loadouts.find(variant => (variant.act ?? actOfLoadoutLabel(variant.label)) === act);
+}
+
+/**
+ * Every regex the build wants for a zone: the zone's own first, then the build-wide ones that apply
+ * to the act and level. Same order and rules as the info bars, without the three-line cap.
+ */
+export function buildRegexesFor(build: BuildGuide | null | undefined, zone: string, act?: GuideActId, level?: number | null): RegexEntry[] {
+  if (!build) return [];
+  const out: RegexEntry[] = [...(buildZoneNotes(build, zone).regex ?? [])];
+  for (const entry of build.vendorRegex ?? []) {
+    if ((!entry.act || entry.act === act) && inLevelRange(entry, level) && !out.some(other => sameRegex(other, entry))) out.push(entry);
+  }
+  return out;
+}
+

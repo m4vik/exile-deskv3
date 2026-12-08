@@ -11,6 +11,7 @@ const actions = {
   rewards: 'Reward prices on screen',
   'map-mods': 'Read map mods',
   'vaal-street': 'Vaal Street panel',
+  reprice: 'Quick reprice a listed item',
 
   'regex-menu': 'Regex menu',
   'regex-quick': 'Paste selected regex',

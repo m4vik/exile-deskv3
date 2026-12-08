@@ -1,9 +1,13 @@
 import {useEffect, useState} from 'react';
-import {bestMarketBook, bookPrices, divineBalance, marketPricing, parseMarketWords, tradesOfDay, type MarketWord, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import {bookPrices, divineBalance, marketPricing, ratioNumber, tradesOfDay, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import {bookOfPayload, type MarketPayload} from './vaalStreetPanel';
+import {GridPicture} from './vaalGrid';
+import {RepriceCard} from './vaalReprice';
+import {BalanceCharts, QuoteChart} from './vaalCharts';
 import {CurrencyIcon, useCurrencyCatalog} from './currencyArt';
 import {BarPinsPicker, ExchangeCalcStandalone} from './exchangeCalc';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
-import {isTauri, read, subscribe} from './native';
+import {call, isTauri, read, subscribe} from './native';
 import {FlipIdeasList} from './vaalIdeas';
 import {MARKET_LAST_KEY, useVsLog, useVsRates} from './vaalStreetData';
 import {Card, EmptyState, ItemIcon, KeyList} from './ui/components';
@@ -61,6 +65,7 @@ function TradeLog() {
       <div className="ui-stat"><small>Today · {today.length} trades</small><b className={day.balance > 0 ? 'ui-up' : day.balance < 0 ? 'ui-down' : ''}>{today.length ? fmt(day.balance) : '—'}</b></div>
       <div className="ui-stat"><small>7 days · {week.counted + week.skipped} trades</small><b className={week.balance > 0 ? 'ui-up' : week.balance < 0 ? 'ui-down' : ''}>{week.counted ? fmt(week.balance) : '—'}</b></div>
     </div>
+    {log.length > 0 && <BalanceCharts log={log} rates={rates}/>}
     {recent.length === 0 && <EmptyState icon="vaal" title="No trades yet">Place an order through the panel in game and it shows up here.</EmptyState>}
     {recent.length > 0 && <table className="vs-log-table">
       <thead><tr><th>When</th><th>Received</th><th>Paid</th><th/></tr></thead>
@@ -78,7 +83,35 @@ function TradeLog() {
 }
 
 
-type MarketRead = {at: number; words: MarketWord[]; passes?: MarketWord[][]; wantName: string; haveName: string; error: string | null};
+type MarketRead = MarketPayload & {at: number};
+
+/** Whether Vaal Street reads from areas the player drew, and a way back to the built-in ones. */
+function Calibration() {
+  const [saved, setSaved] = useState<boolean | null>(null);
+  const [problem, setProblem] = useState('');
+  useEffect(() => {
+    let live = true;
+    const load = () => void read<unknown>('vaal-street-calibration', null).then(value => {if (live) setSaved(!!value);}).catch(() => {});
+    load();
+    const sub = subscribe('vaal-street-calibrated', load);
+    return () => {live = false; void sub.then(stop => stop());};
+  }, []);
+  const reset = () => void call('vaal_street_reset_calibration').then(() => setSaved(false)).catch(error => setProblem(String(error)));
+  return <div className="vs-calibration">
+    <p>
+      <span className={'ui-badge ' + (saved ? 'ui-badge-positive' : 'ui-badge-warning')}>{saved ? 'Calibrated' : 'Not calibrated'}</span>{' '}
+      {saved ? 'Alt+R reads the areas you drew.' : 'Alt+R guesses where the tables are from the window size. Calibrate once for reliable reads.'}
+    </p>
+    <ol className="vs-calibration-steps">
+      <li>Open the Currency Exchange and the panel (its hotkey).</li>
+      <li>Click <b>⌖</b> in the panel header.</li>
+      <li>Hold <kbd className="ui-kbd">Alt</kbd> so the tables show and press <kbd className="ui-kbd">R</kbd>: the game picture freezes.</li>
+      <li>Drag around both tables (titles included), then the two item names. The preview shows the rows it finds; Save.</li>
+    </ol>
+    {saved && isTauri() && <button type="button" className="ghost" onClick={reset}>Forget the calibration</button>}
+    {problem && <p className="ui-notice ui-notice-warning">{problem}</p>}
+  </div>;
+}
 
 /** The last Alt+R read: what the tables gave, and the raw words to check the reading. */
 function LastMarketRead() {
@@ -93,19 +126,20 @@ function LastMarketRead() {
     return () => {live = false; void sub.then(stop => stop());};
   }, []);
   if (!last) return <p className="muted">Nothing read yet. Hold Alt over the exchange in game and press R with the panel open.</p>;
-  const book = last.passes?.length ? bestMarketBook(last.passes) : {...parseMarketWords(last.words ?? []), dropped: 0};
+  const book = bookOfPayload(last);
   const prices = bookPrices(book, marketPricing(last.wantName, last.haveName, rates).itemSide);
-  const rows = (list: typeof book.available, mark: string) => list.map(row => `${row.worse ? mark + ' ' : ''}${row.want} : ${row.have}${row.stock !== null ? `  ×${row.stock}` : ''}`).join('\n') || '—';
+  const rows = (list: typeof book.available, mark: string) => list.map(row => `${row.worse ? mark + ' ' : ''}${ratioNumber(row.want)} : ${ratioNumber(row.have)}${row.stock !== null ? `  ×${row.stock}` : ''}`).join('\n') || '—';
   return <details className="vs-depth-last" open={!!last.error || book.available.length + book.competing.length === 0}>
     <summary>Last read {new Date(last.at).toLocaleTimeString()} · {last.error ? 'error' : `${book.available.length} available, ${book.competing.length} competing`}
       {last.wantName || last.haveName ? ` · “${last.wantName || '?'}” ← “${last.haveName || '?'}”` : ''}
       {prices.spreadPct !== null ? ` · spread ${prices.spreadPct}%` : ''}{book.dropped ? ` · ${book.dropped} row(s) unreadable` : ''}</summary>
     {last.error && <p className="muted">{last.error}</p>}
     <div className="vs-depth-grid">
+      {last.grid && <div><small>What the reader saw ({book.source === 'grid' ? 'grid' : 'grid gave less, words used'}{last.calibrated ? ', calibrated' : ', not calibrated'})</small><GridPicture grid={last.grid} maxWidth={240}/></div>}
       <div><small>Available trades</small><pre>{rows(book.available, '<')}</pre></div>
       <div><small>Competing trades</small><pre>{rows(book.competing, '>')}</pre></div>
     </div>
-    <small className="muted">Words read: {(last.words ?? []).map(word => word.text).join(' ') || '—'}</small>
+    {!last.grid && <small className="muted">Words read: {(last.words ?? []).map(word => word.text).join(' ') || '—'}</small>}
     <p><button type="button" onClick={() => void navigator.clipboard.writeText(JSON.stringify(last)).then(() => setCopied(true)).catch(() => {})}
       title="Every OCR pass with word positions: paste it in a bug report when the panel reads the tables wrong">{copied ? 'Copied' : 'Copy raw read'}</button></p>
   </details>;
@@ -135,15 +169,27 @@ export function VaalStreetPage({bindings, onBindings}: {bindings: Bindings; onBi
         ['Ratio', 'Click locks it; wheel adds a lot'],
         [<kbd key="alt" className="ui-kbd">Alt</kbd>, 'Hide the panel while held'],
         ['Inv', 'Inventory open? Switch if clicks miss'],
+        ['⌖', 'Calibrate the reading areas'],
+        ['⇄ on a market column', 'Turn its ratios round: 7 : 1 ⇄ 1 : 7'],
         ['Ideas', 'Open the flip ideas window'],
       ]}/>
       <h3>Last market read</h3>
       <LastMarketRead/>
     </Card>
+    <Card title="Calibration" help={<p>The panel reads the market tables by finding their rows, the line between the Ratio and Stock columns, and the two titles in the area you drew. Draw it once; it follows the exchange when the inventory opens or closes.</p>}>
+      <Calibration/>
+    </Card>
     <Card title="Flip ideas" help={<p><b>Today</b>: prices that swing during the day with trades every hour; buy near the low, sell near the high. <b>This week</b>: steady risers, dips in a rising week, and fallers to sell. In game, click an idea in the Ideas window to fill the panel's flip row.</p>}>
       <div className="vsi vsi-embedded"><FlipIdeasList embedded/></div>
     </Card>
     <Card title="Trade log"><TradeLog/></Card>
+    <Card title="Market history" sub="Best buyer and cheapest seller of each pair you read with Alt+R"><QuoteChart/></Card>
+    <Card title="Quick reprice" sub="Lower the prices of your listed items, one after another" help={<>
+      <p>Press the hotkey to turn reprice mode on: a small window stays up until you press it again. Right-click an item you listed: the game opens its price box with the price selected, and the window reads it and offers lower prices (the first one the drop you set, then 5% steps; the wheel adjusts your own). Click one: it is typed into the box and you confirm in the game. Go on to the next item.</p>
+      <p>Nothing is clicked for you, and Enter is only sent when you turn on Confirm with Enter. While the mode is on, every right-click in the game reads the selected text, so turn it off when you are done.</p>
+    </>} actions={isTauri() ? <HotkeyField command="reprice" label="Reprice hotkey" bindings={bindings} onChange={onBindings}/> : undefined}>
+      <RepriceCard/>
+    </Card>
     <Card title="Rates"><RatesSettings/></Card>
     <Card title="Exchange calculator" sub="Get the whole-number ratio to post for a stack and price"
       help={<p>The same calculator opens from a price on the market ticker in the bars.</p>}>

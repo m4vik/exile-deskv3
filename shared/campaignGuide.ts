@@ -235,6 +235,41 @@ export const kindIcons: Record<RewardKind, string> = {
   passive: '✦', 'weapon-set': '⚔', spirit: '◈', life: '♥', mana: '◆', resist: '◎', choice: '❖', ascendancy: '♛', gem: '◇', item: '▢', side: '↪', chest: '▣', league: '✺',
 };
 
+/** The short name of each kind, shown on every reward line (the glyphs it replaces were not clear). */
+export const kindLabels: Record<RewardKind, string> = {
+  passive: 'Passive', 'weapon-set': 'Weapon set', spirit: 'Spirit', life: 'Life', mana: 'Mana', resist: 'Resist',
+  choice: 'Choice', ascendancy: 'Ascendancy', gem: 'Gem', item: 'Item', side: 'Side quest', chest: 'Chest', league: 'Mechanic',
+};
+
+export type DropRarity = 'normal' | 'magic' | 'rare' | 'unique';
+export type DropIcon =
+  | {type: 'base'; name: string; rarity: DropRarity | null}
+  | {type: 'currency'; name: string; rarity: null}
+  | {type: 'chest'; rarity: DropRarity | null};
+
+/** One base type per kind of item a chest or reward names, as a picture from the item catalog. */
+const DROP_BASES: [RegExp, string][] = [
+  [/\bring\b/i, 'Iron Ring'], [/\bamulet\b/i, 'Azure Amulet'], [/\bgloves\b/i, 'Torn Gloves'], [/\bboots\b/i, 'Rawhide Boots'],
+  [/\bbelt\b/i, 'Rawhide Belt'], [/\bhelmet\b/i, 'Random Helmet'], [/\barmour\b/i, 'Arctic Armour'], [/\bcharm\b/i, 'Ruby Charm'],
+];
+
+/**
+ * The picture a chest or item reward shows: the base type it drops (ring, gloves …), a currency
+ * ("Artificer's Orb"), or a plain chest when the reward names neither. The rarity of the thing shown
+ * (normal, magic, rare, unique) sets the colour of its frame; null when the text names none.
+ */
+export function dropIconOf(reward: string): DropIcon {
+  const rarity: DropRarity | null = /\bunique\b/i.test(reward) ? 'unique'
+    : /\brare\b/i.test(reward) ? 'rare'
+    : /\bmagic\b/i.test(reward) ? 'magic'
+    : /\bnormal\b/i.test(reward) ? 'normal' : null;
+  const orb = reward.match(/([A-Z][\w'’]*(?:\s[A-Z][\w'’]*)*\sOrb)\b/);
+  if (orb) return {type: 'currency', name: orb[1].replace(/’/g, "'"), rarity: null};
+  const base = DROP_BASES.find(([pattern]) => pattern.test(reward));
+  if (base) return {type: 'base', name: base[1], rarity};
+  return {type: 'chest', rarity};
+}
+
 export function rewardsAt(zone: string) {
   return campaignRewards.filter(item => zoneMatches(zone, item.zone));
 }

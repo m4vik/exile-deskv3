@@ -24,12 +24,15 @@ const vaalStreetWindow = new URLSearchParams(location.search).has('vaalstreet');
 const VaalStreetPanel = lazy(() => import('./vaalStreetPanel').then(m => ({default: m.VaalStreetPanel})));
 const vaalIdeasWindow = new URLSearchParams(location.search).has('vaalideas');
 const VaalIdeasWindow = lazy(() => import('./vaalIdeas').then(m => ({default: m.VaalIdeasWindow})));
+// Quick reprice (?vaalreprice): lower prices for a listed item, under the cursor.
+const repriceWindow = new URLSearchParams(location.search).has('vaalreprice');
+const RepriceWindow = lazy(() => import('./vaalReprice').then(m => ({default: m.RepriceWindow})));
 // Hover cards for item icons, one layer per window (not needed over the region picker).
 const ItemTooltips = lazy(() => import('./ui/components').then(m => ({default: m.ItemTooltips})));
 
 createRoot(document.getElementById('root')!).render(
   <Suspense fallback={null}>
     {!pickWindow && <ItemTooltips/>}
-    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : vaalStreetWindow ? <VaalStreetPanel/> : vaalIdeasWindow ? <VaalIdeasWindow/> : <App/>}
+    {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : vaalStreetWindow ? <VaalStreetPanel/> : vaalIdeasWindow ? <VaalIdeasWindow/> : repriceWindow ? <RepriceWindow/> : <App/>}
   </Suspense>,
 );

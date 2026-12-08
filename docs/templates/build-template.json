@@ -1,0 +1,39 @@
+{
+  "format": "exile-desk-build/1",
+  "name": "My Build Name",
+  "className": "Monk",
+  "ascendancy": "Ascendancy name",
+  "author": "your name",
+  "source": "https://link-to-the-guide-or-leave-empty",
+  "patch": "0.5.5",
+  "updated": "2026-12-08",
+  "summary": "One line: what the build is and what it needs from the campaign.",
+
+  "acts": {
+    "act1": {
+      "summary": "What this build does in Act 1, in one or two lines.",
+      "notes": ["Ordered actions for the act, one line each."],
+      "tree": "Passive tree path, e.g. 'Monk start → ...'"
+    }
+  },
+
+  "zones": {
+    "Clearfell Encampment": {
+      "gems": ["Uncut Skill Gem (Lv 3) → Ice Nova"],
+      "notes": ["Short note for this zone. Use [[item:lesser-jewel|Lesser Jewel]] for an entity."],
+      "regex": [
+        {"label": "Vendor: wands", "regex": "\"Wand\"", "act": "act1", "minLevel": 1, "maxLevel": 14}
+      ]
+    }
+  },
+
+  "breakpoints": [
+    {"text": "Weapon damage breakpoint at level 20", "act": "act2", "minLevel": 20, "maxLevel": 29}
+  ],
+
+  "vendorRegex": [],
+
+  "bosses": [
+    {"boss": "The Bloated Miller", "zone": "The Riverbank", "text": "Place the gems first, then kill."}
+  ]
+}

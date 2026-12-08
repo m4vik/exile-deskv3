@@ -19,9 +19,9 @@ export function SearchBuilder({onUse}:{onUse:(query:string)=>void}){
     <label>Highlight if it has<textarea rows={4} value={wanted} onChange={e=>setWanted(e.target.value)} placeholder={'movement speed\nto maximum life'}/></label>
     <label>Don't highlight if it has<textarea rows={4} value={avoided} onChange={e=>setAvoided(e.target.value)} placeholder="corrupted"/></label>
    </div>
-   <div className="segmented" role="group" aria-label="How to combine phrases">
-    <button type="button" className="seg" aria-pressed={mode==='any'} onClick={()=>setMode('any')}>Any phrase is enough</button>
-    <button type="button" className="seg" aria-pressed={mode==='all'} onClick={()=>setMode('all')}>All phrases required</button>
+   <div className="ui-segmented" role="group" aria-label="How to combine phrases">
+    <button type="button" aria-pressed={mode==='any'} onClick={()=>setMode('any')}>Any phrase is enough</button>
+    <button type="button" aria-pressed={mode==='all'} onClick={()=>setMode('all')}>All phrases required</button>
    </div>
    <details className="rx-sample"><summary>Test on item text</summary>
     <textarea rows={4} value={sample} onChange={e=>setSample(e.target.value)} placeholder="Copy an item in game (Ctrl+C) and paste it here"/>

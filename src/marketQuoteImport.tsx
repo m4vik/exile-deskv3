@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {Help} from './ui/components';
 import {invoke} from '@tauri-apps/api/core';
 import {marketQuoteForQuantity} from '../shared/marketQuotes';
 import {isTauri} from './native';
@@ -48,7 +49,7 @@ export function MarketQuoteImport({quantity, buyCurrency, sellCurrency, onApply}
       {pending && <small role="status">Reading screenshot…</small>}
       {message && <small role="alert">{message}</small>}
     </div>}
-    <small>Check the sides and paste lines as "currency : items remaining". For example, "30 : 2 10" means 30 currency for 2 items, with 10 items available.</small>
+    <small className="ui-row" style={{gap: 6}}>Paste lines as "currency : items remaining"<Help><p>For example, "30 : 2 10" means 30 currency for 2 items, with 10 items available. Check which side is which before pasting.</p></Help></small>
     <div className="fields">
       <label>Buy in game ({buyCurrency})
         <textarea value={book.buy} onChange={event => setBook({...book,buy:event.target.value})}/>

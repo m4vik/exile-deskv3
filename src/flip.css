@@ -50,13 +50,13 @@
   padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 0.55rem;
-  background: #141a19;
+  background: var(--ui-surface-2);
 }
 
 .flip-scenario-item { display: flex; align-items: center; gap: 0.65rem; }
 .flip-scenario-item small { display: block; }
 .flip-scenario-source {
-  color: #e2bd82;
+  color: var(--ui-accent);
   font-size: 0.8rem;
   margin-top: 0.3rem;
 }

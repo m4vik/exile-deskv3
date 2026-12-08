@@ -8,6 +8,15 @@ import {toProgressiveBuild, type PlannerBuild} from '../shared/buildPlannerFile'
 import {zipStore} from '../shared/zipStore';
 import {monkEndgameGuideUrl, monkEndgameVariants} from '../shared/monkEndgame';
 import type {Step} from './native';
+import {Help, ItemIcon} from './ui/components';
+
+/** Main gem with its name, supports as icons; names are in the hover cards. */
+function GemGroups({groups}: {groups: {main: string; supports: string[]}[]}) {
+  return <ul className="gem-groups">{groups.map(group => <li key={group.main}>
+    <ItemIcon id={group.main} label size={26}/>
+    {group.supports.length > 0 && <span className="item-row">{group.supports.map(name => <ItemIcon key={name} id={name} size={22}/>)}</span>}
+  </li>)}</ul>;
+}
 
 export function CampaignPrep() {
   return <section>
@@ -123,7 +132,7 @@ function FrozenTipperLeveling() {
     </label>
     <p><strong>{stage.summary}</strong></p>
     <ul>{stage.actions.map(action => <li key={action}>{action}</li>)}</ul>
-    <ul>{gems.map(group => <li key={group.main}><strong>{group.main}</strong>{group.supports.length ? `: ${group.supports.join(', ')}` : ''}</li>)}</ul>
+    <GemGroups groups={gems}/>
     <div className="actions">
       <button type="button" className="primary" onClick={() => run(() => downloadVariant(stage.file))}>Download {stage.title} .build</button>
       <button type="button" onClick={() => run(() => downloadBundle(frozenTipperStages.map(entry => entry.file), 'ExileDesk_FrozenTipperMonk_0.5.5.zip'))}>Download all four (.zip)</button>
@@ -149,7 +158,7 @@ function EndgameGuide() {
       </select>
     </label>
     <p><strong>{variant.summary}</strong></p>
-    <ul>{variant.gems.map(group => <li key={group.main}><strong>{group.main}</strong>: {group.supports.join(', ')}</li>)}</ul>
+    <GemGroups groups={variant.gems}/>
     <ul>{variant.gear.map(line => <li key={line}>{line}</li>)}</ul>
     <p><strong>Tree.</strong> {variant.tree}</p>
     <p><strong>How it plays.</strong> {variant.howToPlay}</p>
@@ -242,7 +251,7 @@ function StarterLeveling({guide}: {guide: LevelingGuide}) {
     </div>
     {error && <p role="alert">{error}</p>}
     {guide.treeNote && <p className="muted">{guide.treeNote}</p>}
-    {guide.variants ? <p className="muted">Unzip the archive into <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (or copy the single file there, replacing any old file with the same name). Relog, then open the Build Planner on the passive tree (P) and pick the file for your level. Each file is fixed: the planner does not switch between them as you level, so swap files at level 15 and 29. The allocation order is in the hover tooltip.</p>
-    : <p className="muted">Put the file in <code>Documents\My Games\Path of Exile 2\BuildPlanner</code> (replace any old file with the same name), relog your character and pick the build in the Build Planner on the passive tree (P). Nodes and links in the file are split into non-overlapping level ranges, so the planner shows the next nodes as you level. The allocation order is in the hover tooltip.</p>}
+    <div className="ui-row"><small>How to install the .build</small>{guide.variants ? <Help label="How to install the .build"><p>Unzip into <code>Documents\My Games\Path of Exile 2\BuildPlanner</code>, replacing old files with the same name.</p><p>Relog, open the Build Planner on the passive tree (P) and pick the file for your level. Swap files at level 15 and 29.</p></Help>
+    : <Help label="How to install the .build"><p>Put the file in <code>Documents\My Games\Path of Exile 2\BuildPlanner</code>, replacing an old file with the same name.</p><p>Relog and pick the build in the Build Planner on the passive tree (P); it shows the next nodes as you level.</p></Help>}</div>
   </section>;
 }

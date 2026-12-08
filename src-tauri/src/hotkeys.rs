@@ -14,12 +14,44 @@ const DEFAULTS:[(&str,&str);14]=[
 
 #[derive(Clone,Serialize)]
 struct Binding{key:String,error:Option<String>}
+
+/// Overlay hotkey: a tap opens the quick pick and leaves it open; holding it opens the pick and the
+/// release picks the entry under the mouse (radial menu). A release that comes very late (lost key-up)
+/// counts as a tap, so the menu just stays open.
+#[derive(Debug,PartialEq,Eq)]
+pub(crate) enum PressOutcome{Tap,Hold}
+pub(crate) const HOLD_MIN:std::time::Duration=std::time::Duration::from_millis(250);
+pub(crate) const HOLD_MAX:std::time::Duration=std::time::Duration::from_secs(5);
+pub(crate) fn press_outcome(held:std::time::Duration)->PressOutcome{
+ if held>=HOLD_MIN&&held<=HOLD_MAX{PressOutcome::Hold}else{PressOutcome::Tap}
+}
+/// When the overlay hotkey went down, if that press opened the quick pick.
+static OVERLAY_PRESS:Mutex<Option<std::time::Instant>>=Mutex::new(None);
+
+#[test]
+fn overlay_hotkey_tap_or_hold(){
+ use std::time::Duration;
+ assert_eq!(press_outcome(Duration::from_millis(80)),PressOutcome::Tap);
+ assert_eq!(press_outcome(Duration::from_millis(249)),PressOutcome::Tap);
+ assert_eq!(press_outcome(Duration::from_millis(250)),PressOutcome::Hold);
+ assert_eq!(press_outcome(Duration::from_millis(1200)),PressOutcome::Hold);
+ assert_eq!(press_outcome(Duration::from_secs(30)),PressOutcome::Tap);
+}
 type Bindings=Mutex<BTreeMap<String,Binding>>;
 
 fn register(app:&AppHandle,key:Shortcut,command:String)->Result<(),String>{
  app.global_shortcut().on_shortcut(key,move |app,_,event|{
   if command=="regex-quick"{
    if event.state()==ShortcutState::Released {super::regex_shortcuts::quick(app);}
+   return
+  }
+  if command=="dashboard"&&event.state()==ShortcutState::Released{
+   let pressed=OVERLAY_PRESS.lock().ok().and_then(|mut press|press.take());
+   if let Some(at)=pressed{
+    if press_outcome(at.elapsed())==PressOutcome::Hold{
+     if let Some(window)=app.get_webview_window("overlay"){let _=tauri::Emitter::emit(&window,"overlay-release",());}
+    }
+   }
    return
   }
   if event.state()!=ShortcutState::Pressed{return}
@@ -36,7 +68,23 @@ fn register(app:&AppHandle,key:Shortcut,command:String)->Result<(),String>{
    return
   }
   if command=="dashboard"{
+   // Auto-repeat while held sends more Pressed events: keep the first press, don't toggle again.
+   if OVERLAY_PRESS.lock().map(|press|press.is_some_and(|at|at.elapsed()<HOLD_MAX)).unwrap_or(false){return}
+   let was_open=app.get_webview_window("overlay").and_then(|window|window.is_visible().ok()).unwrap_or(false);
    let _=super::overlay::open_overlay(app.clone(),"toggle".into());
+   // Only a press that opened the pick can end in a hold-release pick.
+   let started=(!was_open).then(std::time::Instant::now);
+   if let Ok(mut press)=OVERLAY_PRESS.lock(){*press=started;}
+   // Still held after HOLD_MIN: tell the pick to show its aim (release will choose).
+   if let Some(started)=started{
+    let app=app.clone();
+    std::thread::spawn(move||{
+     std::thread::sleep(HOLD_MIN);
+     if OVERLAY_PRESS.lock().map(|press|*press==Some(started)).unwrap_or(false){
+      if let Some(window)=app.get_webview_window("overlay"){let _=tauri::Emitter::emit(&window,"overlay-hold",());}
+     }
+    });
+   }
    return
   }
   if command=="price"{

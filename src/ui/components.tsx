@@ -217,7 +217,7 @@ export function Card({title, sub, help, actions, children, className = ''}: {
   return <section className={('ui-card ' + className).trim()}>
     {(title || actions) && <div className="ui-card-head">
       <div>
-        {title && <h2 className="ui-row" style={{gap: 8}}>{title}{help && <Help>{help}</Help>}</h2>}
+        {title && <h2 className="ui-card-title">{title}{help && <Help>{help}</Help>}</h2>}
         {sub && <span className="ui-card-sub">{sub}</span>}
       </div>
       {actions && <div className="ui-row">{actions}</div>}

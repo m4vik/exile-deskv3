@@ -39,8 +39,7 @@ export function MarketServerGate({children}: {children: (revision: number) => Re
   if (!state.enabled) {
     return <section className="market-server-off">
       <h2>Market server is off</h2>
-      <p>Rates, price history and investments are not updating, and the server uses no CPU or network.
-        Turn it on when you need the market. Your choice is kept after restart.</p>
+      <p>Rates, history and investments are paused. It uses no CPU or network while off.</p>
       <button type="button" className="primary" disabled={busy} onClick={() => void toggle(true)}>
         {busy ? 'Starting…' : 'Turn on market server'}
       </button>
@@ -52,7 +51,7 @@ export function MarketServerGate({children}: {children: (revision: number) => Re
     <div className="market-server-bar">
       <span className="market-server-dot" aria-hidden="true"/>
       <span>Market server {state.running ? 'running' : 'enabled'}</span>
-      <small>Downloads the GGG archive one file at a time, with pauses and low priority.</small>
+      <small>Low priority, one archive file at a time</small>
       <button type="button" disabled={busy} onClick={() => void toggle(false)}
         title="Stop the local market server so it uses no CPU or network">
         {busy ? 'Stopping…' : 'Turn off server'}

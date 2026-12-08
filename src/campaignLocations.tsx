@@ -17,8 +17,8 @@ export function CampaignLocations({run, previous, elapsed, title = 'Time per loc
   const rows = run ? compareLocations(locationTotals(run, elapsed ?? run.elapsed), previous?.locationTimes ?? []) : [];
   return <details className="campaign-location-times">
     <summary>{title}{rows.length > 0 && <small>{rows.length}</small>}</summary>
-    {!rows.length ? <p>Times appear once the tracker reads a location from Client.txt. Older runs may only have splits.</p> : <>
-      <p>{previous ? 'Compared with the previous finished run on this route.' : 'A comparison appears after your next run on this route.'} Repeat visits are summed. Pauses are excluded.</p>
+    {!rows.length ? <small>Times appear after the first zone change in Client.txt.</small> : <>
+      <small title="Repeat visits are summed; pauses are excluded">{previous ? 'Compared with your previous run on this route' : 'Comparison appears after your next run'}</small>
       <div className="campaign-location-scroll">
         <table>
           <thead><tr><th>Location</th><th>This run</th><th>Before</th><th>Delta</th></tr></thead>

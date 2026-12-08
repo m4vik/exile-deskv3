@@ -1,6 +1,8 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {openingLiquidityTrial, investmentDay, investmentDays, projectInvestment, rankInvestments, investmentMinTurnover, type InvestmentQuote, type InvestmentTimeline, type MarketServerStatus} from '../shared/investments';
 import {CurrencyIcon, currencyName} from './currencyArt';
+import {EmptyState, Help, ItemIcon} from './ui/components';
+import {UiIcon} from './ui/icons';
 
 const presets = [
   {label: 'D1 → D3', buy: 1, sell: 3}, {label: 'D1 → D5', buy: 1, sell: 5},
@@ -186,10 +188,13 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
 
   return <section className="catalog investment-page">
     <div className="sectionhead">
-      <div><h2>{archive ? 'Investments from archive' : 'League-start investments'}</h2><small>{league || 'Pick a league'}</small></div>
-      <button disabled={busy || demo || !league} onClick={() => setRevision(value => value + 1)}>Refresh history</button>
+      <div><h2 className="ui-row" style={{gap: 8}}>{archive ? 'Investments from archive' : 'League-start investments'}
+        <Help><p>Buy on one day after league start, sell on a later day: the ranking shows how each item's price moved in past leagues, weighted by Currency Exchange volume.</p>
+          <p>The top list shows rising items with at least {investmentMinTurnover[quote]} {quoteName} volume in both windows and at least three hours of trading in each. Prices are historical averages, without trade costs.</p></Help></h2>
+        <small>{league || 'Pick a league'}</small></div>
+      <button disabled={busy || demo || !league} onClick={() => setRevision(value => value + 1)}><UiIcon name="refresh" size={15}/>Refresh history</button>
     </div>
-    {demo ? <p>Pick a real league to compare completed exchanges.</p> : <>
+    {demo ? <EmptyState icon="divine" title="Demo data has no history">Pick a real league to compare completed exchanges.</EmptyState> : <>
       {[report,other].map(history => {
         if (!history) return null;
         const trial = openingLiquidityTrial(history);
@@ -199,11 +204,11 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
           <small>D1 {format(trial.first.price)} · D2 {trial.buy ? format(trial.buy.price) : "—"} · D7 {trial.sell ? format(trial.sell.price) : "—"}</small></details>;
       })}
       <div className="investment-controls">
-        <div className="actions" aria-label="League start history">
+        <div className="ui-segmented" aria-label="League start history">
           {['Forbidden Rites', 'Runes of Aldur', 'Conquerors of Wraeclast'].filter(name => availableLeagues.includes(name)).map(name =>
             <button key={name} type="button" aria-pressed={name === league} onClick={() => {onLeague(name); setSelected('');}}>{name}</button>)}
         </div>
-        {!archive && <div className="actions" aria-label="Preset periods">{presets.map(preset => <button key={preset.label}
+        {!archive && <div className="ui-segmented" aria-label="Preset periods">{presets.map(preset => <button key={preset.label}
           aria-pressed={preset.buy === buy && preset.sell === sell} onClick={() => {setBuy(preset.buy); setSell(preset.sell);}}>
           {preset.label}
         </button>)}</div>}
@@ -216,9 +221,9 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
           <label>Sell day<select value={sell} onChange={event => setSell(Number(event.target.value))}>
             {investmentDays.filter(day => day > buy).map(day => <option key={day} value={day}>{archive ? archiveWindow(day) : `Day ${day}`}</option>)}
           </select></label>
-          <div className="actions" aria-label="Pricing currency">{(['exalted','chaos','divine'] as const).map(id => <button key={id}
+          <div className="ui-segmented" aria-label="Pricing currency">{(['exalted','chaos','divine'] as const).map(id => <button key={id}
             aria-pressed={quote === id} onClick={() => setQuote(id)}>
-            <CurrencyIcon id={id} size={25}/> {QUOTE_NAME[id]}
+            <ItemIcon id={id} size={20} link={false}/> {QUOTE_NAME[id]}
           </button>)}</div>
         </div>
         {otherLeague && <div className="actions"><button aria-pressed={repeat} onClick={() => {setRepeat(value => !value); setSelected('');}}>Growth in both leagues</button>
@@ -228,22 +233,20 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
         {archive && <small>Windows start at the first available entry. As earlier exchanges load, window dates may shift.</small>}
       </div>
       {historyLoading && status && <p role="status" className="investment-history-progress">
-        Loading league-start history from the GGG archive: {status.history.saved} of {status.history.total} hours
-        {' '}({Math.round(status.history.saved / Math.max(1, status.history.total) * 100)}%). First 3 hours for each day,
-        then the rest. Results update automatically.{status.history.error ? ` Last error: ${status.history.error}` : ''}
+        Loading history · {status.history.saved}/{status.history.total} hours ({Math.round(status.history.saved / Math.max(1, status.history.total) * 100)}%). Updates by itself.{status.history.error ? ` Last error: ${status.history.error}` : ''}
         <progress max={status.history.total} value={status.history.saved}/>
       </p>}
       {busy && <p role="status">Loading Currency Exchange history…</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="ui-notice ui-notice-negative">{error}</p>}
       {report && <>
         <div className="investment-budget">
           <label>Budget in {quoteName}<input inputMode="decimal" value={budgets[quote]} placeholder="No budget"
             onChange={event => {setBudgets(values => ({...values, [quote]: event.target.value})); setSelected('');}}/></label>
-          <div className="actions" aria-label="Budget presets">
+          <div className="ui-segmented" aria-label="Budget presets">
             {BUDGET_PRESETS[quote].map(value =>
               <button key={value} type="button" aria-pressed={budget === value} onClick={() => {
                 setBudgets(values => ({...values, [quote]: budget === value ? '' : String(value)})); setSelected('');
-              }}>{format(value)} {quoteName}</button>)}
+              }}>{format(value)} <ItemIcon id={quote} size={16} link={false}/></button>)}
           </div>
           <label className="investment-budget-limit"><input type="checkbox" checked={limitVolume} disabled={!budgetActive}
             onChange={event => {setLimitVolume(event.target.checked); setSelected('');}}/> Up to 1% of observed volume</label>
@@ -253,38 +256,38 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
           {tracked.map(row => {
             const result = ranking.find(entry => entry.item === row.item);
             return <button key={row.item} aria-pressed={row.item === selectedRow?.item} onClick={() => setSelected(row.item)}>
-              <CurrencyIcon id={row.item} size={27}/><span>{currencyName(row.item)}</span>
+              <ItemIcon id={row.item} size={27} link={false}/><span>{currencyName(row.item)}</span>
               <small className={result && result.gain >= 0 ? 'delta-pos' : 'muted'}>{result ? growth(result.gain) : '—'}</small>
             </button>;
           })}
         </div>}
         <div className="investment-layout">
           <div>
-            <div className="actions">{groups.map((item, index) => <button key={item.label} aria-pressed={index === group} onClick={() => {setGroup(index); setSelected('');}}>
-              <CurrencyIcon id={item.icon} size={23}/> {item.label}
+            <div className="ui-segmented">{groups.map((item, index) => <button key={item.label} aria-pressed={index === group} onClick={() => {setGroup(index); setSelected('');}}>
+              <CurrencyIcon id={item.icon} size={20}/> {item.label}
             </button>)}</div>
             <input aria-label="Find an investment" placeholder="For example, Chaos Orb" value={search} onChange={event => {setSearch(event.target.value); setSelected('');}}/>
             <div className="investment-ranking">
               {visible.slice(0, 20).map(row => {
                 const projection = planFor(row);
                 return <button key={row.item} aria-pressed={row.item === selectedRow?.item} onClick={() => setSelected(row.item)}>
-                <CurrencyIcon id={row.item} size={33}/><span><strong>{currencyName(row.item)}</strong>
+                <ItemIcon id={row.item} size={33} link={false}/><span><strong>{currencyName(row.item)}</strong>
                   <small>{format(row.buy.price)} → {format(row.sell.price)} {quoteName}</small></span>
                 <span className={row.gain >= 0 ? 'delta-pos' : 'delta-neg'}>
                   <strong>{projection ? `${projection.profit > 0 ? '+' : ''}${format(projection.profit)} ${quoteName}` : growth(row.gain)}</strong>
                   {projection && <small>{growth(row.gain)}</small>}
                 </span>
               </button>;})}
-              {!visible.length && <p>{coverage(buy) < 3 || coverage(sell) < 3 ?
+              {!visible.length && <p className="ui-empty">{coverage(buy) < 3 || coverage(sell) < 3 ?
                 'Too few trades in the selected windows so far. The archive grows while the market server runs.' :
                 compareLeagues && !other ? otherStatus === 'loading' ? 'Loading the second league…' : 'Second league data is not available yet.' : budgetActive && rankedVisible.length ?
                   'No whole items fit within the budget and volume limit.' : 'No items with enough volume in the selected period.'}</p>}
             </div>
             {budgetActive && <small>Sorted by projected profit{compareLeagues && ', using the weaker result of the two leagues'}.</small>}
-            <small>The top list shows rising items with at least {investmentMinTurnover[quote]} {quoteName} volume in both windows and at least three hours of trading in each.</small>
+
           </div>
           {selectedRow && <article className="catalog-item investment-detail">
-            <div className="instil-summary"><CurrencyIcon id={selectedRow.item} size={55}/><div>
+            <div className="instil-summary"><ItemIcon id={selectedRow.item} size={55}/><div>
               <h3>{currencyName(selectedRow.item)}</h3>
               <small>{comparison ? growth(comparison.gain) + ' · D' + buy + ' → D' + sell : 'Not enough direct exchanges to compare'}</small>
             </div></div>
@@ -299,7 +302,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
                 </div>;
               })}
             </div>
-            <small>Price per 1 in {quoteName} · weighted by direct exchange volume. Hours on the right show coverage.</small>
+            <small>Price per 1 in {quoteName}, volume-weighted · hours = coverage</small>
             {compareLeagues && <p>{otherLeague} · {reference ? <><strong>{growth(reference.gain)}</strong> over the same period</> :
               other ? `few exchanges · D${buy} ${referenceBuyHours}h / D${sell} ${referenceSellHours}h` :
                 otherStatus === 'failed' ? 'history unavailable' : 'loading history'}</p>}
@@ -316,7 +319,7 @@ export function Investments({host, token, league: activeLeague, demo, onFlip, av
             {comparison && <button disabled={league !== activeLeague || (!!plan && !plan.quantity)} title={league !== activeLeague ? "Trade calculation is available in the app's selected league" : undefined} onClick={() => onFlip(selectedRow.item, quote,
               comparison.buy.price, comparison.sell.price,
               `${league} · ${archive ? `${archiveWindow(buy)} → ${archiveWindow(sell)}` : `D${buy} → D${sell}`} · Historical prices`,
-              plan?.quantity, budgetActive ? budget : undefined)}>Run this scenario in Flip →</button>}
+              plan?.quantity, budgetActive ? budget : undefined)} className="primary">Run this scenario in Flip →</button>}
           </article>}
         </div>
       </>}

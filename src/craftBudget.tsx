@@ -1,7 +1,10 @@
 import React, {useEffect, useState} from 'react';
 import {stashValue, type Holding} from '../shared/stash';
 import type {MaterialQuote, QuoteSource} from '../shared/materialPrices';
-import {CurrencyIcon} from './currencyArt';
+import {EmptyState, ItemIcon} from './ui/components';
+import {UiIcon} from './ui/icons';
+
+const Div = () => <ItemIcon id="divine" size={15} link={false}/>;
 import {loadMaterialMarket, type MaterialCategory} from './materialMarket';
 
 export type BudgetRow = Holding & {quote?: QuoteSource};
@@ -64,23 +67,23 @@ export function CraftBudget({rows, onChange, host, token, title}: {
   }
 
   return <section className="catalog">
-    <div className="sectionhead"><div><h2>{title ?? 'Shopping list'}</h2><small>Crafting materials · prices in Divine</small></div>
-      <button disabled={marketStatus === LOADING} onClick={() => setRequest(n => n + 1)}>Refresh prices</button></div>
+    <div className="ui-card-head"><div><h2>{title ?? 'Shopping list'}</h2><span className="ui-card-sub">Crafting materials, priced in Divine</span></div>
+      <button disabled={marketStatus === LOADING} onClick={() => setRequest(n => n + 1)}><UiIcon name="refresh" size={15}/>Refresh prices</button></div>
     <div className="craft-budget-layout">
       <div>
         <label>Add a consumable<input value={search} placeholder="Find an orb, essence or Omen" onChange={event => setSearch(event.target.value)}/></label>
         <div className="craft-base-grid">{choices.map(name => <button key={name} onClick={() => add(name)} aria-label={'Add ' + name}>
-          <CurrencyIcon id={name} size={34}/><span><strong>{name}</strong>
-            <small>{prices.has(key(name)) ? format(prices.get(key(name))!) + ' Divine' : '＋ Add'}</small></span>
+          <ItemIcon id={name} size={34} link={false}/><span><strong>{name}</strong>
+            <small className="ui-num">{prices.has(key(name)) ? <>{format(prices.get(key(name))!)} <Div/></> : '＋ Add'}</small></span>
         </button>)}</div>
-        {!choices.length && <small>No matching materials in the price list.</small>}
+        {!choices.length && <EmptyState title="Nothing matches" >Try another name, or add your own item below.</EmptyState>}
       </div>
       <article className="catalog-item">
         <h3>Materials <small>· {rows.length}</small></h3>
-        {!rows.length && <p>Pick consumables or open the list from a ready craft.</p>}
+        {!rows.length && <EmptyState icon="alchemy" title="No materials yet">Pick consumables on the left, or open a list from a ready craft.</EmptyState>}
         {pricedRows.map(row => <div className="budget-material" key={row.id}>
-          <CurrencyIcon id={row.name} size={36}/>
-          <div><strong>{row.name}</strong><small>{row.price === null ? 'No price' : format(row.quantity * row.price) + ' Divine'}</small></div>
+          <ItemIcon id={row.name} size={36}/>
+          <div><strong>{row.name}</strong><small className="ui-num">{row.price === null ? 'No price' : <>{format(row.quantity * row.price)} <Div/></>}</small></div>
           <div className="budget-quantity">
             <button aria-label={'Decrease ' + row.name} onClick={() => adjust(row, -1)}>−</button>
             <span>{row.quantity}</span>
@@ -88,11 +91,12 @@ export function CraftBudget({rows, onChange, host, token, title}: {
           </div>
         </div>)}
         {rows.length > 0 && <>
-          <p>{missing.length === rows.length ? 'No prices for these items yet.' : <>
-            Known cost <strong>{format(total)} Divine</strong>{missing.length > 0 && <small> · without price: {missing.length}</small>}
-          </>}</p>
+          <div className="ui-stats budget-total">
+            <div className="ui-stat"><small>Known cost</small><b>{missing.length === rows.length ? '—' : <>{format(total)} <Div/></>}</b></div>
+            {missing.length > 0 && <div className="ui-stat"><small>No price</small><b>{missing.length}</b></div>}
+          </div>
           <button className="primary" onClick={() => void navigator.clipboard.writeText(rows.map(row => row.name + ' × ' + row.quantity).join('\n'))
-            .then(() => setNotice('List copied')).catch(() => setNotice('Clipboard is unavailable'))}>Copy list</button>
+            .then(() => setNotice('List copied')).catch(() => setNotice('Clipboard is unavailable'))}><UiIcon name="copy" size={15}/>Copy list</button>
         </>}
         {(marketStatus || notice) && <p role="status">{notice || marketStatus}</p>}
       </article>

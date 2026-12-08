@@ -41,8 +41,8 @@ export function RewardChips({items, mode, detailed = false}: {items: CampaignRew
           {item.detour && <span className="reward-detour">{item.detour} ·</span>}
           <b>{item.reward}</b>
           {mode === 'speed' && <span className="reward-pick">{pickLabels[item.pick].short}</span>}
+          {detailed && item.source && <a className="reward-src" href={item.source} target="_blank" rel="noreferrer" title="Source" aria-label="Source">↗</a>}
         </span>
-        {detailed && item.source && <a href={item.source} target="_blank" rel="noreferrer">Source</a>}
         {detailed && <small>{item.task}{(mode === 'speed' || item.kind === 'league') && item.note ? ' — ' + item.note : ''}</small>}
       </span>
     </li>)}

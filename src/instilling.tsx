@@ -2,6 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {emotionName, instillingShopping} from '../shared/instilling';
 import type {Holding} from '../shared/stash';
 import {CurrencyIcon} from './currencyArt';
+import {EmptyState, ItemIcon} from './ui/components';
 import {loadMaterialMarket} from './materialMarket';
 import {read} from './native';
 import recipes from './instillingRecipes.json';
@@ -84,7 +85,7 @@ export function Instilling({host, token}: {host: string; token: string}) {
   return <section className="catalog instil-workspace">
     <div className="instil-summary">
       <CurrencyIcon id="Solar Amulet" size={68}/>
-      <div><h2>Amulet passive</h2><p>Pick an effect. The app finds the three Liquid Emotions and shows the order for Instilling.</p></div>
+      <div><h2>Amulet passive</h2><span className="ui-card-sub">Pick an effect to get its three Liquid Emotions in order</span></div>
     </div>
     <div className="instil-layout">
       <div className="instil-picker">
@@ -97,7 +98,7 @@ export function Instilling({host, token}: {host: string; token: string}) {
           <NotableArt recipe={recipe}/><span><strong>{recipe.name}</strong><small>{recipe.stats[0]}</small></span>
         </button>)}</div>
         {matches.length > limit && <button className="more-pairs" onClick={() => setLimit(limit + 16)}>Show more · {matches.length - limit}</button>}
-        {!matches.length && <p>No passives match this search.</p>}
+        {!matches.length && <EmptyState title="No passives match">Try another word from the effect.</EmptyState>}
       </div>
       <article className="catalog-item instil-recipe">
         <div className="instil-summary"><NotableArt key={selected.id} recipe={selected} size={52}/><div>
@@ -106,19 +107,19 @@ export function Instilling({host, token}: {host: string; token: string}) {
         </div></div>
         <h4>Order in the Instilling window</h4>
         <ol className="instil-slots">{selected.recipe.map((id, index) => <li key={index}>
-          <span className="instil-slot-index">{index + 1}</span><CurrencyIcon id={emotionName(id)} size={49}/>
+          <span className="instil-slot-index">{index + 1}</span><ItemIcon id={emotionName(id)} size={49} link={false}/>
           <strong>{emotionName(id)}</strong>
         </li>)}</ol>
         <div className="instil-shopping">
           <h4>What to buy {league && <small> · {league}</small>}</h4>
           {estimate.rows.map(row => <div key={row.name}>
-            <span><CurrencyIcon id={row.name} size={27}/> {row.name}</span>
+            <ItemIcon id={row.name} size={27} label/>
             <strong>{row.missing ? '×' + row.missing : 'Have'}</strong>
-            <small>{row.unitPrice === undefined ? '—' : format(row.unitPrice) + ' Divine / each'}</small>
+            <small>{row.unitPrice === undefined ? '—' : <>{format(row.unitPrice)} <ItemIcon id="divine" size={13} link={false}/> each</>}</small>
           </div>)}
         </div>
         {!missing.length ? <p>You have every material in your stash.</p> :
-          snapshot && <p>{estimate.unpriced === 0 ? 'To buy' : 'Known cost'} <strong>{format(estimate.total)} Divine</strong>
+          snapshot && <p>{estimate.unpriced === 0 ? 'To buy' : 'Known cost'} <strong className="ui-num">{format(estimate.total)} <ItemIcon id="divine" size={15} link={false}/></strong>
             {estimate.unpriced > 0 && <small> · unpriced: {estimate.unpriced}</small>}</p>}
         <div className="actions">
           <button className="primary" disabled={!missing.length} onClick={() => void copyList()}>Copy shopping list</button>

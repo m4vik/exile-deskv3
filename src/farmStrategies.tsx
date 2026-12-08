@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import builtIn from './farmStrategies.json';
 import {CurrencyIcon} from './currencyArt';
+import {ItemIcon} from './ui/components';
 import {read, write} from './native';
 import {
   EMPTY_FARM_STORE,
@@ -95,7 +96,7 @@ function Blocks({content}: {content: string}) {
     return <div key={i} className="fm-table-wrap"><table className="fm-table">
       {block.rows.length > 0 && <thead><tr>{block.head.map((cell, j) => <th key={j}>{cell}</th>)}</tr></thead>}
       <tbody>{(block.rows.length ? block.rows : [block.head]).map((row, j) =>
-        <tr key={j}>{row.map((cell, k) => k === 0 ? <th key={k} scope="row">{cell}</th> : <td key={k}><Rich text={cell}/></td>)}</tr>)}</tbody>
+        <tr key={j}>{row.map((cell, k) => k === 0 ? <th key={k} scope="row">{/tablet|waystone|omen|essence|orb\b/i.test(cell) && cell.length < 40 ? <ItemIcon id={cell} size={22} label/> : cell}</th> : <td key={k}><Rich text={cell}/></td>)}</tr>)}</tbody>
     </table></div>;
   })}</>;
 }

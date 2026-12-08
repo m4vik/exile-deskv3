@@ -82,9 +82,9 @@ export function FlipComparison({storageKey, current, quote, chaosQuote = null, o
     </div>
     {!!scenarios?.length && <>
       <div className="flip-comparison-controls">
-        <div className="segmented" aria-label="Comparison currency">
+        <div className="ui-segmented" aria-label="Comparison currency">
           {(['native', 'Exalted Orb', 'Chaos Orb', 'Divine Orb'] as const).map(item => <button key={item} type="button"
-            className="seg" aria-pressed={basis === item} onClick={() => setBasis(item)}>
+            aria-pressed={basis === item} onClick={() => setBasis(item)}>
             {item === 'native' ? 'Original currency' : <><CurrencyIcon id={item} size={19}/>{currencyShortName(item)}</>}
           </button>)}
         </div>

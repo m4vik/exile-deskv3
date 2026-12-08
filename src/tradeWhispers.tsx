@@ -6,6 +6,13 @@ import {
   type TradeWhisper,
 } from '../shared/tradeWhisper';
 import {subscribe} from './native';
+import {ItemIcon} from './ui/components';
+
+/** "5 divine" → 5 and the Divine icon; other text is kept as is. */
+function whisperPrice(price: string) {
+  const match = price.trim().match(/^([\d.,]+)\s+(.+)$/);
+  return match ? <>{match[1]} <ItemIcon id={match[2]} size={16} link={false}/></> : price;
+}
 
 const MAX_WHISPERS = 4;
 
@@ -75,7 +82,7 @@ export function TradeWhisperTray({
           <div className="whisper-card" key={whisper.id} role="status">
             <div className="whisper-head">
               <div>
-                <strong className="whisper-player">@From {whisper.player}</strong>
+                <strong className="whisper-player">{whisper.player}</strong>
                 {whisper.timestamp && <small className="whisper-time">{whisper.timestamp}</small>}
               </div>
               <button
@@ -88,8 +95,8 @@ export function TradeWhisperTray({
               </button>
             </div>
             <div className="whisper-body">
-              <span className="whisper-item">{whisper.item}</span>
-              <strong className="whisper-price">{whisper.price}</strong>
+              <span className="whisper-item"><ItemIcon id={whisper.item.split(',')[0].trim()} size={22} label={whisper.item}/></span>
+              <strong className="whisper-price">{whisperPrice(whisper.price)}</strong>
             </div>
             {whisper.stashTab && (
               <div className="whisper-stash">

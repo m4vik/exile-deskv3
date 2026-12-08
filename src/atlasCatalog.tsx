@@ -237,8 +237,8 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
     <Step n={category === 'relics' ? 2 : rollRows.length ? 4 : 3} title="Mods">
       <div className="rx-mod-toolbar">
         <input aria-label="Search mods" placeholder="English name, mod or mechanic" value={filter} onChange={event => setFilter(event.target.value)}/>
-        {category !== 'relics' && <div className="segmented" role="group" aria-label="Modifier type">{[['','All'],['Prefix','Prefixes'],['Suffix','Suffixes']].map(([value,label]) =>
-          <button key={value} type="button" className="seg" aria-pressed={side===value} onClick={()=>setSide(value)}>{label}</button>)}</div>}
+        {category !== 'relics' && <div className="ui-segmented" role="group" aria-label="Modifier type">{[['','All'],['Prefix','Prefixes'],['Suffix','Suffixes']].map(([value,label]) =>
+          <button key={value} type="button" aria-pressed={side===value} onClick={()=>setSide(value)}>{label}</button>)}</div>}
       </div>
       {quickStarts[category].length > 0 && <div className="rx-quick">
         <small>Quick start:</small>
@@ -274,9 +274,8 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
       {!onUse && category !== 'relics' && <div className="atlas-trade-budget">
         <label>Trade price up to<input inputMode="decimal" value={priceText} placeholder="No limit"
           aria-invalid={!validPrice} onChange={event => setPriceText(event.target.value)}/></label>
-        <div className="segmented" aria-label="Trade price currency">
-          {(['exalted', 'chaos', 'divine'] as const).map(currency => <button key={currency} type="button" className="seg"
-            aria-pressed={currency === priceCurrency} onClick={() => setPriceCurrency(currency)}>
+        <div className="ui-segmented" aria-label="Trade price currency">
+          {(['exalted', 'chaos', 'divine'] as const).map(currency => <button key={currency} type="button" aria-pressed={currency === priceCurrency} onClick={() => setPriceCurrency(currency)}>
             <ItemArt name={currency} size={19}/>{currency === 'exalted' ? 'Exalted' : currency === 'chaos' ? 'Chaos' : 'Divine'}
           </button>)}
         </div>

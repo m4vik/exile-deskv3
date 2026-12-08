@@ -143,13 +143,13 @@
 .ui-badge-info { color: var(--ui-info); background: var(--ui-info-soft); border-color: #2c4a64; }
 
 /* One choice out of a few: a joined row of buttons with aria-pressed. */
-.ui-segmented { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--ui-line); border-radius: calc(var(--ui-radius-sm) + 2px); background: var(--ui-bg-deep); flex-wrap: wrap; }
+.ui-segmented { justify-self: start; align-self: start; display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--ui-line); border-radius: calc(var(--ui-radius-sm) + 2px); background: var(--ui-bg-deep); flex-wrap: wrap; }
 .ui-segmented > button { border: 0 !important; background: transparent; padding: 5px 11px; border-radius: var(--ui-radius-sm); color: var(--ui-muted); }
 .ui-segmented > button:hover { background: var(--ui-surface-hover); color: var(--ui-text); }
 .ui-segmented > button[aria-pressed='true'] { background: var(--ui-surface-2); color: var(--ui-accent-strong); box-shadow: inset 0 0 0 1px var(--ui-accent-line); }
 
 /* Icon-only button (toolbar). Name goes in title + aria-label. */
-.ui-icon-btn { padding: 0 !important; width: 32px; height: 32px; justify-content: center; }
+.ui-icon-btn { padding: 0 !important; width: 32px; height: 32px; min-height: 0; justify-content: center; }
 .ui-icon-btn svg { width: 17px; height: 17px; }
 
 /* ---- Help, empty states, notices ------------------------------------------------------------- */
@@ -158,8 +158,9 @@
 .ui-help {
   display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
   border: 1px solid var(--ui-line-strong); color: var(--ui-muted); font: 700 11px/1 var(--ui-font);
-  cursor: help; vertical-align: middle; flex: none; background: transparent; padding: 0;
+  cursor: help; vertical-align: middle; flex: none; background: transparent; padding: 0; min-height: 0;
 }
+.ui-card-title { display: flex; align-items: center; gap: var(--ui-space-2); }
 .ui-help:hover, .ui-help:focus-visible { color: var(--ui-accent-strong); border-color: var(--ui-accent-line); }
 .ui-help-card {
   position: fixed; z-index: 60; max-width: 340px; padding: var(--ui-space-2) var(--ui-space-3);
@@ -191,8 +192,9 @@
   font: 650 11px/1.2 var(--ui-mono); color: var(--ui-text); background: var(--ui-surface-2);
   border: 1px solid var(--ui-line-strong); border-bottom-width: 2px; white-space: nowrap;
 }
-.ui-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--ui-space-2) var(--ui-space-5); margin: 0; }
-.ui-keys > div { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: var(--ui-space-3); align-items: baseline; }
+.ui-keys { --ui-keys-col: 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: var(--ui-space-2) var(--ui-space-5); margin: 0; }
+/* Fixed key column so keys line up across rows; override --ui-keys-col for long chords. */
+.ui-keys > div { display: grid; grid-template-columns: var(--ui-keys-col) minmax(0, 1fr); gap: var(--ui-space-3); align-items: baseline; }
 .ui-keys dt, .ui-keys dd { margin: 0; }
 .ui-keys dd { color: var(--ui-muted); font-size: var(--ui-text-md); }
 
@@ -216,13 +218,13 @@
 .item-icon.has-label > i { position: static; background: none; padding: 0; color: var(--ui-muted); }
 
 .item-tip {
-  position: fixed; z-index: 70; width: 300px; max-width: calc(100vw - 12px); pointer-events: none;
+  position: fixed; z-index: 70; width: 300px; max-width: calc(100vw - 12px); max-height: calc(100vh - 12px); pointer-events: none;
   border: 1px solid #5d4c28; border-radius: var(--ui-radius-sm); overflow: hidden;
   background: linear-gradient(#1a1610, #100e0a); color: var(--ui-text); box-shadow: var(--ui-shadow);
   font: 400 12.5px/1.4 var(--ui-font);
 }
 .item-tip header {
-  display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #3a3020;
+  display: flex; gap: 10px; align-items: center; justify-content: flex-start; margin: 0; padding: 8px 10px; border-bottom: 1px solid #3a3020;
   background: linear-gradient(90deg, #2a2112, #17130c);
 }
 .item-tip header img, .item-tip header .currency-icon { width: 40px; height: 40px; flex: none; object-fit: contain; }
@@ -234,7 +236,7 @@
 .item-tip ul { list-style: none; margin: 0; padding: 8px 10px; display: grid; gap: 2px; color: #a9b8ff; }
 .item-tip ul li { line-height: 1.35; }
 .item-tip blockquote { margin: 0; padding: 0 10px 8px; color: #b07d43; font-style: italic; font-size: 11.5px; }
-.item-tip footer { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid #2c261a; color: var(--ui-faint); font-size: 10.5px; }
+.item-tip footer { margin: 0; display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid #2c261a; color: var(--ui-faint); font-size: 10.5px; }
 .item-tip footer b { color: #c9b27a; font-weight: 600; }
 .item-tip-loading { padding: 8px 10px; color: var(--ui-faint); font-size: 11.5px; }
 
@@ -245,3 +247,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-card, .ui-tile, .item-icon { transition: none !important; }
 }
+
+/* Exactly three short steps in one row (falls back to one column on narrow windows). */
+.ui-steps.steps-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .ui-steps.steps-3 { grid-template-columns: minmax(0, 1fr); } }

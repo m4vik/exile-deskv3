@@ -29,6 +29,7 @@ import {
 import './conveyor.css';
 import {type TradeSummary} from '../shared/tradeRateLimit';
 import {CurrencyIcon} from './currencyArt';
+import {EmptyState, ItemIcon} from './ui/components';
 import {call, isTauri, read, subscribe, write} from './native';
 
 const STORAGE_KEY = 'stash-conveyor-v1';
@@ -715,7 +716,7 @@ export function StashConveyor({
             <div className="cv-total">
               <small>Batch value</small>
               <strong><PriceTag ex={summary.totalEx} size={20}/></strong>
-              <span>{summary.totalItems} items · ≈ {summary.totalDiv} div</span>
+              <span className="ui-row" style={{gap: 4}}>{summary.totalItems} items · ≈ {summary.totalDiv} <ItemIcon id="divine" size={14} link={false}/></span>
             </div>
             <button type="button" className={'cv-count conv-v-sell' + (filterVerdict === 'sell' ? ' on' : '')} aria-pressed={filterVerdict === 'sell'}
               onClick={() => setFilterVerdict(filterVerdict === 'sell' ? 'all' : 'sell')}>
@@ -840,15 +841,10 @@ export function StashConveyor({
               </div>
 
               {state.items.length === 0 ? (
-                <div className="cv-empty">
-                  <strong>No items yet</strong>
-                  <ol>
-                    <li>Press <b>Start listening</b>, switch to PoE 2 and press <kbd>Ctrl</kbd>+<kbd>C</kbd> on each waystone, tablet or item in your stash.</li>
-                    <li>Each one is priced on Trade 2 in the background.</li>
-                    <li>Copy the sell regex and paste it into your stash search to find what to list.</li>
-                  </ol>
-                  <button type="button" onClick={loadDemoBatch}>Try with {CONVEYOR_DEMO_BATCH.length} sample items</button>
-                </div>
+                <EmptyState icon="waystone" title="No items yet"
+                  action={<button type="button" onClick={loadDemoBatch}>Try {CONVEYOR_DEMO_BATCH.length} sample items</button>}>
+                  Start listening, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> on items in your stash.
+                </EmptyState>
               ) : view === 'list' ? (
                 <ul className="cv-list" aria-label={`Items in ${state.tabName}`}>
                   {listItems.map(item => {

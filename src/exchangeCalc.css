@@ -1,23 +1,23 @@
 /* Exchange calculator: shared by the bars (floating over the cards) and the Vaal Street tab (in flow). */
-.hb-calc { display: flex; flex-direction: column; gap: 8px; padding: 9px 14px 10px; border: 1px solid #8a7a4e; border-radius: 5px; background: linear-gradient(#1d1a11, #14130f); color: #ece7da; }
+.hb-calc { display: flex; flex-direction: column; gap: 8px; padding: 9px 14px 10px; border: 1px solid var(--ui-accent-line); border-radius: 5px; background: linear-gradient(var(--ui-accent-soft), var(--ui-bg-deep)); color: var(--ui-text); }
 .helper-band .hb-calc { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; z-index: 5; }
 .hb-calc-head { display: flex; align-items: center; gap: 8px; }
-.hb-calc-head b { color: #fff7e2; font-size: 13.5px; }
-.hb-calc-head small { color: #b5ad99; font-size: 11.5px; }
+.hb-calc-head b { color: var(--ui-text-strong); font-size: 13.5px; }
+.hb-calc-head small { color: var(--ui-muted); font-size: 11.5px; }
 .hb-calc-head button { margin-left: auto; }
 .hb-calc-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
-.hb-calc-body label { display: grid; gap: 3px; font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #b5ad99; }
-.hb-calc-body input { width: 96px; padding: 5px 7px; border-radius: 4px; border: 1px solid #4a4536; background: #16150f; color: #fff7e2; font: 600 15px/1.2 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-.hb-calc-body input:focus { outline: none; border-color: #d3bc82; }
+.hb-calc-body label { display: grid; gap: 3px; font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.hb-calc-body input { width: 96px; padding: 5px 7px; border-radius: 4px; border: 1px solid var(--ui-line-strong); background: var(--ui-bg-deep); color: var(--ui-text-strong); font: 600 15px/1.2 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.hb-calc-body input:focus { outline: none; border-color: var(--ui-accent); }
 .hb-calc-rate { display: inline-flex; gap: 4px; align-items: center; }
 .hb-calc-undercut { display: inline-flex; align-items: center; gap: 3px; }
-.hb-calc-undercut small { margin-right: 4px; font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #b5ad99; }
+.hb-calc-undercut small { margin-right: 4px; font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
 .hb-calc-undercut button { padding: 4px 7px; font-size: 11px; }
-.hb-calc-result { flex: 1 1 260px; min-width: 0; padding: 5px 10px; border-left: 2px solid #d3bc82; }
-.hb-calc-result p { margin: 0 0 2px; font-size: 15px; color: #fff7e2; }
-.hb-calc-result strong { color: #d3bc82; font-variant-numeric: tabular-nums; }
-.hb-calc-result span { color: #b5ad99; font-size: 12.5px; }
-.hb-calc-result small { color: #b5ad99; font-size: 12px; }
+.hb-calc-result { flex: 1 1 260px; min-width: 0; padding: 5px 10px; border-left: 2px solid var(--ui-accent); }
+.hb-calc-result p { margin: 0 0 2px; font-size: 15px; color: var(--ui-text-strong); }
+.hb-calc-result strong { color: var(--ui-accent); font-variant-numeric: tabular-nums; }
+.hb-calc-result span { color: var(--ui-muted); font-size: 12.5px; }
+.hb-calc-result small { color: var(--ui-muted); font-size: 12px; }
 .hb-calc-inline { margin-top: 4px; }
 
 /* Vaal Street tab: calculator with a searchable list. */
@@ -25,64 +25,69 @@
 .vs-calc-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .vs-unit { display: inline-flex; gap: 4px; }
 .vs-unit button, .vs-list button, .hb-calc button { font: 600 12px/1 "Segoe UI", sans-serif; cursor: pointer; }
-.vs-unit button, .hb-calc button { padding: 6px 10px; border-radius: 4px; border: 1px solid #4a4536; background: #24221c; color: #ece7da; }
-.vs-unit button.vs-on, .hb-calc button.hb-primary { background: #4b4126; border-color: #8a7a4e; color: #fff3cf; }
+.vs-unit button, .hb-calc button { padding: 6px 10px; border-radius: 4px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface-2); color: var(--ui-text); }
+.vs-unit button.vs-on, .hb-calc button.hb-primary { background: var(--ui-accent-line); border-color: var(--ui-accent-line); color: var(--ui-accent-strong); }
 .vs-calc-top input[type="search"] { width: min(320px, 100%); }
 .vs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; }
 .vs-list button { width: 100%; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px; padding: 4px 8px; text-align: left; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; }
-.vs-list button:hover { border-color: #262e2b; background: #181d1b; }
-.vs-list button.vs-on { border-color: #8a7a4e; background: #211e14; }
+.vs-list button:hover { border-color: var(--ui-line); background: var(--ui-surface-2); }
+.vs-list button.vs-on { border-color: var(--ui-accent-line); background: var(--ui-accent-soft); }
 .vs-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vs-list small { color: #9aa7a2; font-variant-numeric: tabular-nums; }
+.vs-list small { color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 
 /* Ticker slots picker (Vaal Street tab). */
-.bar-pins { border: 1px solid #262e2b; border-radius: 10px; padding: 10px 14px 12px; margin: 12px 0; }
+.bar-pins { border: 1px solid var(--ui-line); border-radius: 10px; padding: 10px 14px 12px; margin: 12px 0; }
 .bar-pins legend { padding: 0 6px; font-weight: 700; }
 .bar-pins p { margin: 2px 0 8px; }
 .bar-pins-chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.bar-pin { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid #b6e7ae; background: #181d1b; color: #c8f5c0; cursor: pointer; }
-.bar-pin:hover { background: #212826; }
-.bar-pin span { color: #9aa7a2; font-size: 11px; }
+.bar-pin { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ui-positive); background: var(--ui-surface-2); color: var(--ui-positive); cursor: pointer; }
+.bar-pin:hover { background: var(--ui-surface-hover); }
+.bar-pin span { color: var(--ui-muted); font-size: 11px; }
 .bar-pins input[type="search"] { width: min(420px, 100%); margin-bottom: 8px; }
 .bar-pins-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; }
 .bar-pins-list button { width: 100%; display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; padding: 4px 8px; text-align: left; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
-.bar-pins-list button:hover:not(:disabled) { border-color: #262e2b; background: #181d1b; }
+.bar-pins-list button:hover:not(:disabled) { border-color: var(--ui-line); background: var(--ui-surface-2); }
 .bar-pins-list button:disabled { opacity: .5; cursor: default; }
 .bar-pins-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar-pins-list small { color: #9aa7a2; font-variant-numeric: tabular-nums; }
+.bar-pins-list small { color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 
 /* Vaal Street tab: keys, rates, trade log. */
 .vs-keys { display: grid; gap: 4px; margin: 8px 0 12px; }
 .vs-keys div { display: grid; grid-template-columns: 240px 1fr; gap: 12px; }
 .vs-keys dt { font-weight: 700; }
-.vs-keys dd { margin: 0; color: #9aa7a2; }
+.vs-keys dd { margin: 0; color: var(--ui-muted); }
 .vs-rates p { margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .vs-rate { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .vs-rates-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 8px 0; }
 .vs-rates-form label { display: grid; gap: 4px; }
 .vs-rates-form input { width: 120px; }
 .vs-log-summary { display: flex; gap: 12px; margin-bottom: 10px; }
-.vs-log-summary div { display: grid; gap: 2px; min-width: 150px; padding: 8px 12px; border: 1px solid #262e2b; border-radius: 8px; background: #181d1b; }
+.vs-log-summary div { display: grid; gap: 2px; min-width: 150px; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-surface-2); }
 .vs-log-summary b { font-size: 18px; font-variant-numeric: tabular-nums; }
-.vs-log-summary small { color: #9aa7a2; }
-.vs-up { color: #b6e7ae; }
-.vs-down { color: #f0a48a; }
+.vs-log-summary small { color: var(--ui-muted); }
+.vs-up { color: var(--ui-positive); }
+.vs-down { color: var(--ui-negative); }
 .vs-log-table { width: 100%; border-collapse: collapse; }
-.vs-log-table th { text-align: left; font-size: 12px; color: #9aa7a2; font-weight: 600; padding: 4px 8px; border-bottom: 1px solid #262e2b; }
-.vs-log-table td { padding: 4px 8px; border-bottom: 1px solid #1d2422; font-variant-numeric: tabular-nums; }
+.vs-log-table th { text-align: left; font-size: 12px; color: var(--ui-muted); font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--ui-line); }
+.vs-log-table td { padding: 4px 8px; border-bottom: 1px solid var(--ui-surface-2); font-variant-numeric: tabular-nums; }
 .vs-side { display: inline-flex; align-items: center; gap: 5px; }
-.vs-side small { color: #9aa7a2; }
-.vs-remove { padding: 2px 7px; font-size: 11px; background: none; border: 1px solid transparent; border-radius: 4px; color: #9aa7a2; cursor: pointer; }
-.vs-remove:hover { border-color: #262e2b; color: #f0a48a; }
+.vs-side small { color: var(--ui-muted); }
+.vs-remove { padding: 2px 7px; font-size: 11px; background: none; border: 1px solid transparent; border-radius: 4px; color: var(--ui-muted); cursor: pointer; }
+.vs-remove:hover { border-color: var(--ui-line); color: var(--ui-negative); }
 
 /* Vaal Street tab: market list area and last read. */
-.vs-depth { margin-top: 10px; padding-top: 10px; border-top: 1px solid #262e2b; }
+.vs-depth { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
 .vs-depth-last { margin-top: 8px; }
-.vs-depth-last summary { cursor: pointer; color: #9aa7a2; }
-.vs-depth-last pre { padding: 8px 10px; border: 1px solid #262e2b; border-radius: 6px; background: #0d110f; font: 12px/1.4 var(--mono, Consolas, monospace); white-space: pre-wrap; }
+.vs-depth-last summary { cursor: pointer; color: var(--ui-muted); }
+.vs-depth-last pre { padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-bg-deep); font: 12px/1.4 var(--mono, Consolas, monospace); white-space: pre-wrap; }
 .vs-steps { display: grid; gap: 6px; margin: 6px 0 10px; padding-left: 22px; }
 .vs-steps li { line-height: 1.45; }
-.vs-steps kbd, .vs-page kbd { padding: 0 5px; border: 1px solid #3a4440; border-radius: 4px; background: #1d2321; font: 600 12px/1.5 inherit; }
+.vs-steps kbd, .vs-page kbd { padding: 0 5px; border: 1px solid var(--ui-line-strong); border-radius: 4px; background: var(--ui-surface-2); font: 600 12px/1.5 inherit; }
 .vs-depth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
-.vs-depth-grid small { color: #9aa7a2; }
+.vs-depth-grid small { color: var(--ui-muted); }
 .vs-side small { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Trade log: totals, then the list or the empty state. */
+.vs-log { display: grid; gap: var(--ui-space-3); }
+.vs-log .actions { margin: 0; }
+.vs-page .ui-keys > div { grid-template-columns: 150px 1fr; }

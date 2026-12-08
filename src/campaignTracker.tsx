@@ -41,6 +41,8 @@ import {locationTotals} from '../shared/campaignLocationTimes';
 import {detectStepAct} from '../shared/campaignTracker';
 import {sameRoute} from './reference';
 import {recordEndingAt, speedrunCheckedAt} from './speedrunRecords';
+import {EmptyState, Help} from './ui/components';
+import {UiIcon} from './ui/icons';
 import './campaign.css';
 
 const earlyActs = [actOneRoute,actTwoRoute,actThreeRoute,actFourRoute];
@@ -131,7 +133,7 @@ function LocationList({zones, target, currentZone, acts, hasComparison}: {
 }) {
   const rows = locationPace(zones, target, currentZone)
     .filter(row => !acts || detectStepAct({name: '', zone: row.zone, hint: ''}, acts) === acts);
-  if (!rows.length) return <p className="pace-empty">Location times appear once the tracker sees a zone change in Client.txt. Repeat visits are summed, pauses are not counted.</p>;
+  if (!rows.length) return <EmptyState icon="waystone" title="No location times yet">They appear after the first zone change in Client.txt.</EmptyState>;
   const longest = Math.max(...rows.map(row => row.durationMs));
   return <div className="pace-table" role="table" aria-label="Time per location">
     <div className="pace-row pace-row-head" role="row">
@@ -297,6 +299,23 @@ export function CampaignTracker({
 
   return (
     <div className="campaign-shell">
+      {!active && !run?.finished && <ol className="ui-steps campaign-start" aria-label="Getting started">
+        <li className={'ui-step' + (logState !== 'on' ? ' ui-step-live' : '')}>
+          <span className="ui-step-num">{logState === 'on' ? '✓' : 1}</span>
+          <b>Connect the game</b>
+          <small>{logState === 'on' ? 'Client.txt connected' : 'Finds your Client.txt log'}</small>
+        </li>
+        <li className={'ui-step' + (logState === 'on' ? ' ui-step-live' : '')}>
+          <span className="ui-step-num">2</span>
+          <b>Pick a route</b>
+          <small>Full campaign or one act, below</small>
+        </li>
+        <li className="ui-step">
+          <span className="ui-step-num">3</span>
+          <b>Play</b>
+          <small>The timer starts and splits on zone changes</small>
+        </li>
+      </ol>}
       <section className="run-hero" data-state={run?.finished ? 'finished' : active ? (run?.running ? 'running' : 'paused') : 'idle'}>
         <div className="run-hero-top">
           <div className="run-kicker">
@@ -306,11 +325,13 @@ export function CampaignTracker({
               {logState === 'error' ? 'Client.txt: error' : logState === 'on' ? `Client.txt · ${snap?.zone ? displayZone(snap.zone) : 'waiting for a zone change'}` : 'Client.txt not connected'}
             </span>
           </div>
-          {comparisons.length > 0 ? <div className="segmented run-compare" role="group" aria-label="Compare against">
+          {comparisons.length > 0 ? <div className="run-compare">
             <small>Compare with</small>
-            {comparisons.map(item => <button key={item.id} type="button" className="seg" title={`${item.hint} · ${short(item.run.elapsed)}`}
-              aria-pressed={item === comparison} onClick={() => setComparisonId(item.id)}>{item.label}</button>)}
-          </div> : <small className="run-compare-empty">Comparison appears after your first finished run or an imported reference</small>}
+            <div className="ui-segmented" role="group" aria-label="Compare against">
+              {comparisons.map(item => <button key={item.id} type="button" title={`${item.hint} · ${short(item.run.elapsed)}`}
+                aria-pressed={item === comparison} onClick={() => setComparisonId(item.id)}>{item.label}</button>)}
+            </div>
+          </div> : <span className="run-compare run-compare-empty">No comparison yet <Help>Finish a run or import reference splits (More → History) to see your pace.</Help></span>}
         </div>
 
         <div className="run-hero-main">
@@ -325,10 +346,10 @@ export function CampaignTracker({
                 <span>{pace <= 0 ? 'ahead' : 'behind'} · vs {comparison?.label.toLowerCase()}</span>
               </>}
             </div>}
-            {comparison && <dl className="run-facts">
-              <div><dt>{comparison.label}</dt><dd className="mono">{short(comparison.run.elapsed)}</dd></div>
-              {pace !== null && !run?.finished && <div><dt>Projected finish</dt><dd className="mono">{short(comparison.run.elapsed + pace)}</dd></div>}
-            </dl>}
+            {comparison && <div className="ui-stats run-facts">
+              <div className="ui-stat"><small>{comparison.label}</small><b>{short(comparison.run.elapsed)}</b></div>
+              {pace !== null && !run?.finished && <div className="ui-stat"><small>Projected finish</small><b>{short(comparison.run.elapsed + pace)}</b></div>}
+            </div>}
           </div>
 
           <div className="exile-objective-col">
@@ -374,16 +395,16 @@ export function CampaignTracker({
 
         <div className="actions run-actions">
           {active ? <>
-            <button type="button" className="primary" onClick={() => onAction(run?.running ? 'pause' : 'resume')}>{run?.running ? '❚❚ Pause' : '▶ Resume'}</button>
+            <button type="button" className="primary" onClick={() => onAction(run?.running ? 'pause' : 'resume')}><UiIcon name={run?.running ? 'pause' : 'play'} size={15}/>{run?.running ? 'Pause' : 'Resume'}</button>
             <button type="button" disabled={!run?.running} onClick={() => onAction('split')}>Manual split</button>
-            <button type="button" disabled={!run?.times.length} onClick={() => onAction('undo')}>↶ Undo split</button>
-            <button type="button" onClick={onOpenHud}>In-game HUD</button>
-            <button type="button" className="run-reset" onClick={() => {if (confirm('Reset the current attempt?')) onAction('reset');}}>Reset</button>
+            <button type="button" disabled={!run?.times.length} onClick={() => onAction('undo')}>Undo split</button>
+            <button type="button" onClick={onOpenHud}><UiIcon name="timer" size={15}/>In-game HUD</button>
+            <button type="button" className="run-reset danger" onClick={() => {if (confirm('Reset the current attempt?')) onAction('reset');}}>Reset</button>
           </> : <>
-            <button type="button" className="primary" disabled={!ready || editor} onClick={() => onAction('start')}>▶ Start run</button>
-            <button type="button" onClick={onOpenHud}>In-game HUD</button>
+            <button type="button" className="primary" disabled={!ready || editor} onClick={() => onAction('start')}><UiIcon name="play" size={15}/>Start run</button>
+            <button type="button" onClick={onOpenHud}><UiIcon name="timer" size={15}/>In-game HUD</button>
             {logState !== 'on' && <button type="button" onClick={handleAutoConnectLog}>{isTauri() ? 'Find Client.txt' : 'Connect Client.txt'}</button>}
-            {!active && <small className="run-start-hint">The run starts by itself when you enter the route's first zone</small>}
+            <Help>The run also starts by itself when you enter the route's first zone. Splits follow zone changes in Client.txt.</Help>
           </>}
         </div>
         {logNotice && <small role="status">{logNotice}</small>}
@@ -423,26 +444,28 @@ export function CampaignTracker({
         <div className="act-detail-head">
           <div>
             <h2>{shownAct === 'all' ? 'Whole route' : acts.find(a => a.id === shownAct)?.label ?? 'Route'}</h2>
-            <small>{comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times are recorded automatically from zone changes'}</small>
+            <small>{comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
           </div>
           <div className="act-detail-controls">
-          <div className="segmented" role="group" aria-label="Rewards and hints">
-            <small>Rewards</small>
-            {([['full', 'All'], ['speed', 'Speedrun'], ['off', 'Hide']] as const).map(([id, label]) =>
-              <button key={id} type="button" className="seg" aria-pressed={guideMode === id} onClick={() => setGuideMode(id)}
-                title={id === 'full' ? 'All rewards and bonuses by zone' : id === 'speed' ? 'What to take and what to skip for speed' : 'No rewards'}>{label}</button>)}
-          </div>
-          <div className="segmented" role="group" aria-label="View">
-            <button type="button" className="seg" aria-pressed={detailView === 'steps'} onClick={() => setDetailView('steps')}>Steps</button>
-            <button type="button" className="seg" aria-pressed={detailView === 'zones'} onClick={() => setDetailView('zones')}>Locations{zones.length ? ` · ${zones.length}` : ''}</button>
-          </div>
+            <div className="ctl-group">
+              <small>Rewards</small>
+              <div className="ui-segmented" role="group" aria-label="Rewards and hints">
+                {([['full', 'All'], ['speed', 'Speedrun'], ['off', 'Hide']] as const).map(([id, label]) =>
+                  <button key={id} type="button" aria-pressed={guideMode === id} onClick={() => setGuideMode(id)}
+                    title={id === 'full' ? 'All rewards and bonuses by zone' : id === 'speed' ? 'What to take and what to skip for speed' : 'No rewards'}>{label}</button>)}
+              </div>
+            </div>
+            <div className="ui-segmented" role="group" aria-label="View">
+              <button type="button" aria-pressed={detailView === 'steps'} onClick={() => setDetailView('steps')}>Steps</button>
+              <button type="button" aria-pressed={detailView === 'zones'} onClick={() => setDetailView('zones')}>Locations{zones.length ? ` · ${zones.length}` : ''}</button>
+            </div>
           </div>
         </div>
         {guideMode === 'speed' && <GuideLegend/>}
         {guideMode !== 'off' && detailView === 'steps' && (() => {
           const core = detailActs.flatMap(act => stepRewards.slice(act.startIndex, act.endIndex + 1).flat()).filter(item => item.pick === 'core');
           return core.length > 0 && <div className="act-core">
-            <small>Permanent bonuses in this {shownAct === 'all' ? 'route' : 'act'} — make sure you didn't miss any</small>
+            <small>Permanent bonuses in this {shownAct === 'all' ? 'route' : 'act'}</small>
             <RewardChips items={core} mode="full"/>
           </div>;
         })()}
@@ -475,10 +498,10 @@ export function CampaignTracker({
                 <span role="cell" className="pace-step">
                   <span className="pace-index">{row.status === 'done' ? '✓' : index + 1}</span>
                   <StepKindIcon kind={classifyStepKind(step)} size={16}/>
-                  <span className="pace-name">
+                  <span className="pace-name" title={!isCurrent && step.hint ? step.hint : undefined}>
                     <strong>{step.name}</strong>
                     {step.zone && <small>{displayZone(step.zone)}</small>}
-                    {(isCurrent || (!active && !run?.finished)) && step.hint && <HudStepHint hint={step.hint}/>}
+                    {isCurrent && step.hint && <HudStepHint hint={step.hint}/>}
                     <RewardChips items={stepRewards[index] ?? []} mode={guideMode} detailed={isCurrent || (guideMode === 'full' && !active)}/>
                     <TrickList items={stepTricks[index] ?? []} mode={guideMode} detailed={isCurrent || !active}/>
                   </span>
@@ -500,9 +523,8 @@ export function CampaignTracker({
 
       {!active && (
         <section className="preset-grid-section">
-          <div className="sectionhead">
+          <div className="route-head">
             <h2>Route</h2>
-            <small>Pick what you're running · splits happen automatically from Client.txt zones</small>
           </div>
           <div className="route-preset-grid">
             {ROUTE_PRESETS.map(preset => {
@@ -526,7 +548,7 @@ export function CampaignTracker({
       <section className="secondary-tools">
         <div className="sectionhead">
           <h2>More</h2>
-          <div className="segmented" role="tablist" aria-label="More campaign tools">
+          <div className="ui-segmented" role="group" aria-label="More campaign tools">
             {(
               [
                 ['starters', 'Starters 0.5.5'],
@@ -539,7 +561,7 @@ export function CampaignTracker({
               <button
                 key={id}
                 type="button"
-                className={`seg ${drawerTab === id ? 'on' : ''}`}
+                aria-pressed={drawerTab === id}
                 onClick={() => {
                   const next = drawerTab === id ? 'none' : id;
                   setDrawerTab(next);
@@ -653,7 +675,7 @@ export function CampaignTracker({
                     {reference.build} · {clock(reference.elapsed)} · {reference.times.length} steps
                   </p>
                 ) : (
-                  <p>Load JSON splits to compare your pace against a reference.</p>
+                  <small>Import JSON splits to race against them.</small>
                 )}
               </div>
               <div className="actions">

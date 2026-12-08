@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {starterOfBuild} from '../shared/characterHelp';
 import {builtinBuilds} from '../shared/guide/builtinBuilds';
 import {importBuild} from '../shared/guide/importers';
 import type {BuildGuide, EntityCatalog, GenericRoute} from '../shared/guide/schema';
@@ -52,18 +53,21 @@ export function useGuideData(): GuideData | null {
 const BUILTIN = builtinBuilds();
 
 /** CobraWeed's per-zone build guides (Exile-UI format), converted once per window on first use. */
-const GUIDE_FILES: {file: string; load: () => Promise<{default: unknown}>; name: string}[] = [
+const GUIDE_FILES: {file: string; load: () => Promise<{default: unknown}>; name: string; id?: string; author?: string; source?: string; patch?: string}[] = [
   {file: 'Campaign Guide Monk Build.json', name: 'Glacial Cascade Monk · zone guide', load: () => import('../shared/guideData/builds/cobraweed-monk.json')},
   {file: 'Campaign Guide Ice Shot Build.json', name: 'Ice Shot Deadeye · zone guide', load: () => import('../shared/guideData/builds/cobraweed-ice-shot.json')},
+  {file: 'pohx-permafrost-witchhunter.json', id: 'builtin:pohx-permafrost-witchhunter', name: "Pohx's Permafrost SSF Witchhunter / Shatter Tactician",
+    author: 'Pohx', source: 'https://mobalytics.gg/poe-2/builds/pohx-shatter-tactician', patch: '0.5.5',
+    load: () => import('../shared/guideData/builds/pohx-permafrost-witchhunter.json')},
 ];
 let guideBuilds: Promise<BuildGuide[]> | null = null;
 function loadGuideBuilds(): Promise<BuildGuide[]> {
   guideBuilds ??= Promise.all(GUIDE_FILES.map(async entry => {
     const result = importBuild(JSON.stringify((await entry.load()).default), entry.file);
     if (!result.ok) return null;
-    const id = 'builtin:cobraweed-' + result.build.id.replace(/^import:/, '');
-    return {...result.build, id, name: entry.name, origin: 'builtin' as const, author: 'CobraWeed', patch: '0.5',
-      source: 'https://github.com/CobraWeed/POE2LevelingGuides'};
+    const id = entry.id ?? 'builtin:cobraweed-' + result.build.id.replace(/^import:/, '');
+    return {...result.build, id, name: entry.name, origin: 'builtin' as const, author: entry.author ?? 'CobraWeed', patch: entry.patch ?? '0.5',
+      source: entry.source ?? 'https://github.com/CobraWeed/POE2LevelingGuides'};
   })).then(list => list.filter((b): b is NonNullable<typeof b> => b !== null)).catch(() => []);
   return guideBuilds;
 }
@@ -102,7 +106,7 @@ export type GuideState = {
 
 /** Builds, the active build and guide settings, kept in sync across windows. */
 /** True when a starter build is picked on the Builds tab: only then its tips and gems show. */
-export const starterPicked = (guide: GuideState) => guide.explicit && !!guide.active?.id.startsWith('builtin:');
+export const starterPicked = (guide: GuideState) => guide.explicit && !!guide.active && starterOfBuild(guide.active.id) !== undefined;
 
 export function useGuideState(): GuideState {
   const [state, setState] = useState<{builds: BuildGuide[]; activeId: string | null; settings: GuideSettings}>({

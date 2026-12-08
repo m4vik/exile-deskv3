@@ -1,0 +1,118 @@
+{
+  "format": "exile-desk-build/1",
+  "name": "Pohx's Permafrost SSF Witchhunter / Shatter Tactician",
+  "className": "Mercenary",
+  "ascendancy": "Tactician (leveling) → Witchhunter",
+  "author": "Pohx",
+  "source": "https://mobalytics.gg/poe-2/builds/pohx-shatter-tactician",
+  "patch": "0.5.5",
+  "updated": "2026-09-07",
+  "summary": "Freeze with Permafrost Bolts on Weapon 1, shatter with Herald of Ice, finish with Fragmentation Rounds on Weapon 2. One crossbow, locked to both sets.",
+
+  "acts": {
+    "act1": {
+      "summary": "Freeze early with Permafrost Bolts; Fragmentation Rounds clears what is left.",
+      "notes": [
+        "Weapon 1 = Permafrost Bolts (freeze and shoot). Weapon 2 = Fragmentation Rounds (finish rares, bosses).",
+        "Herald of Ice from Lv 10 goes on both sets until you find Shard Scavenger."
+      ]
+    },
+    "act2": {
+      "summary": "Tactician for leveling: Supporting Fire clears screens. Crossbow upgrades at Lv 16 and Lv 26.",
+      "notes": [
+        "Thunderstorm (Lv 14+) joins for Persistence.",
+        "Permafrost Bolts gains Ice Bite, Elemental Armament II and Glaciation; Fragmentation keeps Concentrated Effect.",
+        "Later in the act, take Suppressing Fire to help build Freeze."
+      ]
+    },
+    "act3": {
+      "summary": "Construct Crossbow at Lv 38. Freezing Mark and Shard Scavenger are the core additions.",
+      "notes": [
+        "Single target: Freezing Mark on the freeze, then pop the frozen target with Fragmentation Rounds.",
+        "Shard Scavenger on Weapon 2: a Fragmentation kill gives about 6 seconds of Permafrost Bolts with no reload.",
+        "Boss fights: place Freezing Mark first. It freezes targets already primed for freeze, so the second freeze comes sooner.",
+        "Oil Grenade (Lv 31+) adds Strip Away."
+      ]
+    },
+    "act4": {
+      "summary": "Closed Helm and Knight Armour at Lv 45. Halls of the Dead tests give resistances.",
+      "notes": [
+        "Permafrost Bolts: Ice Bite II, Elemental Armament II, Cold Infusion. Herald of Ice gains Elemental Focus.",
+        "Interlude: same setup. Cannonade Crossbow (Lv 59+) after the interludes.",
+        "After the campaign, spirit: 100 Eternal Rage, 130 Herald of Ice on Weapon 1 with Shard Scavenger on Weapon 2, 160 Wind Dancer, 190 Berserk (Weapon 2 only)."
+      ]
+    }
+  },
+
+  "zones": {
+    "The Riverbank": {
+      "gems": [
+        "Permafrost Bolts: Ice Bite, Elemental Armament (Weapon 1, from the start)",
+        "Fragmentation Rounds: Elemental Armament, Concentrated Effect (Weapon 2, from the start)"
+      ],
+      "notes": [
+        "Right-click the lock icon at the top left of the crossbow to lock it to both weapon sets.",
+        "Put Load on the bar for Permafrost Bolts and Fragmentation Rounds: it refills after a death or a weapon change."
+      ]
+    },
+    "The Red Vale": {"notes": ["Mail Sabatons (boots) from Lv 6."]},
+    "Cemetery of the Eternals": {"notes": ["Jade Amulet from Lv 8."]},
+    "Hunting Grounds": {
+      "gems": ["Herald of Ice (Lv 10+): Magnified Area, Elemental Armament"],
+      "notes": ["Face Mask (helm) from Lv 10."]
+    },
+    "Freythorn": {"notes": ["Firm Bracers (gloves) from Lv 11."]},
+    "Vastiri Outskirts": {"gems": ["Thunderstorm (Lv 14+): Persistence"]},
+    "Mawdun Mine": {
+      "notes": [
+        "Varnished Crossbow (Lv 16+) is the new Weapon 1 base.",
+        "Shrouded Vest (body) and Aged Cuffs (gloves) from Lv 16."
+      ]
+    },
+    "The Lost City": {"notes": ["Giant Life Flask from Lv 23."]},
+    "Valley of the Titans": {"notes": ["Quest reward: Medallion, +1 Charm Slot (charm duration +30%)."]},
+    "Deshar": {"notes": ["Alloy Crossbow (Lv 26+) replaces the Varnished Crossbow."]},
+    "Trial of the Sekhemas": {"notes": ["First ascendancy trial: take Tactician for leveling (Supporting Fire)."]},
+    "Sandswept Marsh": {
+      "gems": [
+        "Permafrost Bolts: Ice Bite, Elemental Armament II, Cold Infusion (Weapon 1)",
+        "Fragmentation Rounds: Elemental Armament II, Concentrated Effect, Elemental Focus (Weapon 2)",
+        "Freezing Mark (Lv 22+): Persistence, Eternal Mark",
+        "Shard Scavenger (Lv 26+): Persistence, Precision"
+      ],
+      "notes": [
+        "Colossal Mana Flask from Lv 30.",
+        "Cloaked Mail (body) from Lv 26."
+      ]
+    },
+    "Jungle Ruins": {"gems": ["Oil Grenade (Lv 31+): Strip Away"]},
+    "Chimeral Wetlands": {"notes": ["Second ascendancy trial: keep Tactician for leveling. Witchhunter (Zealous Inquisition, No Mercy) comes later."]},
+    "Jiquani's Sanctum": {"notes": ["Goldcast Cuffs and Stacked Sabatons from Lv 33."]},
+    "The Venom Crypts": {"notes": ["Quest reward: Venom Draught, +30% Elemental Ailment Threshold."]},
+    "Utzaal": {"notes": ["Construct Crossbow (Lv 38+) is the Weapon 1 base from here."]},
+    "The Black Chambers": {"notes": ["Gargantuan Life Flask from Lv 40."]},
+    "Whakapanu Island": {
+      "gems": [
+        "Permafrost Bolts: Ice Bite II, Elemental Armament II, Cold Infusion (Weapon 1)",
+        "Herald of Ice (Lv 10+): Magnified Area, Elemental Armament, Elemental Focus"
+      ],
+      "notes": ["Quest reward: Great White One, 2 choices. The guide does not say which one to take."]
+    },
+    "Abandoned Prison": {"notes": ["Quest reward: Goddess of Justice, +30% life recovery from flasks."]},
+    "Isle of Kin": {"notes": ["Closed Helm and Knight Armour from Lv 45."]},
+    "Halls of the Dead": {
+      "notes": [
+        "Tests: Tawhoa's +5% Lightning Resistance, Tasalio's +5% Cold Resistance, Ngamahu's +5% Fire Resistance.",
+        "Tribal Medicine: +30% global armour, evasion and energy shield."
+      ]
+    }
+  },
+
+  "breakpoints": [],
+
+  "vendorRegex": [
+    {"label": "Campaign regex (Mobalytics)", "regex": "\"y: \\+|ts: S|y: r|\\d+% i.+mov|^\\+.*ile skills$|spiri|ck spe|\\d.+life|s: cr|o att\" !block"}
+  ],
+
+  "bosses": []
+}

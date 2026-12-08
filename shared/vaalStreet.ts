@@ -176,57 +176,265 @@ export function parseRatio(raw: string): {want: number; have: number; worse: boo
   return left > 0 && right > 0 ? {want: left, have: right, worse} : null;
 }
 
+/** One way to read a row's ratio, with how far it strays from what the OCR saw (0 = read as is). */
+export type RatioReading = {
+  want: number;
+  have: number;
+  cost: number;
+  /** The side taken as the game's 1 because the OCR lost it. */
+  assumed?: 'want' | 'have';
+};
+
+const WORSE_MARK = /^\s*[<>‹›«»≤≥]/;
+
 /**
- * Rows of "Available trades" and "Competing trades" from the words read while Alt is held. Words are
- * put into rows by height and into the Ratio or Stock column by position, so a row the OCR joined
- * across columns ("1 : 119 2") or split apart still reads right.
+ * Every plausible reading of a ratio cell as OCR returned it. Windows OCR mixes up the game's decimal
+ * point and the colon ("6.25" → "6:25"), drops the point ("5.30" → "530"), drops the colon or the thin
+ * "1" after it ("6.90 : 1" → "6.90"). The game always shows one side as 1 and decimals with two
+ * places, so readings that fit that cost less; the order of the rows picks among the rest.
  */
-export function parseMarketWords(words: readonly MarketWord[]): MarketBook {
+export function ratioReadings(raw: string): RatioReading[] {
+  const text = digits(raw.replace(/^[\s<>‹›«»≤≥(]+/, '').replace(/[)\s]+$/, ''));
+  // Digit groups and what stands between them: a colon, a dot or comma, or only spaces.
+  type Sep = {kind: ':' | '.' | ',' | ' '; spaced: boolean};
+  const groups: string[] = [];
+  const seps: Sep[] = [];
+  let sep: Sep | null = null;
+  for (const token of text.match(/\d+|[:;：¦.,·]|\s+|[^\d\s]/g) ?? []) {
+    if (/^\d/.test(token)) {
+      if (groups.length) seps.push(sep ?? {kind: ' ', spaced: false});
+      groups.push(token);
+      sep = null;
+    } else if (groups.length) {
+      const kind = /[:;：¦]/.test(token) ? ':' : token === '.' || token === '·' ? '.' : token === ',' ? ',' : ' ';
+      if (!sep) sep = {kind, spaced: kind === ' '};
+      else if (kind === ' ') sep.spaced = true;
+      else if (sep.kind === ' ' || kind === ':') sep.kind = kind;
+    }
+  }
+  if (!groups.length || groups.length > 4 || groups.some(group => group.length > 7)) return [];
+  // The numbers groups[a..b) can make, each with its cost.
+  const side = (a: number, b: number): {value: number; cost: number}[] => {
+    if (b - a === 1) {
+      const group = groups[a];
+      const out = [{value: Number(group), cost: 0}];
+      // A point the OCR lost: "530" → 5.30, "690" → 6.90.
+      if (group.length >= 3 && !/^0/.test(group)) out.push({value: Number(group) / 100, cost: 1});
+      return out.filter(option => option.value > 0);
+    }
+    if (b - a === 2) {
+      const [whole, part] = [groups[a], groups[a + 1]];
+      const {kind, spaced} = seps[a];
+      if (kind === ',' && part.length === 3 && !spaced) return [{value: Number(whole + part), cost: 0}];
+      if (part.length > 2 || /^0\d/.test(whole)) return [];
+      const joint = kind === '.' ? 0 : kind === ',' ? 0.2 : kind === ':' ? 0.5 : 0.9;
+      const value = Number(`${whole}.${part}`);
+      return value > 0 ? [{value, cost: joint + (spaced ? 0.6 : 0) + (part.length === 1 ? 0.5 : 0)}] : [];
+    }
+    return [];
+  };
+  const out: RatioReading[] = [];
+  const add = (want: number, have: number, cost: number, assumed?: 'want' | 'have') => {
+    if (!(want > 0 && have > 0)) return;
+    out.push({want, have, cost: cost + (want === 1 || have === 1 ? 0 : 1.2), ...(assumed ? {assumed} : {})});
+  };
+  // The colon between two of the groups.
+  for (let k = 0; k < seps.length; k++) {
+    const {kind, spaced} = seps[k];
+    const colon = kind === ':' ? (spaced ? 0 : 0.3) : kind === ' ' ? 0.5 : spaced ? 0.6 : 1.5;
+    for (const left of side(0, k + 1)) for (const right of side(k + 1, groups.length)) add(left.value, right.value, colon + left.cost + right.cost);
+  }
+  // The colon and one side lost: the missing side is the game's 1.
+  for (const only of side(0, groups.length)) {
+    add(only.value, 1, 0.8 + only.cost, 'have');
+    add(1, only.value, 0.85 + only.cost, 'want');
+  }
+  const best = new Map<string, RatioReading>();
+  for (const reading of out) {
+    const key = `${reading.want}:${reading.have}`;
+    if (!best.has(key) || best.get(key)!.cost > reading.cost) best.set(key, reading);
+  }
+  return [...best.values()].sort((a, b) => a.cost - b.cost);
+}
+
+/** Cost of leaving a row out of the book: a row no reading fits between its neighbours. */
+const DROP_COST = 2.5;
+
+/**
+ * One reading per row (or none: the row is left out) at the least total cost, with want / have never
+ * going down along the rows.
+ */
+export function chooseReadings(rows: readonly (readonly RatioReading[])[]): {chosen: (RatioReading | null)[]; cost: number} {
+  const n = rows.length;
+  const drop: number[] = rows.map(readings => (readings.length ? DROP_COST : 0));
+  const dropBetween = (from: number, to: number) => drop.slice(from, to).reduce((sum, cost) => sum + cost, 0);
+  const value = (reading: RatioReading) => reading.want / reading.have;
+  // best[i][j]: least cost with row i on reading j as the last row kept so far.
+  const best: {cost: number; from: [number, number] | null}[][] = rows.map(readings => readings.map(() => ({cost: Infinity, from: null})));
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < rows[i].length; j++) {
+      const reading = rows[i][j];
+      let cost = dropBetween(0, i);
+      let from: [number, number] | null = null;
+      for (let p = 0; p < i; p++) {
+        for (let q = 0; q < rows[p].length; q++) {
+          if (value(rows[p][q]) > value(reading) * (1 + 1e-9)) continue;
+          const total = best[p][q].cost + dropBetween(p + 1, i);
+          if (total < cost) {
+            cost = total;
+            from = [p, q];
+          }
+        }
+      }
+      best[i][j] = {cost: cost + reading.cost, from};
+    }
+  }
+  let end: [number, number] | null = null;
+  let least = dropBetween(0, n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < rows[i].length; j++) {
+      const total = best[i][j].cost + dropBetween(i + 1, n);
+      if (total < least) {
+        least = total;
+        end = [i, j];
+      }
+    }
+  }
+  const chosen: (RatioReading | null)[] = new Array(n).fill(null);
+  for (let at: [number, number] | null = end; at; at = best[at[0]][at[1]].from) chosen[at[0]] = rows[at[0]][at[1]];
+  return {chosen, cost: least};
+}
+
+type RowRead = {y: number; texts: string[]; readings: RatioReading[]; stock: number | null; marked: boolean};
+
+/**
+ * Rows of "Available trades" and "Competing trades" from one or more OCR passes of the tables (Alt
+ * held): the whole tables at a few contrasts, and the Ratio and Stock columns on their own. Words of all
+ * passes are put into rows by height and into the Ratio or Stock column by position. Each row keeps
+ * every reading its passes allow; then one reading per row is chosen so the book makes sense: Available
+ * trades run from the best ratio down, Competing trades up from there, and the two never cross. A row
+ * that no reading fits is left out (`dropped`).
+ */
+export function readMarketBook(passes: readonly (readonly MarketWord[])[]): MarketBook & {dropped: number} {
+  const all = passes.flat();
   const centreY = (word: MarketWord) => word.y + word.h / 2;
-  const competing = words.find(word => /^compet/i.test(word.text));
-  const ratioHeaders = words.filter(word => /^ratio$/i.test(word.text)).sort((a, b) => a.y - b.y);
-  const split = competing ? competing.y : ratioHeaders.length > 1 ? ratioHeaders[1].y - ratioHeaders[1].h : Infinity;
-  const stockHeader = words.find(word => /^stock$/i.test(word.text));
+  const letters = (word: MarketWord) => word.text.replace(/[^a-z]/gi, '');
+  const stockHeader = all.find(word => /^stock$/i.test(letters(word)));
   const column = stockHeader ? stockHeader.x - stockHeader.h * 0.4 : STOCK_COLUMN_X;
-  const firstHeader = ratioHeaders[0] ?? words.find(word => /^availab/i.test(word.text));
-  const data = words
-    .filter(word => word.text.trim() && !HEADER.test(word.text.replace(/[^a-z]/gi, '')))
-    .filter(word => !firstHeader || centreY(word) > firstHeader.y + firstHeader.h)
-    .sort((a, b) => centreY(a) - centreY(b));
+  const ratioHeader = all.filter(word => /^ra?ti?o$/i.test(letters(word)) && !/\d/.test(word.text)).sort((a, b) => a.y - b.y)[0];
+  const data = all.filter(word => word.text.trim() && !(HEADER.test(letters(word)) && !/\d/.test(word.text)));
   const heights = data.map(word => word.h).sort((a, b) => a - b);
-  const tolerance = Math.max(0.004, (heights[Math.floor(heights.length / 2)] ?? 0.012) * 0.55);
-  const rows: MarketWord[][] = [];
-  for (const word of data) {
-    const row = rows.at(-1);
-    if (row && Math.abs(centreY(word) - centreY(row[0])) <= tolerance) row.push(word);
-    else rows.push([word]);
+  const median = heights[Math.floor(heights.length / 2)] ?? 0.012;
+  const tolerance = Math.max(0.004, median * 0.55);
+  // Rows: words of every pass by height (a running centre, so passes a pixel apart still meet).
+  const clusters: {y: number; words: MarketWord[][]}[] = [];
+  passes.forEach((words, pass) => {
+    for (const word of words) {
+      if (!data.includes(word)) continue;
+      const y = centreY(word);
+      if (ratioHeader && y < ratioHeader.y + ratioHeader.h) continue;
+      let row = clusters.find(cluster => Math.abs(cluster.y - y) <= tolerance);
+      if (!row) clusters.push(row = {y, words: passes.map(() => [])});
+      row.words[pass].push(word);
+      const count = row.words.flat().length;
+      row.y += (y - row.y) / count;
+    }
+  });
+  clusters.sort((a, b) => a.y - b.y);
+  const rows: RowRead[] = [];
+  for (const cluster of clusters) {
+    if (!cluster.words.flat().some(word => /\d/.test(digits(word.text)))) continue;
+    const votes = new Map<string, {reading: RatioReading; passes: number}>();
+    const stocks = new Map<string, number>();
+    const texts: string[] = [];
+    let marked = false;
+    for (const words of cluster.words) {
+      if (!words.length) continue;
+      const sorted = [...words].sort((a, b) => a.x - b.x);
+      const ratioText = sorted.filter(word => word.x + word.w / 2 < column).map(word => word.text).join(' ');
+      const stockText = sorted.filter(word => word.x + word.w / 2 >= column).map(word => word.text).join(' ');
+      texts.push(`${ratioText} | ${stockText}`.trim());
+      if (WORSE_MARK.test(ratioText)) marked = true;
+      for (const reading of ratioReadings(ratioText)) {
+        const key = `${reading.want}:${reading.have}`;
+        const seen = votes.get(key);
+        if (!seen) votes.set(key, {reading, passes: 1});
+        else votes.set(key, {reading: reading.cost < seen.reading.cost ? reading : seen.reading, passes: seen.passes + 1});
+      }
+      const stock = digits(stockText).replace(/[^\d]/g, '');
+      if (stock && stock.length <= 9) stocks.set(stock, (stocks.get(stock) ?? 0) + 1);
+    }
+    // Passes that agree make a reading surer.
+    const readings = [...votes.values()].map(({reading, passes: agree}) => ({...reading, cost: reading.cost - Math.min(1.2, 0.4 * (agree - 1))}));
+    const stock = [...stocks.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]?.[0];
+    rows.push({y: cluster.y, texts, readings, stock: stock ? Number(stock) : null, marked});
   }
-  const book: MarketBook = {available: [], competing: []};
-  for (const row of rows) {
-    const sorted = [...row].sort((a, b) => a.x - b.x);
-    const ratioText = sorted.filter(word => word.x + word.w / 2 < column).map(word => word.text).join(' ');
-    const stockText = sorted.filter(word => word.x + word.w / 2 >= column).map(word => word.text).join(' ');
-    const ratio = parseRatio(ratioText);
-    if (!ratio) continue;
-    const stock = Number(digits(stockText).replace(/[^\d]/g, '')) || null;
-    const entry: BookRow = {...ratio, stock, text: `${ratioText}  ${stockText}`.trim()};
-    (centreY(row[0]) > split ? book.competing : book.available).push(entry);
+  // A row read without its "1": put the 1 on the side the other rows have it.
+  const sides = rows.flatMap(row => row.readings.filter(reading => !reading.assumed && reading.cost <= 0.5).slice(0, 1))
+    .map(reading => (reading.have === 1 ? 'have' : reading.want === 1 ? 'want' : null));
+  const oneOn = sides.filter(side => side === 'want').length > sides.filter(side => side === 'have').length ? 'want' : 'have';
+  for (const row of rows) row.readings = row.readings.map(reading => (reading.assumed && reading.assumed !== oneOn ? {...reading, cost: reading.cost + 0.4} : reading));
+  // want / have runs up through Available reversed, then Competing: pick readings along that order.
+  const solve = (count: number) => {
+    const sequence = [...rows.slice(0, count)].reverse().concat(rows.slice(count));
+    return {count, sequence, ...chooseReadings(sequence.map(row => row.readings))};
+  };
+  // The two tables: below the "Competing" banner; without it, the split that makes the best book,
+  // with a small lean towards the widest gap between rows (the banner's place).
+  const banner = all.filter(word => /^c\W*o\W*m/i.test(word.text) && !/\d/.test(word.text)).map(centreY).sort((a, b) => a - b)[0];
+  let solved: ReturnType<typeof solve>;
+  if (banner !== undefined) solved = solve(rows.filter(row => row.y < banner).length);
+  else {
+    const gaps = rows.slice(1).map((row, i) => row.y - rows[i].y);
+    const widest = gaps.length ? gaps.indexOf(Math.max(...gaps)) + 1 : -1;
+    solved = solve(rows.length);
+    let least = solved.cost + 0.5;
+    for (let count = 0; count < rows.length; count++) {
+      const option = solve(count);
+      const cost = option.cost + (count === widest ? 0 : 0.5);
+      if (cost < least) {
+        least = cost;
+        solved = option;
+      }
+    }
   }
-  return book;
+  const available = rows.slice(0, solved.count);
+  const competing = rows.slice(solved.count);
+  const {sequence, chosen} = solved;
+  const pickOf = new Map(sequence.map((row, i) => [row, chosen[i]]));
+  let dropped = 0;
+  const build = (list: RowRead[]): BookRow[] => {
+    const kept = list.flatMap(row => {
+      const reading = pickOf.get(row);
+      if (!reading) {
+        if (row.readings.length || row.stock !== null) dropped++;
+        return [];
+      }
+      return [{row, reading}];
+    });
+    return kept.map(({row, reading}, index) => {
+      const last = index === kept.length - 1;
+      const previous = kept[index - 1]?.reading;
+      // The game's last row sums everything at that ratio or worse; it repeats the row above's ratio.
+      const same = !!previous && Math.abs(previous.want / previous.have - reading.want / reading.have) < 1e-9;
+      return {want: reading.want, have: reading.have, stock: row.stock, worse: last && (row.marked || same), text: row.texts[0] ?? ''};
+    });
+  };
+  return {available: build(available), competing: build(competing), dropped};
+}
+
+/** Rows of the two tables from the words of one OCR pass. */
+export function parseMarketWords(words: readonly MarketWord[]): MarketBook {
+  const {available, competing} = readMarketBook([words]);
+  return {available, competing};
 }
 
 /**
- * Several OCR passes of the same tables (different contrast, a second capture): the pass with the most
- * rows wins per table, so one pass that lost a row or a column does not spoil the read.
+ * Several OCR passes of the same tables (contrasts, the columns on their own, a second capture), read
+ * together row by row: see `readMarketBook`.
  */
-export function bestMarketBook(passes: readonly (readonly MarketWord[])[]): MarketBook {
-  const books = passes.filter(words => words.length).map(parseMarketWords);
-  const withStock = (list: BookRow[]) => list.filter(row => row.stock !== null).length;
-  const pick = (side: keyof MarketBook) => books.reduce<BookRow[]>((best, book) => {
-    const rows = book[side];
-    return rows.length > best.length || (rows.length === best.length && withStock(rows) > withStock(best)) ? rows : best;
-  }, []);
-  return {available: pick('available'), competing: pick('competing')};
+export function bestMarketBook(passes: readonly (readonly MarketWord[])[]): MarketBook & {dropped: number} {
+  return readMarketBook(passes.filter(words => words.length));
 }
 
 /** Which settlement currency an item name read on screen is, if any. */
@@ -320,9 +528,12 @@ export function priceStep(price: number): number {
  * the cheapest seller. Null without both sides; `profitEach` ≤ 0 means the spread is too thin.
  */
 export function bookFlip(prices: BookPrices): {buy: number; sell: number; profitEach: number; marginPct: number} | null {
-  if (prices.bestAsk === null || prices.bestBid === null) return null;
-  const step = priceStep(prices.bestBid);
-  const buy = Number((Math.round((prices.bestBid + step) / step) * step).toFixed(3));
-  const sell = Number((Math.round((prices.bestAsk - step) / step) * step).toFixed(3));
-  return {buy, sell, profitEach: Number((sell - buy).toFixed(3)), marginPct: Math.round((sell / buy - 1) * 1000) / 10};
+  if (prices.bestAsk === null || prices.bestBid === null || !(prices.bestAsk > 0 && prices.bestBid > 0)) return null;
+  // Each side steps by its own price's increment, and a sell order never drops to or below zero.
+  const up = priceStep(prices.bestBid);
+  const down = priceStep(prices.bestAsk);
+  const buy = Number((Math.round((prices.bestBid + up) / up) * up).toFixed(4));
+  const sell = Number((Math.round((prices.bestAsk - down) / down) * down).toFixed(4));
+  if (!(sell > 0)) return null;
+  return {buy, sell, profitEach: Number((sell - buy).toFixed(4)), marginPct: Math.round((sell / buy - 1) * 1000) / 10};
 }

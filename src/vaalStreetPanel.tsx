@@ -207,7 +207,7 @@ export function VaalStreetPanel() {
           return;
         }
         setError('');
-        const book = payload.passes?.length ? bestMarketBook(payload.passes) : parseMarketWords(payload.words ?? []);
+        const book = payload.passes?.length ? bestMarketBook(payload.passes) : {...parseMarketWords(payload.words ?? []), dropped: 0};
         const rows = book.available.length + book.competing.length;
         const pricing = marketPricing(read.want, read.have, state.current.rates);
         const prices = bookPrices(book, pricing.itemSide);
@@ -216,14 +216,17 @@ export function VaalStreetPanel() {
           show('No trades read. Hold Alt until the two tables show, then press R.');
           return;
         }
+        // Only a flip that pays fills the flip row; a thin spread leaves the player's numbers alone.
         const flip = bookFlip(prices);
-        if (flip) {
+        if (flip && flip.profitEach > 0) {
+          setFlipCurrency(current => pricing.unitCurrency ?? current);
           setBuy(fmt(flip.buy));
           setSell(fmt(flip.sell));
         }
         const oneSided = book.available.length === 0 || book.competing.length === 0
           ? ` (no ${book.available.length ? 'competing' : 'available'} trades read: hold Alt a moment longer, then R)` : '';
-        show(`Read ${rows} rows${oneSided}${flip ? flip.profitEach > 0 ? `: flip +${fmt(flip.profitEach)} each` : ': spread too thin to flip' : ''}`);
+        const unread = book.dropped ? ` · ${book.dropped} unreadable` : '';
+        show(`Read ${rows} rows${unread}${oneSided}${flip ? flip.profitEach > 0 ? `: flip +${fmt(flip.profitEach)} each` : ': spread too thin to flip' : ''}`);
       })()),
       subscribe<string>('vaal-street-error', message => setError(String(message))),
       subscribe('vaal-street-open', () => {
@@ -366,10 +369,12 @@ export function VaalStreetPanel() {
           <Quotes title="Sellers · you buy at" hint="Cheapest offers: an order at this price fills now" rows={market.prices.asks} pricing={pricingNow} worseMark="≥" onPick={price => setBuy(fmt(price))}/>
           <Quotes title="Buyers · you sell at" hint="Best bids: selling at this price fills now" rows={market.prices.bids} pricing={pricingNow} worseMark="≤" onPick={price => setSell(fmt(price))}/>
         </div>
-        {market.prices.spreadPct !== null && <p className={'vsp-spread' + (spreadFlip && spreadFlip.profitEach > 0 ? ' vsp-up' : '')}>
+        {market.prices.spreadPct !== null && <p className={'vsp-spread' + (spreadFlip && spreadFlip.profitEach > 0 ? ' vsp-up' : '')}
+          title="Spread: cheapest seller over best buyer. A flip buys one price step above the best buyer and sells one step under the cheapest seller; when those meet, there is nothing left.">
+
           Spread {market.prices.spreadPct}%{spreadFlip && (spreadFlip.profitEach > 0
             ? ` · flip: buy at ${priceText(spreadFlip.buy)}, sell at ${priceText(spreadFlip.sell)}, +${fmt(spreadFlip.profitEach)} each`
-            : ' · too thin to flip this item now')}
+            : ' · too thin to flip now')}
         </p>}
         {pricingNow?.itemName && <p className="vsp-muted vsp-price-of">
           Price of one {pricingNow.itemName} in {pricingNow.unitName ?? 'the other item'}

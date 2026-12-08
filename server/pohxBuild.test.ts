@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {importBuild} from '../shared/guide/importers.ts';
 import {buildRegexesFor, buildZoneNotes, loadoutForAct} from '../shared/guide/resolve.ts';
 import {starterOfBuild} from '../shared/characterHelp.ts';
-import {gemProgress} from '../shared/gemProgress.ts';
+import {gemProgress, placeGemPlan} from '../shared/gemProgress.ts';
+import {stepHere} from '../shared/guide/position.ts';
 import {actOneRoute} from '../src/actOneRoute.ts';
 import {actTwoRoute} from '../src/actTwoRoute.ts';
 import {actThreeRoute} from '../src/actThreeRoute.ts';
@@ -59,11 +60,16 @@ test('the gem plan lands on the route: first gems at the start, Elemental Armame
   assert.ok(links.get('Supporting Fire')?.has('Bidding I'));
 });
 
-test('every planned zone is a step of the tracker route, so no point is silently dropped', () => {
+test('every planned point lands on the route, in the zone where its gem is taken', () => {
   const build = importBuild(raw, 'pohx-permafrost-witchhunter.json');
   if (!build.ok) throw new Error(build.error);
-  const zones = new Set(steps.map(step => step.zone));
-  assert.deepEqual(build.build.gemPlan!.points.map(p => p.zone).filter(zone => !zones.has(zone)), []);
+  const plan = build.build.gemPlan!;
+  const placed = placeGemPlan(steps, plan);
+  assert.equal([...placed.values()].flat().length, plan.points.flatMap(p => p.actions).length, 'no point is silently dropped');
+  const here = stepHere(steps);
+  // The Rust King's gem shows while the player is in the Red Vale, not one step early.
+  const rustKing = [...placed].find(([, actions]) => actions.some(a => a.source.startsWith('The Rust King')))!;
+  assert.equal(here[rustKing[0]], 'The Red Vale');
 });
 
 test('the drop plan follows the guide priority and gem names exist in the item catalog', () => {

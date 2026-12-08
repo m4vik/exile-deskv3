@@ -20,6 +20,7 @@ import {BuildProfilePanel} from './buildProfile';
 import {starterPicked, useGuideState} from './guideStore';
 import {stripStarterHint} from '../shared/starterGate';
 import {BuildZoneLines} from './buildNow';
+import {startOf} from './campaignPosition';
 import {CurrencyIcon} from './currencyArt';
 import {StepKindIcon, StepKindLabel} from './gameIcons';
 import {HudStepHint} from './hudStepHint';
@@ -270,8 +271,8 @@ export function CampaignTracker({
   const shownAct: ActId | 'all' = selectedAct && (selectedAct === 'all' || acts.some(a => a.id === selectedAct))
     ? selectedAct : acts.length > 1 && activeAct ? activeAct.id : 'all';
   const detailActs = shownAct === 'all' ? acts : acts.filter(a => a.id === shownAct);
-  // Rewards follow the area a step is played in; Act 1 routes begin on the Riverbank.
-  const routeStart = sourceSteps[0] && sameRoute([sourceSteps[0]], [actOneRoute[0]]) ? 'The Riverbank' : '';
+  // Rewards and build lines follow the area a step is played in; a partial route finds its start on the full one.
+  const routeStart = startOf(sourceSteps);
   const stepRewards = useMemo(() => rewardsBySteps(sourceSteps, routeStart), [sourceSteps, routeStart]);
   const hereZone = (active && snap?.zone) || (stepLocations(sourceSteps, routeStart)[completedCount] ?? '');
   const hereRewards = rewardsAt(hereZone);
@@ -382,7 +383,7 @@ export function CampaignTracker({
               {!(run?.finished && !active) && <>
                 <HudStepHint hint={current?.hint} />
                 {guideMode !== 'off' && hereZone && <ZoneObjectives zone={hereZone}/>}
-                <BuildZoneLines zone={current?.zone}/>
+                <BuildZoneLines steps={sourceSteps} index={completedCount} start={routeStart}/>
                 {guideMode !== 'off' && (hereRewards.length > 0 || hereTricks.length > 0) && <div className="run-here-rewards">
                   <small>{hereRewards.length ? 'Rewards' : 'Skips'} in zone{hereZone ? ' · ' + displayZone(hereZone).replace(/ \([^)]*\)$/, '') : ''}</small>
                   <RewardChips items={hereRewards} mode={guideMode} detailed/>

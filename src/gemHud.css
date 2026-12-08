@@ -15,12 +15,19 @@
 .skill-board .hudtop{flex-wrap:wrap}
 
 .gear-strip{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #494438;margin-top:5px;padding-top:7px;color:#dedbce;font-size:12px}.gear-strip b{display:block;color:#efcd93;margin-bottom:2px}
-/* Campaign gem icon row (CampaignGemRow): icons with tooltips, the current unlock is highlighted. */
-.gem-icon-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.gem-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border-radius:var(--ui-radius-sm);background:var(--ui-surface-2);border:1px solid var(--ui-line-strong)}
-.gem-icon img{width:22px;height:22px}
-.gem-icon-now{border-color:var(--ui-accent);box-shadow:0 0 0 1px var(--ui-accent)}
-.gem-icon-next{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ui-muted);font-size:11px}
-.gem-icon-next .gem-icon{opacity:.7}
-.gem-chip-text{padding:0 6px;height:28px;box-sizing:border-box;color:var(--ui-r-gem);font:600 11px/26px var(--ui-font);background:var(--ui-surface-2);border:1px solid var(--ui-line-strong);border-radius:var(--ui-radius-sm)}
-.gem-icon-now.gem-chip-text{border-color:var(--ui-accent)}
+/* Campaign gem row (CampaignGemRow): picture + name chips; the gems to take now are highlighted. */
+.gem-icon-row{display:flex;flex-direction:column;gap:5px;min-width:0;font-family:var(--ui-font)}
+.gem-icon-group{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.gem-icon-group>small{flex-basis:100%;color:var(--ui-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.gem-icon{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;min-height:28px;padding:2px 7px 2px 3px;box-sizing:border-box;border-radius:var(--ui-radius-sm);background:var(--ui-surface-2);border:1px solid var(--ui-line-strong);color:var(--ui-text)}
+.gem-icon-art{flex:none;display:inline-flex;width:22px;height:22px}
+.gem-icon-art img,.gem-icon-art .currency-icon{width:22px;height:22px}
+.gem-icon-text{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.gem-icon-text b,.gem-icon-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gem-icon-text b{font:600 12px/1.25 var(--ui-font);color:var(--ui-r-gem)}
+.gem-icon-text small{font-size:10.5px;color:var(--ui-muted)}
+.gem-icon-now{border-color:var(--ui-accent);background:var(--ui-accent-soft);box-shadow:0 0 0 1px var(--ui-accent)}
+.gem-icon-now .gem-icon-text b{color:var(--ui-text-strong)}
+.gem-icon-next .gem-icon-art{opacity:.75}
+.gem-icon-blocked{border-style:dashed}
+.gem-icon-lv{flex:none;padding:0 4px;border-radius:3px;background:var(--ui-warning-soft);color:var(--ui-warning);font:700 10px/16px var(--ui-font);font-style:normal}

@@ -39,8 +39,9 @@
 
   "gemPlan": {
     "points": [
-      {"zone": "Clearfell Encampment", "actions": [{"source": "The Riverbank · Bloated Miller · Uncut Skill Gem (Lv 1)", "gem": "Ice Nova", "kind": "Skill", "level": 1}]},
-      {"zone": "The Grelwood", "actions": [{"source": "Areagne's hut · Uncut Support (Tier 1)", "gem": "Concentrated Area", "target": "Ice Nova", "kind": "Support"}]}
+      {"zone": "The Riverbank", "actions": [{"source": "Bloated Miller · Uncut Skill Gem (Lv 1)", "gem": "Ice Nova", "kind": "Skill", "level": 1}]},
+      {"zone": "The Grelwood", "actions": [{"source": "Areagne's hut · Uncut Support (Tier 1)", "gem": "Concentrated Area", "target": "Ice Nova", "kind": "Support"}]},
+      {"zone": "Hunting Grounds", "step": "Enter the Ogham Farmlands", "actions": [{"source": "After King in the Mists · 30 Spirit", "gem": "Herald of Ice", "kind": "Spirit", "minLevel": 10}]}
     ],
     "drops": {
       "plans": {"act1": {"Skill": [[1, "Ice Nova", null, "Main skill"]], "Support": [[1, "Concentrated Area", "Ice Nova"]]}},

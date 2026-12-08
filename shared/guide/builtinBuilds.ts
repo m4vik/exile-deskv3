@@ -1,6 +1,7 @@
 import {campaignStarters} from '../campaignStarters.ts';
 import {iceNovaStages, type LevelingStage} from '../iceNovaLeveling.ts';
 import {monkStages} from '../monkLeveling.ts';
+import {starterGemPlan} from './starterGemPlans.ts';
 import {BUILD_FORMAT, type BuildActNotes, type BuildGuide, type BuildZoneNotes} from './schema.ts';
 
 const STAGES: Record<string, LevelingStage[]> = {'ice-nova-stormweaver': iceNovaStages, 'glacial-cascade-monk': monkStages};
@@ -29,6 +30,7 @@ export function builtinBuilds(): BuildGuide[] {
     for (const stage of STAGES[starter.id] ?? []) {
       acts[stage.act] = {summary: stage.summary, notes: stage.actions, tree: stage.tree || undefined};
     }
+    const gemPlan = starterGemPlan(starter.id);
     return {
       format: BUILD_FORMAT,
       id: 'builtin:' + starter.id,
@@ -40,6 +42,8 @@ export function builtinBuilds(): BuildGuide[] {
       origin: 'builtin',
       zones,
       acts,
+      // Gems along the route and random-drop priorities, in the same shape as a build file's gemPlan.
+      ...(gemPlan ? {gemPlan} : {}),
     } satisfies BuildGuide;
   });
 }

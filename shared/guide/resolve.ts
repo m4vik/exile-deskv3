@@ -69,6 +69,11 @@ export function buildZoneNotes(build: BuildGuide | null | undefined, zone: strin
 
 export type HintRequest = {
   zone: string;
+  /**
+   * Zone the build layer reads (`zones[...]` notes, bosses): the campaign position's `here`. Defaults to
+   * `zone`. Generic lines always follow `zone`, the zone being shown.
+   */
+  buildZone?: string;
   level?: number | null;
   /** Act of the zone when known (from the route or the tracker). */
   act?: GuideActId;
@@ -100,11 +105,12 @@ export function zoneHints(request: HintRequest): Hint[] {
   for (const cue of location?.zone.cues ?? []) hints.push({layer: 'generic', kind: 'note', text: cue});
 
   if (!build) return hints;
-  const notes = buildZoneNotes(build, zone);
+  const at = request.buildZone || zone;
+  const notes = buildZoneNotes(build, at);
   for (const text of notes.gems ?? []) hints.push({layer: 'build', kind: 'gem', text});
   for (const text of notes.notes ?? []) hints.push({layer: 'build', kind: 'note', text});
   for (const boss of build.bosses ?? []) {
-    if (boss.zone && zoneMatches(boss.zone, zone)) hints.push({layer: 'build', kind: 'boss', text: `${boss.boss}: ${boss.text}`});
+    if (boss.zone && zoneMatches(boss.zone, at)) hints.push({layer: 'build', kind: 'boss', text: `${boss.boss}: ${boss.text}`});
   }
   for (const point of build.breakpoints ?? []) {
     if ((!point.act || point.act === act) && inLevelRange(point, level) && (point.act || point.minLevel !== undefined)) {

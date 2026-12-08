@@ -2,6 +2,8 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {parseHintText, slugLabel} from '../shared/guide/tokens';
 import type {EntityCatalog, GuideEntity} from '../shared/guide/schema';
 import type {PreviewModifier} from './guideStore';
+import {CurrencyIcon} from './currencyArt';
+import gemArt from './gemArt.json';
 import './hintText.css';
 
 const KIND_LABEL: Record<string, string> = {item: 'Item', obj: 'Object', boss: 'Boss', npc: 'NPC', area: 'Area', gem: 'Gem', reward: 'Reward'};
@@ -9,19 +11,51 @@ const KIND_LABEL: Record<string, string> = {item: 'Item', obj: 'Object', boss: '
 /** Hint text with highlighted entities. Tooltips come from one shared `HintTooltipLayer`, not per word. */
 export function HintText({text, className}: {text: string; className?: string}) {
   const segments = parseHintText(text);
+  // A reward tag that is only an entity ("{[[item:artificers-orb]]}") shows as the entity's chip, without braces.
+  for (let i = 1; i < segments.length - 1; i++) {
+    const before = segments[i - 1], after = segments[i + 1];
+    if (segments[i].type !== 'entity' || before.type !== 'text' || after.type !== 'text') continue;
+    if (/{\s*$/.test(before.text) && /^\s*}/.test(after.text)) {
+      segments[i - 1] = {type: 'text', text: before.text.replace(/{\s*$/, '')};
+      segments[i + 1] = {type: 'text', text: after.text.replace(/^\s*}/, '')};
+    }
+  }
   return <span className={className}>{segments.map((segment, i) => segment.type === 'text'
     ? <React.Fragment key={i}>{withTags(segment.text)}</React.Fragment>
-    : <span key={i} className={'ht-entity ht-' + segment.kind} data-entity={segment.id} tabIndex={-1}>{segment.text}</span>)}
+    : CHIP_KINDS.has(segment.kind)
+      ? <span key={i} className={'ht-entity ht-chip ht-' + segment.kind} data-entity={segment.id} tabIndex={-1}>
+        <EntityArt kind={segment.kind} name={segment.text}/><b>{segment.text}</b>
+      </span>
+      : <span key={i} className={'ht-entity ht-' + segment.kind} data-entity={segment.id} tabIndex={-1}>{segment.text}</span>)}
   </span>;
+}
+
+/** Gems, items and rewards read as chips (picture + name) so they stand out in a step without hovering. */
+const CHIP_KINDS = new Set(['gem', 'item', 'reward']);
+
+/** Gem art first, then the item catalog by name. Rewards and quest items often have none: CSS hides the empty box. */
+function EntityArt({kind, name}: {kind: string; name: string}) {
+  const art = gemArt as Record<string, string>;
+  if (kind === 'gem' && name in art) return <img className="ht-art" alt="" width="16" height="16" src={art[name]}/>;
+  return <CurrencyIcon id={name} size={16} className="ht-art"/>;
 }
 
 /** Route steps carry reward tags in braces: "Kill Beira {+10% Cold Res}". */
 function withTags(text: string): React.ReactNode {
   if (!text.includes('{')) return text;
-  return text.split(/({[^{}]+})/).map((part, i) => part.startsWith('{') && part.endsWith('}')
-    ? <span key={i} className="ht-tag">{part.slice(1, -1)}</span>
-    : part);
+  return text.split(/({[^{}]+})/).map((part, i) => {
+    if (!(part.startsWith('{') && part.endsWith('}'))) return part;
+    const label = part.slice(1, -1);
+    const uncut = UNCUT.exec(label)?.[1];
+    return <span key={i} className={'ht-tag' + (uncut ? ' ht-tag-gem' : '')}>
+      {uncut && <img className="ht-art" alt="" width="16" height="16" src={'/icons/uncut-' + uncut[0].toUpperCase() + uncut.slice(1).toLowerCase() + '.png'}/>}
+      {label}
+    </span>;
+  });
 }
+
+/** Gem rewards in route tags ("Skill Gem Lv2", "Uncut Support Gem") get the uncut gem's picture. */
+const UNCUT = /\b(skill|support|spirit)\s+gem\b/i;
 
 function held(event: MouseEvent | KeyboardEvent, modifier: PreviewModifier) {
   return modifier === 'shift' ? event.shiftKey : modifier === 'ctrl' ? event.ctrlKey : event.altKey;

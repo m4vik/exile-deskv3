@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent} from 'react';
 import {
   appendQuote, appendTrade, bestMarketBook, bookFlip, bookFromGrid, bookPrices, counterpart, currencyOfName, divineBalance, flipPlan, marketPricing, parseMarketWords,
-  priceDisplay, ratioLabel, ratioNumber, ratioOfPrice, reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type GridRead,
+  priceDisplay, priceStep, ratioLabel, ratioNumber, ratioOfPrice, reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type GridRead,
   type MarketBook, type MarketPricing, type MarketWord, type QuotePoint, type VsCurrency,
 } from '../shared/vaalStreet';
 import {CurrencyIcon, matchItemName} from './currencyArt';
@@ -17,7 +17,10 @@ const VIEW_KEY = 'vaal-street-view';
 const POSITION_KEY = 'vaal-street-position';
 /** Which market columns are turned round from the game's own order (I want : I have). */
 const ORIENT_KEY = 'vaal-street-orient';
-type Orient = {sellers: boolean; buyers: boolean};
+/** `swapped`: the buyers column on the left, the sellers on the right. */
+type Orient = {sellers: boolean; buyers: boolean; swapped?: boolean};
+/** How a market row was clicked: Shift sends it to the other flip slot, Ctrl one price step ahead. */
+type RowPick = {price: number; stock: number | null; shift: boolean; ctrl: boolean; right: boolean};
 
 export type MarketPayload = {
   words: MarketWord[]; passes?: MarketWord[][]; grid?: GridRead | null; calibrated?: boolean;
@@ -91,9 +94,11 @@ function Item({pricing, size = 13}: {pricing: MarketPricing | null; size?: numbe
  * game's own (I want : I have) or turned round with ⇄, so "1 : 7" and "7 : 1" both read as the player
  * thinks of the trade.
  */
-function Quotes({title, hint, rows, pricing, itemFirst, onTurn, onPick}: {
-  title: string; hint: string; rows: BookQuote[]; pricing: MarketPricing | null; itemFirst: boolean; onTurn: () => void; onPick: (price: number) => void;
+function Quotes({title, hint, rows, pricing, itemFirst, slot, onTurn, onPick}: {
+  title: string; hint: string; rows: BookQuote[]; pricing: MarketPricing | null; itemFirst: boolean; slot: 'Buy at' | 'Sell at';
+  onTurn: () => void; onPick: (pick: RowPick) => void;
 }) {
+  const other = slot === 'Buy at' ? 'Sell at' : 'Buy at';
   const names = itemFirst ? [pricing?.itemName, pricing?.unitName] : [pricing?.unitName, pricing?.itemName];
   // Currencies by their short name (the 13 px icons of Chaos and Divine look alike), other items by icon.
   const itemCurrency = currencyOfName(pricing?.itemName);
@@ -111,8 +116,12 @@ function Quotes({title, hint, rows, pricing, itemFirst, onTurn, onPick}: {
     </div>
     {rows.length === 0 && <span className="vsp-muted">—</span>}
     {rows.slice(0, 6).map((row, index) => <button key={index} type="button" className={'vsp-quote' + (index === 0 && !row.worse ? ' vsp-best' : '')}
-      onClick={() => onPick(row.price)}
-      title={`${row.worse ? 'This ratio or worse, summed. ' : ''}${ratioOfPrice(row.price, itemFirst).text} = ${priceText(row.price)} ${pricing?.unitName ?? ''} each. Click: use this price in the flip row`}>
+      onClick={event => onPick({price: row.price, stock: row.stock, shift: event.shiftKey, ctrl: event.ctrlKey, right: false})}
+      onContextMenu={event => {
+        event.preventDefault();
+        onPick({price: row.price, stock: row.stock, shift: event.shiftKey, ctrl: event.ctrlKey, right: true});
+      }}
+      title={`${row.worse ? 'This ratio or worse, summed. ' : ''}${ratioOfPrice(row.price, itemFirst).text} = ${priceText(row.price)} ${pricing?.unitName ?? ''} each.\nClick: into ${slot} · Shift+click: into ${other} · Ctrl: one step ahead · Right-click: Qty = its stock`}>
       <b>{ratioOfPrice(row.price, itemFirst).text}</b>{row.worse && <i className="vsp-worse" aria-label="or worse">+</i>}
       {row.stock !== null && <small>×{row.stock.toLocaleString()}</small>}
     </button>)}
@@ -163,8 +172,9 @@ export function VaalStreetPanel() {
 
   /** A price (currency per item) as the flip row shows it. */
   const priceInput = (price: number, unitMode = state.current.perUnit) => (unitMode ? ratioNumber(1 / price) : fmt(price));
-  const turn = (side: keyof Orient | 'both') => setOrient(current => {
-    const next = side === 'both' ? {sellers: !current.sellers, buyers: !current.sellers} : {...current, [side]: !current[side]};
+  const turn = (side: 'sellers' | 'buyers' | 'both' | 'swap') => setOrient(current => {
+    const next = side === 'swap' ? {...current, swapped: !current.swapped}
+      : side === 'both' ? {...current, sellers: !current.sellers, buyers: !current.sellers} : {...current, [side]: !current[side]};
     void write(ORIENT_KEY, next).catch(() => {});
     return next;
   });
@@ -224,7 +234,7 @@ export function VaalStreetPanel() {
       if (isTauri()) void call('vaal_street_layout', {inventory: saved?.inventory !== false}).catch(() => {});
     }).catch(() => {});
     void read<Orient | null>(ORIENT_KEY, null).then(saved => {
-      if (saved) setOrient({sellers: !!saved.sellers, buyers: !!saved.buyers});
+      if (saved) setOrient({sellers: !!saved.sellers, buyers: !!saved.buyers, swapped: !!saved.swapped});
     }).catch(() => {});
     const loadIdea = () => void read<VsIdea | null>(VS_IDEA_KEY, null).then(picked => {
       if (!picked) return;
@@ -372,6 +382,30 @@ export function VaalStreetPanel() {
     return value > 0 ? (perUnit ? 1 / value : value) : 0;
   };
   const plan = flipPlan(asPrice(buy), asPrice(sell), number(qty));
+  /** A market row into a flip slot: its column's own slot, the other with Shift; Ctrl one step ahead of it. */
+  const usePick = (pick: RowPick, natural: 'buy' | 'sell') => {
+    if (pick.right) {
+      if (pick.stock && pick.stock > 0) setQty(String(pick.stock));
+      return;
+    }
+    const slot = pick.shift ? (natural === 'buy' ? 'sell' : 'buy') : natural;
+    const step = priceStep(pick.price);
+    // Ahead of the row: a buy order one step above it, a sell order one step under it.
+    const price = pick.ctrl ? Math.max(step, Number((pick.price + (slot === 'buy' ? step : -step)).toFixed(4))) : pick.price;
+    (slot === 'buy' ? setBuy : setSell)(priceInput(price));
+  };
+  // Wheel: Qty ±1 (Shift ±10, Ctrl ±100); a price one step of its size (Shift ten).
+  const wheelQty = (event: WheelEvent) => {
+    const step = (event.ctrlKey ? 100 : event.shiftKey ? 10 : 1) * (event.deltaY < 0 ? 1 : -1);
+    setQty(current => String(Math.max(1, (Number(current) || 0) + step)));
+  };
+  const wheelPrice = (text: string, set: (value: string) => void) => (event: WheelEvent) => {
+    const value = number(text);
+    if (!(value > 0)) return;
+    const step = priceStep(value) * (event.shiftKey ? 10 : 1) * (event.deltaY < 0 ? 1 : -1);
+    const next = Number((value + step).toFixed(4));
+    if (next > 0) set(perUnit ? ratioNumber(next) : fmt(next));
+  };
   const switchUnit = () => {
     const next = !perUnit;
     const convert = (text: string) => (asPrice(text) > 0 ? priceInput(asPrice(text), next) : text);
@@ -459,14 +493,22 @@ export function VaalStreetPanel() {
 
     <Section title="Market" extra={<span className="vsp-market-tools">
       <small className="vsp-muted">{market ? `read ${age < 60 ? `${age}s` : `${Math.round(age / 60)}m`} ago · Alt+R again` : 'hold Alt + R'}</small>
-      {market && market.rows > 0 && <button type="button" className="vsp-icon" onClick={() => turn('both')} title="Turn both columns round (7 : 1 ⇄ 1 : 7)" aria-label="Turn both columns round">⇄</button>}
+      {market && market.rows > 0 && <>
+        <button type="button" className={'vsp-icon' + (orient.swapped ? ' vsp-on' : '')} aria-pressed={!!orient.swapped} onClick={() => turn('swap')}
+          title="Swap the two columns: the left one fills Buy at, the right one Sell at" aria-label="Swap the two columns">⇆</button>
+        <button type="button" className="vsp-icon" onClick={() => turn('both')} title="Turn both columns round (7 : 1 ⇄ 1 : 7)" aria-label="Turn both columns round">⇄</button>
+      </>}
     </span>}>
       {market && market.rows > 0 ? <>
         <div className="vsp-book">
-          <Quotes title="Sellers · you buy at" hint="Cheapest offers: an order at this ratio fills now" rows={market.prices.asks} pricing={pricingNow}
-            itemFirst={(pricingNow?.itemSide === 'want') !== orient.sellers} onTurn={() => turn('sellers')} onPick={price => setBuy(priceInput(price))}/>
-          <Quotes title="Buyers · you sell at" hint="Best bids: selling at this ratio fills now" rows={market.prices.bids} pricing={pricingNow}
-            itemFirst={(pricingNow?.itemSide === 'want') !== orient.buyers} onTurn={() => turn('buyers')} onPick={price => setSell(priceInput(price))}/>
+          {[
+            <Quotes key="sellers" title="Sellers · you buy at" hint="Cheapest offers: an order at this ratio fills now" rows={market.prices.asks} pricing={pricingNow}
+              itemFirst={(pricingNow?.itemSide === 'want') !== orient.sellers} slot={orient.swapped ? 'Sell at' : 'Buy at'}
+              onTurn={() => turn('sellers')} onPick={pick => usePick(pick, orient.swapped ? 'sell' : 'buy')}/>,
+            <Quotes key="buyers" title="Buyers · you sell at" hint="Best bids: selling at this ratio fills now" rows={market.prices.bids} pricing={pricingNow}
+              itemFirst={(pricingNow?.itemSide === 'want') !== orient.buyers} slot={orient.swapped ? 'Buy at' : 'Sell at'}
+              onTurn={() => turn('buyers')} onPick={pick => usePick(pick, orient.swapped ? 'buy' : 'sell')}/>,
+          ][orient.swapped ? 'reverse' : 'slice']()}
         </div>
         {market.prices.spreadPct !== null && <p className={'vsp-spread' + (spreadFlip && spreadFlip.profitEach > 0 ? ' vsp-up' : '')}
           title="Spread: cheapest seller over best buyer. A flip buys one price step above the best buyer and sells one step under the cheapest seller; when those meet, there is nothing left.">
@@ -476,7 +518,7 @@ export function VaalStreetPanel() {
             : ' · too thin to flip now')}
         </p>}
         {pricingNow?.itemName && <p className="vsp-muted vsp-price-of">
-          Ratios as the game writes them; ⇄ turns a column round. Spread and flip: {pricingNow.unitName ?? 'the other item'} per {pricingNow.itemName}
+          Click a row: left column → Buy at, right → Sell at; Shift+click the other way; Ctrl one step ahead; right-click sets Qty. ⇆ swaps the columns, ⇄ turns ratios round. Spread and flip: {pricingNow.unitName ?? 'the other item'} per {pricingNow.itemName}
           {[...market.prices.asks, ...market.prices.bids].some(row => priceDisplay(row.price).perUnit) ? ' (“25 for 1”: 25 of them for one)' : ''}.
         </p>}
       </> : <p className="vsp-muted">Not read yet</p>}
@@ -491,12 +533,15 @@ export function VaalStreetPanel() {
       <div className="vsp-flip">
         <label className="vsp-field"><small>{perUnit ? 'Buy: per 1' : 'Buy at'}</small>
           <input className="vsp-price" inputMode="decimal" aria-label="Buy price each" value={buy} placeholder="122" onFocus={startTyping} onKeyDown={onKey}
+            onWheel={wheelPrice(buy, setBuy)} title="Wheel: one price step (Shift ×10)"
             onChange={event => setBuy(event.target.value.replace(/[^\d.,]/g, ''))}/></label>
         <label className="vsp-field"><small>{perUnit ? 'Sell: per 1' : 'Sell at'}</small>
           <input className="vsp-price" inputMode="decimal" aria-label="Sell price each" value={sell} placeholder="148" onFocus={startTyping} onKeyDown={onKey}
+            onWheel={wheelPrice(sell, setSell)} title="Wheel: one price step (Shift ×10)"
             onChange={event => setSell(event.target.value.replace(/[^\d.,]/g, ''))}/></label>
         <label className="vsp-field"><small>Qty</small>
           <input className="vsp-qty" inputMode="numeric" aria-label="Quantity" value={qty} onFocus={startTyping} onKeyDown={onKey}
+            onWheel={wheelQty} title="Wheel: ±1 · Shift ±10 · Ctrl ±100. Middle-click: back to 1" onAuxClick={event => {if (event.button === 1) setQty('1');}}
             onChange={event => setQty(event.target.value.replace(/\D/g, ''))}/></label>
         <button type="button" className={'vsp-unit' + (perUnit ? ' vsp-on' : '')} aria-pressed={perUnit} onClick={switchUnit}
           title={perUnit ? `Prices are ${itemName ?? 'items'} per 1 ${unit}. Click for ${unit} per item.` : `Prices are ${unit} per item. Click for items per 1 ${unit} (cheap items).`}>

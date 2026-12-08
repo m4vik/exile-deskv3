@@ -20,10 +20,11 @@ test('the build template imports as a build with its zone, act and regex notes',
 });
 
 test('a zone key in the template matches its zone the way the bars look it up', () => {
-  const build = (importBuild(template)).ok ? (importBuild(template) as {build: ReturnType<typeof JSON.parse>}).build : null;
-  const notes = buildZoneNotes(build, 'Clearfell Encampment');
+  const result = importBuild(template);
+  if (!result.ok) throw new Error(result.error);
+  const notes = buildZoneNotes(result.build, 'Clearfell Encampment');
   assert.deepEqual(notes.gems, ['Uncut Skill Gem (Lv 3) → Ice Nova']);
-  assert.equal(notes.regex.length, 1);
+  assert.equal(notes.regex?.length, 1);
 });
 
 test('the entity markup in a note is read as an entity, not as text', () => {

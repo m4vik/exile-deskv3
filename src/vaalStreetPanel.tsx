@@ -4,6 +4,7 @@ import {
   reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type MarketWord, type VsCurrency,
 } from '../shared/vaalStreet';
 import {CurrencyIcon, matchItemName} from './currencyArt';
+import {ItemIcon} from './ui/components';
 import {call, isTauri, read, subscribe, write} from './native';
 import {MARKET_LAST_KEY, useVsLog, useVsRates, VS_IDEA_EVENT, VS_IDEA_KEY, type VsIdea} from './vaalStreetData';
 import {useVaalWindow} from './vaalWindow';
@@ -31,9 +32,8 @@ async function resolveName(raw: string): Promise<string | null> {
 }
 
 function ItemChip({name, side}: {name: string | null; side: string}) {
-  return <span className={'vsp-item' + (name ? '' : ' vsp-item-empty')} title={name ? `${side}: ${name}` : `${side}: not read yet`}>
-    {name ? <CurrencyIcon id={name} size={20}/> : <span className="vsp-item-dot" aria-hidden="true"/>}
-    <span>{name ?? '—'}</span>
+  return <span className={'vsp-item' + (name ? '' : ' vsp-item-empty')} title={name ? side : `${side}: not read yet`}>
+    {name ? <ItemIcon id={name} size={20} label/> : <><span className="vsp-item-dot" aria-hidden="true"/><span>—</span></>}
   </span>;
 }
 
@@ -282,11 +282,11 @@ export function VaalStreetPanel() {
   const next = (() => {
     if (error) return <span className="vsp-error">{error}</span>;
     if (flash) return flash;
-    if (!names.want && !names.have) return <>Open the Currency Exchange and pick two items. <b>Hold Alt + press R</b> to read the market.</>;
+    if (!names.want && !names.have) return <>Pick two items, then <kbd>Alt</kbd>+<kbd>R</kbd></>;
     if (!market) return <><b>Hold Alt + press R</b> over the exchange: reads who sells and who buys {itemName ?? 'the item'} and at what price.</>;
     if (orderSet) return <>Right-click <b>I want</b> and <b>I have</b> in game to type the numbers, then <b>Place order</b>. It goes to the log.</>;
     if (plan) return <>Check the prices, then <b>Set buy order</b> {gameSelling ? '(swap the items in game first)' : ''} or <b>Set sell order</b>.</>;
-    return <>Click a price in the market list to use it, or type buy and sell prices.</>;
+    return <>Click a market price or type buy and sell</>;
   })();
 
   const age = market ? Math.round((Date.now() - market.at) / 1000) : 0;
@@ -305,14 +305,14 @@ export function VaalStreetPanel() {
         <CurrencyIcon id="divine" size={14}/>
       </span>
       <span className="vsp-tools">
-        <button type="button" className={ideasOpen ? 'vsp-on' : ''} aria-pressed={ideasOpen} onClick={toggleIdeas} title="Flip ideas from the market archive: today's swings and this week's moves">Ideas</button>
+        <button type="button" className={ideasOpen ? 'vsp-on' : ''} aria-pressed={ideasOpen} onClick={toggleIdeas} title="Flip ideas">Ideas</button>
         <button type="button" className={view.inventory ? 'vsp-on' : ''} aria-pressed={view.inventory} onClick={() => changeView({...view, inventory: !view.inventory})}
           title={view.inventory ? 'Inventory open: the exchange sits left of centre. Click if your inventory is closed, or the clicks miss the boxes.' : 'Inventory closed: the exchange is centred. Click if your inventory is open.'}>Inv</button>
         <button type="button" onClick={close} aria-label="Close Vaal Street" title="Close (Esc)">✕</button>
       </span>
     </header>
 
-    <div className="vsp-pair" title="The two items in the exchange, read on screen. They update when you click a box or press Alt+R.">
+    <div className="vsp-pair" title="Read from the exchange (click a box or Alt+R)">
       <ItemChip name={names.want} side="I want"/>
       <span className="vsp-arrow" aria-hidden="true">←</span>
       <ItemChip name={names.have} side="I have"/>
@@ -344,15 +344,15 @@ export function VaalStreetPanel() {
             ? ` · flip: buy at ${fmt(spreadFlip.buy)}, sell at ${fmt(spreadFlip.sell)}, +${fmt(spreadFlip.profitEach)} each`
             : ' · too thin to flip this item now')}
         </p>}
-        {!marketUnit && <p className="vsp-muted">Neither item is Chaos, Divine or Exalted: prices are shown as the second item per first.</p>}
-      </> : <p className="vsp-muted">Hold <kbd>Alt</kbd> over the exchange until the game shows <i>Available</i> and <i>Competing trades</i>, then press <kbd>R</kbd>.</p>}
+        {!marketUnit && <p className="vsp-muted">Prices: second item per first</p>}
+      </> : <p className="vsp-muted">Not read yet</p>}
     </Section>
 
     <Section title="Flip" extra={<span className="vsp-flip-cur" role="group" aria-label="Flip currency">
       {VS_CURRENCIES.map(option => <button key={option} type="button" className={option === flipCurrency ? 'vsp-on' : ''} aria-pressed={option === flipCurrency}
         onClick={() => setFlipCurrency(option)} title={`Prices in ${option}`}><CurrencyIcon id={option} size={14}/></button>)}
     </span>}>
-      {idea && <p className="vsp-idea"><CurrencyIcon id={idea.item} size={16}/> Idea: <b>{idea.name}</b>
+      {idea && <p className="vsp-idea">Idea <ItemIcon id={idea.item} size={16} label={idea.name}/>
         <button type="button" className="vsp-icon" onClick={() => setIdea(null)} aria-label="Dismiss the idea">✕</button></p>}
       <div className="vsp-flip">
         <label className="vsp-field"><small>Buy at</small>
@@ -367,7 +367,7 @@ export function VaalStreetPanel() {
       </div>
       <div className="vsp-flip-result">
         {plan ? <span className="vsp-profit"><b className={plan.profitTotal > 0 ? 'vsp-up' : 'vsp-down'}>{plan.profitTotal > 0 ? '+' : ''}{fmt(plan.profitTotal)} {unit}</b>
-          <small>{plan.profitEach > 0 ? '+' : ''}{fmt(plan.profitEach)} each · {plan.roiPct}%</small></span> : <small className="vsp-muted">Buy price, sell price and quantity</small>}
+          <small>{plan.profitEach > 0 ? '+' : ''}{fmt(plan.profitEach)} each · {plan.roiPct}%</small></span> : <small className="vsp-muted">—</small>}
         <button type="button" className={orderSet === 'buy' ? 'vsp-on' : ''} disabled={!plan} onClick={() => useLeg('buy')}
           title={`Puts the buy order in the boxes: I want ${plan?.buy.want ?? 'items'}, I have ${plan?.buy.have ?? 'currency'}`}>Set buy order</button>
         <button type="button" className={orderSet === 'sell' ? 'vsp-on' : ''} disabled={!plan} onClick={() => useLeg('sell')}

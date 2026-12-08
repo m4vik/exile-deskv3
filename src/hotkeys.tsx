@@ -2,15 +2,15 @@ import React, {useState} from 'react';
 import {call} from './native';
 
 const actions = {
-  dashboard: 'In-game overlay · quick menu',
-  price: 'Price check item under cursor (copies it for you)',
+  dashboard: 'In-game overlay',
+  price: 'Price check item under cursor',
   split: 'Mark split',
   toggle: 'Show or hide HUD',
   edit: 'Move or lock HUD',
-  'help-bars': 'Info bars in widescreen mode',
-  rewards: 'Reward prices on screen (Expedition, vendors, Ritual)',
-  'map-mods': 'Map mods under the minimap (read once when you press it)',
-  'vaal-street': 'Vaal Street panel over the Currency Exchange',
+  'help-bars': 'Info bars on/off',
+  rewards: 'Reward prices on screen',
+  'map-mods': 'Read map mods',
+  'vaal-street': 'Vaal Street panel',
 
   'regex-menu': 'Regex menu',
   'regex-quick': 'Paste selected regex',
@@ -73,45 +73,38 @@ export function HotkeySettings({bindings, onChange, regex = false}: {bindings: B
   }
 
   return (
-    <div>
-      {!regex && <h2>Hotkeys</h2>}
-      {!regex && bindings.widescreen && <p>
-        <kbd>F2</kbd> toggles a centred wide PoE window, <kbd>Ctrl</kbd> + <kbd>F2</kbd> a wide window docked to the top
-        with a free strip below. In wide mode <kbd>Ctrl</kbd> + <kbd>↑ / ↓</kbd> moves the window,
-        and <kbd>Shift</kbd> + <kbd>↑ / ↓</kbd> nudges it by one pixel. Character and levelling info bars don't appear on their own — turn them on with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F7</kbd>.
-        {bindings.widescreen.error && <small role="alert"> Couldn't enable widescreen. {bindings.widescreen.error}</small>}
-      </p>}
+    <div className="hotkey-list">
+      {!regex && bindings.widescreen?.error && <p className="ui-notice ui-notice-warning" role="alert">F2 wide mode is unavailable: {bindings.widescreen.error}</p>}
       {Object.entries(actions).filter(([id]) => id.startsWith('regex-') === regex).map(([id, title]) => {
         const command = id as keyof typeof actions;
         const binding = bindings[command];
         const value = draft[command] ?? binding?.key ?? '';
+        const changed = draft[command] !== undefined && draft[command] !== (binding?.key ?? '');
         return (
           <form
             key={command}
-            className="actions"
+            className="hotkey-row"
             onSubmit={e => {
               e.preventDefault();
               void update(command, value);
             }}
           >
-            <label>
-              {title}
-              <input
-                value={value}
-                placeholder="Control+Shift+F9"
-                onChange={e => setDraft({...draft, [command]: e.target.value})}
-              />
-            </label>
-            <button disabled={busy || !binding || !value.trim()}>Apply</button>
-            <button type="button" disabled={busy || !binding || (command.startsWith('regex-category-') && !binding.key)}
+            <span className="hotkey-name">{title}{binding?.error && <small role="alert">Couldn't register</small>}</span>
+            <input
+              aria-label={title}
+              value={value}
+              placeholder="Control+Shift+F9"
+              onChange={e => setDraft({...draft, [command]: e.target.value})}
+            />
+            <button className={changed ? 'primary' : ''} disabled={busy || !binding || !value.trim() || !changed}>Apply</button>
+            <button type="button" className="ghost" disabled={busy || !binding || (command.startsWith('regex-category-') && !binding.key)}
               onClick={() => void update(command, '')}>
               {command.startsWith('regex-category-') ? 'Clear' : 'Default'}
             </button>
-            {binding?.error && <small>Couldn't register this shortcut.</small>}
           </form>
         );
       })}
-      {message && <p role="status">{message}</p>}
+      {message && <small role="status">{message}</small>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import {CurrencyIcon} from './currencyArt';
+import {ItemIcon} from './ui/components';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   analyzeItemForPriceCheck,
@@ -492,7 +493,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
       <button type="button" className="pc-close" onClick={onClose} aria-label="Close price check">×</button></header>
     : analyzed ? <>
       <header className={`pc-head pc-r-${rarityClass}`}>
-        <CurrencyIcon id={analyzed.name} fallbackId={analyzed.base} size={28} />
+        <ItemIcon id={isUnique ? analyzed.name : (analyzed.base || analyzed.name)} size={28} />
         <div className="pc-head-text">
           <h2 title={analyzed.name}>{analyzed.name}</h2>
           <p>
@@ -563,7 +564,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
             {allListings ? 'Show fewer' : `Show ${listings.length - LISTINGS_SHOWN} more`}
           </button>
         )}
-        {liveResult?.cached && <p className="pc-note">Cached result (up to 3 min) to stay within Trade limits.</p>}
+        {liveResult?.cached && <p className="pc-note">Cached · up to 3 min</p>}
       </section>
 
       <div className="pc-scroll">
@@ -592,7 +593,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
               {analyzed.pseudoMods.length > 0 && analyzed.mods.length > 0 && <li className="pc-divider" aria-hidden="true" />}
               {analyzed.mods.map(renderRow)}
             </ul>
-            {matched.length === 0 && <p className="pc-note">No stat is in the Trade stat list — searching by base only.</p>}
+            {matched.length === 0 && <p className="pc-note">No tradable stats · base only</p>}
           </section>
         )}
 
@@ -653,7 +654,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
         <button type="button" className="pc-close" onClick={onClose} aria-label="Close price check">×</button>
       </header>
       <div className="pc-pad">
-        <p>In PoE 2, hover an item and press <kbd>{hotkey}</kbd> — it's copied and priced in one go. Or paste item text here:</p>
+        <p>Hover an item in game, press <kbd>{hotkey}</kbd> — or paste it below</p>
         <div className="qp-samples" role="group" aria-label="Sample items">
           {SAMPLE_ITEMS.map(sample => (
             <button key={sample.label} type="button" onClick={() => loadItem(sample.raw)}>{sample.label}</button>
@@ -662,7 +663,7 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
         <label>Item text<textarea rows={5} value={raw} maxLength={32768} autoFocus={!isTauri()}
           onPaste={() => { searchOnLoad.current = true; }}
           onChange={event => setRaw(event.target.value)} /></label>
-        {raw.trim() && <p className="pc-note" role="status">This needs item text copied from the game — with a “Rarity:” line.</p>}
+        {raw.trim() && <p className="pc-note" role="status">Copy the item in game (needs a “Rarity:” line)</p>}
       </div>
     </>}
     {message && <p className="pc-msg" role="status">{message}</p>}

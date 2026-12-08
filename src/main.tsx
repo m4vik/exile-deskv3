@@ -29,6 +29,8 @@ import {QuickWheel} from './quickWheel';
 import {RegexMenu, RegexSettings, useRegexLibrary} from './regexLibrary';
 import {regexCategoryCommands} from '../shared/regexLibrary';
 import {sameRoute} from './reference';
+import {UiIcon} from './ui/icons';
+import {Card} from './ui/components';
 import './style.css';
 import './overlay.css';
 
@@ -565,7 +567,7 @@ function App() {
             ))}
           </nav>
           <button className={config ? 'settings on' : 'settings'} onClick={() => setConfig(!config)}>
-            <span aria-hidden="true">⚙</span>
+            <UiIcon name="settings" size={18}/>
             <span>Settings</span>
           </button>
         </aside>
@@ -573,7 +575,7 @@ function App() {
         <main key={config ? "config" : page === "Market" ? "market" : league}>
           <header>
             <div>
-              <h1>{config ? 'Settings' : page}</h1>
+              <h1>{config ? 'Settings' : page === 'Tools' ? 'All sections' : page}</h1>
               <small className="header-meta">
                 {config
                   ? 'Connections, hotkeys and info bars'
@@ -601,103 +603,94 @@ function App() {
                   </select>
                 </label>
               )}
-              {overlayWindow ? (
-                <>
-                  <button onClick={() => overlayLayout('compact')}>Quick pick</button>
-                  <button onClick={() => overlayLayout('hide')} aria-label="Close game overlay">
-                    ×
-                  </button>
-                </>
-              ) : (
-                <button onClick={() => overlayLayout('toggle')}>Game overlay</button>
-              )}
-              <button onClick={()=>panel('guide')}>Mini guide</button>
-              <button onClick={()=>panel('hud')}>Timer HUD</button>
-              <button onClick={()=>panel('skills')}>Links</button>
-              <button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>isTauri()?guard(()=>call('set_help_bars',{})):window.open('?band=bottom&role=all','exile-band','popup,width=1500,height=280')}>Info bars</button>
+              <div className="header-windows" role="group" aria-label="In-game windows">
+                {overlayWindow ? (
+                  <>
+                    <button onClick={() => overlayLayout('compact')} title="Back to the quick pick"><UiIcon name="overlay"/><span>Quick pick</span></button>
+                    <button className="ui-icon-btn" onClick={() => overlayLayout('hide')} aria-label="Close game overlay" title="Close (Esc)"><UiIcon name="close"/></button>
+                  </>
+                ) : (
+                  <button onClick={() => overlayLayout('toggle')} title="Open the in-game overlay"><UiIcon name="overlay"/><span>Overlay</span></button>
+                )}
+                <button onClick={()=>panel('guide')} title="Mini guide over the game"><UiIcon name="guide"/><span>Guide</span></button>
+                <button onClick={()=>panel('hud')} title="Run timer over the game"><UiIcon name="timer"/><span>Timer</span></button>
+                <button onClick={()=>panel('skills')} title="Gem links over the game"><UiIcon name="links"/><span>Links</span></button>
+                <button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>isTauri()?guard(()=>call('set_help_bars',{})):window.open('?band=bottom&role=all','exile-band','popup,width=1500,height=280')}><UiIcon name="bars"/><span>Bars</span></button>
+              </div>
             </div>
           </header>
 
           {error && <p role="alert">{error}</p>}
 
           {config ? (
-            <section>
-              <h2>Connections</h2>
-              <div className="actions">
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() =>
-                    guard(async () => {
-                      const detected = await call<string>('detect_client_log');
-                      setLog(detected);
-                    })
-                  }
-                >
-                  {isTauri() ? 'Find Client.txt automatically' : 'Choose Client.txt file'}
-                </button>
-              </div>
-              <label>
-                Game log · full path to Client.txt (if the game is installed in a non-standard folder)
-                <input
-                  value={log}
-                  onChange={e => setLog(e.target.value)}
-                  placeholder="C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt"
-                />
-              </label>
-              <button onClick={() => guard(() => call('set_log', {path: log.trim()}))}>Connect this path</button>
-              {snap?.log && <p>Connected: {snap.log}</p>}
-
-              <label>
-                Market server address
-                <input value={host} onChange={e => setHost(e.target.value)} />
-              </label>
-              <label>
-                Access key
-                <input type="password" value={token} onChange={e => setToken(e.target.value)} />
-              </label>
-              <button
-                onClick={() =>
-                  guard(async () => {
-                    const u = new URL(host);
-                    if (
-                      u.protocol !== 'https:' &&
-                      !(u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname))
-                    ) {
-                      throw Error('Remote connections require HTTPS');
-                    }
-                    await write('connection', {host: u.origin, token});
-                    setHost(u.origin);
-                    setConfig(false);
-                  })
-                }
-              >
-                Save connection
-              </button>
-              <CampaignLevel edit/><Suspense fallback={null}><BandSettings/></Suspense><label>App league<select value={league} onChange={e => {const next = e.target.value; setLeague(next); guard(() => setManualLeague(next));}}>
-                {[...new Set([league, ...leagueOptions])].filter(Boolean).map(name => <option key={name}>{name}</option>)}
-              </select></label>
-              <HotkeySettings bindings={bindings} onChange={setBindings} />
-              <RegexSettings compact library={regex.library} update={regex.update} bindings={bindings} onBindings={setBindings}/>
-            </section>
-          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Info bars' ? <Suspense fallback={LoadingFallback}><InfoBarsPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Reward prices' ? <Suspense fallback={LoadingFallback}><RewardPricesPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
-            <section>
-              <div className="sectionhead">
-                <h2>Jump to a section</h2>
-                {bindings.dashboard && !bindings.dashboard.error && (
-                  <small>Game overlay · {shortcutLabel(bindings.dashboard.key)}</small>
-                )}
-              </div>
-              <div className="tiles">
-                {TABS.map(tab => (
-                  <button key={tab.id} onClick={() => setPage(tab.id)}>
-                    <CurrencyIcon id={tab.icon} size={42} />
-                    <strong>{tab.id}</strong>
-                    <small>{tab.desc}</small>
+            <div className="settings-page">
+              <Card title="Game log" sub={snap?.log ? <span className="ui-badge ui-badge-positive">Connected</span> : 'Needed for zone tracking and auto-splits'}
+                help={<><p>Exile Desk reads the game's Client.txt to know your zone, level and trade whispers. It never reads game memory.</p><p>Use the full path only if the game is installed in a non-standard folder.</p></>}>
+                <div className="ui-row">
+                  <button type="button" className="primary" onClick={() => guard(async () => setLog(await call<string>('detect_client_log')))}>
+                    {isTauri() ? 'Find automatically' : 'Choose Client.txt'}
                   </button>
-                ))}
-              </div>
-            </section>
+                </div>
+                <label>
+                  Path to Client.txt
+                  <div className="settings-inline">
+                    <input value={log} onChange={e => setLog(e.target.value)}
+                      placeholder="C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt"/>
+                    <button onClick={() => guard(() => call('set_log', {path: log.trim()}))}>Connect</button>
+                  </div>
+                </label>
+                {snap?.log && <small className="settings-path">{snap.log}</small>}
+              </Card>
+
+              <Card title="Market server" sub="Prices, history and item cards"
+                help={<p>The bundled server runs on this PC (127.0.0.1:4178). Point to another address only if you host your own; remote addresses must use HTTPS.</p>}>
+                <div className="settings-grid">
+                  <label>Address<input value={host} onChange={e => setHost(e.target.value)}/></label>
+                  <label>Access key<input type="password" value={token} onChange={e => setToken(e.target.value)} placeholder="Not needed locally"/></label>
+                </div>
+                <button onClick={() => guard(async () => {
+                  const u = new URL(host);
+                  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname))) {
+                    throw Error('Remote connections require HTTPS');
+                  }
+                  await write('connection', {host: u.origin, token});
+                  setHost(u.origin);
+                  setConfig(false);
+                })}>Save connection</button>
+              </Card>
+
+              <Card title="League" sub="Used by the market, price check, crafting and overlay">
+                <label>App league<select value={league} onChange={e => {const next = e.target.value; setLeague(next); guard(() => setManualLeague(next));}}>
+                  {[...new Set([league, ...leagueOptions])].filter(Boolean).map(name => <option key={name}>{name}</option>)}
+                </select></label>
+              </Card>
+
+              <Card title="Character"><CampaignLevel edit/></Card>
+              <Card title="Info bars"><Suspense fallback={null}><BandSettings/></Suspense></Card>
+              <Card title="Hotkeys"><HotkeySettings bindings={bindings} onChange={setBindings}/></Card>
+              <Card title="Regex hotkeys">
+                <RegexSettings compact library={regex.library} update={regex.update} bindings={bindings} onBindings={setBindings}/>
+              </Card>
+            </div>
+          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Info bars' ? <Suspense fallback={LoadingFallback}><InfoBarsPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Reward prices' ? <Suspense fallback={LoadingFallback}><RewardPricesPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
+            <div className="sections-home">
+              {bindings.dashboard && !bindings.dashboard.error && (
+                <p className="sections-hint">In game: tap <kbd className="ui-kbd">{shortcutLabel(bindings.dashboard.key)}</kbd> for the quick pick, or hold it and release over a section.</p>
+              )}
+              {NAV_GROUPS.map(group => (
+                <section className="ui-card" key={group.label}>
+                  <span className="ui-label">{group.label}</span>
+                  <div className="tiles">
+                    {TABS.filter(tab => group.ids.includes(tab.id)).map(tab => (
+                      <button key={tab.id} onClick={() => setPage(tab.id)}>
+                        <CurrencyIcon id={tab.icon} size={36} />
+                        <span><strong>{tab.id}</strong><small>{tab.desc}</small></span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
           ) : page === 'Vaal Street' ? <Suspense fallback={LoadingFallback}><VaalStreetPage bindings={bindings} onBindings={setBindings}/></Suspense>
           : page === 'Market' ? (
             <Suspense fallback={LoadingFallback}><MarketPage host={host} token={token} /></Suspense>

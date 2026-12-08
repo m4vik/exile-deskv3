@@ -1,5 +1,7 @@
 import {Suspense, lazy} from 'react';
 import {createRoot} from 'react-dom/client';
+// Design tokens and shared blocks first, so every window (dashboard, overlay, bars, panels) uses them.
+import './ui/ui.css';
 
 // Entry point. The helper bar windows (?band=top|bottom) only need the bar module, so they no
 // longer parse the whole dashboard (campaign tracker, regex library, HUD…) on start-up.
@@ -22,9 +24,12 @@ const vaalStreetWindow = new URLSearchParams(location.search).has('vaalstreet');
 const VaalStreetPanel = lazy(() => import('./vaalStreetPanel').then(m => ({default: m.VaalStreetPanel})));
 const vaalIdeasWindow = new URLSearchParams(location.search).has('vaalideas');
 const VaalIdeasWindow = lazy(() => import('./vaalIdeas').then(m => ({default: m.VaalIdeasWindow})));
+// Hover cards for item icons, one layer per window (not needed over the region picker).
+const ItemTooltips = lazy(() => import('./ui/components').then(m => ({default: m.ItemTooltips})));
 
 createRoot(document.getElementById('root')!).render(
   <Suspense fallback={null}>
+    {!pickWindow && <ItemTooltips/>}
     {bandPosition ? <HelperBand position={bandPosition === 'top' ? 'top' : 'bottom'}/> : rewardsWindow ? <RewardOverlay/> : pickWindow ? <RegionPicker/> : vaalStreetWindow ? <VaalStreetPanel/> : vaalIdeasWindow ? <VaalIdeasWindow/> : <App/>}
   </Suspense>,
 );

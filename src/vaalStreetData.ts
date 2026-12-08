@@ -14,11 +14,16 @@ export const MARKET_LAST_KEY = 'vaal-street-market-last';
 /** Why the market service did not answer, in words the player can act on. */
 export function marketProblem(error: unknown, ratesBelow = true): string {
   const text = String(error);
-  if (/HTTP 404/.test(text)) return 'The market service is an older version without this data. Restart Exile Desk (or rebuild) so it updates.';
+  if (/HTTP 404/.test(text)) return "The market server doesn't have this data. Restart it: Turn off, then Turn on, on the Market tab.";
   if (/HTTP 401|HTTP 403/.test(text)) return 'The market service refused the request. Check the connection token in Settings.';
   if (/HTTP \d+/.test(text)) return `The market service answered with an error (${text.match(/HTTP \d+/)?.[0]}).`;
   if (/abort|timeout/i.test(text)) return 'The market service did not answer in time. It may still be loading the archive.';
   return 'The market service is not running. Turn it on on the Market tab' + (ratesBelow ? ', or type the rates below.' : '.');
+}
+
+/** The league answered, but the archive has nothing for it (ended or not loaded yet). */
+export function noExchangeData(league?: string): string {
+  return `No exchange data for ${league || 'this league'} yet`;
 }
 
 /** GET from the local market service with the saved host and token; throws "HTTP nnn" on errors. */

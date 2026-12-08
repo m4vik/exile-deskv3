@@ -131,7 +131,7 @@ export function PobStats({baseXml}:{baseXml?:string}){
   </>}
   {a&&b&&<>
    <p>{a.title} → {b.title}</p>
-   {changed.length>0&&<p role="status">Different: {changed.map(key=>contextLabels[key]).join(', ')}. The delta includes every change between the exports.</p>}
+   {changed.length>0&&<p className="ui-notice ui-notice-info" role="status">Also different: {changed.map(key=>contextLabels[key]).join(', ')}</p>}
    {changedSlots.length>0&&<div className="actions">{changedSlots.map(slot=>{const gear=b.slots.get(slot);return <button key={slot} disabled={!gear} onClick={()=>gear&&void findGear(gear)}>{slot} · Trade ↗</button>})}</div>}
    {changedSlots.length===0&&<p>No gear changes in the active item set between the exports.</p>}
    {changed.length===0&&changedSlots.length===1&&<p>Only one slot changed in the checked sections; everything else matches.</p>}

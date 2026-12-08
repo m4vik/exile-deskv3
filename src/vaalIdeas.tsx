@@ -3,7 +3,8 @@ import type {LongIdea, ShortIdea} from '../shared/flipIdeas';
 import {VS_CURRENCIES, type VsCurrency} from '../shared/vaalStreet';
 import {CurrencyIcon, currencyName, useCurrencyCatalog} from './currencyArt';
 import {broadcast, call, isTauri, write} from './native';
-import {useFlipIdeas, VS_IDEA_EVENT, VS_IDEA_KEY, type VsIdea} from './vaalStreetData';
+import {noExchangeData, useFlipIdeas, VS_IDEA_EVENT, VS_IDEA_KEY, type VsIdea} from './vaalStreetData';
+import {ItemIcon} from './ui/components';
 import {useVaalWindow} from './vaalWindow';
 import './vaalStreetPanel.css';
 
@@ -31,9 +32,9 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
   return <>
     <div className="vsi-tabs" role="tablist">
       <button type="button" role="tab" aria-selected={tab === 'short'} className={tab === 'short' ? 'vsp-on' : ''} onClick={() => setTab('short')}
-        title="Prices that swing during the day: buy near the low, sell near the high, within a day">Today</button>
+        title="Swings within a day">Today</button>
       <button type="button" role="tab" aria-selected={tab === 'long'} className={tab === 'long' ? 'vsp-on' : ''} onClick={() => setTab('long')}
-        title="Steady moves over the week: buy and hold risers and dips, sell fallers">This week</button>
+        title="Moves over the week">This week</button>
       {VS_CURRENCIES.map(option => <button key={option} type="button" className={option === quote ? 'vsp-on' : ''} aria-pressed={option === quote}
         onClick={() => setQuote(option)} title={`Items traded for ${option}`} style={{flex: 'none'}}><CurrencyIcon id={option} size={14}/></button>)}
       <button type="button" onClick={reload} disabled={loading} title="Load again" aria-label="Load again" style={{flex: 'none'}}>↻</button>
@@ -41,12 +42,12 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
     <div className="vsi-body">
       {problem && <p className="vsi-note vsp-error">{problem}</p>}
       {loading && !ideas && <p className="vsi-note">Loading…</p>}
-      {ideas && !problem && list.length === 0 && <p className="vsi-note">{tab === 'short' ? 'No item swings back and forth enough today with steady trades.' : (ideas.days ?? 0) < 5 ? `The archive has ${ideas.days ?? 0} day(s) of this week; weekly ideas need 5. The market service adds every hour while Exile Desk runs.` : 'No steady moves this week.'}</p>}
+      {ideas && !problem && list.length === 0 && <p className="vsi-note">{!ideas.days ? noExchangeData(ideas.league) : tab === 'short' ? 'No steady swings today' : (ideas.days ?? 0) < 5 ? `${ideas.days ?? 0} of 5 days collected` : 'No steady moves this week'}</p>}
       {tab === 'short' && (list as ShortIdea[]).map(idea => {
         const name = currencyName(idea.item);
-        return <button key={idea.item} type="button" className="vsi-row" title={`Click: buy ${fmt(idea.buyAt)}, sell ${fmt(idea.sellAt)} in the panel's flip row`}
+        return <button key={idea.item} type="button" className="vsi-row"
           onClick={() => pick({item: idea.item, name, buy: idea.buyAt, sell: idea.sellAt, currency: quote, at: Date.now()})}>
-          <CurrencyIcon id={idea.item} size={24}/>
+          <ItemIcon id={idea.item} size={24} link={false}/>
           <span className="vsi-name">{name}</span>
           <span className={'vsi-badge vsi-badge-' + idea.signal}>{SIGNAL[idea.signal]}</span>
           <span className="vsi-sub">buy ≤ {fmt(idea.buyAt)} {unit} · sell ≥ {fmt(idea.sellAt)} {unit} · <b className="vsp-up">+{idea.marginPct}%</b> · now {fmt(idea.now)} · {idea.unitsPerDay}/day</span>
@@ -55,9 +56,8 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
       {tab === 'long' && (list as LongIdea[]).map(idea => {
         const name = currencyName(idea.item);
         return <button key={idea.item} type="button" className="vsi-row"
-          title={idea.kind === 'falling' ? 'Falling all week: sell what you hold, do not buy to hold' : `Click: buy at ${fmt(idea.now)}${idea.kind === 'dip' ? `, sell back near ${fmt(idea.weekAvg)}` : ''}`}
           onClick={() => pick({item: idea.item, name, buy: idea.now, sell: idea.kind === 'dip' ? idea.weekAvg : idea.kind === 'rising' ? idea.high : null, currency: quote, at: Date.now()})}>
-          <CurrencyIcon id={idea.item} size={24}/>
+          <ItemIcon id={idea.item} size={24} link={false}/>
           <span className="vsi-name">{name}</span>
           <span className={'vsi-badge vsi-badge-' + idea.kind}>{KIND[idea.kind]}</span>
           <span className="vsi-sub">
@@ -65,7 +65,7 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
           </span>
         </button>;
       })}
-      {ideas && <p className="vsi-note">From the GGG exchange archive (hourly trades{hours !== null ? `, latest ${hours === 0 ? 'this hour' : `${hours} h ago`}` : ''}). Check the live prices with Alt+R before placing orders.{embedded ? '' : ' Click an idea to fill the flip row.'}</p>}
+      {ideas && <p className="vsi-note">GGG archive{hours !== null ? ` · ${hours === 0 ? 'this hour' : `${hours} h ago`}` : ''} · check live with <kbd>Alt</kbd>+<kbd>R</kbd>{embedded ? '' : ' · click to fill the flip row'}</p>}
     </div>
   </>;
 }

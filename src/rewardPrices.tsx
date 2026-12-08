@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {formatPrice, parseOverview, priceRewards, RUNE_NAMES, REWARD_CATEGORIES, type OcrLine, type PriceBook, type PriceQuote, type RewardMatch} from '../shared/rewardPrices';
 import {call, isTauri, read, subscribe, write} from './native';
+import {ItemIcon} from './ui/components';
 import './rewardPrices.css';
 
 type Scan = {lines: OcrLine[]; width: number; height: number; millis: number; error: string | null};
@@ -129,14 +130,14 @@ export function RewardOverlay() {
       {m.total === null ? 'no price' : m.quantity > 1 && m.each !== null ? `${formatPrice(m.total, rate)} (${m.quantity}×${formatPrice(m.each, rate)})` : formatPrice(m.total, rate)}
     </span>)}
     <aside className="rp-summary" aria-label="Reward prices">
-      <header><b>Reward prices</b><small>{book ? `${book.league}${book.stale ? ' · saved prices' : ''}` : 'loading prices…'}</small></header>
+      <header><b>Reward prices</b><small>{book ? `${book.league}${book.stale ? ' · saved' : ''}` : 'loading…'}</small></header>
       {message ? <p className="rp-error">{message}</p>
-        : !matches.length ? <p className="rp-error">No known rewards on screen. Open the reward window and press the key again.</p>
+        : !matches.length ? <p className="rp-error">No known rewards on screen</p>
           : <ol>{matches.slice(0, 10).map((m, i) => <li key={i} className={m === best ? 'rp-best-row' : ''}>
-            <span>{m.quantity > 1 ? `${m.quantity}× ` : ''}{m.name}</span>
+            <ItemIcon id={m.name} size={20} label count={m.quantity > 1 ? m.quantity : undefined} link={false}/>
             <b>{formatPrice(m.total, rate)}</b>
           </li>)}</ol>}
-      <footer>{best ? `Best: ${best.name}` : ''}{scan.millis ? ` · read in ${scan.millis} ms` : ''} · Ctrl+D on an item for a full check</footer>
+      {scan.millis ? <footer>{scan.millis} ms · <kbd>Ctrl+D</kbd> full check</footer> : null}
     </aside>
   </div>;
 }

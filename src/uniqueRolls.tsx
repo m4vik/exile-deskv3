@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import {Help, ItemIcon} from './ui/components';
 import {compareItems} from '../shared/itemComparison';
 import {rankUniqueRolls,uniqueIdentity,type RollListing} from '../shared/uniqueRolls';
 
@@ -26,11 +27,10 @@ export function UniqueRolls({baseline}:{baseline:string}){
   if(listings.some(row=>row.text===text.trim()&&row.price===cost)){setError('This listing is already in the list.');return}
   setListings([...listings,{id:crypto.randomUUID(),text:text.trim(),price:cost}]);setText('');setPrice('');
  }
- return <section><details><summary>Compare rolls of this unique</summary>
-  <p>Add listing text from Trade and each listing's price in Divine. Pick the stat to compare rolls by.</p>
+ return <section><details><summary className="ui-row">Compare rolls of this unique<Help>Paste listings of the same unique from Trade with their price in Divine, then pick the stat to compare. The table shows which listings are an upgrade within your budget.</Help></summary>
   <form onSubmit={add}>
    <label>Listing text<textarea rows={3} value={text} onChange={e=>setText(e.target.value)}/></label>
-   <label>Listing price, Divine<input inputMode="decimal" value={price} onChange={e=>setPrice(e.target.value)}/></label>
+   <label>Price in Divine<input inputMode="decimal" value={price} onChange={e=>setPrice(e.target.value)}/></label>
    <button disabled={!text.trim()||!price.trim()}>Add listing</button>
   </form>
   {error&&<p role="alert">{error}</p>}
@@ -39,10 +39,10 @@ export function UniqueRolls({baseline}:{baseline:string}){
    <label>Better roll<select value={direction} onChange={e=>setDirection(e.target.value==='higher'?'higher':'lower')}><option value="higher">Higher is better</option><option value="lower">Lower is better</option></select></label>
    <label>Max, Divine<input inputMode="decimal" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
   </div>:<p>No numeric stats found on the source item to compare yet.</p>}
-  {ranked.length>0&&<table className="item-differences"><thead><tr><th>Price, Divine</th><th>Roll</th><th>Difference</th><th>Result</th><th></th></tr></thead><tbody>
+  {ranked.length>0&&<table className="item-differences"><thead><tr><th>Price <ItemIcon id="divine" size={14} link={false}/></th><th>Roll</th><th>Difference</th><th>Result</th><th></th></tr></thead><tbody>
    {ranked.map(({listing,value,delta,improves})=><tr key={listing.id}><td>{number(listing.price)}</td><td>{number(value)}{selected?.percent?'%':''}</td><td>{delta>0?'+':''}{number(delta)}{selected?.percent?' pp':''}</td><td>{improves?'Upgrade':delta===0?'Same roll':'Worse'}</td><td><button onClick={()=>setListings(listings.filter(row=>row.id!==listing.id))}>Remove</button></td></tr>)}
   </tbody></table>}
   {listings.length>ranked.length&&<p>Over budget or missing a comparable stat: {listings.length-ranked.length}.</p>}
-  {listings.length>0&&<button onClick={()=>setListings([])}>Clear listings</button>}
+  {listings.length>0&&<button className="danger" onClick={()=>setListings([])}>Clear listings</button>}
  </details></section>;
 }

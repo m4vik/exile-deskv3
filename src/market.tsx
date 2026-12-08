@@ -1,4 +1,6 @@
 import {investmentQuotes} from '../shared/investments';
+import {UiIcon} from './ui/icons';
+import {EmptyState, Help, ItemIcon} from './ui/components';
 import {Investments} from './investments';
 import {MarketServerGate} from './marketServer';
 import {AtlasCatalog} from './atlasCatalog';
@@ -59,8 +61,8 @@ async function retryDelay(signal: AbortSignal) {
 function PairIcons({base, quote, size = 24}: {base: string; quote: string; size?: number}) {
   return (
     <span className="pair-icon-stack">
-      <CurrencyIcon id={base} size={size} />
-      <CurrencyIcon id={quote} size={Math.max(16, Math.round(size * 0.78))} className="pair-icon-sub" />
+      <ItemIcon id={base} size={size} link={false} />
+      <ItemIcon id={quote} size={Math.max(16, Math.round(size * 0.78))} link={false} className="pair-icon-sub" />
     </span>
   );
 }
@@ -68,11 +70,9 @@ function PairIcons({base, quote, size = 24}: {base: string; quote: string; size?
 function PairName({base, quote, compact = false}: Pick<Pair, 'base' | 'quote'> & {compact?: boolean}) {
   return (
     <span className="currency-pair">
-      <CurrencyIcon id={base} size={compact ? 22 : 24} />
-      <span>{compact ? currencyShortName(base) : name(base)}</span>
+      <ItemIcon id={base} size={compact ? 22 : 24} link={false} label={compact ? currencyShortName(base) : name(base)} />
       <span className="currency-separator" aria-hidden="true">/</span>
-      <CurrencyIcon id={quote} size={compact ? 20 : 22} />
-      <span>{compact ? currencyShortName(quote) : name(quote)}</span>
+      <ItemIcon id={quote} size={compact ? 20 : 22} link={false} label={compact ? currencyShortName(quote) : name(quote)} />
     </span>
   );
 }
@@ -252,7 +252,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
   const selectedLeague = useRef('');
   const [pair, setPair] = useState('');
   const [filter, setFilter] = useState('');
-  const [visiblePairs, setVisiblePairs] = useState(60);
+  const [visiblePairs, setVisiblePairs] = useState(12);
   const [loadingPair, setLoadingPair] = useState(false);
   const [shelfTab, setShelfTab] = useState<'all' | 'fav' | 'exalted' | 'chaos' | 'divine' | 'targets'>('all');
   const [signalsCurrency, setSignalsCurrency] = useState<FlipCurrency>('Exalted Orb');
@@ -779,7 +779,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
     <div className="market-shell">
       {/* Top Toolbar */}
       <div className="market-top-row">
-        <nav className="market-views" aria-label="Market views">
+        <nav className="market-views ui-segmented" aria-label="Market views">
           {marketViews.map(item => (
             <button
               key={item.id}
@@ -787,7 +787,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
               aria-pressed={view === item.id}
               onClick={() => setView(item.id)}
             >
-              <CurrencyIcon id={item.icon} size={20} />
+              <CurrencyIcon id={item.icon} size={18} />
               <span>{item.name}</span>
             </button>
           ))}
@@ -811,7 +811,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
               setRetry(r => r + 1);
             }}
           >
-            {demoMode ? 'Retry live' : 'Refresh'}
+            <UiIcon name="refresh" size={15}/>{demoMode ? 'Retry live' : 'Refresh'}
           </button>
           {!demoMode && (
             <button
@@ -854,7 +854,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
               <small className="mono">{shown.length}</small>
             </div>
 
-            <div className="segmented" role="tablist" aria-label="Pair filter">
+            <div className="ui-segmented" role="tablist" aria-label="Pair filter">
               {(
                 [
                   ['all', 'All'],
@@ -868,9 +868,8 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <button
                   key={id}
                   type="button"
-                  className={`seg ${shelfTab === id ? 'on' : ''}`}
                   aria-pressed={shelfTab === id}
-                  onClick={() => {setShelfTab(id); setVisiblePairs(60);}}
+                  onClick={() => {setShelfTab(id); setVisiblePairs(12);}}
                 >
                   {label}
                 </button>
@@ -881,11 +880,11 @@ function MarketContent({host, token}: {host: string; token: string}) {
               aria-label="Find a currency pair"
               placeholder="Quick currency filter…"
               value={filter}
-              onChange={e => {setFilter(e.target.value); setVisiblePairs(60);}}
+              onChange={e => {setFilter(e.target.value); setVisiblePairs(12);}}
             />
 
             <div className="pair-cards-list">
-              {!shown.length && !missingFavorites.length && <p className="muted">No pairs found</p>}
+              {!shown.length && !missingFavorites.length && <EmptyState title="No pairs found">Clear the filter or pick another group.</EmptyState>}
               {shown.slice(0, visiblePairs).map(item => {
                 const key = pairKey(item);
                 const selectedRow = key === pair;
@@ -917,7 +916,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                         {isFav && <span className="fav-star" aria-label="Favorite"> ★</span>}
                       </strong>
                       <small className="mono">
-                        1 → {fmt(item.rate, item.rate >= 10 ? 2 : 3)} {currencyShortName(item.quote)}
+                        1 → {fmt(item.rate, item.rate >= 10 ? 2 : 3)} <ItemIcon id={item.quote} size={14} link={false}/>
                       </small>
                     </span>
                     <span className="pair-card-right">
@@ -933,7 +932,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <span className="pair-card-info"><strong>{currencyShortName(item.base)} / {currencyShortName(item.quote)} ★</strong>
                   <small>No exchanges in the latest snapshot</small></span>
               </button>)}
-              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 60)}>Show more · {shown.length - visiblePairs}</button>}
+              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 30)}>Show more · {shown.length - visiblePairs}</button>}
             </div></>}
           </section>
 
@@ -1024,7 +1023,6 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   <button
                     key={preset}
                     type="button"
-                    className={`seg ${amount === preset ? 'on' : ''}`}
                     disabled={!p}
                     onClick={() => setAmount(preset)}
                   >
@@ -1083,9 +1081,9 @@ function MarketContent({host, token}: {host: string; token: string}) {
             </div>
 
             <input aria-label="Find a pair to flip" placeholder="Find an item or currency" value={filter}
-              onChange={event => {setFilter(event.target.value); setVisiblePairs(60);}}/>
+              onChange={event => {setFilter(event.target.value); setVisiblePairs(12);}}/>
             <div className="pair-cards-list compact">
-              {!shown.length && <p className="muted">No pairs found</p>}
+              {!shown.length && <EmptyState title="No pairs found">Clear the filter or pick another group.</EmptyState>}
               {shown.slice(0, visiblePairs).map(item => {
                 const key = pairKey(item);
                 const activeCard = key === pair;
@@ -1111,7 +1109,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                   </button>
                 );
               })}
-              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 60)}>Show more · {shown.length - visiblePairs}</button>}
+              {shown.length > visiblePairs && <button className="more-pairs" onClick={() => setVisiblePairs(visiblePairs + 30)}>Show more · {shown.length - visiblePairs}</button>}
             </div>
           </section>
 
@@ -1156,13 +1154,12 @@ function MarketContent({host, token}: {host: string; token: string}) {
             <div className="flip-preset-panel">
               <div className="flip-preset-row">
                 <span className="flip-preset-label">Scenario from rate</span>
-                <div className="segmented" style={{margin: 0}}>
+                <div className="ui-segmented" style={{margin: 0}}>
                   {[3, 5, 8, 12].map(sp => (
                     <button
                       key={sp}
                       type="button"
                       disabled={!p?.rate || flipMode !== 'pair'}
-                      className={`seg ${activeSpread === sp ? 'on' : ''}`}
                       onClick={() => applySpreadPreset(sp)}
                     >
                       ±{sp}%
@@ -1173,13 +1170,12 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
               <div className="flip-preset-row">
                 <span className="flip-preset-label">Quantity</span>
-                <div className="segmented" style={{margin: 0}}>
+                <div className="ui-segmented" style={{margin: 0}}>
                   {['1', '5', '10', '25', '50', '100'].map(q => (
                     <button
                       key={q}
                       type="button"
-                      className={`seg ${values[2] === q ? 'on' : ''}`}
-                    onClick={() => updateFlipValue(2, q)}
+                      onClick={() => updateFlipValue(2, q)}
                     >
                       ×{q}
                     </button>
@@ -1191,7 +1187,7 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <span className="flip-preset-label">
                   <GoldIcon size={15} /> Gold
                 </span>
-                <div className="segmented" style={{margin: 0}}>
+                <div className="ui-segmented" style={{margin: 0}}>
                   {[
                     ['0', '0'],
                     ['5000', '5k'],
@@ -1202,7 +1198,6 @@ function MarketContent({host, token}: {host: string; token: string}) {
                     <button
                       key={rawG}
                       type="button"
-                      className={`seg ${values[6] === rawG ? 'on' : ''}`}
                       onClick={() => updateFlipValue(6, rawG)}
                     >
                       {lbl}
@@ -1213,13 +1208,12 @@ function MarketContent({host, token}: {host: string; token: string}) {
 
               <div className="flip-preset-row">
                 <span className="flip-preset-label">Price drop stress</span>
-                <div className="segmented" style={{margin: 0}}>
+                <div className="ui-segmented" style={{margin: 0}}>
                   {['0', '5', '10', '15'].map(dr => (
                     <button
                       key={dr}
                       type="button"
-                      className={`seg ${values[4] === dr ? 'on' : ''}`}
-                    onClick={() => updateFlipValue(4, dr)}
+                      onClick={() => updateFlipValue(4, dr)}
                     >
                       −{dr}%
                     </button>
@@ -1474,18 +1468,18 @@ function MarketContent({host, token}: {host: string; token: string}) {
                 <h2>Market monitor</h2>
                 <small>Rates and volume of completed GGG exchanges</small>
               </div>
-              <div className="segmented" aria-label="Volume currency">
+              <div className="ui-segmented" aria-label="Volume currency">
                 {(['Exalted Orb', 'Chaos Orb', 'Divine Orb'] as const).map(currency => (
-                  <button type="button" className="seg" aria-pressed={signalsCurrency === currency}
-                    key={currency} onClick={() => setSignalsCurrency(currency)}>{currencyShortName(currency)}</button>
+                  <button type="button" aria-pressed={signalsCurrency === currency}
+                    key={currency} onClick={() => setSignalsCurrency(currency)}><ItemIcon id={currency} size={16} link={false}/>{currencyShortName(currency)}</button>
                 ))}
               </div>
             </div>
 
             <div className="market-signal-controls">
-              <div className="segmented" aria-label="Volume period">
-                <button type="button" className="seg" disabled={demoMode} aria-pressed={dailySignals} onClick={() => setSignalsPeriod('day')}>24h</button>
-                <button type="button" className="seg" aria-pressed={!dailySignals} onClick={() => setSignalsPeriod('hour')}>1h</button>
+              <div className="ui-segmented" aria-label="Volume period">
+                <button type="button" disabled={demoMode} aria-pressed={dailySignals} onClick={() => setSignalsPeriod('day')}>24h</button>
+                <button type="button" aria-pressed={!dailySignals} onClick={() => setSignalsPeriod('hour')}>1h</button>
               </div>
               {dailyReport && <label>Hours with trades<select value={minimumTradeHours} onChange={event => setMinimumTradeHours(Number(event.target.value))}>
                 <option value="0">Any</option><option value="12">12 or more</option><option value="20">20 or more</option>
@@ -1499,10 +1493,10 @@ function MarketContent({host, token}: {host: string; token: string}) {
             </div>
             {signalsAvailable &&
               <div className="market-watch-filters">
-                <div className="segmented" aria-label="Signal type">
-                  <button type="button" className="seg" aria-pressed={watchFilter === 'all'} onClick={() => setWatchFilter('all')}>By volume</button>
-                  <button type="button" className="seg" aria-pressed={watchFilter === 'drops'} onClick={() => setWatchFilter('drops')}>Drops with volume</button>
-                  <button type="button" className="seg" aria-pressed={watchFilter === 'rallies'} onClick={() => setWatchFilter('rallies')}>Rallies with volume</button>
+                <div className="ui-segmented" aria-label="Signal type">
+                  <button type="button" aria-pressed={watchFilter === 'all'} onClick={() => setWatchFilter('all')}>By volume</button>
+                  <button type="button" aria-pressed={watchFilter === 'drops'} onClick={() => setWatchFilter('drops')}>Drops with volume</button>
+                  <button type="button" aria-pressed={watchFilter === 'rallies'} onClick={() => setWatchFilter('rallies')}>Rallies with volume</button>
                 </div>
                 {watchFilter !== 'all' && <small>A move of 10%+ against the previous hours' average, with volume at least 1.5× a typical active hour</small>}
               </div>}

@@ -13,7 +13,8 @@ import {
   ratesFromItems, visibleBarItems, type BarCurrency, type BarItem, type BarRates,
 } from '../shared/marketBar';
 import {BAR_PINS_EVENT, BAR_PINS_KEY, ExchangeCalcPanel} from './exchangeCalc';
-import {CurrencyIcon, currencyName, currencyShortName, useCurrencyCatalog} from './currencyArt';
+import {currencyName, currencyShortName, useCurrencyCatalog} from './currencyArt';
+import {ItemIcon} from './ui/components';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
 import {exileUiPoe2Hints} from '../shared/exileUiPoe2Hints';
 import {
@@ -443,7 +444,7 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
             {view.stage?.summary && <p className="hb-stage"><HintText text={view.stage.summary}/></p>}
             <HintList hints={buildHints} empty="No build notes for this zone. The generic route applies."/>
           </>
-          : <p className="hb-empty">No build picked. Pick one on the Builds tab to mix its gems, regex and notes into this bar.</p>}
+          : <p className="hb-empty">No build picked · Builds tab</p>}
       </Card>
 
       <Card kicker={`Rewards · ${actBonuses.length ? `${actBonuses.length - missing.length}/${actBonuses.length}` : ACT_META[act].shortLabel}`} className="hb-col-rewards">
@@ -584,9 +585,9 @@ function MarketStrip({nowMs}: {nowMs: number}) {
       {items.map(({item, pinned, price, change}) => (
         <li key={item.id} className={pinned ? 'hb-pinned' : ''}>
           <button type="button" aria-label={`${item.name} ${formatBarPrice(price)} ${unit}`} className={calc?.id === iconId(item) ? 'hb-tick hb-tick-open' : 'hb-tick'}
-            title={`1 ${item.name} = ${formatBarPrice(price)} ${BAR_CURRENCY_LABEL[currency]}${change !== null ? ` · ${change > 0 ? '+' : ''}${change}% in the last hour` : ''} ${BAR_TARGETS.find(target => target.id === item.id)?.desc ? '· ' + BAR_TARGETS.find(target => target.id === item.id)!.desc + ' ' : ''}· click for the exchange calculator`}
             onClick={() => setCalc(open => open?.id === iconId(item) ? null : {id: iconId(item), name: item.name, price})}>
-            <CurrencyIcon id={iconId(item)} size={18}/>
+            <ItemIcon id={iconId(item)} size={18} link={false}
+              note={`1 = ${formatBarPrice(price)} ${BAR_CURRENCY_LABEL[currency]}${change !== null ? ` · ${change > 0 ? '+' : ''}${change}% last hour` : ''} · click: calculator`}/>
             <strong>{formatBarPrice(price)}<em>{unit}</em></strong>
             {change !== null && Math.abs(change) >= 0.5 && (
               <i className={change > 0 ? 'hb-trend-up' : 'hb-trend-down'}>{change > 0 ? '▲' : '▼'}{Math.abs(change).toFixed(Math.abs(change) >= 10 ? 0 : 1)}%</i>

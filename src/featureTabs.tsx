@@ -1,15 +1,22 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import {BandSettings} from './helperBands';
 import {DEFAULT_MAP_ROI_PERCENT, roiFractionToPercent, roiPercentToFraction, validateRoiPercent, type RoiFraction, type RoiPercent} from '../shared/mapRegion';
 import {DEFAULT_GUIDE_SETTINGS, saveGuideSettings, useGuideState, type GuideSettings} from './guideStore';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
 import {call, isTauri, read, subscribe, write} from './native';
+import {Card, KeyList} from './ui/components';
 import './featureTabs.css';
 
 type HotkeyProps = {bindings: Bindings; onBindings: (bindings: Bindings) => void};
 
-function Keys({rows}: {rows: [string, string][]}) {
-  return <dl className="ft-keys">{rows.map(([key, what]) => <div key={key}><dt><kbd>{key}</kbd></dt><dd>{what}</dd></div>)}</dl>;
+/** "Ctrl+Shift+F7" → <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F7</kbd>. */
+function Keys({combo}: {combo: string}) {
+  const parts = combo.split('+');
+  return <span className="ft-combo">{parts.map((part, i) => <span key={i}>{i > 0 && '+'}<kbd>{part}</kbd></span>)}</span>;
+}
+
+function Step({n, title, children, live = false}: {n: number; title: string; children: ReactNode; live?: boolean}) {
+  return <li className={'ui-step' + (live ? ' ui-step-live' : '')}><span className="ui-step-num">{n}</span><b>{title}</b><small>{children}</small></li>;
 }
 
 function useGuideSettings() {
@@ -23,39 +30,43 @@ export function InfoBarsPage({bindings, onBindings}: HotkeyProps) {
   const {settings, update} = useGuideSettings();
   const toggle = bindings['help-bars']?.key;
   return <div className="feature-tab">
-    <section>
-      <h2>How it works</h2>
-      <p>Press <kbd>F2</kbd> in game to narrow the game window (<kbd>Ctrl</kbd>+<kbd>F2</kbd> pins it to the top). The bars fill the free strips with your zone, route, timer, the zone's steps, generic tips, your build's gems and regex, permanent rewards and vendor checks.</p>
-      <Keys rows={[
-        ['F2', 'Narrow the game window (centre); again to restore'],
-        ['Ctrl+F2', 'Narrow and pin to the top: everything goes in the bottom bar'],
-        ['Shift/Ctrl+↑↓', 'Nudge the narrowed game window'],
-        [toggle ? shortcutLabel(toggle) : 'Ctrl+Shift+F7', 'Info bars on/off'],
+    <ol className="ui-steps" aria-label="How it works">
+      <Step n={1} title="Narrow the game" live>Press <kbd>F2</kbd> in game</Step>
+      <Step n={2} title="Bars fill the sides">Zone, route, timer, gems, rewards</Step>
+      <Step n={3} title="Hover for details">Cards for bosses, items, chests</Step>
+    </ol>
+
+    <Card title="Keys" help={<p>F2 centres a narrowed game window; Ctrl+F2 pins it to the top so everything goes in the bottom bar. The same key again restores the window.</p>}
+      actions={!isTauri() && <button onClick={() => window.open('?band=bottom&role=all', 'exile-band', 'popup,width=1500,height=300')}>Preview the bar</button>}>
+      <KeyList rows={[
+        [<Keys combo="F2"/>, 'Narrow the game window; again to restore'],
+        [<Keys combo="Ctrl+F2"/>, 'Narrow and pin to the top'],
+        [<span className="ft-combo"><kbd>Shift</kbd>/<kbd>Ctrl</kbd>+<kbd>↑↓</kbd></span>, 'Nudge the narrowed window'],
+        [<Keys combo={toggle ? shortcutLabel(toggle) : 'Ctrl+Shift+F7'}/>, 'Info bars on/off'],
       ]}/>
-      {!isTauri() && <div className="actions"><button onClick={() => window.open('?band=bottom&role=all', 'exile-band', 'popup,width=1500,height=300')}>Preview the bar</button></div>}
-    </section>
-    <section>
-      <h2>Settings</h2>
+    </Card>
+
+    <Card title="Settings" help={<><p>Hover a highlighted word (boss, item, chest…) for a short card; hold the picture key and move the mouse for the picture.</p><p>Click a regex chip to paste it into the game's search box.</p></>}>
       <HotkeyField command="help-bars" label="Info bars on/off" bindings={bindings} onChange={onBindings}/>
       <BandSettings/>
-      <label>Show a picture while holding
-        <select value={settings.previewModifier} onChange={e => update({previewModifier: e.target.value as GuideSettings['previewModifier']})}>
-          <option value="shift">Shift</option><option value="ctrl">Ctrl</option><option value="alt">Alt (may not register while the game has focus)</option>
-        </select>
-      </label>
-      <label>Bars and the mouse
-        <select value={settings.barInput} onChange={e => update({barInput: e.target.value as GuideSettings['barInput']})}>
-          <option value="interactive">Hover and click; the keyboard stays with the game except while you type in the exchange calculator (recommended)</option>
-          <option value="click-through">Click-through: display only</option>
-        </select>
-      </label>
-      <label><input type="checkbox" checked={settings.showBuildLayer} onChange={e => update({showBuildLayer: e.target.checked})}/> Mix the active build's notes into the bars (pick the build on the Builds tab)</label>
-      <p className="muted">Hover a highlighted word (boss, item, chest…) for a short card; hold the picture key and move the mouse for the picture. Click a regex chip to paste it into the game's search box.</p>
-    </section>
+      <div className="ft-fields">
+        <label>Picture key
+          <select value={settings.previewModifier} onChange={e => update({previewModifier: e.target.value as GuideSettings['previewModifier']})}>
+            <option value="shift">Shift</option><option value="ctrl">Ctrl</option><option value="alt">Alt (may not register in game)</option>
+          </select>
+        </label>
+        <label>Mouse on the bars
+          <select value={settings.barInput} onChange={e => update({barInput: e.target.value as GuideSettings['barInput']})}>
+            <option value="interactive">Hover and click (recommended)</option>
+            <option value="click-through">Click-through: display only</option>
+          </select>
+        </label>
+      </div>
+      <label className="ft-check"><input type="checkbox" checked={settings.showBuildLayer} onChange={e => update({showBuildLayer: e.target.checked})}/> <span>Add the active build's notes (pick it on the Builds tab)</span></label>
+    </Card>
   </div>;
 }
 
-/** Reward prices: OCR of reward and vendor windows with price tags over the game. */
 /** Map-mod OCR region (percent of the game window), saved as fractions under `map-mods-roi`. */
 function MapRoiSettings() {
   const [form, setForm] = useState<RoiPercent>(DEFAULT_MAP_ROI_PERCENT);
@@ -96,37 +107,47 @@ function MapRoiSettings() {
     setStatus('Reset to default.');
   }
   return <div className="map-roi">
-    <p className="muted">Map mod panel region. Easiest: open a map in game, then press <b>Select on screen</b> and drag a rectangle around the mod list under the minimap. Press Ctrl+Shift+M in game to read it; the result appears on the Uber bar.</p>
-    {isTauri() && <div className="actions"><button className="primary" onClick={() => void pickOnScreen()}>Select on screen</button></div>}
-    <div className="actions">
-      {field('left', 'Left')}{field('top', 'Top')}{field('right', 'Right')}{field('bottom', 'Bottom')}
-      <button onClick={() => void save()}>Save</button>
-      <button onClick={() => void reset()}>Reset to default</button>
-    </div>
-    {status && <p className="muted" role="status">{status}</p>}
+    {isTauri() && <div className="ui-row"><button className="primary" onClick={() => void pickOnScreen()}>Select on screen</button><small>Drag a box around the mod list under the minimap</small></div>}
+    <details className="ft-details">
+      <summary>Exact region, % of the game window</summary>
+      <div className="ft-roi">
+        {field('left', 'Left')}{field('top', 'Top')}{field('right', 'Right')}{field('bottom', 'Bottom')}
+      </div>
+      <div className="ui-row">
+        <button onClick={() => void save()}>Save</button>
+        <button className="ghost" onClick={() => void reset()}>Reset to default</button>
+      </div>
+    </details>
+    {status && <small role="status">{status}</small>}
   </div>;
 }
 
 export function RewardPricesPage({bindings, onBindings}: HotkeyProps) {
   const key = bindings.rewards?.key;
+  const mapKey = bindings['map-mods']?.key;
   return <div className="feature-tab">
-    <section>
-      <h2>How it works</h2>
-      <p>Open a reward choice in game: an Expedition Remnant (runes, Fluxes, Alloys…), a vendor (Rog, Gwennen, Tujen, Dannig), the Ritual altar or a reward chest. Press the hotkey: Exile Desk reads the item names from the screen (Windows text recognition, no memory reading) and puts a price tag next to each one, with a list sorted by value and the best pick starred.</p>
-      <Keys rows={[
-        [key ? shortcutLabel(key) : 'Ctrl+Shift+E', 'Read the screen and show prices; again to hide'],
-        [bindings['map-mods']?.key ? shortcutLabel(bindings['map-mods'].key) : 'Ctrl+Shift+M', 'Read the map mods under the minimap once you enter a map'],
-        ['Ctrl+D', 'Full price check of the item under the cursor'],
+    <ol className="ui-steps" aria-label="How it works">
+      <Step n={1} title="Open a reward" live>Expedition, vendor, Ritual or a chest</Step>
+      <Step n={2} title="Press the hotkey"><Keys combo={key ? shortcutLabel(key) : 'Ctrl+Shift+E'}/></Step>
+      <Step n={3} title="Read the tags">Best pick is starred; hides after 12 s</Step>
+    </ol>
+
+    <Card title="Keys" help={<><p>Exile Desk reads item names from the screen with Windows text recognition — no game memory is read.</p><p>Prices are poe.ninja snapshots for the league picked in Settings, kept for offline use. Items without a market price show “no price”.</p></>}
+      actions={!isTauri() && <button onClick={() => window.open('?rewards&demo=1', 'exile-rewards', 'popup,width=1400,height=800')}>Preview with an example</button>}>
+      <KeyList rows={[
+        [<Keys combo={key ? shortcutLabel(key) : 'Ctrl+Shift+E'}/>, 'Price the rewards on screen; again to hide'],
+        [<Keys combo={mapKey ? shortcutLabel(mapKey) : 'Ctrl+Shift+M'}/>, 'Read the map mods under the minimap'],
+        [<Keys combo="Ctrl+D"/>, 'Price check the item under the cursor'],
       ]}/>
-      <p className="muted">Prices come from the market server (poe.ninja snapshots for the league picked in Settings) and are kept for offline use. Items without a market price show “no price”. The tags hide by themselves after 12 seconds.</p>
-      {!isTauri() && <div className="actions"><button onClick={() => window.open('?rewards&demo=1', 'exile-rewards', 'popup,width=1400,height=800')}>Preview with an example</button></div>}
-    </section>
-    <section>
-      <h2>Settings</h2>
+    </Card>
+
+    <Card title="Hotkeys" help={<p>Text recognition works best with the in-game UI scale at 100% or more and the reward window fully visible.</p>}>
       <HotkeyField command="rewards" label="Reward prices" bindings={bindings} onChange={onBindings}/>
       <HotkeyField command="map-mods" label="Map mods under the minimap" bindings={bindings} onChange={onBindings}/>
+    </Card>
+
+    <Card title="Map mod region" sub="Where the map mods are read from">
       <MapRoiSettings/>
-      <p className="muted">Tip: text recognition works best with the in-game UI scale at 100% or more and the reward window fully visible.</p>
-    </section>
+    </Card>
   </div>;
 }

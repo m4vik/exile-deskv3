@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {Help, ItemIcon} from './ui/components';
 import {distributeBuildHints, stripPobHints, type PobBuildProfile} from '../shared/pobBuild';
 import {read, write, type Step} from './native';
 import {readPobProfile, SAMPLE_POB_DEMO_XML} from './pob';
@@ -91,10 +92,9 @@ export function BuildProfilePanel({
     <section>
       <details open={!!profile}>
         <summary>PoB2 build profile and per-act hints</summary>
-        <p>
-          Import an export code or XML from Path of Building 2. Exile Desk reads the class, ascendancy and gem links and
-          lists gems by campaign town stage. The act is estimated from each gem’s level in the export.
-        </p>
+        <div className="ui-row pob-intro"><small>Paste a Path of Building 2 export to get gem hints per act</small>
+          <Help><p>Exile Desk reads the class, ascendancy and gem links and lists gems by campaign town stage.</p><p>The act is estimated from each gem’s level in the export.</p></Help>
+        </div>
 
         <label>
           PoB2 export code or XML
@@ -154,34 +154,34 @@ export function BuildProfilePanel({
             </div>
 
             {Object.keys(profile.stats).length > 0 && (
-              <div className="stat-strip">
+              <div className="ui-stats">
                 {profile.stats.FullDPS !== undefined && (
-                  <div>
+                  <div className="ui-stat">
                     <small>Full DPS</small>
-                    <strong>{fmt(profile.stats.FullDPS)}</strong>
+                    <b>{fmt(profile.stats.FullDPS)}</b>
                   </div>
                 )}
                 {profile.stats.TotalEHP !== undefined && (
-                  <div>
-                    <small>Effective HP (EHP)</small>
-                    <strong>{fmt(profile.stats.TotalEHP)}</strong>
+                  <div className="ui-stat">
+                    <small>Effective HP</small>
+                    <b>{fmt(profile.stats.TotalEHP)}</b>
                   </div>
                 )}
                 {profile.stats.Life !== undefined && (
-                  <div>
+                  <div className="ui-stat">
                     <small>Life / ES</small>
-                    <strong>
+                    <b>
                       {fmt(profile.stats.Life)}
                       {profile.stats.EnergyShield ? ` / ${fmt(profile.stats.EnergyShield)}` : ''}
-                    </strong>
+                    </b>
                   </div>
                 )}
                 {(profile.stats.FireResist !== undefined || profile.stats.ColdResist !== undefined) && (
-                  <div>
-                    <small>Resistances F / C / L</small>
-                    <strong>
-                      {profile.stats.FireResist ?? '—'}% / {profile.stats.ColdResist ?? '—'}% / {profile.stats.LightningResist ?? '—'}%
-                    </strong>
+                  <div className="ui-stat">
+                    <small>Fire / Cold / Light.</small>
+                    <b>
+                      {profile.stats.FireResist ?? '—'} / {profile.stats.ColdResist ?? '—'} / {profile.stats.LightningResist ?? '—'}
+                    </b>
                   </div>
                 )}
               </div>
@@ -192,14 +192,14 @@ export function BuildProfilePanel({
                 <thead>
                   <tr>
                     <th>Estimated stage</th>
-                    <th>Gems and supports from PoB2</th>
+                    <th>Gems (level on the icon)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {gemsByAct.map(group => (
                     <tr key={group.act}>
                       <td>{ACT_LABELS[group.act]}</td>
-                      <td>{group.gems.map(g => `${g.name} (lvl ${g.level})`).join(', ')}</td>
+                      <td><span className="item-row">{group.gems.map((g, i) => <ItemIcon key={g.name + i} id={g.name} count={g.level} size={28} note={`Level ${g.level} in the export`}/>)}</span></td>
                     </tr>
                   ))}
                 </tbody>

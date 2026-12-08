@@ -385,6 +385,12 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
       a.click();
       return undefined as T;
     }
+    case 'open_link': {
+      const parsed = new URL(String(args.url ?? ''));
+      if (parsed.protocol !== 'https:') throw Error("This link can't be opened from Exile Desk.");
+      window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
+      return undefined as T;
+    }
     case 'trade_link': {
       const rawUrl = String(args.url ?? '').trim();
       let parsed: URL;

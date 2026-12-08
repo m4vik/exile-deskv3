@@ -3,13 +3,16 @@ import React, {useEffect, useState} from 'react';
 import {ItemArt} from './atlasCatalog';
 import {encodeTradeQuery} from '../shared/tradeQuery';
 import {call, read} from './native';
+import {ItemIcon, openLink} from './ui/components';
+import {UiIcon} from './ui/icons';
+import {poe2dbUrl} from '../shared/itemInfo';
 import './craft.css';
 
 const RARITY_LABEL = {normal: 'Normal', magic: 'Magic', rare: 'Rare'} as const;
 
 /** Icon of an item or currency with its name on hover; falls back to the name only where no art exists. */
 function Tool({name, size = 30}: {name: string; size?: number}) {
-  return <span className="rc-tool" title={name}><ItemArt name={name} size={size}/></span>;
+  return <span className="rc-tool"><ItemIcon id={name} size={size} link={false}/></span>;
 }
 
 export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name: string; quantity: number}[]) => void}) {
@@ -80,8 +83,8 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
           })}
         </ul>
         <footer className="rc-item-actions">
-          <button disabled={!league} onClick={() => void openBase()}>Base on Trade ↗</button>
-          <a href={'https://poe2db.tw/us/' + recipe.base.replaceAll(' ', '_')} target="_blank" rel="noreferrer">Base and modifiers ↗</a>
+          <button disabled={!league} onClick={() => void openBase()}>Base on Trade <UiIcon name="external" size={14}/></button>
+          <button type="button" className="ghost" onClick={() => openLink(poe2dbUrl(recipe.base))}>Mods on poe2db <UiIcon name="external" size={14}/></button>
           <button className="primary" onClick={() => onBudget(recipe.title, [...materials].map(([name, quantity]) => ({name, quantity})))}>Shopping list →</button>
         </footer>
       </article>
@@ -105,11 +108,10 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
               {state === 'now' && <div className="rc-step-body">
                 <div className="rc-step-use">
                   <small>Use</small>
-                  <span>{tools.map(tool => <span key={tool} className="rc-use-chip"><ItemArt name={tool} size={22}/>{tool}</span>)}</span>
+                  <span>{tools.map(tool => <span key={tool} className="rc-use-chip"><ItemIcon id={tool} size={22} label/></span>)}</span>
                 </div>
                 <p className="rc-step-text">{stage.text}</p>
                 {index > 0 && <p className="rc-step-result"><small>Expected result</small><span>+ {stage.mod}</span></p>}
-                <p className="rc-step-check">Check the item before the next step.</p>
               </div>}
             </li>;
           })}
@@ -124,7 +126,7 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
     <div className="rc-shopping">
       <strong>You need</strong>
       <div className="rc-shopping-icons">
-        {[...materials].map(([name, count]) => <span key={name} title={`${name} × ${count}`}><ItemArt name={name} size={32}/><small>×{count}</small></span>)}
+        {[...materials].map(([name, count]) => <ItemIcon key={name} id={name} size={32} count={count}/>)}
       </div>
     </div>
     {message && <small role="status">{message}</small>}

@@ -8,6 +8,7 @@ import {
 import {searchLimit} from '../shared/searchQuery';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
 import {broadcast, call, isTauri, read, subscribe, useOverlayFit} from './native';
+import {Help} from './ui/components';
 import {CurrencyIcon} from './currencyArt';
 import {RegexModPicker} from './regexModPicker';
 import vendorPresets from './vendor-presets.json';
@@ -169,10 +170,9 @@ export function RegexEditor({library, update, draft, setDraft, inputRef, onBuild
       </div>
 
       {!!category && count(category) > 0 && <div className="rx-hotkey-strip">
-        <span><b>In game:</b> open this folder's menu with a key</span>
+        <span className="ui-row" style={{gap: 6}}><b>Folder hotkey</b><Help>Press it in game with the stash or vendor search open: a list of this folder's strings appears to pick from.</Help></span>
         <ShortcutButton label={'Folder key: ' + category} value={library.categoryKeys?.[category]}
           onChange={key => void perform(() => update(current => assignRegexShortcut(current,'category',category,key)), 'Folder key saved.')}/>
-        <small>Press it with the stash or vendor search open — a list appears to pick a string from.</small>
       </div>}
 
       {bulk ? <BulkRegexEditor key={category} category={category} library={library} update={update} onClose={() => setBulk(false)}/> : <>

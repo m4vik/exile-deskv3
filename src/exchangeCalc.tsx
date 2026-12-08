@@ -6,6 +6,7 @@ import {
 } from '../shared/marketBar';
 import './exchangeCalc.css';
 import {CurrencyIcon, currencyName, useCurrencyCatalog} from './currencyArt';
+import {EmptyState, ItemIcon} from './ui/components';
 import {marketGet, marketProblem} from './vaalStreetData';
 import {broadcast, call, isTauri, read, write} from './native';
 
@@ -160,15 +161,15 @@ export function ExchangeCalcStandalone() {
       </span>
       <input type="search" placeholder="Find an item" value={query} onChange={event => setQuery(event.target.value)} disabled={state !== 'ready'}/>
     </div>
-    {state === 'loading' && <p className="muted">Loading the exchange list…</p>}
-    {state === 'offline' && <p className="muted">{problem}</p>}
-    {state === 'ready' && items.length === 0 && <p className="muted">No exchange data for this league yet. Load the GGG archive on the Market tab.</p>}
+    {state === 'loading' && <small>Loading the exchange list…</small>}
+    {state === 'offline' && <p className="ui-notice ui-notice-warning">{problem}</p>}
+    {state === 'ready' && items.length === 0 && <EmptyState icon="divine" title="No exchange data for this league">Pick another league in the header, or load the GGG archive on the Market tab.</EmptyState>}
     {state === 'ready' && items.length > 0 && <ul className="vs-list">
       {rows.map(item => {
         const price = convertBarPrice(item.priceEx, currency, rates);
         return <li key={item.id}>
           <button type="button" className={picked?.id === item.id ? 'vs-on' : ''} aria-pressed={picked?.id === item.id} onClick={() => setPicked(item)}>
-            <CurrencyIcon id={item.id} size={20}/>
+            <ItemIcon id={item.id} size={20} link={false}/>
             <span>{ready ? currencyName(item.id) : item.id.split('/').at(-1)}</span>
             <small>{price === null ? 'no rate' : `${formatBarPrice(price)}${unit}`}</small>
           </button>
@@ -214,22 +215,22 @@ export function BarPinsPicker() {
 
   return <fieldset className="bar-pins">
     <legend>Ticker slots (Endgame and Uber bars)</legend>
-    <p className="muted">Pin up to {MAX_BAR_PINS} items you farm or buy (waystones, splinters, runes…). They show first on the market ticker; click any ticker price in game for the exchange calculator.</p>
+    <small>Pin up to {MAX_BAR_PINS} items to show first on the bars' market ticker.</small>
     <div className="bar-pins-chosen">
       {pins.length === 0 && <span className="muted">Nothing pinned yet.</span>}
       {pins.map(id => <button key={id} type="button" className="bar-pin" onClick={() => save(pins.filter(pin => pin !== id))} title="Remove from the ticker">
-        <CurrencyIcon id={id} size={18}/>{ready ? currencyName(id) : id.split('/').at(-1)} <span aria-hidden="true">✕</span>
+        <ItemIcon id={id} size={18} link={false}/>{ready ? currencyName(id) : id.split('/').at(-1)} <span aria-hidden="true">✕</span>
       </button>)}
     </div>
-    {state === 'offline' && <p className="muted">{problem}</p>}
-    {state === 'ready' && items.length === 0 && <p className="muted">No exchange data for this league yet. Load the GGG archive on the Market tab.</p>}
+    {state === 'offline' && <p className="ui-notice ui-notice-warning">{problem}</p>}
+    {state === 'ready' && items.length === 0 && <EmptyState icon="divine" title="No exchange data for this league">Pick another league in the header.</EmptyState>}
     {state === 'ready' && items.length > 0 && <>
       <input type="search" placeholder="Find an item (most traded first)" value={query} onChange={event => setQuery(event.target.value)}
         disabled={pins.length >= MAX_BAR_PINS}/>
       <ul className="bar-pins-list">
         {shown.map(item => <li key={item.id}>
           <button type="button" disabled={pins.length >= MAX_BAR_PINS} onClick={() => save([...pins, item.id])}>
-            <CurrencyIcon id={item.id} size={18}/><span>{ready ? currencyName(item.id) : item.id.split('/').at(-1)}</span>
+            <ItemIcon id={item.id} size={18} link={false}/><span>{ready ? currencyName(item.id) : item.id.split('/').at(-1)}</span>
             <small>{formatBarPrice(item.priceEx)} ex</small>
           </button>
         </li>)}

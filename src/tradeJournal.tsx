@@ -1,4 +1,5 @@
 import {CurrencyIcon,currencyShortName} from './currencyArt';
+import {EmptyState} from './ui/components';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {read,write} from './native';
 import {addSale,journalSummary,replaceSale,positionResult,positionTurnover,type TradePosition,type TradeSale} from '../shared/tradeJournal';
@@ -76,7 +77,7 @@ function Position({value,busy,onSale}:{value:TradePosition;busy:boolean;onSale:(
    <button disabled={busy}>{editing===null?'Record sale':'Save sale'}</button>
    {editing!==null&&<button type="button" disabled={busy} onClick={()=>setForm(null)}>Cancel</button>}
   </div>
-  {error&&<p role="alert">{error}</p>}
+  {error&&<p role="alert" className="ui-notice ui-notice-negative">{error}</p>}
  </form>;
 
  return <details className="journal-position">
@@ -166,9 +167,9 @@ export function TradeJournal({league}:{league:string}){
     <small>Profit counts sold units and costs. Cross-currency totals use the rate saved when the purchase was recorded.</small>
    </div>
    <div className="journal-filters">
-    <div className="segmented" aria-label="Position status">
+    <div className="ui-segmented" aria-label="Position status">
      {([['all','All'],['open','Open'],['closed','Closed']] as const).map(([id,label])=>
-      <button key={id} type="button" className="seg" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
+      <button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
     </div>
     <input aria-label="Find a position" placeholder="Item or currency" value={search} onChange={event=>setSearch(event.target.value)}/>
    </div>
@@ -177,8 +178,8 @@ export function TradeJournal({league}:{league:string}){
    const updated=index===null?addSale(position,sale):replaceSale(position,index,sale);
    await save(positions.map(row=>row.id===position.id?updated:row));
   }}/>)}
-  {ready&&!visible.length&&<p>{leaguePositions.length?'No positions found.':'No purchases in this league yet.'}</p>}
-  {error&&<p role="alert">{error}</p>}
+  {ready&&!visible.length&&<EmptyState icon="artificers" title={leaguePositions.length?'No positions found':'No purchases in this league yet'}>{leaguePositions.length?'Clear the filter to see all positions.':'Record a purchase from the Flip view.'}</EmptyState>}
+  {error&&<p role="alert" className="ui-notice ui-notice-negative">{error}</p>}
  </section>;
 }
 

@@ -1,6 +1,7 @@
 import {ZoneObjectives} from './zoneObjectives';
 import {GuideLegend, RewardChips, TrickList, useGuideMode} from './campaignRewardHint';
 import {rewardsAt, rewardsBySteps, stepLocations, tricksAt, tricksBySteps} from '../shared/campaignGuide';
+import {groupByLocation} from '../shared/campaignBlocks';
 import React, {useMemo, useState} from 'react';
 import {
   classifyStepKind,
@@ -215,6 +216,14 @@ export function CampaignTracker({
   const [logNotice, setLogNotice] = useState('');
   const [comparisonId, setComparisonId] = useState<Comparison['id']>();
   const [detailView, setDetailView] = useState<'steps' | 'zones'>('steps');
+  // Locations whose open state the player flipped: finished ones start folded, the rest open.
+  const [toggledBlocks, setToggledBlocks] = useState<Set<string>>(new Set());
+  const toggleBlock = (key: string) => setToggledBlocks(current => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  });
   const [guideMode, setGuideMode] = useGuideMode();
 
   const sourceSteps = active ? run!.steps : steps;
@@ -482,6 +491,17 @@ export function CampaignTracker({
           </div>;
         })}
 
+        {detailView === 'steps' && active && (() => {
+          const nowIndex = paces.findIndex(row => row.status === 'current');
+          if (nowIndex < 0) return null;
+          const here = sourceSteps[nowIndex];
+          const next = sourceSteps[nowIndex + 1];
+          return <p className="loc-now">
+            Now: <b>{here.zone || here.name}</b> · {here.name}
+            {next ? <> · Next: <b>{next.zone || next.name}</b></> : ' · last step'}
+          </p>;
+        })()}
+
         {detailView === 'steps' ? <div className="pace-table" role="table" aria-label="Steps and times">
           <div className="pace-row pace-row-head" role="row">
             <span role="columnheader">Step</span>
@@ -490,8 +510,23 @@ export function CampaignTracker({
           </div>
           {detailActs.map(act => <React.Fragment key={act.id}>
             {shownAct === 'all' && <div className="pace-group" role="row"><span role="cell">{act.label}</span></div>}
-            {sourceSteps.slice(act.startIndex, act.endIndex + 1).map((step, offset) => {
-              const index = act.startIndex + offset;
+            {groupByLocation(sourceSteps, act.startIndex, act.endIndex).map(block => {
+              const states = block.steps.map(index => paces[index].status);
+              const state = states.includes('current') ? 'current' : states.every(status => status === 'done') ? 'done' : 'todo';
+              const key = `${act.id}:${block.key}`;
+              const open = (state !== 'done') !== toggledBlocks.has(key);
+              const lastEnd = paces[block.steps[block.steps.length - 1]].endMs;
+              return <React.Fragment key={key}>
+                <div className="pace-group loc-head" role="row" data-state={state}>
+                  <button type="button" className="loc-toggle" aria-expanded={open} onClick={() => toggleBlock(key)}>
+                    <b>{block.title}</b>
+                    <small>{block.steps.filter(index => paces[index].status === 'done').length}/{block.steps.length} steps</small>
+                    {state === 'done' && lastEnd !== null && <small className="mono">{short(lastEnd)}</small>}
+                    <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+                  </button>
+                </div>
+                {open && block.steps.map(index => {
+              const step = sourceSteps[index];
               const row = paces[index];
               const isCurrent = row.status === 'current';
               return <div key={index} role="row" className="pace-row" data-status={row.status}>
@@ -515,6 +550,8 @@ export function CampaignTracker({
                     : row.targetEndMs !== null ? <small className="mono">plan {short(row.targetEndMs)}</small> : <small>{step.zone ? 'auto' : 'auto on next zone'}</small>}
                 </span>
               </div>;
+                })}
+              </React.Fragment>;
             })}
           </React.Fragment>)}
         </div> : <LocationList zones={zones} target={comparison?.run.locationTimes} currentZone={run?.running ? run.locationEntry?.zone : undefined}

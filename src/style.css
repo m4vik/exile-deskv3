@@ -1,21 +1,28 @@
+/* Base elements. Colours, sizes and spacing come from the tokens in ui/ui.css; the short names
+   below are kept as aliases for older rules (--mint is now the gold accent). */
 :root {
-  font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
-  color: #edf2ef;
-  background: #121614;
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-bg);
   font-size: 14px;
   color-scheme: dark;
-  --bg: #121614;
-  --sidebar: #0d110f;
-  --surface: #181d1b;
-  --surface-hover: #212826;
-  --mint: #b6e7ae;
-  --mint-strong: #c8f5c0;
-  --line: #262e2b;
-  --muted: #9aa7a2;
-  --radius: 10px;
-  --danger: #f0a48a;
-  --mono: 'JetBrains Mono', Consolas, monospace;
+  --bg: var(--ui-bg);
+  --sidebar: var(--ui-bg-deep);
+  --surface: var(--ui-surface);
+  --surface-hover: var(--ui-surface-hover);
+  --mint: var(--ui-accent);
+  --mint-strong: var(--ui-accent-strong);
+  --line: var(--ui-line);
+  --muted: var(--ui-muted);
+  --radius: var(--ui-radius);
+  --danger: var(--ui-negative);
+  --mono: var(--ui-mono);
 }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2c322f; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #3c443f; background-clip: padding-box; border: 2px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
 
 * {
   box-sizing: border-box;
@@ -44,27 +51,44 @@ select,
 button,
 .file,
 .link-btn {
-  border: 1px solid #333c38;
-  background: #202624;
-  color: #e8ede9;
-  border-radius: 7px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-surface-2);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius-sm);
   padding: 7px 13px;
+  min-height: 32px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--ui-text-md);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 140ms var(--ui-ease), border-color 140ms var(--ui-ease), color 140ms var(--ui-ease);
 }
 
 button:hover,
 .file:hover,
 .link-btn:hover {
-  background: #313a37;
-  border-color: #46544e;
+  background: var(--ui-surface-hover);
+  border-color: #4a524d;
 }
+
+/* A pressed toggle (filter, period, currency…) looks the same everywhere. */
+button[aria-pressed='true'] {
+  border-color: var(--ui-accent-line);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent-strong);
+}
+
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ui-muted);
+}
+button.ghost:hover { background: var(--ui-surface-hover); color: var(--ui-text); }
+button.danger { color: var(--ui-negative); border-color: #5c2e24; background: transparent; }
+button.danger:hover { background: var(--ui-negative-soft); }
 
 button:disabled {
   opacity: 0.42;
@@ -178,8 +202,8 @@ a:focus-visible {
 
 .nav:hover,
 .settings:hover {
-  background: #1a211e;
-  color: #edf2ef;
+  background: var(--ui-surface-hover);
+  color: var(--ui-text);
 }
 
 .settings > span[aria-hidden] {
@@ -191,8 +215,8 @@ a:focus-visible {
 
 .nav.on,
 .settings.on {
-  color: #f1f6f2;
-  background: #1c2620;
+  color: var(--ui-accent-strong);
+  background: var(--ui-accent-soft);
 }
 
 .nav.on::before {
@@ -250,7 +274,33 @@ header {
 .header-meta {
   display: block;
   margin-top: 4px;
+  max-width: 60ch;
   font-variant-numeric: tabular-nums;
+}
+
+/* In-game windows: one joined group of icon + short label buttons. */
+.header-windows {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--ui-radius-sm) + 2px);
+  background: var(--ui-bg-deep);
+}
+.app > main > header .header-windows button {
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  padding: 5px 10px;
+  min-height: 30px;
+}
+.app > main > header .header-windows button:hover {
+  background: var(--ui-surface-hover);
+  color: var(--ui-text);
+}
+@media (max-width: 1180px) {
+  .header-windows button > span { display: none; }
+  .app > main > header .header-windows button { padding: 5px 8px; }
 }
 
 h1,
@@ -261,23 +311,26 @@ p {
 }
 
 h1 {
-  font-size: 24px;
+  font-size: var(--ui-text-2xl);
   letter-spacing: -0.03em;
-  font-weight: 700;
+  font-weight: 750;
+  color: var(--ui-text-strong);
   text-wrap: balance;
 }
 
 h2 {
-  font-size: 18px;
-  letter-spacing: -0.02em;
-  font-weight: 650;
-  margin: 0 0 14px;
+  font-size: var(--ui-text-lg);
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--ui-text-strong);
+  margin: 0 0 var(--ui-space-3);
 }
 
 h3 {
-  font-size: 15px;
-  font-weight: 650;
-  margin: 14px 0 6px;
+  font-size: var(--ui-text-base);
+  font-weight: 700;
+  color: var(--ui-text-strong);
+  margin: var(--ui-space-3) 0 var(--ui-space-2);
 }
 
 .sectionhead h2,
@@ -292,17 +345,26 @@ h3 {
 
 section,
 article {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  margin: 0 0 16px;
-  padding: 20px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  margin: 0 0 var(--ui-space-4);
+  padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5);
+}
+
+/* A card inside a card is a flat tile, not a second frame. */
+section section,
+section article,
+article article {
+  background: var(--ui-surface-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-radius: var(--ui-radius-sm);
 }
 
 .hero {
-  background: linear-gradient(115deg, #213025, #1b221e 65%, #1a201d);
-  border-color: #354739;
-  padding: 24px 26px;
+  background: linear-gradient(115deg, #2a2312, #1a1a15 60%, var(--ui-surface));
+  border-color: var(--ui-accent-line);
+  padding: var(--ui-space-5) 26px;
 }
 
 .hero h2 {
@@ -343,14 +405,15 @@ article {
   margin: 12px 0 16px;
 }
 
+/* The one main action of a card: gold, at most one per card. */
 .primary {
-  background: var(--mint);
-  color: #142115;
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
   border-color: transparent;
 }
 
 .primary:hover {
-  background: var(--mint-strong);
+  background: var(--ui-accent-strong);
   border-color: transparent;
 }
 
@@ -399,9 +462,12 @@ code {
 .step.current strong,
 .metric,
 .chosen,
-.hudtop b,
-.delta-pos {
+.hudtop b {
   color: var(--mint);
+}
+
+.delta-pos {
+  color: var(--ui-positive);
 }
 
 .delta-neg {
@@ -424,12 +490,31 @@ code {
 input,
 textarea,
 select {
-  border: 1px solid #333d39;
-  border-radius: 7px;
-  color: #edf3ef;
-  background: #0f1312;
-  padding: 8px 10px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-text);
+  background: var(--ui-bg-deep);
+  padding: 7px 10px;
+  min-height: 32px;
   min-width: 0;
+  transition: border-color 140ms var(--ui-ease);
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: #4a524d;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ui-faint);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  min-height: 0;
+  accent-color: var(--ui-accent);
 }
 
 input,

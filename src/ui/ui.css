@@ -1,0 +1,247 @@
+/* Exile Desk UI foundation: design tokens and shared building blocks for the dashboard, the in-game
+   overlay, the info bars and the floating panels. Rules: see docs/UI-STANDARDS.md.
+   Only classes live here (no element selectors), so transparent overlay windows keep their own page. */
+
+:root {
+  /* Surfaces: near-black with a faint warm cast, like the game's panels. */
+  --ui-bg: #0f1110;
+  --ui-bg-deep: #0a0c0b;
+  --ui-surface: #161917;
+  --ui-surface-2: #1d211f;
+  --ui-surface-hover: #242926;
+  --ui-overlay: rgba(13, 14, 12, 0.96);
+  --ui-line: #2a2f2c;
+  --ui-line-strong: #3b413d;
+
+  /* Text. Every pair below keeps ≥ 4.5:1 on --ui-surface. */
+  --ui-text: #ebe8df;
+  --ui-text-strong: #fbf7ec;
+  --ui-muted: #a8ada8;
+  --ui-faint: #8b918c;
+
+  /* Accent: PoE gold for the one main action, focus and the current place. */
+  --ui-accent: #d9b866;
+  --ui-accent-strong: #f0d48e;
+  --ui-accent-soft: #2a2413;
+  --ui-accent-line: #6e5a2c;
+  --ui-accent-ink: #17120a;
+
+  /* Meaning. */
+  --ui-positive: #8fd48a;
+  --ui-positive-soft: #18291a;
+  --ui-negative: #f2967f;
+  --ui-negative-soft: #2e1914;
+  --ui-warning: #e8b95c;
+  --ui-warning-soft: #2c2312;
+  --ui-info: #91bde3;
+  --ui-info-soft: #16222d;
+
+  /* Item colours, as in game. */
+  --ui-r-normal: #d4d4d0;
+  --ui-r-magic: #9c9cff;
+  --ui-r-rare: #eded7f;
+  --ui-r-unique: #d88c4c;
+  --ui-r-gem: #4cc8bd;
+  --ui-r-currency: #cdbe95;
+
+  /* Shape and rhythm: a 4 px grid. */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-radius-sm: 6px;
+  --ui-radius: 10px;
+  --ui-radius-lg: 14px;
+  --ui-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --ui-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Type. */
+  --ui-font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --ui-mono: 'JetBrains Mono', Consolas, monospace;
+  --ui-text-xs: 11px;
+  --ui-text-sm: 12px;
+  --ui-text-md: 13px;
+  --ui-text-base: 14px;
+  --ui-text-lg: 16px;
+  --ui-text-xl: 20px;
+  --ui-text-2xl: 24px;
+}
+
+/* ---- Layout ---------------------------------------------------------------------------------- */
+
+.ui-stack { display: grid; gap: var(--ui-space-3); }
+.ui-row { display: flex; align-items: center; gap: var(--ui-space-2); flex-wrap: wrap; }
+.ui-row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); flex-wrap: wrap; }
+.ui-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--ui-space-3); }
+.ui-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--ui-space-4); align-items: start; }
+@media (max-width: 980px) { .ui-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* Card: the one container. A card has a head (title + optional actions) and a body. */
+.ui-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5);
+  margin: 0 0 var(--ui-space-4);
+}
+.ui-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3);
+  margin: 0 0 var(--ui-space-3); flex-wrap: wrap;
+}
+.ui-card-head h2, .ui-card-head h3 { margin: 0; }
+.ui-card-head > div { display: grid; gap: 2px; min-width: 0; }
+.ui-card-sub { font-size: var(--ui-text-sm); color: var(--ui-muted); }
+.ui-tile {
+  display: grid; gap: var(--ui-space-1); padding: var(--ui-space-3);
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2);
+}
+
+/* Section label above a group of controls. */
+.ui-label {
+  display: block; margin: 0 0 var(--ui-space-2);
+  font-size: var(--ui-text-xs); font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ui-faint);
+}
+
+/* ---- Steps (the Conveyor "capture → price → sell" pattern) ---------------------------------- */
+
+.ui-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--ui-space-3); margin: 0 0 var(--ui-space-4); padding: 0; list-style: none; }
+.ui-step {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ui-space-1) var(--ui-space-3); align-items: start;
+  padding: var(--ui-space-3) var(--ui-space-4); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-surface);
+}
+.ui-step-num {
+  grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 13px/1 var(--ui-font); color: var(--ui-accent-ink); background: var(--ui-accent);
+}
+.ui-step b { color: var(--ui-text-strong); font-size: var(--ui-text-base); }
+.ui-step small { color: var(--ui-muted); font-size: var(--ui-text-sm); line-height: 1.4; }
+.ui-step-live { border-color: var(--ui-accent-line); background: linear-gradient(var(--ui-accent-soft), var(--ui-surface)); }
+
+/* ---- Numbers --------------------------------------------------------------------------------- */
+
+.ui-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--ui-space-2); }
+.ui-stat { display: grid; gap: 2px; padding: var(--ui-space-2) var(--ui-space-3); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2); min-width: 0; }
+.ui-stat > small { font-size: var(--ui-text-xs); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ui-faint); }
+.ui-stat > b { font: 650 var(--ui-text-xl)/1.15 var(--ui-mono); font-variant-numeric: tabular-nums; color: var(--ui-text-strong); }
+.ui-num { font-family: var(--ui-mono); font-variant-numeric: tabular-nums; }
+.ui-up { color: var(--ui-positive); }
+.ui-down { color: var(--ui-negative); }
+
+/* ---- Chips, badges, segmented choices -------------------------------------------------------- */
+
+.ui-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+  font: 700 var(--ui-text-xs)/1.4 var(--ui-font); letter-spacing: 0.03em; white-space: nowrap;
+  color: var(--ui-muted); background: var(--ui-surface-2); border: 1px solid var(--ui-line);
+}
+.ui-badge-accent { color: var(--ui-accent-strong); background: var(--ui-accent-soft); border-color: var(--ui-accent-line); }
+.ui-badge-positive { color: var(--ui-positive); background: var(--ui-positive-soft); border-color: #2f5a32; }
+.ui-badge-negative { color: var(--ui-negative); background: var(--ui-negative-soft); border-color: #6b3226; }
+.ui-badge-warning { color: var(--ui-warning); background: var(--ui-warning-soft); border-color: #6a5223; }
+.ui-badge-info { color: var(--ui-info); background: var(--ui-info-soft); border-color: #2c4a64; }
+
+/* One choice out of a few: a joined row of buttons with aria-pressed. */
+.ui-segmented { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--ui-line); border-radius: calc(var(--ui-radius-sm) + 2px); background: var(--ui-bg-deep); flex-wrap: wrap; }
+.ui-segmented > button { border: 0 !important; background: transparent; padding: 5px 11px; border-radius: var(--ui-radius-sm); color: var(--ui-muted); }
+.ui-segmented > button:hover { background: var(--ui-surface-hover); color: var(--ui-text); }
+.ui-segmented > button[aria-pressed='true'] { background: var(--ui-surface-2); color: var(--ui-accent-strong); box-shadow: inset 0 0 0 1px var(--ui-accent-line); }
+
+/* Icon-only button (toolbar). Name goes in title + aria-label. */
+.ui-icon-btn { padding: 0 !important; width: 32px; height: 32px; justify-content: center; }
+.ui-icon-btn svg { width: 17px; height: 17px; }
+
+/* ---- Help, empty states, notices ------------------------------------------------------------- */
+
+/* "?" next to a title: the long explanation lives in its tooltip, not on the page. */
+.ui-help {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  border: 1px solid var(--ui-line-strong); color: var(--ui-muted); font: 700 11px/1 var(--ui-font);
+  cursor: help; vertical-align: middle; flex: none; background: transparent; padding: 0;
+}
+.ui-help:hover, .ui-help:focus-visible { color: var(--ui-accent-strong); border-color: var(--ui-accent-line); }
+.ui-help-card {
+  position: fixed; z-index: 60; max-width: 340px; padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-sm); background: var(--ui-bg-deep);
+  color: var(--ui-text); font: 400 var(--ui-text-sm)/1.45 var(--ui-font); box-shadow: var(--ui-shadow); pointer-events: none;
+}
+.ui-help-card p { margin: 0 0 6px; color: var(--ui-text); line-height: 1.45; }
+.ui-help-card p:last-child { margin: 0; }
+
+.ui-empty {
+  display: grid; justify-items: center; gap: var(--ui-space-2); padding: var(--ui-space-5) var(--ui-space-4); text-align: center;
+  border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-radius); color: var(--ui-muted);
+}
+.ui-empty b { color: var(--ui-text); font-size: var(--ui-text-base); }
+.ui-empty small { max-width: 46ch; }
+
+.ui-notice {
+  display: flex; gap: var(--ui-space-2); align-items: flex-start; padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line); background: var(--ui-surface-2);
+  color: var(--ui-text); font-size: var(--ui-text-md); line-height: 1.45; margin: 0 0 var(--ui-space-3);
+}
+.ui-notice-warning { border-color: #6a5223; background: var(--ui-warning-soft); }
+.ui-notice-negative { border-color: #6b3226; background: var(--ui-negative-soft); }
+.ui-notice-info { border-color: #2c4a64; background: var(--ui-info-soft); }
+
+/* Keys. */
+.ui-kbd, .ui-keys kbd {
+  display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 5px; text-align: center;
+  font: 650 11px/1.2 var(--ui-mono); color: var(--ui-text); background: var(--ui-surface-2);
+  border: 1px solid var(--ui-line-strong); border-bottom-width: 2px; white-space: nowrap;
+}
+.ui-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--ui-space-2) var(--ui-space-5); margin: 0; }
+.ui-keys > div { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: var(--ui-space-3); align-items: baseline; }
+.ui-keys dt, .ui-keys dd { margin: 0; }
+.ui-keys dd { color: var(--ui-muted); font-size: var(--ui-text-md); }
+
+/* ---- Items ----------------------------------------------------------------------------------- */
+
+/* Icon in place of an item name. The name, card and poe2db link are in the hover card. */
+.item-icon {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  border-radius: var(--ui-radius-sm); cursor: default; position: relative; max-width: 100%;
+}
+.item-icon[data-link] { cursor: pointer; }
+.item-icon:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.item-icon > .currency-icon { flex: none; }
+.item-icon > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-text); font-weight: 600; }
+.item-icon.is-unique > span { color: var(--ui-r-unique); }
+.item-icon.is-gem > span { color: var(--ui-r-gem); }
+.item-icon > i {
+  position: absolute; right: -3px; bottom: -4px; padding: 0 3px; border-radius: 4px;
+  font: 700 10px/1.35 var(--ui-mono); font-style: normal; color: var(--ui-text-strong); background: rgba(0, 0, 0, 0.82);
+}
+.item-icon.has-label > i { position: static; background: none; padding: 0; color: var(--ui-muted); }
+
+.item-tip {
+  position: fixed; z-index: 70; width: 300px; max-width: calc(100vw - 12px); pointer-events: none;
+  border: 1px solid #5d4c28; border-radius: var(--ui-radius-sm); overflow: hidden;
+  background: linear-gradient(#1a1610, #100e0a); color: var(--ui-text); box-shadow: var(--ui-shadow);
+  font: 400 12.5px/1.4 var(--ui-font);
+}
+.item-tip header {
+  display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #3a3020;
+  background: linear-gradient(90deg, #2a2112, #17130c);
+}
+.item-tip header img, .item-tip header .currency-icon { width: 40px; height: 40px; flex: none; object-fit: contain; }
+.item-tip header div { display: grid; gap: 1px; min-width: 0; }
+.item-tip header b { color: var(--ui-text-strong); font-size: 13.5px; line-height: 1.2; }
+.item-tip header small { color: #b8a77e; font-size: 11px; }
+.item-tip.is-unique header b { color: var(--ui-r-unique); }
+.item-tip.is-gem header b { color: var(--ui-r-gem); }
+.item-tip ul { list-style: none; margin: 0; padding: 8px 10px; display: grid; gap: 2px; color: #a9b8ff; }
+.item-tip ul li { line-height: 1.35; }
+.item-tip blockquote { margin: 0; padding: 0 10px 8px; color: #b07d43; font-style: italic; font-size: 11.5px; }
+.item-tip footer { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid #2c261a; color: var(--ui-faint); font-size: 10.5px; }
+.item-tip footer b { color: #c9b27a; font-weight: 600; }
+.item-tip-loading { padding: 8px 10px; color: var(--ui-faint); font-size: 11.5px; }
+
+/* A list of item icons, e.g. rewards or costs. */
+.item-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* ---- Motion ---------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ui-card, .ui-tile, .item-icon { transition: none !important; }
+}

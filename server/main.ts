@@ -8,6 +8,7 @@ import {timingSafeEqual} from 'node:crypto';
 import {Archive,type Digest} from './store.ts';
 import {BAR_TARGETS,cleanBarPins,exchangeCatalog,marketBarFromPairs,pinnedBarItems,ratesFromItems,type BarItem} from '../shared/marketBar.ts';
 import {archiveDays,rankLongIdeas,rankShortIdeas,type FlipIdeas} from '../shared/flipIdeas.ts';
+import {parsePoe2dbItem,poe2dbUrl,type ItemInfo} from '../shared/itemInfo.ts';
 const root=process.env.DATA_DIR??'market-data'; mkdirSync(root,{recursive:true});
 // Per-request info logging wrote a line to market.log for every UI poll; keep warnings only.
 const store=new Archive(join(root,'market.sqlite'));const api=Fastify({logger:{level:process.env.MARKET_LOG_LEVEL??'warn'}});
@@ -326,6 +327,29 @@ api.get<{Querystring:{league:string;type:string}}>('/v1/overview',async(req,repl
   const url='https://poe.ninja/poe2/api/economy/'+category+'/overview?'+new URLSearchParams({league,type});
   if(!flights.has(url))flights.set(url,overview(url).finally(()=>flights.delete(url)));
   try{return await flights.get(url)}catch(e){return reply.code(503).send({error:String(e)})}
+});
+// Item cards for icon tooltips (name, mods, flavour) from poe2db, kept 30 days. The app window can't read
+// poe2db itself (no CORS), so the local server fetches it, one request per name at a time.
+const ITEM_INFO_TTL=30*86400000;
+async function itemInfo(name:string):Promise<ItemInfo>{
+  const url=poe2dbUrl(name);
+  const old=store.db.prepare('SELECT * FROM cache WHERE url=?').get(url);
+  if(old&&Date.now()-Number(old.fetched)<ITEM_INFO_TTL)return JSON.parse(String(old.json));
+  try{
+    const res=await fetch(url,{headers:{'User-Agent':USER_AGENT},signal:AbortSignal.timeout(15000)});
+    if(res.status===404){const info={...parsePoe2dbItem(name,''),found:false};store.db.prepare('INSERT OR REPLACE INTO cache VALUES(?,?,?,?)').run(url,'',JSON.stringify(info),Date.now());return info;}
+    if(!res.ok)throw Error('poe2db: HTTP '+res.status);
+    const info=parsePoe2dbItem(name,await res.text());
+    store.db.prepare('INSERT OR REPLACE INTO cache VALUES(?,?,?,?)').run(url,'',JSON.stringify(info),Date.now());
+    return info;
+  }catch(e){if(old)return JSON.parse(String(old.json));throw e}
+}
+api.get<{Querystring:{name?:string}}>('/v1/item-info',async(req,reply)=>{
+  const name=typeof req.query.name==='string'?req.query.name.trim():'';
+  if(!name||name.length>80||/[<>{}\\]/.test(name))return reply.code(400).send({error:'Provide an item name.'});
+  const key='item-info:'+name.toLowerCase();
+  if(!flights.has(key))flights.set(key,itemInfo(name).finally(()=>flights.delete(key)));
+  try{return await flights.get(key)}catch(e){return reply.code(503).send({error:String(e)})}
 });
 await api.listen({host,port:Number(process.env.PORT??4178)});
 // First sync waits a little so app start-up (and game launch) isn't competing with the backfill.

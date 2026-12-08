@@ -346,6 +346,26 @@ fn open_craft_video(video_id: String, seconds: u32) -> Result<(), String> {
  let url = format!("https://www.youtube.com/watch?v={video_id}&t={seconds}s");
  open_in_browser(&url)
 }
+/// Sites the UI may open in the browser (item icons link to poe2db, references to the wikis and Trade).
+const LINK_HOSTS: [&str; 6] = ["poe2db.tw", "poe.ninja", "www.pathofexile.com", "www.poe2wiki.net", "mobalytics.gg", "www.youtube.com"];
+fn allowed_link(url: &str) -> Option<String> {
+ let parsed = tauri::Url::parse(url.trim()).ok()?;
+ let plain = parsed.scheme() == "https" && parsed.username().is_empty() && parsed.password().is_none() && parsed.port().is_none();
+ (plain && parsed.host_str().is_some_and(|host| LINK_HOSTS.contains(&host))).then(|| parsed.to_string())
+}
+#[tauri::command]
+fn open_link(url: String) -> Result<(), String> {
+ let url = allowed_link(&url).ok_or("This link can't be opened from Exile Desk.")?;
+ open_in_browser(&url)
+}
+#[test]
+fn only_known_sites_open_from_the_ui() {
+ assert!(allowed_link("https://poe2db.tw/us/Kaoms_Heart").is_some());
+ assert!(allowed_link("http://poe2db.tw/us/x").is_none());
+ assert!(allowed_link("https://poe2db.tw.evil.com/x").is_none());
+ assert!(allowed_link("https://user@poe2db.tw/x").is_none());
+ assert!(allowed_link("file:///C:/Windows").is_none());
+}
 /// Opens an https URL in the user's default browser. `explorer.exe <url>` silently drops long
 /// trade URLs with `?q=` JSON, so on Windows we ask the shell directly.
 pub fn open_in_browser(url: &str) -> Result<(), String> {
@@ -477,7 +497,7 @@ fn main(){
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
+ .invoke_handler(tauri::generate_handler![quit_desktop,open_link,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
 
 /// Where crash and startup logs go: the isolated profile, else %APPDATA%\work.exiledesk.personal.
 fn log_dir()->PathBuf{

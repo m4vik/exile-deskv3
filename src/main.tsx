@@ -29,6 +29,7 @@ import {QuickWheel} from './quickWheel';
 import {RegexMenu, RegexSettings, useRegexLibrary} from './regexLibrary';
 import {regexCategoryCommands} from '../shared/regexLibrary';
 import {sameRoute} from './reference';
+import {UiIcon} from './ui/icons';
 import './style.css';
 import './overlay.css';
 
@@ -565,7 +566,7 @@ function App() {
             ))}
           </nav>
           <button className={config ? 'settings on' : 'settings'} onClick={() => setConfig(!config)}>
-            <span aria-hidden="true">⚙</span>
+            <UiIcon name="settings" size={18}/>
             <span>Settings</span>
           </button>
         </aside>
@@ -601,20 +602,20 @@ function App() {
                   </select>
                 </label>
               )}
-              {overlayWindow ? (
-                <>
-                  <button onClick={() => overlayLayout('compact')}>Quick pick</button>
-                  <button onClick={() => overlayLayout('hide')} aria-label="Close game overlay">
-                    ×
-                  </button>
-                </>
-              ) : (
-                <button onClick={() => overlayLayout('toggle')}>Game overlay</button>
-              )}
-              <button onClick={()=>panel('guide')}>Mini guide</button>
-              <button onClick={()=>panel('hud')}>Timer HUD</button>
-              <button onClick={()=>panel('skills')}>Links</button>
-              <button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>isTauri()?guard(()=>call('set_help_bars',{})):window.open('?band=bottom&role=all','exile-band','popup,width=1500,height=280')}>Info bars</button>
+              <div className="header-windows" role="group" aria-label="In-game windows">
+                {overlayWindow ? (
+                  <>
+                    <button onClick={() => overlayLayout('compact')} title="Back to the quick pick"><UiIcon name="overlay"/><span>Quick pick</span></button>
+                    <button className="ui-icon-btn" onClick={() => overlayLayout('hide')} aria-label="Close game overlay" title="Close (Esc)"><UiIcon name="close"/></button>
+                  </>
+                ) : (
+                  <button onClick={() => overlayLayout('toggle')} title="Open the in-game overlay"><UiIcon name="overlay"/><span>Overlay</span></button>
+                )}
+                <button onClick={()=>panel('guide')} title="Mini guide over the game"><UiIcon name="guide"/><span>Guide</span></button>
+                <button onClick={()=>panel('hud')} title="Run timer over the game"><UiIcon name="timer"/><span>Timer</span></button>
+                <button onClick={()=>panel('skills')} title="Gem links over the game"><UiIcon name="links"/><span>Links</span></button>
+                <button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>isTauri()?guard(()=>call('set_help_bars',{})):window.open('?band=bottom&role=all','exile-band','popup,width=1500,height=280')}><UiIcon name="bars"/><span>Bars</span></button>
+              </div>
             </div>
           </header>
 

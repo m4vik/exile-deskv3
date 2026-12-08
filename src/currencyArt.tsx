@@ -204,12 +204,41 @@ export function currencyShortName(id: string): string {
 
 const externalArt = (path: string) =>
   'https://repoe-fork.github.io/poe2/Art/' + path.split('/').map(encodeURIComponent).join('/') + '.webp';
+const poe2dbArt = (path: string) =>
+  'https://cdn.poe2db.tw/image/Art/' + path.split('/').map(encodeURIComponent).join('/') + '.webp';
 
-function GameImage({src, className, size}: {src: string; className: string; size: number}) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <span className={className} style={{width: size, height: size}} aria-hidden="true"/> :
+/**
+ * Whether an item has a picture without asking poe2db: true / false once the catalog is loaded,
+ * null while it loads. Uniques are not in the catalog, so their picture comes from the item card.
+ */
+export function hasItemArt(id: string): boolean | null {
+  if (resolveCoreLocal(id)) return true;
+  if (!loadedCatalog) return null;
+  return !!(loadedCatalog.localArt[id] || lookup(id)?.[2]);
+}
+
+/** Rough item kind from the catalog art path, for colouring names; null when unknown. */
+export function itemKind(id: string): 'gem' | 'currency' | 'map' | 'item' | null {
+  if (resolveCoreLocal(id)) return 'currency';
+  const path = lookup(id)?.[2];
+  if (!path) return null;
+  if (path.includes('/Gems/')) return 'gem';
+  if (path.includes('/Currency/')) return 'currency';
+  if (path.includes('/Maps/')) return 'map';
+  return 'item';
+}
+
+function GameImage({src, fallback, className, size}: {src: string; fallback?: string; className: string; size: number}) {
+  const [stage, setStage] = useState(0);
+  const current = stage === 0 ? src : stage === 1 ? fallback : undefined;
+  return !current ? <span className={className} style={{width: size, height: size}} aria-hidden="true"/> :
     <img draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" className={className}
-      style={{width: size, height: size}} src={src} alt="" onError={() => setFailed(true)}/>;
+      style={{width: size, height: size}} src={current} alt="" onError={() => setStage(value => value + (value === 0 && fallback ? 1 : 2))}/>;
+}
+
+/** A picture by URL (poe2db card art for uniques) in the same frame as the catalog icons. */
+export function ArtImage({src, size = 24, className = ''}: {src: string; size?: number; className?: string}) {
+  return <GameImage key={src} src={src} size={size} className={('currency-icon ' + className).trim()}/>;
 }
 
 export function CurrencyIcon({id, fallbackId, size = 24, className = ''}: {
@@ -245,7 +274,7 @@ export function CurrencyIcon({id, fallbackId, size = 24, className = ''}: {
         backgroundPosition: (column / 15 * 100) + '% ' + (row / 15 * 100) + '%',
       }}/>;
     }
-    if (path) return <GameImage key={path} src={externalArt(path)} size={size} className={classes}/>;
+    if (path) return <GameImage key={path} src={externalArt(path)} fallback={poe2dbArt(path)} size={size} className={classes}/>;
   }
 
   return <span className={classes} style={{width: size, height: size}} aria-hidden="true"/>;

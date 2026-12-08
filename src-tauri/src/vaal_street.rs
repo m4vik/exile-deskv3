@@ -412,7 +412,68 @@ fn digit_words(words: &[MarketWord]) -> usize {
     words.iter().filter(|word| word.text.chars().any(|c| c.is_ascii_digit())).count()
 }
 
-/// One capture of the tables read twice (soft inversion and hard threshold), as client-height words.
+/// Dark text on light with the panel's grey pushed to white: the bright digits stand out from the
+/// striped rows better than with the plain inversion.
+pub fn stretch(pixels: &mut [u8]) {
+    for pixel in pixels.chunks_exact_mut(4) {
+        let bright = pixel[0].max(pixel[1]).max(pixel[2]) as i32;
+        let value = (255 - ((bright - 60) * 2).clamp(0, 255)) as u8;
+        pixel.copy_from_slice(&[value, value, value, 255]);
+    }
+}
+
+/// The columns `x0..x0 + width` of an image (RGBA rows).
+pub fn crop_columns(width: u32, height: u32, pixels: &[u8], x0: u32, crop: u32) -> Vec<u8> {
+    let (w, x0, crop) = (width as usize, x0.min(width) as usize, crop.min(width - x0.min(width)) as usize);
+    let mut out = Vec::with_capacity(crop * height as usize * 4);
+    for y in 0..height as usize {
+        out.extend_from_slice(&pixels[(y * w + x0) * 4..(y * w + x0 + crop) * 4]);
+    }
+    out
+}
+
+/// Upscales by an integer factor with bilinear filtering: smooth edges read better than blocky ones for
+/// the small digits of the market tables (the decimal point and the thin 1 survive more often).
+pub fn upscale_smooth(width: u32, height: u32, pixels: &[u8], factor: u32) -> Vec<u8> {
+    if factor <= 1 || width == 0 || height == 0 {
+        return pixels.to_vec();
+    }
+    let (w, h, f) = (width as usize, height as usize, factor as usize);
+    let (ow, oh) = (w * f, h * f);
+    let mut out = vec![0u8; ow * oh * 4];
+    for oy in 0..oh {
+        let sy = ((oy as f32 + 0.5) / f as f32 - 0.5).clamp(0.0, (h - 1) as f32);
+        let (y0, ty) = (sy.floor() as usize, sy.fract());
+        let y1 = (y0 + 1).min(h - 1);
+        for ox in 0..ow {
+            let sx = ((ox as f32 + 0.5) / f as f32 - 0.5).clamp(0.0, (w - 1) as f32);
+            let (x0, tx) = (sx.floor() as usize, sx.fract());
+            let x1 = (x0 + 1).min(w - 1);
+            for c in 0..4 {
+                let at = |x: usize, y: usize| pixels[(y * w + x) * 4 + c] as f32;
+                let top = at(x0, y0) * (1.0 - tx) + at(x1, y0) * tx;
+                let bottom = at(x0, y1) * (1.0 - tx) + at(x1, y1) * tx;
+                out[(oy * ow + ox) * 4 + c] = (top * (1.0 - ty) + bottom * ty).round() as u8;
+            }
+        }
+    }
+    out
+}
+
+/// Left edge of the Stock column, in client heights from the exchange window's left edge (the Ratio
+/// column is right-aligned and ends before it).
+const STOCK_X: f64 = 0.375;
+
+#[derive(Clone, Copy)]
+enum Contrast {
+    Soft,
+    Hard,
+    Stretch,
+}
+
+/// One capture of the tables, read several ways, as client-height words: the whole tables (soft and
+/// hard contrast, blocky; soft, smooth) and the Ratio and Stock columns on their own (smooth). The
+/// columns alone keep the OCR from gluing a ratio to its stock and read the small decimal point better.
 fn read_tables(spots: &Layout) -> Result<Vec<Vec<MarketWord>>, String> {
     let (x, y, w, h) = spots.tables;
     if w < 8 || h < 8 {
@@ -420,22 +481,38 @@ fn read_tables(spots: &Layout) -> Result<Vec<Vec<MarketWord>>, String> {
     }
     let (cw, ch, raw) = crate::screen_capture::grab(x, y, w, h)?;
     let limit = max_dimension();
-    let factor = (1..=3).rev().find(|f| cw * f <= limit && ch * f <= limit).unwrap_or(1);
-    let f = factor as f32;
     let unit = spots.unit as f32;
-    let dx = (spots.tables.0 - spots.exchange.0) as f32;
     let dy = (spots.tables.1 - spots.exchange.1) as f32;
+    // Capture pixels per screen pixel (the capture can differ from the requested size on scaled screens).
+    let px = cw as f64 / w as f64;
+    let stock_at = (((spots.exchange.0 as f64 + STOCK_X * spots.unit) - x as f64) * px).round().clamp(8.0, cw as f64 - 8.0) as u32;
+    // (first column, width, contrast, smooth)
+    let reads: [(u32, u32, Contrast, bool); 6] = [
+        (0, cw, Contrast::Soft, false),
+        (0, cw, Contrast::Hard, false),
+        (0, cw, Contrast::Soft, true),
+        (0, stock_at, Contrast::Soft, true),
+        (0, stock_at, Contrast::Stretch, true),
+        (stock_at, cw - stock_at, Contrast::Soft, true),
+    ];
     let mut passes = Vec::new();
     let mut last_error = None;
-    for hard in [false, true] {
-        let mut pixels = raw.clone();
-        if hard {
-            threshold(&mut pixels, 120);
-        } else {
-            prepare(&mut pixels);
+    for (from, width, contrast, smooth) in reads {
+        if width < 8 {
+            continue;
         }
-        let scaled = upscale(cw, ch, &pixels, factor);
-        match recognise_words(cw * factor, ch * factor, &scaled) {
+        let mut pixels = crop_columns(cw, ch, &raw, from, width);
+        match contrast {
+            Contrast::Soft => prepare(&mut pixels),
+            Contrast::Hard => threshold(&mut pixels, 120),
+            Contrast::Stretch => stretch(&mut pixels),
+        }
+        let most = if smooth { 4 } else { 3 };
+        let factor = (1..=most).rev().find(|f| width * f <= limit && ch * f <= limit).unwrap_or(1);
+        let scaled = if smooth { upscale_smooth(width, ch, &pixels, factor) } else { upscale(width, ch, &pixels, factor) };
+        let f = factor as f32 * px as f32;
+        let dx = (spots.tables.0 - spots.exchange.0) as f32 + from as f32 / px as f32;
+        match recognise_words(width * factor, ch * factor, &scaled) {
             Ok(words) => passes.push(
                 words
                     .into_iter()
@@ -858,5 +935,25 @@ mod tests {
         assert_eq!(parse_amount(""), None);
         assert_eq!(parse_amount("abc"), None);
         assert_eq!(parse_amount("12345678901"), None);
+    }
+
+    #[test]
+    fn columns_are_cut_out_row_by_row() {
+        // 3×2 image, each pixel's red channel = its index.
+        let pixels: Vec<u8> = (0..6u8).flat_map(|i| [i, 0, 0, 255]).collect();
+        let cut = crop_columns(3, 2, &pixels, 1, 2);
+        assert_eq!(cut.chunks(4).map(|p| p[0]).collect::<Vec<_>>(), vec![1, 2, 4, 5]);
+        // A crop past the edge is clipped, never out of bounds.
+        assert_eq!(crop_columns(3, 2, &pixels, 2, 5).len(), 2 * 4);
+    }
+
+    #[test]
+    fn smooth_upscale_keeps_size_and_blends() {
+        let pixels: Vec<u8> = [0u8, 200].iter().flat_map(|&v| [v, v, v, 255]).collect();
+        let big = upscale_smooth(2, 1, &pixels, 4);
+        assert_eq!(big.len(), 8 * 4 * 4);
+        let row: Vec<u8> = big.chunks(4).take(8).map(|p| p[0]).collect();
+        assert_eq!((row[0], row[7]), (0, 200));
+        assert!(row[3] > 0 && row[3] < 200 && row.windows(2).all(|pair| pair[0] <= pair[1]));
     }
 }

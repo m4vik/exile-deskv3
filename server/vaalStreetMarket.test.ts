@@ -26,10 +26,10 @@ test('market tables: rows, columns and the two tables from positioned words', ()
   assert.deepEqual(book.competing.map(row => [row.want, row.have, row.stock]), [[1, 118, 590], [1, 117, 468], [1, 100, 8400]]);
 });
 
-test('market tables without headers fall back to the default column and one table', () => {
+test('market tables without headers: the default column, and the gap between the tables splits them', () => {
   const book = parseMarketWords(screenshotWords.filter(w => !/^(ratio|stock|competing|available|trades)$/i.test(w.text)));
-  assert.equal(book.competing.length, 0);
-  assert.equal(book.available.length, 7);
+  assert.equal(book.available.length, 4);
+  assert.equal(book.competing.length, 3);
   assert.equal(book.available[0].stock, 2);
 });
 
@@ -123,4 +123,74 @@ test('the OCR pass with more rows wins per table', async () => {
   const book = bestMarketBook([thin, full]);
   assert.equal(book.available.length, 2);
   assert.equal(book.competing.length, 1);
+});
+
+// The Divine → Chaos read from a real report (client height 653, exchange at x 346, y 69). The game showed
+// Available 6.90, 6.25, 6, 5.95, 5.30, ‹5.30 and Competing 7, 9, 9.80, 10, 12, ›12 (all ": 1"); the old
+// reader turned "6:90" into 6/90 and "530" into 530, and the flip row into "buy 531, sell -1".
+const at = (text: string, px: number, py: number, pw = 14) => ({text, x: (px - 346) / 653, y: (py - 69 - 4.5) / 653, w: pw / 653, h: 9 / 653});
+const head = [at('AVAILABLE', 545, 105, 40), at('Ratio', 548, 120, 22), at('Stock', 600, 120, 26), at('COMPETING', 540, 228, 46), at('Ratio', 548, 238, 22), at('Stock', 600, 238, 26)];
+const realPasses = [
+  // Whole tables, blocky: what produced the bad panel.
+  [...head, at('6:90', 545, 137), at('69', 610, 137, 10), at('5:95', 545, 178), at('312', 607, 178), at('530', 545, 192), at('1', 575, 192, 3), at('848', 607, 192),
+    at('‹', 538, 206, 4), at('5:30:1', 545, 206, 30), at('63', 600, 206, 10), at('528', 612, 206),
+    at('7', 557, 256, 5), at('1', 575, 256, 3), at('568', 607, 256),
+    at('5', 612, 269, 5),
+    at('9:80', 545, 283), at('25', 610, 283, 10), at('12', 553, 311, 10), at(':', 568, 311, 2), at('1', 575, 311, 3), at('1', 612, 311, 3),
+    at('>', 540, 325, 4), at('12', 553, 325, 10), at(':', 568, 325, 2), at('1', 575, 325, 3), at('395', 607, 325)],
+  // The Ratio column alone, smooth.
+  [at('AVAI', 540, 105, 20), at('Rati', 548, 120, 18), at('6.90', 545, 137), at('6:25', 545, 151), at('.', 566, 151, 2), at('3.95', 545, 178), at('5.30', 545, 192), at(':', 568, 192, 2),
+    at('5.30', 545, 206), at('COM', 540, 228, 20), at('980', 545, 283), at('10', 553, 297, 10), at('12', 553, 311, 10), at('>', 540, 325, 4), at('12', 553, 325, 10)],
+  // The Stock column alone.
+  [at('Stock', 600, 120, 26), at('69', 610, 137, 10), at('700', 607, 151), at('S', 600, 164, 5), at('940', 607, 164), at('312', 607, 178), at('63', 600, 206, 10), at('528', 612, 206),
+    at('TRADES', 600, 228, 30), at('568', 607, 256), at('25', 610, 283, 10), at('405', 607, 297), at('395', 607, 325)],
+];
+
+test('a real misread book: decimals, lost points and lost colons are put right by the order of the rows', async () => {
+  const {bestMarketBook, bookPrices, bookFlip, marketPricing} = await import('../shared/vaalStreet.ts');
+  const book = bestMarketBook(realPasses);
+  const ratio = (row: {want: number; have: number; worse: boolean; stock: number | null}) => `${row.worse ? '~' : ''}${row.want}:${row.have}×${row.stock}`;
+  assert.deepEqual(book.available.map(ratio), ['6.9:1×69', '6.25:1×700', '5.95:1×312', '5.3:1×848', '~5.3:1×63528']);
+  assert.deepEqual(book.competing.map(ratio), ['7:1×568', '9.8:1×25', '10:1×405', '12:1×1', '~12:1×395']);
+  // "6 : 1" (stock only) and "9 : 1" (stock only) had no ratio in any pass.
+  assert.equal(book.dropped, 2);
+  // I want Chaos, I have Divine: the Divine is priced in Chaos.
+  const prices = bookPrices(book, marketPricing('Chaos Orb', 'Divine Orb').itemSide);
+  assert.equal(prices.bestBid, 6.9);
+  assert.equal(prices.bestAsk, 7);
+  assert.equal(prices.spreadPct, 1.4);
+  // One step each way leaves nothing: no flip, and never a negative sell price.
+  const flip = bookFlip(prices)!;
+  assert.ok(flip.sell > 0 && flip.profitEach <= 0);
+});
+
+test('readings of OCR slips', async () => {
+  const {ratioReadings} = await import('../shared/vaalStreet.ts');
+  const best = (text: string) => {
+    const [first] = ratioReadings(text);
+    return first ? `${first.want}:${first.have}` : null;
+  };
+  assert.equal(best('6.90 : 1'), '6.9:1');
+  assert.equal(best('6:90:1'), '6.9:1');
+  assert.equal(best('6:90'), '6.9:1');
+  assert.equal(best('1:146'), '1:146');
+  assert.equal(best('1 : 1,250'), '1:1250');
+  assert.equal(best('Ratio'), null);
+  // "530" may be 530 or a lost point: both are offered.
+  assert.ok(ratioReadings('530 1').some(reading => reading.want === 5.3 && reading.have === 1));
+});
+
+test('rows that break the order are left out, not shown as prices', async () => {
+  const {chooseReadings} = await import('../shared/vaalStreet.ts');
+  const r = (want: number, have: number, cost = 0) => ({want, have, cost});
+  // Available reversed then Competing, want / have going up: 0.5 in the middle cannot be right.
+  const picked = chooseReadings([[r(5, 1)], [r(6, 1)], [r(1, 2)], [r(7, 1)]]).chosen;
+  assert.deepEqual(picked.map(p => (p ? p.want / p.have : null)), [5, 6, null, 7]);
+});
+
+test('the real read still splits into the two tables when the "Competing" banner is not read', async () => {
+  const {bestMarketBook} = await import('../shared/vaalStreet.ts');
+  const book = bestMarketBook(realPasses.map(pass => pass.filter(word => !/^(com|competing|trades)$/i.test(word.text))));
+  assert.deepEqual(book.available.map(row => row.want), [6.9, 6.25, 5.95, 5.3, 5.3]);
+  assert.deepEqual(book.competing.map(row => row.want), [7, 9.8, 10, 12, 12]);
 });

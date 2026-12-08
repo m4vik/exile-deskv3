@@ -84,27 +84,30 @@ type MarketRead = {at: number; words: MarketWord[]; passes?: MarketWord[][]; wan
 function LastMarketRead() {
   const {rates} = useVsRates();
   const [last, setLast] = useState<MarketRead | null>(null);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     let live = true;
-    const load = () => void read<MarketRead | null>(MARKET_LAST_KEY, null).then(value => {if (live) setLast(value);}).catch(() => {});
+    const load = () => void read<MarketRead | null>(MARKET_LAST_KEY, null).then(value => {if (live) {setLast(value); setCopied(false);}}).catch(() => {});
     load();
     const sub = subscribe('vaal-street-market', () => window.setTimeout(load, 300));
     return () => {live = false; void sub.then(stop => stop());};
   }, []);
   if (!last) return <p className="muted">Nothing read yet. Hold Alt over the exchange in game and press R with the panel open.</p>;
-  const book = last.passes?.length ? bestMarketBook(last.passes) : parseMarketWords(last.words ?? []);
+  const book = last.passes?.length ? bestMarketBook(last.passes) : {...parseMarketWords(last.words ?? []), dropped: 0};
   const prices = bookPrices(book, marketPricing(last.wantName, last.haveName, rates).itemSide);
-  const rows = (list: typeof book.available) => list.map(row => `${row.worse ? '≥ ' : ''}${row.want} : ${row.have}${row.stock !== null ? `  ×${row.stock}` : ''}`).join('\n') || '—';
+  const rows = (list: typeof book.available, mark: string) => list.map(row => `${row.worse ? mark + ' ' : ''}${row.want} : ${row.have}${row.stock !== null ? `  ×${row.stock}` : ''}`).join('\n') || '—';
   return <details className="vs-depth-last" open={!!last.error || book.available.length + book.competing.length === 0}>
     <summary>Last read {new Date(last.at).toLocaleTimeString()} · {last.error ? 'error' : `${book.available.length} available, ${book.competing.length} competing`}
       {last.wantName || last.haveName ? ` · “${last.wantName || '?'}” ← “${last.haveName || '?'}”` : ''}
-      {prices.spreadPct !== null ? ` · spread ${prices.spreadPct}%` : ''}</summary>
+      {prices.spreadPct !== null ? ` · spread ${prices.spreadPct}%` : ''}{book.dropped ? ` · ${book.dropped} row(s) unreadable` : ''}</summary>
     {last.error && <p className="muted">{last.error}</p>}
     <div className="vs-depth-grid">
-      <div><small>Available trades</small><pre>{rows(book.available)}</pre></div>
-      <div><small>Competing trades</small><pre>{rows(book.competing)}</pre></div>
+      <div><small>Available trades</small><pre>{rows(book.available, '<')}</pre></div>
+      <div><small>Competing trades</small><pre>{rows(book.competing, '>')}</pre></div>
     </div>
     <small className="muted">Words read: {(last.words ?? []).map(word => word.text).join(' ') || '—'}</small>
+    <p><button type="button" onClick={() => void navigator.clipboard.writeText(JSON.stringify(last)).then(() => setCopied(true)).catch(() => {})}
+      title="Every OCR pass with word positions: paste it in a bug report when the panel reads the tables wrong">{copied ? 'Copied' : 'Copy raw read'}</button></p>
   </details>;
 }
 

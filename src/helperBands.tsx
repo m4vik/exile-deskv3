@@ -4,6 +4,7 @@ import {zoneMatches} from '../shared/campaignZoneMatch';
 import {ACT_META, detectStepAct, type ActId} from '../shared/campaignTracker';
 import {rewardsAt, tricksAt} from '../shared/campaignGuide';
 import {splitCampaignHint} from '../shared/campaignStarters';
+import {withoutStarterHints} from '../shared/starterGate';
 import {gemProgress, type GemAction} from '../shared/gemProgress';
 import {analyzeMapMods, analyzeMapModLines, type KeyStat, type MapModReport, type OcrMapModReport} from '../shared/mapMods';
 import {mapValueIndex} from '../shared/mapValue';
@@ -18,7 +19,7 @@ import {ItemIcon} from './ui/components';
 import {PERMANENT_BONUSES} from '../shared/poe2Reference';
 import {exileUiPoe2Hints} from '../shared/exileUiPoe2Hints';
 import {
-  actOfZone, experience, routeStarter, vendorChecks, vendorStatus,
+  actOfZone, experience, starterOfBuild, vendorChecks, vendorStatus,
   type CharacterStats,
 } from '../shared/characterHelp';
 import {
@@ -30,7 +31,7 @@ import {buildActNotes, flattenRoute, locateZone, nextZone, zoneHints, type ZoneL
 import type {Hint} from '../shared/guide/schema';
 import {displayZone} from './actOneRoute';
 import {resolveInitialLeague} from './leagueState';
-import {GUIDE_KEYS, useGuideData, useGuideState, type ZonePin} from './guideStore';
+import {GUIDE_KEYS, starterPicked, useGuideData, useGuideState, type ZonePin} from './guideStore';
 import {HintText, HintTooltipLayer} from './hintText';
 import {broadcast, call, clock, isTauri, read, subscribe, write, type Snapshot, type Step} from './native';
 import './helperBands.css';
@@ -205,8 +206,10 @@ function guideLines(zone: string, act: ActId, nextZoneName?: string): string[] {
 function useCampaignView(data: BandData) {
   const guide = useGuideData();
   const {steps, snap, zone, level} = data;
-  const starter = routeStarter(steps);
-  const guideState = useGuideState(starter?.id);
+  const guideState = useGuideState();
+  // Only a starter picked on the Builds tab brings its tips and gems; the route's own hints show without them.
+  const starterOn = starterPicked(guideState);
+  const starter = starterOn && guideState.active ? starterOfBuild(guideState.active.id) : undefined;
   const run = snap?.run;
   const runIndex = run?.steps.length ? run.times.length : -1;
   const runStep = runIndex >= 0 && !data.pinned ? run!.steps[runIndex] : undefined;
@@ -227,13 +230,13 @@ function useCampaignView(data: BandData) {
     // Layout tells and skips from the curated campaign guide belong to the generic layer too.
     for (const trick of tricksAt(zone).slice(0, 2)) hints.push({layer: 'generic', kind: 'note', text: `${trick.title}: ${trick.how}`});
     // Gems to pick up now are drawn as icon chips (CampaignGemRow in the Build card), not as text hints.
-    const gemRun = run && !run.finished && runIndex >= 0 ? {steps: run.steps, index: runIndex} : null;
+    const gemRun = run && !run.finished && runIndex >= 0 ? {steps: starterOn ? run.steps : withoutStarterHints(run.steps), index: runIndex} : null;
     return {
       route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
       settings: guideState.settings, entities: guide?.entities ?? {}, stage: buildActNotes(guideState.active, act),
       nextName: runNext?.zone || nextName, starter, gemRun,
     };
-  }, [guide, zone, level, act, runStep, runNext, run, runIndex, guideState, starter]);
+  }, [guide, zone, level, act, runStep, runNext, run, runIndex, guideState, starter, starterOn]);
 }
 type CampaignView = ReturnType<typeof useCampaignView>;
 

@@ -37,8 +37,8 @@ export function BuildsPage() {
 
   return <div className="builds">
     <section>
-      <div className="ui-card-head"><h2 className="ui-row">Active build <Help><p>The active build adds its gems, regex, breakpoints and notes to the info bars, under the generic route.</p><p>Without a pick, the starter chosen on the Campaign tab is used.</p></Help></h2>
-        <button aria-pressed={!state.explicit} onClick={() => void setActiveBuild(null)} title="Bars show the generic route, plus the starter picked on the Campaign tab if any">Generic only</button>
+      <div className="ui-card-head"><h2 className="ui-row">Active build <Help><p>The active build adds its gems, regex, breakpoints and notes to the info bars, under the generic route.</p><p>Without a pick, the bars show the campaign hints only: no starter gems or tips.</p></Help></h2>
+        <button aria-pressed={!state.explicit} onClick={() => void setActiveBuild(null)} title="Bars show the campaign hints only: no starter gems or tips">Generic only</button>
       </div>
       <ul className="build-list">
         {state.builds.map(build => {

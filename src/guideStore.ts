@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {builtinBuilds, starterBuildId} from '../shared/guide/builtinBuilds';
+import {builtinBuilds} from '../shared/guide/builtinBuilds';
 import {importBuild} from '../shared/guide/importers';
 import type {BuildGuide, EntityCatalog, GenericRoute} from '../shared/guide/schema';
 import {broadcast, read, subscribe, write} from './native';
@@ -101,7 +101,10 @@ export type GuideState = {
 };
 
 /** Builds, the active build and guide settings, kept in sync across windows. */
-export function useGuideState(routeStarterId?: string): GuideState {
+/** True when a starter build is picked on the Builds tab: only then its tips and gems show. */
+export const starterPicked = (guide: GuideState) => guide.explicit && !!guide.active?.id.startsWith('builtin:');
+
+export function useGuideState(): GuideState {
   const [state, setState] = useState<{builds: BuildGuide[]; activeId: string | null; settings: GuideSettings}>({
     builds: BUILTIN, activeId: null, settings: DEFAULT_GUIDE_SETTINGS,
   });
@@ -119,6 +122,5 @@ export function useGuideState(routeStarterId?: string): GuideState {
     return () => {live = false; void sub.then(stop => stop());};
   }, []);
   const picked = state.activeId ? state.builds.find(b => b.id === state.activeId) ?? null : null;
-  const fromRoute = !picked && routeStarterId ? state.builds.find(b => b.id === starterBuildId(routeStarterId)) ?? null : null;
-  return {builds: state.builds, active: picked ?? fromRoute, explicit: !!picked, settings: state.settings};
+  return {builds: state.builds, active: picked, explicit: !!picked, settings: state.settings};
 }

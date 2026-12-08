@@ -17,7 +17,8 @@ import {actThreeRoute} from './actThreeRoute';
 import {actTwoRoute} from './actTwoRoute';
 import {BuildImport} from './buildImport';
 import {BuildProfilePanel} from './buildProfile';
-import {CampaignPrep, StarterHints} from './campaignPrep';
+import {starterPicked, useGuideState} from './guideStore';
+import {stripStarterHint} from '../shared/starterGate';
 import {CurrencyIcon} from './currencyArt';
 import {StepKindIcon, StepKindLabel} from './gameIcons';
 import {HudStepHint} from './hudStepHint';
@@ -212,10 +213,12 @@ export function CampaignTracker({
 }) {
   const [selectedAct, setSelectedAct] = useState<ActId | 'all'>();
   const [editor, setEditor] = useState(false);
-  const [drawerTab, setDrawerTab] = useState<'none' | 'starters' | 'pob' | 'editor' | 'board' | 'history'>('none');
+  const [drawerTab, setDrawerTab] = useState<'none' | 'pob' | 'editor' | 'board' | 'history'>('none');
   const [logNotice, setLogNotice] = useState('');
   const [comparisonId, setComparisonId] = useState<Comparison['id']>();
   const [detailView, setDetailView] = useState<'steps' | 'zones'>('steps');
+  // Starter tips in a step's tooltip only when a starter build is picked on the Builds tab.
+  const guideOn = starterPicked(useGuideState());
   // Locations whose open state the player flipped: finished ones start folded, the rest open.
   const [toggledBlocks, setToggledBlocks] = useState<Set<string>>(new Set());
   const toggleBlock = (key: string) => setToggledBlocks(current => {
@@ -533,7 +536,7 @@ export function CampaignTracker({
                 <span role="cell" className="pace-step">
                   <span className="pace-index">{row.status === 'done' ? '✓' : index + 1}</span>
                   <StepKindIcon kind={classifyStepKind(step)} size={16}/>
-                  <span className="pace-name" title={!isCurrent && step.hint ? step.hint : undefined}>
+                  <span className="pace-name" title={!isCurrent && step.hint ? (guideOn ? step.hint : stripStarterHint(step.hint)) : undefined}>
                     <strong>{step.name}</strong>
                     {step.zone && <small>{displayZone(step.zone)}</small>}
                     {isCurrent && step.hint && <HudStepHint hint={step.hint}/>}
@@ -588,7 +591,6 @@ export function CampaignTracker({
           <div className="ui-segmented" role="group" aria-label="More campaign tools">
             {(
               [
-                ['starters', 'Starters 0.5.5'],
                 ['pob', 'PoB2 build'],
                 ['board', 'Zone map'],
                 ['editor', 'Route editor'],
@@ -611,12 +613,6 @@ export function CampaignTracker({
           </div>
         </div>
 
-        {drawerTab === 'starters' && (
-          <>
-            <StarterHints steps={steps} onApply={onApplyHints} editing={false} />
-            <CampaignPrep />
-          </>
-        )}
 
         {drawerTab === 'pob' && (
           <BuildProfilePanel steps={steps} onApplyRoute={onApplyHints} />

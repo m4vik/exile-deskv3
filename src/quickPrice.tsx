@@ -568,10 +568,16 @@ export function QuickPrice({host, token, shortcut, onClose, onItems}: {
       </section>
 
       <div className="pc-scroll">
-        {(analyzed.isWaystone || analyzed.isTablet) && (analyzed.dangerCount > 0 || analyzed.valuableCount > 0) && (
+        {(analyzed.isWaystone || analyzed.isTablet) && (analyzed.dangerCount > 0 || analyzed.valuableCount > 0 || analyzed.mapHeader.length > 0) && (
           <div className="qp-mod-summary" role="status">
             {analyzed.dangerCount > 0 && <span className="qp-badge-danger">⚠ {analyzed.dangerCount} dangerous</span>}
             {analyzed.valuableCount > 0 && <span className="qp-badge-valuable">★ {analyzed.valuableCount} valuable</span>}
+            {analyzed.mapHeader.map(stat => (
+              <span key={stat.key} className={`qp-badge-header qp-header-${stat.level}`}
+                title={stat.level === 'low' ? `${stat.label} from the waystone header — a small roll` : `${stat.label} from the waystone header`}>
+                {stat.label} +{stat.value}%
+              </span>
+            ))}
           </div>
         )}
 

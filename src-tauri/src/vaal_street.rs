@@ -156,6 +156,8 @@ pub struct MarketWord {
 #[serde(rename_all = "camelCase")]
 struct MarketPayload {
     words: Vec<MarketWord>,
+    /// Every OCR pass of the tables (`words` is the richest one); the page keeps the best rows per table.
+    passes: Vec<Vec<MarketWord>>,
     want_name: String,
     have_name: String,
     error: Option<String>,
@@ -366,14 +368,27 @@ fn grab_scaled(rect: Rect) -> Result<(u32, u32, u32, Vec<u8>), String> {
 }
 
 /// Text in one item name field; empty when nothing reads.
+/// A second, hard-contrast try when the first read gives almost no letters (coloured names on a bright icon).
 fn read_name(rect: Rect) -> String {
-    grab_scaled(rect)
-        .and_then(|(w, h, _, pixels)| recognise(w, h, &pixels))
-        .map(|lines| lines.into_iter().map(|line| line.text).collect::<Vec<_>>().join(" "))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    let join = |lines: Vec<crate::reward_ocr::Line>| {
+        lines.into_iter().map(|line| line.text).collect::<Vec<_>>().join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
+    };
+    let letters = |text: &str| text.chars().filter(|c| c.is_alphabetic()).count();
+    let first = grab_scaled(rect).and_then(|(w, h, _, pixels)| recognise(w, h, &pixels)).map(join).unwrap_or_default();
+    if letters(&first) >= 4 {
+        return first;
+    }
+    let (x, y, w, h) = rect;
+    let second = crate::screen_capture::grab(x, y, w, h)
+        .and_then(|(cw, ch, mut pixels)| {
+            threshold(&mut pixels, 120);
+            let limit = max_dimension();
+            let factor = (1..=3).rev().find(|f| cw * f <= limit && ch * f <= limit).unwrap_or(1);
+            recognise(cw * factor, ch * factor, &upscale(cw, ch, &pixels, factor))
+        })
+        .map(join)
+        .unwrap_or_default();
+    if letters(&second) > letters(&first) { second } else { first }
 }
 
 fn read_names() -> NamesPayload {
@@ -383,31 +398,91 @@ fn read_names() -> NamesPayload {
     NamesPayload { want_name: read_name(spots.want_name), have_name: read_name(spots.have_name) }
 }
 
-/// Alt+R: read the two market tables (word by word, with positions) and the item names once.
+/// Hard black-on-white: every pixel brighter than `cut` (any channel) becomes ink. A second opinion
+/// for the OCR when the soft inversion of `prepare` blurs small digits into the panel background.
+pub fn threshold(pixels: &mut [u8], cut: u8) {
+    for pixel in pixels.chunks_exact_mut(4) {
+        let value = if pixel[0].max(pixel[1]).max(pixel[2]) > cut { 0 } else { 255 };
+        pixel.copy_from_slice(&[value, value, value, 255]);
+    }
+}
+
+/// Words that hold a digit: rows of the tables, as opposed to headers.
+fn digit_words(words: &[MarketWord]) -> usize {
+    words.iter().filter(|word| word.text.chars().any(|c| c.is_ascii_digit())).count()
+}
+
+/// One capture of the tables read twice (soft inversion and hard threshold), as client-height words.
+fn read_tables(spots: &Layout) -> Result<Vec<Vec<MarketWord>>, String> {
+    let (x, y, w, h) = spots.tables;
+    if w < 8 || h < 8 {
+        return Err("The game window is too small to read.".into());
+    }
+    let (cw, ch, raw) = crate::screen_capture::grab(x, y, w, h)?;
+    let limit = max_dimension();
+    let factor = (1..=3).rev().find(|f| cw * f <= limit && ch * f <= limit).unwrap_or(1);
+    let f = factor as f32;
+    let unit = spots.unit as f32;
+    let dx = (spots.tables.0 - spots.exchange.0) as f32;
+    let dy = (spots.tables.1 - spots.exchange.1) as f32;
+    let mut passes = Vec::new();
+    let mut last_error = None;
+    for hard in [false, true] {
+        let mut pixels = raw.clone();
+        if hard {
+            threshold(&mut pixels, 120);
+        } else {
+            prepare(&mut pixels);
+        }
+        let scaled = upscale(cw, ch, &pixels, factor);
+        match recognise_words(cw * factor, ch * factor, &scaled) {
+            Ok(words) => passes.push(
+                words
+                    .into_iter()
+                    .map(|word| MarketWord {
+                        text: word.text,
+                        x: (word.x / f + dx) / unit,
+                        y: (word.y / f + dy) / unit,
+                        w: word.w / f / unit,
+                        h: word.h / f / unit,
+                    })
+                    .collect(),
+            ),
+            Err(error) => last_error = Some(error),
+        }
+    }
+    match (passes.is_empty(), last_error) {
+        (true, Some(error)) => Err(error),
+        _ => Ok(passes),
+    }
+}
+
+/// Alt+R: read the two market tables (word by word, with positions) and the item names. The tables fade
+/// in after Alt goes down, so a read with almost no numbers is taken again a moment later.
 fn read_market(app: &AppHandle) {
     let Some(spots) = LAYOUT.lock().ok().and_then(|saved| *saved) else {
         return;
     };
     let names = read_names();
-    let payload = match grab_scaled(spots.tables).and_then(|(w, h, factor, pixels)| Ok((factor, recognise_words(w, h, &pixels)?))) {
-        Ok((factor, words)) => {
-            let f = factor as f32;
-            let unit = spots.unit as f32;
-            let dx = (spots.tables.0 - spots.exchange.0) as f32;
-            let dy = (spots.tables.1 - spots.exchange.1) as f32;
-            let words = words
-                .into_iter()
-                .map(|word| MarketWord {
-                    text: word.text,
-                    x: (word.x / f + dx) / unit,
-                    y: (word.y / f + dy) / unit,
-                    w: word.w / f / unit,
-                    h: word.h / f / unit,
-                })
-                .collect();
-            MarketPayload { words, want_name: names.want_name, have_name: names.have_name, error: None }
+    let mut result = read_tables(&spots);
+    let sparse = |passes: &Vec<Vec<MarketWord>>| passes.iter().map(|words| digit_words(words)).max().unwrap_or(0) < 4;
+    if matches!(&result, Ok(passes) if sparse(passes)) {
+        std::thread::sleep(std::time::Duration::from_millis(180));
+        if let Ok(mut again) = read_tables(&spots) {
+            if let Ok(first) = result.as_mut() {
+                again.append(first);
+            }
+            result = Ok(again);
         }
-        Err(error) => MarketPayload { words: vec![], want_name: names.want_name, have_name: names.have_name, error: Some(error) },
+    }
+    let payload = match result {
+        Ok(mut passes) => {
+            // The richest pass goes first in `words` for older pages; every pass rides along in `passes`.
+            passes.sort_by_key(|words| std::cmp::Reverse(digit_words(words)));
+            let words = passes.first().cloned().unwrap_or_default();
+            MarketPayload { words, passes, want_name: names.want_name, have_name: names.have_name, error: None }
+        }
+        Err(error) => MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name, error: Some(error) },
     };
     let _ = app.emit("vaal-street-market", payload);
 }

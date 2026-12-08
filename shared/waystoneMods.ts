@@ -95,7 +95,7 @@ export const WAYSTONE_RULES: readonly WaystoneRule[] = [
     reason: 'Item Quantity is the rarest and most expensive map mod',
     example: '15% increased Quantity of Items found in Map',
     patterns: [
-      /increased quantity of items found/i,
+      /(?:increased|more) quantity of items found/i,
       /увеличение количества находимых (?:на карте )?предметов/i,
     ],
   },
@@ -165,18 +165,28 @@ export const WAYSTONE_RULES: readonly WaystoneRule[] = [
     reason: 'Rare monsters are the main source of currency',
     example: 'Map has 30% increased number of Rare Monsters',
     patterns: [
-      /increased number of rare monsters/i,
-      /increased rare monsters/i,
-      /increased monster rarity/i,
+      /(?:increased|more) (?:number of )?rare monsters/i,
       /more magic and rare monsters/i,
       /surpassing chance to have an additional modifier/i,
       /extra abyssal modifiers?/i,
       /additional rare monsters? (?:are|is) spawned/i,
       /количества редких монстров/i,
-      /редкости монстров/i,
       /превосходящему шансу обладать дополнительным свойством/i,
       /дополнительн\S* свойств\S* Бездны/i,
       /дополнительных редких монстров/i,
+    ],
+  },
+  {
+    id: 'monster-rarity',
+    label: 'Monster Rarity',
+    kind: 'valuable',
+    tier: 'high',
+    strongAt: 20,
+    reason: 'More magic and rare monsters overall: more currency per pack',
+    example: 'Map has 30% increased Monster Rarity',
+    patterns: [
+      /(?<!expedition )(?:increased|more) monster rarity/i,
+      /(?<!экспедиц\S* )редкости монстров/i,
     ],
   },
   {
@@ -240,7 +250,7 @@ export const WAYSTONE_RULES: readonly WaystoneRule[] = [
     tier: 'medium',
     reason: 'Magic monsters add a bit of loot',
     example: 'Map has 35% increased Magic Monsters',
-    patterns: [/increased magic monsters/i, /increased magic pack size/i, /волшебных монстров/i, /размера волшебной группы/i],
+    patterns: [/(?:increased|more) magic monsters/i, /increased magic pack size/i, /волшебных монстров/i, /размера волшебной группы/i],
   },
   {
     id: 'map-content',
@@ -289,7 +299,7 @@ export const WAYSTONE_RULES: readonly WaystoneRule[] = [
     tier: 'medium',
     reason: 'More gold',
     example: '30% increased Gold found in Map',
-    patterns: [/increased gold found/i, /количества[^\n]*золота/i],
+    patterns: [/(?:increased|more) gold found/i, /количества[^\n]*золота/i],
   },
   {
     id: 'experience',
@@ -298,7 +308,7 @@ export const WAYSTONE_RULES: readonly WaystoneRule[] = [
     tier: 'medium',
     reason: 'More experience',
     example: '15% increased Experience gain in Map',
-    patterns: [/increased experience gain/i, /grant \d+% increased experience/i, /увеличение получаемого опыта/i],
+    patterns: [/(?:increased|more) experience gain/i, /\d+% (?:increased|more) experience/i, /увеличение получаемого опыта/i],
   },
   {
     id: 'irradiated',
@@ -530,6 +540,7 @@ export type WaystoneProperties = {
   rareMonsters?: number;
   waystoneDropChance?: number;
   itemRarity?: number;
+  itemQuantity?: number;
   monsterRarity?: number;
   effectiveness?: number;
   corrupted: boolean;
@@ -543,6 +554,7 @@ const PROPERTY_KEYS: {key: keyof Omit<WaystoneProperties, 'corrupted'>; pattern:
   {key: 'rareMonsters', pattern: /^Rare Monsters:\s*\+?(\d+)%|^Редкие монстры:\s*\+?(\d+)%/i},
   {key: 'waystoneDropChance', pattern: /^Waystone Drop Chance:\s*\+?(\d+)%|^Шанс выпадения путевого камня:\s*\+?(\d+)%/i},
   {key: 'itemRarity', pattern: /^Item Rarity:\s*\+?(\d+)%|^Редкость предметов:\s*\+?(\d+)%/i},
+  {key: 'itemQuantity', pattern: /^Item Quantity:\s*\+?(\d+)%|^Количество предметов:\s*\+?(\d+)%/i},
   {key: 'monsterRarity', pattern: /^Monster Rarity:\s*\+?(\d+)%|^Редкость монстров:\s*\+?(\d+)%/i},
   {key: 'effectiveness', pattern: /^Monster Effectiveness:\s*\+?(\d+)%|^Эффективность монстров:\s*\+?(\d+)%/i},
 ];
@@ -566,21 +578,49 @@ export function parseWaystoneProperties(raw: string): WaystoneProperties {
 
 export type PropertyHit = {label: string; weight: number};
 
+type PropertyKey = 'itemRarity' | 'itemQuantity' | 'packSize' | 'rareMonsters' | 'monsterRarity' | 'waystoneDropChance' | 'magicMonsters';
+
+/** Header properties that scale loot, in farming order, with [min value, weight] steps (best first). */
+const PROPERTY_SCORES: {key: PropertyKey; label: string; steps: [number, number][]}[] = [
+  {key: 'itemRarity', label: 'Item Rarity', steps: [[100, 22], [60, 14], [30, 6]]},
+  {key: 'itemQuantity', label: 'Item Quantity', steps: [[30, 22], [15, 14], [5, 6]]},
+  {key: 'packSize', label: 'Pack Size', steps: [[30, 18], [15, 10], [8, 4]]},
+  {key: 'rareMonsters', label: 'Rare Monsters', steps: [[50, 16], [25, 8]]},
+  {key: 'monsterRarity', label: 'Monster Rarity', steps: [[50, 10], [25, 5]]},
+  {key: 'waystoneDropChance', label: 'Waystone Drop', steps: [[200, 12], [100, 6]]},
+  {key: 'magicMonsters', label: 'Magic Monsters', steps: [[50, 6], [25, 3]]},
+];
+
 /** Score for the property block; thresholds follow what juiced T15–T16 maps usually roll. */
 export function scoreWaystoneProperties(props: WaystoneProperties): PropertyHit[] {
   const hits: PropertyHit[] = [];
-  const add = (value: number | undefined, label: string, steps: [number, number][]) => {
-    if (value === undefined) return;
+  for (const {key, label, steps} of PROPERTY_SCORES) {
+    const value = props[key];
+    if (value === undefined) continue;
     const step = steps.find(([min]) => value >= min);
     if (step) hits.push({label: `${label} +${value}%`, weight: step[1]});
-  };
-  add(props.itemRarity, 'Item Rarity', [[100, 22], [60, 14], [30, 6]]);
-  add(props.packSize, 'Pack Size', [[30, 18], [15, 10], [8, 4]]);
-  add(props.rareMonsters, 'Rare Monsters', [[50, 16], [25, 8]]);
-  add(props.monsterRarity, 'Monster Rarity', [[50, 10], [25, 5]]);
-  add(props.waystoneDropChance, 'Waystone Drop', [[200, 12], [100, 6]]);
-  add(props.magicMonsters, 'Magic Monsters', [[50, 6], [25, 3]]);
+  }
   return hits;
+}
+
+export type WaystoneHeaderStat = {
+  key: PropertyKey;
+  label: string;
+  value: number;
+  /** 'top' = the best step, 'good' = any other scoring step, 'low' = present but below every step. */
+  level: 'top' | 'good' | 'low';
+};
+
+/** Every loot property in the waystone header (Item Rarity, Rare Monsters, Monster Rarity…), graded for highlighting. */
+export function waystoneHeaderStats(raw: string): WaystoneHeaderStat[] {
+  const props = parseWaystoneProperties(raw);
+  return PROPERTY_SCORES.flatMap(({key, label, steps}) => {
+    const value = props[key];
+    if (value === undefined || value === 0) return [];
+    const index = steps.findIndex(([min]) => value >= min);
+    const level = index === 0 ? 'top' as const : index > 0 ? 'good' as const : 'low' as const;
+    return [{key, label, value, level}];
+  });
 }
 
 const NOISE_LINE = /^(?:Corrupted|Twice Corrupted|Осквернено|Дважды осквернено|Unidentified|Неопознано|Item Level|Уровень предмета|Note:|Place into|Right click|Can be used|Cannot be used|Hold|Помест|ПКМ|Нажмите)/i;

@@ -145,16 +145,21 @@ export type MarketBook = {available: BookRow[]; competing: BookRow[]};
 /** Left edge of the Stock column when its header is not read (client heights from the exchange). */
 export const STOCK_COLUMN_X = 0.38;
 const HEADER = /^(available|competing|trades?|ratio|stock)$/i;
-const digits = (text: string) => text.replace(/[Oo]/g, '0').replace(/[lI|!]/g, '1');
+const digits = (text: string) => text.replace(/[Oo]/g, '0').replace(/[lI|!]/g, '1').replace(/[Ss](?=\d|$)/g, '5').replace(/(?<=\d)[Bb]|[Bb](?=\d)/g, '8');
 
-/** "1 : 119", "<1:180", "1 119" (colon lost) → the two sides; null when it is not a ratio. */
+/**
+ * "1 : 119", "<1:180", "1 119" (colon lost), "2.5 : 1", "1,250 : 3" → the two sides; null when it is not
+ * a ratio. A dot is a decimal point between digits ("2.5") and a lost colon only when it stands alone.
+ */
 export function parseRatio(raw: string): {want: number; have: number; worse: boolean} | null {
   let text = raw.trim();
-  const worse = /^[<>‹›«»]/.test(text);
-  text = digits(text.replace(/^[<>‹›«»(\s]+/, '')).replace(/[;：.¦]/g, ':');
+  const worse = /^[<>‹›«»≤≥]/.test(text);
+  text = digits(text.replace(/^[<>‹›«»≤≥(\s]+/, '').replace(/[)\s]+$/, '')).replace(/[;：¦]/g, ':');
+  if (!text.includes(':')) text = text.replace(/(\d)\s+[.,]\s*(\d)|(\d)\s*[.,]\s+(\d)/, (_, a, b, c, d) => `${a ?? c}:${b ?? d}`);
   const number = (part: string) => {
-    const clean = part.replace(/[\s,]/g, '');
-    return /^\d{1,9}$/.test(clean) ? Number(clean) : NaN;
+    // "1,250" is a thousands group, "2,5" a decimal comma.
+    const clean = part.replace(/\s/g, '').replace(/,(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+    return /^\d{1,9}(?:\.\d{1,4})?$/.test(clean) ? Number(clean) : NaN;
   };
   let left: number;
   let right: number;
@@ -210,6 +215,20 @@ export function parseMarketWords(words: readonly MarketWord[]): MarketBook {
   return book;
 }
 
+/**
+ * Several OCR passes of the same tables (different contrast, a second capture): the pass with the most
+ * rows wins per table, so one pass that lost a row or a column does not spoil the read.
+ */
+export function bestMarketBook(passes: readonly (readonly MarketWord[])[]): MarketBook {
+  const books = passes.filter(words => words.length).map(parseMarketWords);
+  const withStock = (list: BookRow[]) => list.filter(row => row.stock !== null).length;
+  const pick = (side: keyof MarketBook) => books.reduce<BookRow[]>((best, book) => {
+    const rows = book[side];
+    return rows.length > best.length || (rows.length === best.length && withStock(rows) > withStock(best)) ? rows : best;
+  }, []);
+  return {available: pick('available'), competing: pick('competing')};
+}
+
 /** Which settlement currency an item name read on screen is, if any. */
 export function currencyOfName(name: string | null | undefined): VsCurrency | null {
   const clean = (name ?? '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -218,6 +237,49 @@ export function currencyOfName(name: string | null | undefined): VsCurrency | nu
   if (/(^| )divine orb$/.test(clean)) return 'divine';
   if (/(^| )exalted orb$/.test(clean)) return 'exalted';
   return null;
+}
+
+/** Fallback value order when no market rates are known: one Divine > one Chaos > one Exalted. */
+const CURRENCY_RANK: Record<VsCurrency, number> = {divine: 3, chaos: 2, exalted: 1};
+
+export type MarketPricing = {
+  /** The side whose price is shown: the item, or the dearer currency when both sides are currency. */
+  itemSide: 'want' | 'have';
+  itemName: string | null;
+  /** What the price is counted in: the other side. */
+  unitName: string | null;
+  unitCurrency: VsCurrency | null;
+};
+
+/**
+ * Which side to price and in what. One currency side → the other side is the item. Two currencies
+ * (Divine ↔ Chaos) → the dearer one is priced in the cheaper one, so swapping the fields in game still
+ * reads "Divine = 120 Chaos" and never "Chaos = 0.008 Divine". No currency → the "I want" item in "I have".
+ */
+export function marketPricing(wantName: string | null | undefined, haveName: string | null | undefined, rates?: VsRates): MarketPricing {
+  const wantCur = currencyOfName(wantName);
+  const haveCur = currencyOfName(haveName);
+  let itemSide: 'want' | 'have';
+  if (wantCur && haveCur) {
+    const worth = (currency: VsCurrency) => (rates ? inDivine(1, currency, rates) : null) ?? CURRENCY_RANK[currency] / 1000;
+    itemSide = worth(wantCur) >= worth(haveCur) ? 'want' : 'have';
+  } else {
+    itemSide = wantCur ? 'have' : 'want';
+  }
+  return itemSide === 'want'
+    ? {itemSide, itemName: wantName ?? null, unitName: haveName ?? null, unitCurrency: haveCur}
+    : {itemSide, itemName: haveName ?? null, unitName: wantName ?? null, unitCurrency: wantCur};
+}
+
+/**
+ * A price as people say it: "4" when one item costs 4 or more of the unit, "25 for 1" when one unit buys
+ * 25 items (instead of 0.04). `perUnit` is true in the second case.
+ */
+export function priceDisplay(price: number): {value: number; perUnit: boolean} {
+  if (!(price > 0)) return {value: 0, perUnit: false};
+  if (price >= 1) return {value: price, perUnit: false};
+  const inverse = 1 / price;
+  return {value: Math.round(inverse * 100) / 100, perUnit: true};
 }
 
 export type BookQuote = {price: number; stock: number | null; worse: boolean};

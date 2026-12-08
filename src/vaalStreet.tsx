@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {bookPrices, currencyOfName, divineBalance, parseMarketWords, tradesOfDay, type MarketWord, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
+import {bestMarketBook, bookPrices, divineBalance, marketPricing, parseMarketWords, tradesOfDay, type MarketWord, type VsCurrency, type VsRates, type VsTrade} from '../shared/vaalStreet';
 import {CurrencyIcon, useCurrencyCatalog} from './currencyArt';
 import {BarPinsPicker, ExchangeCalcStandalone} from './exchangeCalc';
 import {HotkeyField, shortcutLabel, type Bindings} from './hotkeys';
@@ -78,10 +78,11 @@ function TradeLog() {
 }
 
 
-type MarketRead = {at: number; words: MarketWord[]; wantName: string; haveName: string; error: string | null};
+type MarketRead = {at: number; words: MarketWord[]; passes?: MarketWord[][]; wantName: string; haveName: string; error: string | null};
 
 /** The last Alt+R read: what the tables gave, and the raw words to check the reading. */
 function LastMarketRead() {
+  const {rates} = useVsRates();
   const [last, setLast] = useState<MarketRead | null>(null);
   useEffect(() => {
     let live = true;
@@ -91,8 +92,8 @@ function LastMarketRead() {
     return () => {live = false; void sub.then(stop => stop());};
   }, []);
   if (!last) return <p className="muted">Nothing read yet. Hold Alt over the exchange in game and press R with the panel open.</p>;
-  const book = parseMarketWords(last.words ?? []);
-  const prices = bookPrices(book, currencyOfName(last.wantName) ? 'have' : 'want');
+  const book = last.passes?.length ? bestMarketBook(last.passes) : parseMarketWords(last.words ?? []);
+  const prices = bookPrices(book, marketPricing(last.wantName, last.haveName, rates).itemSide);
   const rows = (list: typeof book.available) => list.map(row => `${row.worse ? '≥ ' : ''}${row.want} : ${row.have}${row.stock !== null ? `  ×${row.stock}` : ''}`).join('\n') || '—';
   return <details className="vs-depth-last" open={!!last.error || book.available.length + book.competing.length === 0}>
     <summary>Last read {new Date(last.at).toLocaleTimeString()} · {last.error ? 'error' : `${book.available.length} available, ${book.competing.length} competing`}

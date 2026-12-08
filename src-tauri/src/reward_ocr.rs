@@ -5,7 +5,7 @@
 //! Ritual altar, reward chests.
 use crate::err;
 use serde::Serialize;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 
 pub const LABEL: &str = "rewards";
@@ -213,6 +213,7 @@ pub fn trigger(app: &AppHandle) {
         return;
     };
     if crate::bands::is_window_visible(&window) {
+        WATCH.fetch_add(1, Ordering::SeqCst);
         crate::bands::hide_window(&window);
         return;
     }
@@ -248,8 +249,94 @@ pub fn trigger(app: &AppHandle) {
 /// The overlay hides itself after a while.
 #[tauri::command]
 pub fn rewards_hide(app: AppHandle) -> Result<(), String> {
+    WATCH.fetch_add(1, Ordering::SeqCst);
     let window = app.get_webview_window(LABEL).ok_or("The reward overlay is unavailable")?;
     crate::bands::hide_window(&window);
+    Ok(())
+}
+
+/// Generation of the panel watcher; any bump stops the running one.
+static WATCH: AtomicU32 = AtomicU32::new(0);
+
+/// A box changed when its grey pixels moved this much on average (0–255).
+const BOX_CHANGED: f32 = 14.0;
+/// Share of boxes that must change at once: the panel closed, not one hover tooltip over part of it.
+const CLOSED_SHARE: f32 = 0.75;
+
+/// Mean absolute difference of two equally sized BGRA captures, on the max channel.
+pub fn grey_difference(a: &[u8], b: &[u8]) -> f32 {
+    if a.len() != b.len() || a.is_empty() {
+        return 255.0;
+    }
+    let total: u64 = a
+        .chunks_exact(4)
+        .zip(b.chunks_exact(4))
+        .map(|(p, q)| (p[0].max(p[1]).max(p[2]) as i32 - q[0].max(q[1]).max(q[2]) as i32).unsigned_abs() as u64)
+        .sum();
+    total as f32 / (a.len() / 4) as f32
+}
+
+/// True when enough of the watched boxes changed for the reward panel to be gone.
+pub fn panel_closed(differences: &[f32]) -> bool {
+    if differences.is_empty() {
+        return false;
+    }
+    let changed = differences.iter().filter(|d| **d > BOX_CHANGED).count();
+    changed as f32 / differences.len() as f32 >= CLOSED_SHARE
+}
+
+/// Watches the reward lines the overlay priced (client pixels: x, y, w, h). When the Remnant (or vendor)
+/// panel goes away — a reward picked, Esc, walking off — most of those lines change at once and the overlay
+/// hides itself. Only these few small boxes are captured, a few times a second, and only while shown.
+#[tauri::command]
+pub fn rewards_watch(app: AppHandle, boxes: Vec<(f32, f32, f32, f32)>) -> Result<(), String> {
+    let generation = WATCH.fetch_add(1, Ordering::SeqCst) + 1;
+    let boxes: Vec<(f32, f32, f32, f32)> = boxes.into_iter().filter(|b| b.2 >= 6.0 && b.3 >= 6.0).take(16).collect();
+    if boxes.is_empty() {
+        return Ok(());
+    }
+    std::thread::spawn(move || {
+        let live = || WATCH.load(Ordering::SeqCst) == generation;
+        let grab_all = || -> Option<Vec<Vec<u8>>> {
+            let (left, top, _, _) = crate::screen_capture::game_client_rect().ok()?;
+            boxes
+                .iter()
+                .map(|(x, y, w, h)| {
+                    crate::screen_capture::grab(left + *x as i32, top + *y as i32, *w as i32, *h as i32).ok().map(|(_, _, px)| px)
+                })
+                .collect()
+        };
+        // Let the overlay and the game's panel settle before taking the reference picture.
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        if !live() {
+            return;
+        }
+        let Some(baseline) = grab_all() else {
+            return;
+        };
+        let started = std::time::Instant::now();
+        let mut strikes = 0;
+        while live() && started.elapsed() < std::time::Duration::from_secs(180) {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            let Some(window) = app.get_webview_window(LABEL) else {
+                return;
+            };
+            if !crate::bands::is_window_visible(&window) {
+                return;
+            }
+            let closed = match grab_all() {
+                Some(now) => panel_closed(&baseline.iter().zip(&now).map(|(a, b)| grey_difference(a, b)).collect::<Vec<_>>()),
+                // The game went away (closed or minimised): nothing left to price.
+                None => true,
+            };
+            strikes = if closed { strikes + 1 } else { 0 };
+            if strikes >= 2 && live() {
+                crate::bands::hide_window(&window);
+                let _ = window.emit("rewards-closed", ());
+                return;
+            }
+        }
+    });
     Ok(())
 }
 
@@ -272,6 +359,16 @@ mod tests {
         let mut px = [200, 220, 255, 255, 10, 5, 0, 255];
         prepare(&mut px);
         assert_eq!(px, [0, 0, 0, 255, 245, 245, 245, 255]);
+    }
+
+    #[test]
+    fn panel_counts_as_closed_only_when_most_boxes_change() {
+        // One tooltip over one of four lines: still open.
+        assert!(!panel_closed(&[40.0, 1.0, 2.0, 0.5]));
+        // Every line changed: the panel is gone.
+        assert!(panel_closed(&[40.0, 35.0, 60.0, 20.0]));
+        assert!(!panel_closed(&[]));
+        assert_eq!(grey_difference(&[10, 10, 10, 255], &[10, 40, 10, 255]), 30.0);
     }
 
     #[test]

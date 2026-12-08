@@ -2,9 +2,9 @@ import {parseItemPreview} from './itemPreview.ts';
 import statCatalog from './trade2Stats.json' with {type: 'json'};
 import priceStats from './tradeData/priceStats.json' with {type: 'json'};
 import {encodeTradeQuery, tradeHome} from './tradeQuery.ts';
-import {classifyWaystoneMod, type ModHighlightKind} from './waystoneMods.ts';
+import {classifyWaystoneMod, waystoneHeaderStats, type ModHighlightKind, type WaystoneHeaderStat} from './waystoneMods.ts';
 
-export type {ModHighlightKind};
+export type {ModHighlightKind, WaystoneHeaderStat};
 
 export type StatCatalogEntry = {
   id: string;
@@ -68,6 +68,8 @@ export type AnalyzedPriceItem = {
   pseudoMods: ParsedPriceMod[];
   dangerCount: number;
   valuableCount: number;
+  /** Waystone header totals (Item Rarity, Rare Monsters, Monster Rarity…), graded for highlighting. Empty for other items. */
+  mapHeader: WaystoneHeaderStat[];
 };
 
 /* ---------------------------------------------------------------- stat db */
@@ -557,6 +559,7 @@ export function analyzeItemForPriceCheck(raw: string): AnalyzedPriceItem | null 
     pseudoMods,
     dangerCount: mods.filter(m => m.highlight === 'danger').length,
     valuableCount: mods.filter(m => m.highlight === 'valuable').length,
+    mapHeader: isWaystone || isTablet ? waystoneHeaderStats(item.raw) : [],
   };
 }
 

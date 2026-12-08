@@ -210,6 +210,10 @@ kbd {
 .qp-mod-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
 .qp-badge-danger { padding: 2px 8px; border-radius: 999px; background: var(--ui-negative-soft); border: 1px solid #6b3226; color: var(--ui-negative); font-size: 11px; font-weight: 700; }
 .qp-badge-valuable { padding: 2px 8px; border-radius: 999px; background: var(--ui-accent-soft); border: 1px solid var(--ui-accent-line); color: var(--ui-accent-strong); font-size: 11px; font-weight: 700; }
+/* Waystone header totals: the best roll glows like a valuable mod, a scoring roll is outlined, a small one stays plain. */
+.qp-badge-header { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ui-line-strong); color: var(--ui-muted); font-size: 11px; font-weight: 600; }
+.qp-header-good { border-color: var(--ui-accent-line); color: var(--ui-accent-strong); }
+.qp-header-top { background: var(--ui-accent-soft); border-color: var(--ui-accent-line); color: var(--ui-accent-strong); font-weight: 700; }
 .qp-mods { margin: 8px 0 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-bg-deep); padding: 8px; }
 .qp-mods-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 11.5px; color: var(--ui-muted); font-weight: 650; }
 .qp-tol-group { display: inline-flex; border: 1px solid var(--ui-line-strong); border-radius: 5px; overflow: hidden; }

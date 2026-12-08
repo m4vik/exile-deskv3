@@ -746,7 +746,13 @@ const DEMO_MAP_LINES = [
   '15% increased Experience gain',
 ];
 
-const statText = (stat: KeyStat) => `+${stat.value}%`;
+const statText = (stat: KeyStat) => `${stat.value > 0 ? '+' : ''}${stat.value}%`;
+/** "40% increased × 15% more" so the player sees why the total is bigger than the lines add up to. */
+const statTitle = (stat: KeyStat) => stat.source === 'header'
+  ? `${stat.label}: the game's own total from the map header`
+  : stat.more !== 0
+    ? `${stat.label}: ${stat.increased}% increased × ${stat.more}% more = ${stat.value}% (more multiplies, increased adds)`
+    : `${stat.label}: ${stat.increased}% increased, summed over the map's mods`;
 
 /** Uber endgame bar: market, the newest map source (Ctrl+C copy or OCR of the map panel) and run pace. No hints. */
 function UberRow({data}: {data: ReturnType<typeof useBandData>}) {
@@ -810,11 +816,13 @@ function UberRow({data}: {data: ReturnType<typeof useBandData>}) {
         {!report && <p className="hb-uber-empty">Copy a waystone (Ctrl+C) or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> in a map to read its mods.</p>}
         {report && <>
           <div className="hb-stat-row">
-            {lead && <span className={`hb-stat hb-stat-lead hb-stat-${lead.id}`} title={`${lead.label} from this map's mods`}>
-              <b>{statText(lead)}</b><small>{lead.label}</small>
+            {lead && <span className={`hb-stat hb-stat-lead hb-stat-${lead.id}`} title={statTitle(lead)}>
+              <b>{statText(lead)}</b><small>{lead.label}{lead.more !== 0 && lead.source === 'mods' ? ` · ${lead.more}% more` : ''}</small>
             </span>}
-            {restStats.slice(0, 5).map(stat => (
-              <span key={stat.id} className={`hb-stat hb-stat-${stat.id}`}><b>{statText(stat)}</b><small>{stat.label}</small></span>
+            {restStats.slice(0, 6).map(stat => (
+              <span key={stat.id} className={`hb-stat hb-stat-${stat.id}`} title={statTitle(stat)}>
+                <b>{statText(stat)}</b><small>{stat.label}{stat.more !== 0 && stat.source === 'mods' ? ` · ${stat.more}% more` : ''}</small>
+              </span>
             ))}
             {value && <span className="hb-stat hb-stat-value" title={value.basis.join(' · ')}><b>×{value.multiplier}</b><small>Loot index</small></span>}
             {!lead && !value && <span className="hb-uber-empty">No loot scaling on this map</span>}

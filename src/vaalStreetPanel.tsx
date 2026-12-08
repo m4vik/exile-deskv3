@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent} from 'react';
 import {
-  appendTrade, bookFlip, bookPrices, counterpart, currencyOfName, divineBalance, flipPlan, parseMarketWords, ratioLabel,
-  reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type MarketWord, type VsCurrency,
+  appendTrade, bestMarketBook, bookFlip, bookPrices, counterpart, currencyOfName, divineBalance, flipPlan, marketPricing, parseMarketWords,
+  priceDisplay, ratioLabel, reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type MarketPricing, type MarketWord,
+  type VsCurrency,
 } from '../shared/vaalStreet';
 import {CurrencyIcon, matchItemName} from './currencyArt';
 import {ItemIcon} from './ui/components';
@@ -23,6 +24,19 @@ const keyboard = (enabled: boolean) => {
 };
 
 export const fmt = (value: number) => (value >= 100 ? String(Math.round(value)) : value >= 10 ? value.toFixed(1).replace(/\.0$/, '') : value.toFixed(3).replace(/\.?0+$/, ''));
+
+/** A market price as people say it: "4" each, or "25 for 1" when one unit buys many items (not "0.04"). */
+export const priceText = (price: number) => {
+  const shown = priceDisplay(price);
+  return shown.perUnit ? `${fmt(shown.value)} for 1` : fmt(shown.value);
+};
+
+/** The unit of a price: a currency icon, or the item's icon when the other side is not currency. */
+function Unit({pricing, size = 13}: {pricing: MarketPricing | null; size?: number}) {
+  if (pricing?.unitCurrency) return <CurrencyIcon id={pricing.unitCurrency} size={size}/>;
+  if (pricing?.unitName) return <ItemIcon id={pricing.unitName} size={size}/>;
+  return null;
+}
 
 /** Text read in a name field → the catalog name, or the cleaned text when nothing matches. */
 async function resolveName(raw: string): Promise<string | null> {
@@ -49,13 +63,17 @@ function CurrencyToggle({value, onChange, label}: {value: VsCurrency | null; onC
   </button>;
 }
 
-function Quotes({title, hint, rows, unit, worseMark, onPick}: {title: string; hint: string; rows: BookQuote[]; unit: VsCurrency | null; worseMark: string; onPick: (price: number) => void}) {
+function Quotes({title, hint, rows, pricing, worseMark, onPick}: {title: string; hint: string; rows: BookQuote[]; pricing: MarketPricing | null; worseMark: string; onPick: (price: number) => void}) {
+  const perUnitTitle = (price: number) => {
+    const shown = priceDisplay(price);
+    return shown.perUnit ? `${fmt(shown.value)} ${pricing?.itemName ?? 'items'} for 1 ${pricing?.unitName ?? 'unit'}. ` : '';
+  };
   return <div className="vsp-book-side">
     <small title={hint}>{title}</small>
     {rows.length === 0 && <span className="vsp-muted">—</span>}
     {rows.slice(0, 5).map((row, index) => <button key={index} type="button" className={'vsp-quote' + (index === 0 && !row.worse ? ' vsp-best' : '')}
-      onClick={() => onPick(row.price)} title={`${row.worse ? 'This price or worse, summed. ' : ''}Click: use this price in the flip row`}>
-      <b>{row.worse ? worseMark + ' ' : ''}{fmt(row.price)}</b>{unit && <CurrencyIcon id={unit} size={13}/>}
+      onClick={() => onPick(row.price)} title={`${row.worse ? 'This price or worse, summed. ' : ''}${perUnitTitle(row.price)}Click: use this price in the flip row`}>
+      <b>{row.worse ? worseMark + ' ' : ''}{priceText(row.price)}</b><Unit pricing={pricing}/>
       {row.stock !== null && <small>×{row.stock}</small>}
     </button>)}
   </div>;
@@ -88,7 +106,7 @@ export function VaalStreetPanel() {
   const [ideasOpen, setIdeasOpen] = useState(false);
   const [flash, setFlash] = useState('');
   const [error, setError] = useState('');
-  const [market, setMarket] = useState<{prices: BookPrices; at: number; rows: number} | null>(null);
+  const [market, setMarket] = useState<{prices: BookPrices; pricing: MarketPricing; at: number; rows: number} | null>(null);
   const [orderSet, setOrderSet] = useState<'buy' | 'sell' | null>(null);
   // Flip row
   const [flipCurrency, setFlipCurrency] = useState<VsCurrency>('chaos');
@@ -97,8 +115,8 @@ export function VaalStreetPanel() {
   const [qty, setQty] = useState('1');
   const [idea, setIdea] = useState<VsIdea | null>(null);
   const typing = useRef(false);
-  const state = useRef({want, have, wantCurrency, haveCurrency, locked, log, view, names});
-  state.current = {want, have, wantCurrency, haveCurrency, locked, log, view, names};
+  const state = useRef({want, have, wantCurrency, haveCurrency, locked, log, view, names, rates});
+  state.current = {want, have, wantCurrency, haveCurrency, locked, log, view, names, rates};
 
   // The hook types these numbers into the game's boxes on a right click.
   useEffect(() => {
@@ -131,14 +149,21 @@ export function VaalStreetPanel() {
   /** Names from the game: the currency sides and the flip currency follow them. */
   const applyNames = async (payload: NamesPayload): Promise<Names> => {
     const [wantName, haveName] = await Promise.all([resolveName(payload.wantName ?? ''), resolveName(payload.haveName ?? '')]);
-    const next = {want: wantName ?? state.current.names.want, have: haveName ?? state.current.names.have};
+    const previous = state.current.names;
+    // Only one name read: when it is the other field's old name, the player swapped the two items,
+    // so the unread field now holds the other old name, not its own stale one.
+    const distinct = previous.want !== previous.have;
+    const swapped = distinct && ((wantName && !haveName && wantName === previous.have) || (haveName && !wantName && haveName === previous.want));
+    const next = swapped
+      ? {want: wantName ?? previous.have, have: haveName ?? previous.want}
+      : {want: wantName ?? previous.want, have: haveName ?? previous.have};
     setNames(next);
     const wantCur = currencyOfName(next.want);
     const haveCur = currencyOfName(next.have);
     setWantCurrency(wantCur);
     setHaveCurrency(haveCur);
-    if (haveCur && !wantCur) setFlipCurrency(haveCur);
-    else if (wantCur && !haveCur) setFlipCurrency(wantCur);
+    const unit = marketPricing(next.want, next.have, state.current.rates).unitCurrency;
+    if (unit) setFlipCurrency(unit);
     return next;
   };
 
@@ -174,7 +199,7 @@ export function VaalStreetPanel() {
         setLocked(null);
         setOrderSet(null);
       })),
-      subscribe<{words: MarketWord[]; wantName: string; haveName: string; error: string | null}>('vaal-street-market', payload => void (async () => {
+      subscribe<{words: MarketWord[]; passes?: MarketWord[][]; wantName: string; haveName: string; error: string | null}>('vaal-street-market', payload => void (async () => {
         void write(MARKET_LAST_KEY, {at: Date.now(), ...payload}).catch(() => {});
         const read = await applyNames(payload);
         if (payload.error) {
@@ -182,12 +207,11 @@ export function VaalStreetPanel() {
           return;
         }
         setError('');
-        const book = parseMarketWords(payload.words ?? []);
+        const book = payload.passes?.length ? bestMarketBook(payload.passes) : parseMarketWords(payload.words ?? []);
         const rows = book.available.length + book.competing.length;
-        const wantCur = currencyOfName(read.want);
-        const itemSide = wantCur ? 'have' : 'want';
-        const prices = bookPrices(book, itemSide);
-        setMarket({prices, at: Date.now(), rows});
+        const pricing = marketPricing(read.want, read.have, state.current.rates);
+        const prices = bookPrices(book, pricing.itemSide);
+        setMarket({prices, pricing, at: Date.now(), rows});
         if (!rows) {
           show('No trades read. Hold Alt until the two tables show, then press R.');
           return;
@@ -197,7 +221,9 @@ export function VaalStreetPanel() {
           setBuy(fmt(flip.buy));
           setSell(fmt(flip.sell));
         }
-        show(`Read ${rows} rows${flip ? flip.profitEach > 0 ? `: flip +${fmt(flip.profitEach)} each` : ': spread too thin to flip' : ''}`);
+        const oneSided = book.available.length === 0 || book.competing.length === 0
+          ? ` (no ${book.available.length ? 'competing' : 'available'} trades read: hold Alt a moment longer, then R)` : '';
+        show(`Read ${rows} rows${oneSided}${flip ? flip.profitEach > 0 ? `: flip +${fmt(flip.profitEach)} each` : ': spread too thin to flip' : ''}`);
       })()),
       subscribe<string>('vaal-street-error', message => setError(String(message))),
       subscribe('vaal-street-open', () => {
@@ -265,9 +291,10 @@ export function VaalStreetPanel() {
   const plan = flipPlan(number(buy), number(sell), number(qty));
   const unit = SHORT[flipCurrency];
   // Which way round the game's fields are: the item in "I want" means the game is set up to buy it.
-  const gameBuying = !!haveCurrency && !wantCurrency;
-  const gameSelling = !!wantCurrency && !haveCurrency;
-  const itemName = gameBuying ? names.want : gameSelling ? names.have : idea?.name ?? null;
+  const livePricing = names.want || names.have ? marketPricing(names.want, names.have, rates) : null;
+  const gameBuying = !!livePricing && livePricing.itemSide === 'want' && !!haveCurrency;
+  const gameSelling = !!livePricing && livePricing.itemSide === 'have' && !!wantCurrency;
+  const itemName = livePricing?.itemName ?? idea?.name ?? null;
   const useLeg = (leg: 'buy' | 'sell') => {
     if (!plan) return;
     setLocked(null);
@@ -290,7 +317,7 @@ export function VaalStreetPanel() {
   })();
 
   const age = market ? Math.round((Date.now() - market.at) / 1000) : 0;
-  const marketUnit = gameBuying ? haveCurrency : gameSelling ? wantCurrency : null;
+  const pricingNow = market?.pricing ?? null;
   const spreadFlip = market ? bookFlip(market.prices) : null;
 
   return <div ref={root} className="vsp" role="region" aria-label="Vaal Street">
@@ -336,15 +363,18 @@ export function VaalStreetPanel() {
     <Section title="Market" extra={<small className="vsp-muted">{market ? `read ${age < 60 ? `${age}s` : `${Math.round(age / 60)}m`} ago · Alt+R again` : 'hold Alt + R'}</small>}>
       {market && market.rows > 0 ? <>
         <div className="vsp-book">
-          <Quotes title="Sellers · you buy at" hint="Cheapest offers: an order at this price fills now" rows={market.prices.asks} unit={marketUnit} worseMark="≥" onPick={price => setBuy(fmt(price))}/>
-          <Quotes title="Buyers · you sell at" hint="Best bids: selling at this price fills now" rows={market.prices.bids} unit={marketUnit} worseMark="≤" onPick={price => setSell(fmt(price))}/>
+          <Quotes title="Sellers · you buy at" hint="Cheapest offers: an order at this price fills now" rows={market.prices.asks} pricing={pricingNow} worseMark="≥" onPick={price => setBuy(fmt(price))}/>
+          <Quotes title="Buyers · you sell at" hint="Best bids: selling at this price fills now" rows={market.prices.bids} pricing={pricingNow} worseMark="≤" onPick={price => setSell(fmt(price))}/>
         </div>
         {market.prices.spreadPct !== null && <p className={'vsp-spread' + (spreadFlip && spreadFlip.profitEach > 0 ? ' vsp-up' : '')}>
           Spread {market.prices.spreadPct}%{spreadFlip && (spreadFlip.profitEach > 0
-            ? ` · flip: buy at ${fmt(spreadFlip.buy)}, sell at ${fmt(spreadFlip.sell)}, +${fmt(spreadFlip.profitEach)} each`
+            ? ` · flip: buy at ${priceText(spreadFlip.buy)}, sell at ${priceText(spreadFlip.sell)}, +${fmt(spreadFlip.profitEach)} each`
             : ' · too thin to flip this item now')}
         </p>}
-        {!marketUnit && <p className="vsp-muted">Prices: second item per first</p>}
+        {pricingNow?.itemName && <p className="vsp-muted vsp-price-of">
+          Price of one {pricingNow.itemName} in {pricingNow.unitName ?? 'the other item'}
+          {[...market.prices.asks, ...market.prices.bids].some(row => priceDisplay(row.price).perUnit) ? ' · “25 for 1” means 25 of them for one' : ''}
+        </p>}
       </> : <p className="vsp-muted">Not read yet</p>}
     </Section>
 

@@ -127,3 +127,72 @@ test('a russian mod with a colon is still a mod', () => {
   const report = analyzeMapModLines(['Карта имеет дополнительных случайных свойств: 2']);
   assert.equal(report.mods.length, 1);
 });
+
+test('more rarity multiplies on top of increased rarity instead of adding', () => {
+  const report = analyzeMapModLines([
+    '40% increased Rarity of Items found in Map',
+    '15% more Rarity of Items found in this Area',
+  ]);
+  assert.equal(report.totals.rarity, 61);
+  const rarity = report.keyStats.find(stat => stat.id === 'rarity');
+  assert.ok(rarity);
+  assert.equal(rarity.increased, 40);
+  assert.equal(rarity.more, 15);
+});
+
+test('two more lines compound', () => {
+  const report = analyzeMapModLines(['10% more Rarity of Items found in this Area', '10% more Rarity of Items found in this Area']);
+  assert.equal(report.totals.rarity, 21);
+});
+
+test('monster rarity is its own stat, not the number of rare monsters', () => {
+  const report = analyzeMapModLines([
+    'Map has 30% increased number of Rare Monsters',
+    'Map has 20% increased Monster Rarity',
+    'Rare Monsters in Map have a 25% Surpassing chance to have an additional Modifier',
+  ]);
+  assert.equal(report.totals.rareMonsters, 30);
+  assert.equal(report.totals.monsterRarity, 20);
+  assert.equal(report.mods.filter(mod => mod.kind === 'valuable').length, 3);
+  assert.ok(report.mods.some(mod => mod.ruleId === 'monster-rarity'));
+});
+
+test('breach and delirium pack size do not count as the map pack size', () => {
+  const report = analyzeMapModLines([
+    '20% increased Pack Size in Map',
+    'Breaches in Map have 30% increased Pack Size',
+    'Delirium Monsters in Map have 25% increased Pack Size',
+    'Breaches in Map spawn 40% increased Magic Monsters',
+  ]);
+  assert.equal(report.totals.packSize, 20);
+  assert.equal(report.totals.magicMonsters, null);
+});
+
+test('expedition monster rarity is not map monster rarity', () => {
+  const report = analyzeMapModLines(['30% increased Expedition Monster Rarity in Map']);
+  assert.equal(report.totals.monsterRarity, null);
+});
+
+test('header totals win and already include the hidden more bonuses', () => {
+  const report = analyzeMapModLines([
+    'Item Rarity: +62%',
+    'Monster Rarity: +25%',
+    '40% increased Rarity of Items found in Map',
+    '15% more Rarity of Items found in this Area',
+  ]);
+  assert.equal(report.totals.rarity, 62);
+  assert.equal(report.totals.monsterRarity, 25);
+  assert.equal(report.keyStats[0].source, 'header');
+});
+
+test('OCR slips: broken percent, missing colon and a wrapped line are repaired', () => {
+  const report = analyzeMapModLines([
+    'Item Rarity +62 %',
+    'Rare Monsters in Map have a 25% Surpassing chance to',
+    'have an additional Modifier',
+    '30 °/o increased Pack Size in Map',
+  ]);
+  assert.equal(report.totals.rarity, 62);
+  assert.equal(report.totals.packSize, 30);
+  assert.ok(report.mods.some(mod => /Surpassing chance to have an additional Modifier/.test(mod.line)));
+});

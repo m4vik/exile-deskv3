@@ -73,3 +73,54 @@ test('settlement currencies by the name read on screen', () => {
   assert.equal(currencyOfName('Omen of Light'), null);
   assert.equal(currencyOfName(''), null);
 });
+
+test('decimal ratios and thousands groups read right; a lone dot is a lost colon', async () => {
+  const {parseRatio} = await import('../shared/vaalStreet.ts');
+  assert.deepEqual(parseRatio('2.5 : 1'), {want: 2.5, have: 1, worse: false});
+  assert.deepEqual(parseRatio('1 : 1,250'), {want: 1, have: 1250, worse: false});
+  assert.deepEqual(parseRatio('1 . 119'), {want: 1, have: 119, worse: false});
+  assert.deepEqual(parseRatio('≥ 1 : 180'), {want: 1, have: 180, worse: true});
+});
+
+test('two currencies: the dearer one is priced, whichever field it sits in', async () => {
+  const {marketPricing} = await import('../shared/vaalStreet.ts');
+  const rates = {chaosPerDivine: 120, exaltedPerDivine: 400};
+  const a = marketPricing('Divine Orb', 'Chaos Orb', rates);
+  const b = marketPricing('Chaos Orb', 'Divine Orb', rates);
+  assert.equal(a.itemSide, 'want');
+  assert.equal(a.unitCurrency, 'chaos');
+  assert.equal(b.itemSide, 'have');
+  assert.equal(b.unitCurrency, 'chaos');
+  // Without rates the fixed order still picks Divine.
+  assert.equal(marketPricing('Chaos Orb', 'Divine Orb').itemName, 'Divine Orb');
+  // One currency: the other side is the item.
+  assert.equal(marketPricing('Greater Rune of Leadership', 'Exalted Orb').itemSide, 'want');
+  assert.equal(marketPricing('Exalted Orb', 'Greater Rune of Leadership').itemSide, 'have');
+});
+
+test('swapping the fields gives the same price for the item', async () => {
+  const {bookPrices, marketPricing} = await import('../shared/vaalStreet.ts');
+  // Item in "I want": the game shows want : have = 1 : 4 (one rune for four exalted).
+  const bought = bookPrices({available: [{want: 1, have: 4, stock: 10, worse: false, text: ''}], competing: []}, marketPricing('Rune', 'Exalted Orb').itemSide);
+  // Swapped: item in "I have", the same offer seen from the other side reads 4 : 1.
+  const sold = bookPrices({available: [{want: 4, have: 1, stock: 10, worse: false, text: ''}], competing: []}, marketPricing('Exalted Orb', 'Rune').itemSide);
+  assert.equal(bought.asks[0].price, 4);
+  assert.equal(sold.bids[0].price, 4);
+});
+
+test('a tiny price is shown as "N for 1"', async () => {
+  const {priceDisplay} = await import('../shared/vaalStreet.ts');
+  assert.deepEqual(priceDisplay(0.04), {value: 25, perUnit: true});
+  assert.deepEqual(priceDisplay(4), {value: 4, perUnit: false});
+});
+
+test('the OCR pass with more rows wins per table', async () => {
+  const {bestMarketBook} = await import('../shared/vaalStreet.ts');
+  const word = (text: string, x: number, y: number) => ({text, x, y, w: 0.03, h: 0.012});
+  const header = [word('Available', 0.27, 0.04), word('Ratio', 0.27, 0.055), word('Stock', 0.4, 0.055), word('Competing', 0.27, 0.3)];
+  const thin = [...header, word('1 : 119', 0.27, 0.08), word('12', 0.41, 0.08)];
+  const full = [...header, word('1 : 119', 0.27, 0.08), word('12', 0.41, 0.08), word('1 : 121', 0.27, 0.1), word('3', 0.41, 0.1), word('1 : 110', 0.27, 0.32), word('7', 0.41, 0.32)];
+  const book = bestMarketBook([thin, full]);
+  assert.equal(book.available.length, 2);
+  assert.equal(book.competing.length, 1);
+});

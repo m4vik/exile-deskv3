@@ -9,6 +9,10 @@ type Scan = {lines: OcrLine[]; width: number; height: number; millis: number; er
 const CACHE_KEY = 'reward-price-cache';
 const FRESH_MS = 15 * 60_000;
 const HIDE_AFTER_MS = 12_000;
+/** With the panel watched, the overlay stays while the player decides; this only catches a missed close. */
+const WATCH_BACKSTOP_MS = 120_000;
+/** Panel title and button lines, watched together with the rewards so a tooltip over a few lines is not a close. */
+const PANEL_ANCHOR = /remnant|inscribe|choose|select|reward|остат|выбер|наград/i;
 
 let bookPromise: {at: number; promise: Promise<PriceBook>} | null = null;
 
@@ -106,17 +110,24 @@ export function RewardOverlay() {
     return () => {void sub.then(stop => stop());};
   }, [demo]);
 
-  // Hide after a while; a new scan restarts the countdown.
-  useEffect(() => {
-    if (!scan || demo || !isTauri()) return;
-    const id = window.setTimeout(() => void call('rewards_hide').catch(() => {}), HIDE_AFTER_MS);
-    return () => window.clearTimeout(id);
-  }, [scan, demo]);
-
   const matches: RewardMatch[] = useMemo(
     () => scan && book ? priceRewards(scan.lines, book, [...KNOWN_UNPRICED, ...RUNE_NAMES]) : [],
     [scan, book],
   );
+
+  // With rewards on screen, Rust watches their lines and hides the overlay as soon as the panel closes
+  // (a reward picked, Esc, walking away). The timer is only a backstop; without rewards it is short.
+  const watching = matches.length > 0;
+  useEffect(() => {
+    if (!scan || demo || !isTauri()) return;
+    if (watching) {
+      const anchors = scan.lines.filter(line => PANEL_ANCHOR.test(line.text));
+      const boxes = [...matches, ...anchors].map(box => [box.x, box.y, box.w, box.h] as const);
+      void call('rewards_watch', {boxes}).catch(() => {});
+    }
+    const id = window.setTimeout(() => void call('rewards_hide').catch(() => {}), watching ? WATCH_BACKSTOP_MS : HIDE_AFTER_MS);
+    return () => window.clearTimeout(id);
+  }, [scan, demo, watching]);
   if (!scan) return null;
   // OCR boxes are physical pixels of the game client; the window covers exactly that area.
   const ratio = scan.width > 0 ? window.innerWidth / scan.width : 1;

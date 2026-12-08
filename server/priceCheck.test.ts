@@ -278,3 +278,17 @@ test('estimatePrice ignores bait listings and reads the next cheapest ones', () 
   assert.equal(estimatePrice([], 0), null);
   assert.equal(estimatePrice([{priceAmount: 5, priceCurrency: 'divine'}], 1)?.confidence, 'low');
 });
+
+test('waystone price check lists the header totals, monster rarity included', async () => {
+  const {analyzeItemForPriceCheck} = await import('../shared/priceCheck.ts');
+  const item = analyzeItemForPriceCheck([
+    'Item Class: Waystones', 'Rarity: Rare', 'Grim Crossing', 'Waystone (Tier 16)', '--------',
+    'Waystone Tier: 16', 'Revives Available: 0', 'Pack Size: +18% (augmented)', 'Magic Monsters: +23% (augmented)',
+    'Rare Monsters: +44% (augmented)', 'Monster Rarity: +55% (augmented)', 'Item Rarity: +62% (augmented)',
+    'Waystone Drop Chance: +185% (augmented)', '--------', 'Item Level: 82', '--------', 'Map has 2 additional random Modifiers',
+  ].join('\n'));
+  assert.ok(item);
+  const keys = item.mapHeader.map(stat => stat.key);
+  for (const key of ['itemRarity', 'packSize', 'rareMonsters', 'monsterRarity', 'waystoneDropChance', 'magicMonsters']) assert.ok(keys.includes(key as never), key);
+  assert.equal(item.mapHeader.find(stat => stat.key === 'monsterRarity')?.level, 'top');
+});

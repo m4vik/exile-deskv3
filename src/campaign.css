@@ -219,3 +219,23 @@
 .pace-group.loc-head[data-state="done"] .loc-toggle b { color: var(--ui-muted); }
 .loc-now { margin: 8px 0 0; font-size: 12px; color: var(--ui-muted); }
 .loc-now b { color: var(--ui-text-strong); font-weight: 600; }
+
+/* Reward lines: each kind has its own frame colour and a short name; chests and drops take the rarity colour. */
+.reward .reward-icon { width:auto; min-width:28px; height:26px; padding:0 4px; display:inline-grid; place-items:center; border:1px solid var(--k, var(--ui-line-strong)); border-radius:5px; color:var(--k, var(--ui-accent)); background:rgba(255,255,255,.03); }
+.reward .reward-tag { color:var(--k, var(--ui-accent)); }
+.reward[data-kind='passive'] { --k:#d3bc82; }
+.reward[data-kind='weapon-set'] { --k:#e08a3c; }
+.reward[data-kind='spirit'] { --k:#9b7fe0; }
+.reward[data-kind='life'] { --k:#e5534b; }
+.reward[data-kind='mana'] { --k:#4a9fd8; }
+.reward[data-kind='resist'] { --k:#5cb85c; }
+.reward[data-kind='choice'] { --k:#c7d36a; }
+.reward[data-kind='ascendancy'] { --k:#f08fbf; }
+.reward[data-kind='league'] { --k:#c58cff; }
+.reward[data-kind='gem'] { --k:#6fa8a0; }
+.reward[data-kind='side'] { --k:#8a8a8a; }
+.reward[data-kind='item'], .reward[data-kind='chest'] { --k:#c8c8c8; }
+.reward .reward-icon[data-rarity='normal'] { --k:#c8c8c8; }
+.reward .reward-icon[data-rarity='magic'] { --k:#4d7cfe; }
+.reward .reward-icon[data-rarity='rare'] { --k:#e8c547; }
+.reward .reward-icon[data-rarity='unique'] { --k:#c77a3a; }

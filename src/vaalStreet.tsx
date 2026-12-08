@@ -184,9 +184,9 @@ export function VaalStreetPage({bindings, onBindings}: {bindings: Bindings; onBi
     </Card>
     <Card title="Trade log"><TradeLog/></Card>
     <Card title="Market history" sub="Best buyer and cheapest seller of each pair you read with Alt+R"><QuoteChart/></Card>
-    <Card title="Quick reprice" sub="Lower the price of an item you listed, in two clicks" help={<>
-      <p>In your merchant tab, hover an item you listed and press the hotkey. The panel reads its price from the item text, opens the game's price box, and shows lower prices under the cursor: the first one the drop you set below, then 5% steps. Click one: it is typed in and confirmed.</p>
-      <p>Small Divine or Chaos prices also get suggestions in Exalted; those are typed but not confirmed, so you can switch the currency in the game box first. Every reprice is remembered, so the window shows how long the item has been listed and how far it has dropped.</p>
+    <Card title="Quick reprice" sub="Lower the prices of your listed items, one after another" help={<>
+      <p>Press the hotkey to turn reprice mode on: a small window stays up until you press it again. Right-click an item you listed: the game opens its price box with the price selected, and the window reads it and offers lower prices (the first one the drop you set, then 5% steps; the wheel adjusts your own). Click one: it is typed into the box and you confirm in the game. Go on to the next item.</p>
+      <p>Nothing is clicked for you, and Enter is only sent when you turn on Confirm with Enter. While the mode is on, every right-click in the game reads the selected text, so turn it off when you are done.</p>
     </>} actions={isTauri() ? <HotkeyField command="reprice" label="Reprice hotkey" bindings={bindings} onChange={onBindings}/> : undefined}>
       <RepriceCard/>
     </Card>

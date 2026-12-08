@@ -1,26 +1,55 @@
-//! Quick repricing (Exile-UI's async-trade repricing): with the cursor on an item the player has listed
-//! in a merchant tab, one hotkey copies the item (its "Note: ~price" line holds the price), right-clicks
-//! it so the game opens its price box, and shows a small window of lower prices under the cursor. A
-//! click on a price types it into the game's box (Ctrl+A, paste) and confirms it with Enter. Nothing
-//! happens without the hotkey; every key we send follows one click of the player.
+//! Quick repricing, by hand: the hotkey turns a reprice mode on (the small window stays up) or off.
+//! While it is on, the player right-clicks an item they listed; the game opens its price box with the
+//! price selected, and we copy that number (Ctrl+C on the selected text) and show lower prices. A click
+//! on one types it into the box (Ctrl+A, paste). The player confirms the listing in the game; Enter is
+//! only sent when they turned that on. We never click for the player.
 use serde::Serialize;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition};
 
 pub const LABEL: &str = "vaal-reprice";
 
+static MODE: AtomicBool = AtomicBool::new(false);
+static HOOK_THREAD: AtomicU32 = AtomicU32::new(0);
+
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct OpenPayload {
-    text: String,
+struct PricePayload {
+    /// The number in the game's price box, when one was read.
+    value: Option<f64>,
+    /// Read from the item's "Note: ~price" line instead (the box was not focused).
+    from_note: bool,
+    currency: Option<String>,
     error: Option<String>,
 }
 
-/// Bumped on every open: the auto-close of an older open leaves a newer one alone.
-static OPENED: AtomicU64 = AtomicU64::new(0);
+/// "12", "1,5", "0.5" → the number; None for anything else (an item text, an empty box).
+pub fn parse_price(text: &str) -> Option<f64> {
+    let clean = text.trim().replace(',', ".");
+    if clean.is_empty() || clean.len() > 12 || !clean.chars().all(|c| c.is_ascii_digit() || c == '.') {
+        return None;
+    }
+    clean.parse::<f64>().ok().filter(|v| *v > 0.0 && v.is_finite())
+}
 
-/// Seconds the window stays up when nothing is clicked.
-const AUTO_CLOSE_SECS: u64 = 25;
+/// The price in an item's "Note: ~price 12 exalted" / "~b/o" line: amount and currency.
+pub fn note_price(text: &str) -> Option<(f64, String)> {
+    for line in text.lines() {
+        let lower = line.trim().to_ascii_lowercase();
+        let Some(rest) = lower.strip_prefix("note:") else { continue };
+        let rest = rest.trim();
+        let rest = rest.strip_prefix("~price").or_else(|| rest.strip_prefix("~b/o"))?.trim();
+        let mut parts = rest.split_whitespace();
+        let amount = parts.next()?;
+        let value = match amount.split_once('/') {
+            Some((a, b)) => a.parse::<f64>().ok()? / b.parse::<f64>().ok()?,
+            None => amount.replace(',', ".").parse::<f64>().ok()?,
+        };
+        let currency = parts.collect::<Vec<_>>().join(" ");
+        return (value > 0.0).then_some((value, currency));
+    }
+    None
+}
 
 #[cfg(windows)]
 mod input {
@@ -29,8 +58,8 @@ mod input {
         Foundation::POINT,
         UI::{
             Input::KeyboardAndMouse::{
-                MapVirtualKeyW, SendInput, INPUT, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC,
-                MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEINPUT, VK_CONTROL, VK_ESCAPE, VK_RETURN,
+                GetAsyncKeyState, MapVirtualKeyW, SendInput, INPUT, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, VK_CONTROL, VK_MENU,
+                VK_RETURN, VK_SHIFT,
             },
             WindowsAndMessaging::{GetCursorPos, GetForegroundWindow},
         },
@@ -72,114 +101,192 @@ mod input {
         true
     }
 
-    pub fn right_click() -> bool {
-        let button = |flags| unsafe {
-            let mut value: INPUT = zeroed();
-            value.r#type = INPUT_MOUSE;
-            value.Anonymous.mi = MOUSEINPUT { dwFlags: flags, ..zeroed() };
-            value
-        };
-        send(&[button(MOUSEEVENTF_RIGHTDOWN), button(MOUSEEVENTF_RIGHTUP)])
+    /// Shift or Alt still held from the player's hand would turn Ctrl+C into another game action.
+    fn modifiers_up() -> Vec<INPUT> {
+        [VK_SHIFT, VK_MENU].into_iter().filter(|k| unsafe { GetAsyncKeyState(i32::from(*k)) } < 0).map(|k| key(k, true)).collect()
+    }
+
+    /// Ctrl+C: the selected price in the focused box (or the hovered item when no box is focused).
+    pub fn copy() -> bool {
+        let mut keys = modifiers_up();
+        keys.extend([key(VK_CONTROL, false), key(0x43, false), key(0x43, true), key(VK_CONTROL, true)]);
+        send(&keys)
     }
 
     /// Ctrl+A, Ctrl+V into the focused box, then Enter when `confirm`.
     pub fn paste(confirm: bool) -> bool {
-        let mut keys = vec![
-            key(VK_CONTROL, false),
-            key(0x41, false),
-            key(0x41, true),
-            key(0x56, false),
-            key(0x56, true),
-            key(VK_CONTROL, true),
-        ];
+        let mut keys = modifiers_up();
+        keys.extend([key(VK_CONTROL, false), key(0x41, false), key(0x41, true), key(0x56, false), key(0x56, true), key(VK_CONTROL, true)]);
         if confirm {
             keys.push(key(VK_RETURN, false));
             keys.push(key(VK_RETURN, true));
         }
         send(&keys)
     }
-
-    pub fn escape() -> bool {
-        send(&[key(VK_ESCAPE, false), key(VK_ESCAPE, true)])
-    }
 }
 
-/// The hotkey: copy the hovered listing, open the game's price box, show the suggestions there.
-pub fn trigger(app: &AppHandle) {
+/// Copies what the game has selected and tells the window: the price box's number, or the item's note.
+fn read_price(app: &AppHandle, place: bool) {
     #[cfg(windows)]
     {
-        let Some(window) = app.get_webview_window(LABEL) else {
-            return;
-        };
-        // A second press closes it.
-        if crate::bands::is_window_visible(&window) {
-            crate::bands::hide_window(&window);
+        if !input::game_in_front() {
             return;
         }
-        let app = app.clone();
-        tauri::async_runtime::spawn_blocking(move || {
-            if !input::game_in_front() {
-                return;
+        let (x, y) = input::cursor();
+        let before = crate::item_clipboard::sequence_number();
+        if !input::copy() {
+            return;
+        }
+        let mut text = None;
+        for _ in 0..30 {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            if crate::item_clipboard::sequence_number() != before {
+                std::thread::sleep(std::time::Duration::from_millis(15));
+                text = crate::item_clipboard::read_clipboard_text().ok();
+                break;
             }
-            let (x, y) = input::cursor();
-            let copied = crate::item_clipboard::copy_item_from_game();
-            let text = if copied { crate::item_clipboard::read_clipboard_text().unwrap_or_default() } else { String::new() };
-            let priced = text.lines().any(|line| {
-                let line = line.trim_start().to_ascii_lowercase();
-                line.starts_with("note:") && (line.contains("~price") || line.contains("~b/o"))
-            });
-            let error = if !copied {
-                Some("Nothing copied: hover an item you have listed in your merchant tab.".to_string())
-            } else if !priced {
-                Some("This item has no price note: hover one you listed for sale.".to_string())
-            } else {
-                // The game's price box opens on a right click on the listed item.
-                std::thread::sleep(std::time::Duration::from_millis(80));
-                input::right_click();
-                None
-            };
-            let Some(window) = app.get_webview_window(LABEL) else {
-                return;
-            };
-            let scale = window.scale_factor().unwrap_or(1.0);
-            // The first suggestion right under the cursor, so hover → hotkey → click is one motion.
-            let at = PhysicalPosition::new(x - (46.0 * scale) as i32, y - (58.0 * scale) as i32);
-            let _ = window.set_position(at);
-            crate::bands::never_activate(&window);
-            let _ = window.emit("reprice-open", OpenPayload { text, error });
-            crate::bands::show_quiet(&window);
-            let ticket = OPENED.fetch_add(1, Ordering::SeqCst) + 1;
-            let handle = app.clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_secs(AUTO_CLOSE_SECS));
-                if OPENED.load(Ordering::SeqCst) == ticket {
-                    if let Some(window) = handle.get_webview_window(LABEL) {
-                        crate::bands::hide_window(&window);
-                    }
-                }
-            });
-        });
+        }
+        let payload = match text.as_deref() {
+            None => PricePayload { value: None, from_note: false, currency: None, error: Some("Nothing copied: right-click an item you listed so its price box opens.".into()) },
+            Some(text) => match (parse_price(text), note_price(text)) {
+                (Some(value), _) => PricePayload { value: Some(value), from_note: false, currency: None, error: None },
+                (None, Some((value, currency))) => PricePayload { value: Some(value), from_note: true, currency: Some(currency), error: None },
+                _ => PricePayload { value: None, from_note: false, currency: None, error: Some("No price read. Right-click a listed item: its price box should open with the price selected.".into()) },
+            },
+        };
+        if let Some(window) = app.get_webview_window(LABEL) {
+            if place && payload.value.is_some() {
+                // Beside the cursor, clear of the game's price box under it.
+                let scale = window.scale_factor().unwrap_or(1.0);
+                let _ = window.set_position(PhysicalPosition::new(x + (40.0 * scale) as i32, y - (20.0 * scale) as i32));
+            }
+            let _ = window.emit("reprice-price", payload);
+        }
     }
     #[cfg(not(windows))]
-    let _ = app;
+    let _ = (app, place);
 }
 
-/// A suggestion was clicked: hide the window and type the price into the game's box, confirmed with
-/// Enter unless the player still has to switch the currency there.
+#[cfg(windows)]
+mod hook {
+    use super::*;
+    use std::{ptr::null_mut, sync::mpsc, sync::Mutex, thread, time::Duration};
+    use windows_sys::Win32::{
+        Foundation::{LPARAM, LRESULT, WPARAM},
+        System::{LibraryLoader::GetModuleHandleW, Threading::GetCurrentThreadId},
+        UI::WindowsAndMessaging::*,
+    };
+
+    static SENDER: Mutex<Option<mpsc::Sender<()>>> = Mutex::new(None);
+
+    unsafe extern "system" fn mouse(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+        if code >= 0 && wparam as u32 == WM_RBUTTONUP {
+            let info = &*(lparam as *const MSLLHOOKSTRUCT);
+            if info.flags & LLMHF_INJECTED == 0 {
+                if let Ok(sender) = SENDER.lock() {
+                    if let Some(sender) = sender.as_ref() {
+                        let _ = sender.send(());
+                    }
+                }
+            }
+        }
+        CallNextHookEx(null_mut(), code, wparam, lparam)
+    }
+
+    pub fn start(app: AppHandle) {
+        if HOOK_THREAD.load(Ordering::SeqCst) != 0 {
+            return;
+        }
+        let (sender, receiver) = mpsc::channel::<()>();
+        if let Ok(mut slot) = SENDER.lock() {
+            *slot = Some(sender);
+        }
+        let worker = app.clone();
+        thread::spawn(move || {
+            while receiver.recv().is_ok() {
+                if !MODE.load(Ordering::SeqCst) {
+                    continue;
+                }
+                // Let the game open its price box and select the price first.
+                thread::sleep(Duration::from_millis(220));
+                // Clicks that came in meanwhile are the same box.
+                while receiver.try_recv().is_ok() {}
+                read_price(&worker, true);
+            }
+        });
+        thread::spawn(move || unsafe {
+            let mut message = MSG::default();
+            PeekMessageW(&mut message, null_mut(), 0, 0, PM_NOREMOVE);
+            let module = GetModuleHandleW(null_mut());
+            let handle = SetWindowsHookExW(WH_MOUSE_LL, Some(mouse), module, 0);
+            if handle.is_null() {
+                let _ = app.emit("reprice-price", PricePayload { value: None, from_note: false, currency: None, error: Some("Couldn't watch the mouse.".into()) });
+                return;
+            }
+            HOOK_THREAD.store(GetCurrentThreadId(), Ordering::SeqCst);
+            while GetMessageW(&mut message, null_mut(), 0, 0) > 0 {}
+            UnhookWindowsHookEx(handle);
+            HOOK_THREAD.store(0, Ordering::SeqCst);
+            if let Ok(mut slot) = SENDER.lock() {
+                *slot = None;
+            }
+        });
+    }
+
+    pub fn stop() {
+        let thread = HOOK_THREAD.load(Ordering::SeqCst);
+        if thread != 0 {
+            unsafe { PostThreadMessageW(thread, WM_QUIT, 0, 0) };
+        }
+    }
+}
+
+fn set_mode(app: &AppHandle, on: bool) {
+    MODE.store(on, Ordering::SeqCst);
+    let Some(window) = app.get_webview_window(LABEL) else {
+        return;
+    };
+    if on {
+        #[cfg(windows)]
+        {
+            let (x, y) = input::cursor();
+            let scale = window.scale_factor().unwrap_or(1.0);
+            let _ = window.set_position(PhysicalPosition::new(x + (40.0 * scale) as i32, y - (20.0 * scale) as i32));
+            hook::start(app.clone());
+        }
+        crate::bands::never_activate(&window);
+        let _ = window.emit("reprice-mode", true);
+        crate::bands::show_quiet(&window);
+    } else {
+        #[cfg(windows)]
+        hook::stop();
+        crate::bands::hide_window(&window);
+        let _ = window.emit("reprice-mode", false);
+    }
+}
+
+/// The hotkey: reprice mode on or off.
+pub fn trigger(app: &AppHandle) {
+    set_mode(app, !MODE.load(Ordering::SeqCst));
+}
+
+/// The window's ↻: copy the price selected in the game's box again.
+#[tauri::command]
+pub fn reprice_read(app: AppHandle) {
+    std::thread::spawn(move || read_price(&app, false));
+}
+
+/// A price was clicked: type it into the game's box (Enter only when the player turned that on).
 #[tauri::command]
 pub fn reprice_apply(app: AppHandle, value: String, confirm: bool) -> Result<(), String> {
-    if let Some(window) = app.get_webview_window(LABEL) {
-        crate::bands::hide_window(&window);
-    }
-    OPENED.fetch_add(1, Ordering::SeqCst);
     let clean: String = value.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect();
-    if clean.is_empty() || clean.len() > 12 {
+    if parse_price(&clean).is_none() {
         return Err("Not a price.".into());
     }
     #[cfg(windows)]
     {
         if !input::game_in_front() {
-            return Err("Path of Exile 2 is not in front: click its price box, then try again.".into());
+            return Err("Path of Exile 2 is not in front.".into());
         }
         crate::regex_shortcuts::write_clipboard(&app, &clean)?;
         std::thread::sleep(std::time::Duration::from_millis(40));
@@ -187,22 +294,15 @@ pub fn reprice_apply(app: AppHandle, value: String, confirm: bool) -> Result<(),
             return Err("Windows refused the key presses.".into());
         }
     }
+    #[cfg(not(windows))]
+    let _ = (app, confirm);
     Ok(())
 }
 
-/// ✕ or a click elsewhere: hide the window; `escape` also closes the game's price box.
+/// ✕: reprice mode off.
 #[tauri::command]
-pub fn reprice_close(app: AppHandle, escape: bool) {
-    if let Some(window) = app.get_webview_window(LABEL) {
-        crate::bands::hide_window(&window);
-    }
-    OPENED.fetch_add(1, Ordering::SeqCst);
-    #[cfg(windows)]
-    if escape && input::game_in_front() {
-        input::escape();
-    }
-    #[cfg(not(windows))]
-    let _ = escape;
+pub fn reprice_close(app: AppHandle) {
+    set_mode(&app, false);
 }
 
 /// The page reports the size of its content (CSS pixels).
@@ -210,4 +310,20 @@ pub fn reprice_close(app: AppHandle, escape: bool) {
 pub fn reprice_fit(window: tauri::WebviewWindow, width: f64, height: f64) {
     let scale = window.scale_factor().unwrap_or(1.0);
     let _ = window.set_size(tauri::PhysicalSize::new((width * scale).round().clamp(120.0, 900.0) as u32, (height * scale).round().clamp(40.0, 900.0) as u32));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prices_from_the_box_and_from_the_note() {
+        assert_eq!(parse_price(" 12 "), Some(12.0));
+        assert_eq!(parse_price("1,5"), Some(1.5));
+        assert_eq!(parse_price("Item Class: Rings"), None);
+        assert_eq!(parse_price(""), None);
+        assert_eq!(note_price("Rarity: Rare\n--------\nNote: ~price 12 exalted\n"), Some((12.0, "exalted".into())));
+        assert_eq!(note_price("Note: ~b/o 1/2 divine"), Some((0.5, "divine".into())));
+        assert_eq!(note_price("Rarity: Rare"), None);
+    }
 }

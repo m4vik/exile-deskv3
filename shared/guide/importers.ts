@@ -1,4 +1,4 @@
-import {BUILD_FORMAT, type BuildGuide, type RegexEntry} from './schema.ts';
+import {BUILD_FORMAT, type BuildGear, type BuildGuide, type BuildLoadout, type BuildSkill, type RegexEntry} from './schema.ts';
 
 export type ImportResult = {ok: true; build: BuildGuide; warnings: string[]} | {ok: false; error: string};
 
@@ -43,11 +43,32 @@ function fromNative(raw: Record<string, unknown>): ImportResult {
     })).filter(b => b.text) : undefined,
     vendorRegex: regexList(raw.vendorRegex),
     bosses: Array.isArray(raw.bosses) ? raw.bosses.filter(isRecord).map(b => ({boss: str(b.boss), zone: str(b.zone) || undefined, text: str(b.text)})).filter(b => b.boss && b.text) : undefined,
+    loadouts: loadouts(raw.loadouts),
   }};
 }
 
 function num(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function weaponSet(value: unknown): BuildSkill['weaponSet'] {
+  return value === 1 || value === 2 || value === 'both' ? value : undefined;
+}
+
+/** Skill links and gear per variant. Rows without a name are dropped; a variant with nothing left is dropped. */
+function loadouts(value: unknown): BuildLoadout[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const list = value.filter(isRecord).map((variant): BuildLoadout => ({
+    label: str(variant.label) || 'Loadout',
+    act: str(variant.act) || undefined,
+    skills: Array.isArray(variant.skills) ? variant.skills.filter(isRecord).map(s => ({
+      gem: str(s.gem), supports: strings(s.supports), weaponSet: weaponSet(s.weaponSet), level: num(s.level),
+    })).filter(s => s.gem) : [],
+    gear: Array.isArray(variant.gear) ? variant.gear.filter(isRecord).map((g): BuildGear => ({
+      slot: str(g.slot), item: str(g.item), level: num(g.level), mods: strings(g.mods),
+    })).filter(g => g.item) : [],
+  })).filter(variant => variant.skills.length + variant.gear.length > 0);
+  return list.length ? list : undefined;
 }
 
 function regexList(value: unknown): RegexEntry[] {

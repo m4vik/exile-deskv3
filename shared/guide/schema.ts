@@ -76,6 +76,25 @@ export type Breakpoint = {text: string; act?: GuideActId; minLevel?: number; max
 
 export type BossNote = {boss: string; zone?: string; text: string};
 
+/** One skill group: the main gem and the supports linked to it, as the planner exports them. */
+export type BuildSkill = {
+  gem: string;
+  supports: string[];
+  /** Weapon set the group sits on; omitted when it does not matter. */
+  weaponSet?: 1 | 2 | 'both';
+  /** Level from which the group is in the bar. */
+  level?: number;
+};
+
+/** One equipment slot with its base item and the mods the build wants on it. */
+export type BuildGear = {slot: string; item: string; level?: number; mods: string[]};
+
+/**
+ * One variant of the build (per act, or endgame). The Builds tab shows them as tabs. `act` ties the
+ * variant to a campaign act so the bars can pick it; without it the label ("Act 2", "Interlude") decides.
+ */
+export type BuildLoadout = {label: string; act?: GuideActId; skills: BuildSkill[]; gear: BuildGear[]};
+
 export const BUILD_FORMAT = 'exile-desk-build/1';
 
 export type BuildGuide = {
@@ -100,6 +119,8 @@ export type BuildGuide = {
   bosses?: BossNote[];
   /** Exile-UI / CobraWeed gem lists, kept for the Builds tab: level → gems. */
   gemsByLevel?: {level: number; gems: string[]}[];
+  /** Skill links and gear per variant (planner export). Shown as a loadout section on the Builds tab. */
+  loadouts?: BuildLoadout[];
 };
 
 export type HintLayer = 'generic' | 'build';

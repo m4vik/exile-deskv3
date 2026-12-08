@@ -63,7 +63,7 @@ export function FloatingHudPreview({
   const simTarget = current?.zone || nextStep?.zone || '';
 
   return (
-    <>{skills && <aside className="skills-preview"><SkillPlan run={run}/></aside>}<div
+    <>{skills && <aside className="skills-preview"><SkillPlan run={run} zone={zone}/></aside>}<div
       className="hud hud-floating"
       style={{right: pos.x, bottom: pos.y}}
       onPointerDown={onPointerDown}
@@ -119,7 +119,7 @@ export function FloatingHudPreview({
           ×
         </button>
       </div>
-      <button onClick={()=>showSkills(!skills)}>Links</button>{edit && <HudPresets onLock={onToggleEdit} />}
+      <button onClick={()=>showSkills(!skills)}>Links</button>{edit && <HudPresets onLock={onToggleEdit} zone={zone} />}
     </div></>
   );
 }

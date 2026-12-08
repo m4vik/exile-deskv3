@@ -57,6 +57,7 @@
 | `breakpoints` | нет | `[{text, act, minLevel, maxLevel}]`: пороги (уровень, статы) |
 | `vendorRegex` | нет | Регулярки для поиска у торговцев, общие для всего билда |
 | `bosses` | нет | `[{boss, zone, text}]`: как убить босса в этом билде |
+| `loadouts` | нет | `[{label, act?, skills, gear}]`: варианты билда (вкладки Act 1…Endgame). `act` — `act1`…`act4` или `interlude` (если не указан, берётся из названия «Act 2», «Interlude»; эндгейм без акта не подбирается по прохождению). `skills`: `[{gem, supports[], weaponSet?: 1 \| 2 \| "both", level?}]`, где `gem` — основной гем группы, `supports` — линки к нему. `gear`: `[{slot, item, level?, mods[]}]`. Показывается как Loadout в карточке билда |
 
 Поля зоны (`zones[...]`):
 - `gems`: камни, которые берём или ставим здесь. Формат: `"Uncut Skill Gem (Lv 3) → Ice Nova"`.

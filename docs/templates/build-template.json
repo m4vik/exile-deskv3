@@ -35,5 +35,18 @@
 
   "bosses": [
     {"boss": "The Bloated Miller", "zone": "The Riverbank", "text": "Place the gems first, then kill."}
+  ],
+
+  "loadouts": [
+    {
+      "label": "Act 1",
+      "act": "act1",
+      "skills": [
+        {"gem": "Ice Nova", "supports": ["Added Cold Damage", "Concentrated Effect"], "weaponSet": "both", "level": 3}
+      ],
+      "gear": [
+        {"slot": "Weapon", "item": "Driftwood Wand", "level": 1, "mods": ["+10 to maximum Mana", "Adds 2 to 4 Cold Damage"]}
+      ]
+    }
   ]
 }

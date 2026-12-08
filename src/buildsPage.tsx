@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {importBuild} from '../shared/guide/importers';
 import type {BuildGuide} from '../shared/guide/schema';
 import {displayZone} from './actOneRoute';
+import {BuildLoadoutView} from './buildLoadout';
 import {saveImportedBuilds, setActiveBuild, useGuideData, useGuideState} from './guideStore';
 import {HintText, HintTooltipLayer} from './hintText';
 import {Help} from './ui/components';
@@ -86,6 +87,7 @@ function BuildDetail({build, onRemove}: {build: BuildGuide; onRemove?: () => voi
       </div>
     </div>
     {build.summary && <p>{build.summary}</p>}
+    {build.loadouts && <BuildLoadoutView loadouts={build.loadouts}/>}
     {acts.map(([act, notes]) => <details key={act} open={acts.length <= 2}>
       <summary>{act.replace(/^act(\d)/, 'Act $1').replace(/^interlude/, 'Interlude ')}{notes.summary ? ` — ${notes.summary}` : ''}</summary>
       <ul>{notes.notes?.map((line, i) => <li key={i}><HintText text={line}/></li>)}</ul>

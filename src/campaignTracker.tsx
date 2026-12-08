@@ -19,6 +19,7 @@ import {BuildImport} from './buildImport';
 import {BuildProfilePanel} from './buildProfile';
 import {starterPicked, useGuideState} from './guideStore';
 import {stripStarterHint} from '../shared/starterGate';
+import {BuildZoneLines} from './buildNow';
 import {CurrencyIcon} from './currencyArt';
 import {StepKindIcon, StepKindLabel} from './gameIcons';
 import {HudStepHint} from './hudStepHint';
@@ -381,6 +382,7 @@ export function CampaignTracker({
               {!(run?.finished && !active) && <>
                 <HudStepHint hint={current?.hint} />
                 {guideMode !== 'off' && hereZone && <ZoneObjectives zone={hereZone}/>}
+                <BuildZoneLines zone={current?.zone}/>
                 {guideMode !== 'off' && (hereRewards.length > 0 || hereTricks.length > 0) && <div className="run-here-rewards">
                   <small>{hereRewards.length ? 'Rewards' : 'Skips'} in zone{hereZone ? ' · ' + displayZone(hereZone).replace(/ \([^)]*\)$/, '') : ''}</small>
                   <RewardChips items={hereRewards} mode={guideMode} detailed/>

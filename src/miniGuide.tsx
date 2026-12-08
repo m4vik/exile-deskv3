@@ -1,9 +1,10 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {tagStepActs, type ActId, isTownZone} from '../shared/campaignTracker';
 import zones from '../shared/campaignZones.json' with {type:'json'};
-import type {Step} from './native';
+import {subscribe, type Step} from './native';
 import './miniGuide.css';
 import {guideSources,locateGuide} from '../shared/guideFollow';
+import {BuildZoneLines} from './buildNow';
 
 const names:Record<ActId,string>={act1:'Act I',act2:'Act II',act3:'Act III',act4:'Act IV',interlude:'Interludes',act56:'Acts V–VI',custom:'Route'};
 function area(raw:string){const first=raw.split('|')[0].trim();return zones[first as keyof typeof zones]??first}
@@ -19,6 +20,15 @@ export function MiniGuide({steps,defaults,index,observed,finished,logStatus,onSp
  const [browse,setBrowse]=useState<number|null>(null);
  const [last,setLast]=useState(()=>savedCursor(key));
  useEffect(()=>{setLast(savedCursor(key))},[key]);
+ // A run reset (any window) forgets the saved position: the guide starts again from the campaign start.
+ useEffect(()=>{
+   let live=true, stop:(()=>void)|undefined;
+   void subscribe('campaign-run-reset',()=>{
+     try{Object.keys(localStorage).filter(k=>k.startsWith('exile:mini-guide:')).forEach(k=>localStorage.removeItem(k))}catch{}
+     setLast(0);setBrowse(null);
+   }).then(off=>{if(live)stop=off;else off()},()=>{});
+   return ()=>{live=false;stop?.()};
+ },[]);
  const sources=useMemo(()=>{
    const first=defaults.findIndex(s=>s.name===route[0]?.name && s.zone===route[0]?.zone);
    const start=first<0?'Campaign start':guideSources(defaults,'The Riverbank')[first];
@@ -58,6 +68,7 @@ export function MiniGuide({steps,defaults,index,observed,finished,logStatus,onSp
  {!end && browse===null && zone && found===null && <small className="mini-location">Off route: {area(observed)}</small>}
  {browse===null && logStatus && <small className="mini-location">{logStatus}</small>}
  <ul>{rows.map((row,k)=>{const [task,reward]=row.split(' → '),optional=task.startsWith('Optional: ');return <li key={k}><span>{task.replace(/^Optional: /,'')}{optional && <em>optional</em>}</span>{reward && <strong>{reward}</strong>}</li>})}</ul>
+ <BuildZoneLines zone={step.zone}/>
  <footer><span>{i+1} / {route.length}</span><button aria-label="Previous step" disabled={!i} onClick={()=>setBrowse(i-1)}>←</button><button aria-label="Next step" disabled={i===route.length-1} onClick={()=>setBrowse(i+1)}>→</button>{browse!==null?<>{!onSplit&&<button className="mini-follow" onClick={pin} title="Continue tracking from this step">I am here</button>}<button className="mini-follow" onClick={()=>setBrowse(null)}>↩ Follow route</button></>:onSplit&&i===index&&!target&&!end?<button className="mini-follow" onClick={onSplit}>Mark split ✓</button>:null}</footer>
  </section>
 }

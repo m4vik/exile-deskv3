@@ -1,35 +1,39 @@
-import React,{useEffect,useState} from 'react';
-import {read,write} from './native';
-import defaults from './vendor-presets.json';
+import React, {useState} from 'react';
+import {actOfZone} from '../shared/characterHelp';
+import {buildRegexesFor} from '../shared/guide/resolve';
+import {useShownBuild} from './buildNow';
 
-export function HudPresets({onLock,editing=true}:{onLock:()=>void;editing?:boolean}){
- const [presets,setPresets]=useState<Record<string,string>>(defaults);
- const [selected,setSelected]=useState(Object.keys(defaults)[0]??'');
- const [status,setStatus]=useState('');
- useEffect(()=>{
-  let live=true;
-  void Promise.all([read<Record<string,string>>('presets',{}),read('hud-preset','')]).then(([saved,last])=>{
-   if(!live)return;
-   const choices={...defaults,...saved};
-   setPresets(choices);if(Object.hasOwn(choices,last))setSelected(last);
-  },e=>{if(live)setStatus(String(e))});
-  return ()=>{live=false};
- },[]);
- async function copy(){
-  try{
-   await navigator.clipboard.writeText(presets[selected]);
-   setStatus('Copied. Paste it into the in-game search.');
-   await write('hud-preset',selected);
-  }catch(e){setStatus(String(e))}
- }
- return <div className="hud-presets">
-  <label>In-game search<select value={selected} onChange={e=>{setSelected(e.target.value);setStatus('')}}>
-   {Object.keys(presets).map(name=><option key={name}>{name}</option>)}
-  </select></label>
-  <div className="hud-preset-actions">
-   <button disabled={!presets[selected]} onClick={()=>void copy()}>Copy</button>
-   {editing && <button onClick={onLock}>Lock</button>}
-  </div>
-  {status&&<small role="status">{status}</small>}
- </div>;
+/**
+ * In-game search regexes for the HUD. They come from the active build (its zone and campaign regex
+ * for the current act), so the list always matches the build the player picked.
+ */
+export function HudPresets({onLock, editing = true, zone}: {onLock: () => void; editing?: boolean; zone?: string}) {
+  const build = useShownBuild();
+  const entries = build && zone ? buildRegexesFor(build, zone, actOfZone(zone)) : [];
+  const [picked, setPicked] = useState(0);
+  const [status, setStatus] = useState('');
+  const index = Math.min(picked, Math.max(0, entries.length - 1));
+  const current = entries[index];
+
+  async function copy() {
+    if (!current) return;
+    try {
+      await navigator.clipboard.writeText(current.regex);
+      setStatus('Copied. Paste it into the in-game search.');
+    } catch (e) {
+      setStatus(String(e));
+    }
+  }
+
+  return <div className="hud-presets">
+    {entries.length > 0 ? <label>In-game search<select value={index} onChange={e => {setPicked(Number(e.target.value)); setStatus('');}}>
+      {entries.map((entry, i) => <option key={entry.label + i} value={i}>{entry.label}</option>)}
+    </select></label>
+      : <small>{build ? 'The build has no regex for this zone.' : 'Pick a build on the Builds tab to get its regex.'}</small>}
+    <div className="hud-preset-actions">
+      <button disabled={!current} onClick={() => void copy()}>Copy</button>
+      {editing && <button onClick={onLock}>Lock</button>}
+    </div>
+    {status && <small role="status">{status}</small>}
+  </div>;
 }

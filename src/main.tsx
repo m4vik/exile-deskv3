@@ -17,6 +17,7 @@ import {
   clock,
   isTauri,
   read,
+  broadcast,
   startWindowDrag,
   subscribe,
   write,
@@ -437,6 +438,8 @@ function App() {
       await call('action', {kind, steps: kind === 'start' ? steps : null, build: kind === 'start' ? build : null});
       // Only after the engine accepted the start or reset, so a refused start keeps the ticks.
       if (kind === 'start' || kind === 'reset') await import('./helperBands').then(m => m.resetBandChecks());
+      // Every open window (mini guide included) drops its saved position with the run.
+      if (kind === 'reset') await broadcast('campaign-run-reset');
     });
 
   const showHud = (mode: string) => guard(() => call('hud', {mode}));
@@ -454,7 +457,7 @@ function App() {
   if(guideMode)return <div className="hud mini-guide" ref={hudRoot} onMouseDown={e=>{
     if(snap?.edit && e.button===0 && !(e.target as HTMLElement).closest('button'))startWindowDrag();
   }}><Suspense fallback={null}><MiniGuide steps={run?.steps.length&&!run.finished?run.steps:steps} defaults={FULL_CAMPAIGN_STEPS} index={run?.times.length??0} observed={snap?.zone??''} finished={!!run?.finished} logStatus={!snap?'Connecting…':snap.logError?'Could not read Client.txt · check the path':!snap.log?'Connect Client.txt in Settings':!snap.zone?'Waiting for a zone entry in Client.txt':undefined} onSplit={run?.running?()=>act('split'):undefined}/></Suspense>{(regexToast || error)&&<small role="alert" className="ov-toast">{regexToast || error}</small>}</div>;
-  if (skillsMode) return <div ref={hudRoot} className="hud skills-window" style={{width:Math.min(1160,window.screen.availWidth)}} onMouseDown={e=>snap?.edit && !(e.target as HTMLElement).closest("button,select,summary,option,label") && startWindowDrag()}><SkillPlan run={run}/></div>;
+  if (skillsMode) return <div ref={hudRoot} className="hud skills-window" style={{width:Math.min(1160,window.screen.availWidth)}} onMouseDown={e=>snap?.edit && !(e.target as HTMLElement).closest("button,select,summary,option,label") && startWindowDrag()}><SkillPlan run={run} zone={snap?.zone}/></div>;
   if (hudMode) {
     const totalSteps = run?.steps.length ?? 0;
     const doneSteps = run?.times.length ?? 0;
@@ -496,7 +499,7 @@ function App() {
           </div>
         )}
         <div className="hud-panel-tools"><button onClick={()=>panel('guide')}>Mini guide</button><button onClick={()=>panel('skills')}>Links</button><button title="Info bars on/off (Ctrl+Shift+F7). F2 only narrows the game window" onClick={()=>guard(()=>call('set_help_bars',{}))}>Info bars</button></div>
-        <HudPresets editing={!!snap?.edit} onLock={() => showHud('view')} />
+        <HudPresets editing={!!snap?.edit} zone={snap?.zone} onLock={() => showHud('view')} />
         {(regexToast || error) && <small role="alert" className="ov-toast">{regexToast || error}</small>}
       </div>
     );

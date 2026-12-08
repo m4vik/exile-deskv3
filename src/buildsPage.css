@@ -14,3 +14,23 @@
 .builds details summary { cursor: pointer; font-weight: 600; margin: 6px 0; color: var(--ui-text); }
 .builds .guide-settings label { display: block; margin: 6px 0; }
 .builds .guide-settings select { margin-left: 8px; }
+
+/* Loadout: skill links and gear per variant (buildLoadout.tsx). */
+.builds .loadout { display: grid; gap: var(--ui-space-4); margin: var(--ui-space-3) 0; }
+.builds .loadout-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.builds .loadout h3 { margin: 0; }
+.builds .loadout h4 { margin: 0 0 var(--ui-space-2); font-size: var(--ui-text-sm); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-muted); }
+.builds .skill-list, .builds .gear-list { display: grid; gap: 0; }
+.builds .skill-list { gap: 6px; }
+.builds .skill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2); }
+.builds .skill-main { padding: 4px 10px; border: 1px solid var(--ui-accent-line); border-radius: var(--ui-radius-sm); background: var(--ui-accent-soft); color: var(--ui-text-strong); font-weight: 700; }
+.builds .skill-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.builds .skill-links::before { content: '+'; color: var(--ui-muted); font-weight: 700; }
+.builds .skill-support { padding: 2px 9px; border: 1px solid var(--ui-line-strong); border-radius: 999px; color: var(--ui-text); font-size: var(--ui-text-sm); }
+.builds .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.builds .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.builds .gear-card { display: grid; gap: 6px; align-content: start; padding: 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2); }
+.builds .gear-card header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.builds .gear-slot { color: var(--ui-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--ui-text-xs); }
+.builds .gear-mods { margin: 0; padding-left: 16px; display: grid; gap: 2px; color: var(--ui-text); font-size: var(--ui-text-sm); }
+.builds .gear-mods li { color: var(--ui-text); }

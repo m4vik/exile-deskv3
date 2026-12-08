@@ -23,16 +23,25 @@ export function BuildZoneLines({zone, build}: {zone?: string; build?: BuildGuide
   if (!shown || !zone) return null;
   const notes = buildZoneNotes(shown, zone);
   const bosses = (shown.bosses ?? []).filter(boss => boss.zone && zoneMatches(boss.zone, zone));
+  const actions = (shown.gemPlan?.points ?? []).filter(point => zoneMatches(point.zone, zone)).flatMap(point => point.actions);
   const lines = [
     ...(notes.gems ?? []).map(text => ({key: 'gem:' + text, text: '◇ ' + text})),
     ...(notes.notes ?? []).map(text => ({key: 'note:' + text, text})),
     ...bosses.map(boss => ({key: 'boss:' + boss.boss, text: `${boss.boss}: ${boss.text}`})),
   ];
-  if (!lines.length) return null;
+  if (!lines.length && !actions.length) return null;
   return <HintTooltipLayer entities={data?.entities ?? {}} modifier={guide.settings.previewModifier}>
     <div className="build-zone" aria-label="Build notes for this zone">
       <small className="build-zone-head">Build · {shown.name}</small>
-      <ul>{lines.map((line, i) => <li key={line.key + i}><HintText text={line.text}/></li>)}</ul>
+      {actions.length > 0 && <ul className="build-zone-gems">{actions.map((action, i) => <li key={action.gem + i}>
+        <span className="build-zone-chain">
+          {action.from && <><Gem name={action.from}/><i>→</i></>}
+          <Gem name={action.gem}/>
+          {action.target && <><i>→</i><Gem name={action.target}/></>}
+        </span>
+        <small>{action.source}{action.replace ? ' · replaces ' + action.replace : ''}</small>
+      </li>)}</ul>}
+      {lines.length > 0 && <ul>{lines.map((line, i) => <li key={line.key + i}><HintText text={line.text}/></li>)}</ul>}
     </div>
   </HintTooltipLayer>;
 }

@@ -95,6 +95,37 @@ export type BuildGear = {slot: string; item: string; level?: number; mods: strin
  */
 export type BuildLoadout = {label: string; act?: GuideActId; skills: BuildSkill[]; gear: BuildGear[]};
 
+/**
+ * One thing to do with a gem at a route point: cut a skill (`gem`), socket a support (`gem` into `target`),
+ * move a support (`from` → `target`) or replace a skill (`replace`). `source` says where the gem comes from.
+ */
+export type BuildGemAction = {
+  source: string;
+  gem: string;
+  target?: string;
+  level?: number;
+  kind?: 'Skill' | 'Support' | 'Spirit';
+  replace?: string;
+  from?: string;
+};
+
+/** [uncut gem level (0 = level-up only), gem, target skill, note]: one random-drop pick. */
+export type BuildDropPick = readonly [tier: number, gem: string, target?: string, note?: string];
+
+/** Random-drop priorities, target links and swap notes per act (keys act1…act4, interlude). */
+export type BuildDropPlan = {
+  plans: Record<string, {Skill: BuildDropPick[]; Support: BuildDropPick[]}>;
+  targets: Record<string, string[][]>;
+  swaps: Record<string, [string, string]>;
+};
+
+/**
+ * The build's gem pipeline through the campaign: what to take and socket at each zone (`points`, in route
+ * order) and what to cut from random drops per act (`drops`). Drives the gem icons, CURRENT LINKS and the
+ * drop priority column for any build, the same way the built-in starters do.
+ */
+export type BuildGemPlan = {points: {zone: string; actions: BuildGemAction[]}[]; drops?: BuildDropPlan};
+
 export const BUILD_FORMAT = 'exile-desk-build/1';
 
 export type BuildGuide = {
@@ -121,6 +152,8 @@ export type BuildGuide = {
   gemsByLevel?: {level: number; gems: string[]}[];
   /** Skill links and gear per variant (planner export). Shown as a loadout section on the Builds tab. */
   loadouts?: BuildLoadout[];
+  /** Where each gem is taken, socketed, moved or upgraded, and the random-drop priorities per act. */
+  gemPlan?: BuildGemPlan;
 };
 
 export type HintLayer = 'generic' | 'build';

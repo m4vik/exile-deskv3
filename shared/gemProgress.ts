@@ -1,8 +1,9 @@
 import {campaignStarters, splitCampaignHint} from './campaignStarters.ts';
 import {zoneMatches} from './campaignZoneMatch.ts';
 import {dropPlans} from './dropPriority.ts';
+import type {BuildDropPlan, BuildGemAction, BuildGemPlan} from './guide/schema.ts';
 
-export type GemAction = {source:string; gem:string; target?:string; level?:number; kind?:'Support'|'Skill'|'Spirit'; replace?:string; from?:string};
+export type GemAction = BuildGemAction;
 type Point = [string, GemAction[]];
 const skill = (source:string, gem:string, level?:number, replace?:string):GemAction => ({source,gem,level,replace,kind:'Skill'});
 const support = (source:string, gem:string,target:string,level?:number,from?:string):GemAction => ({source,gem,target,level,from,kind:'Support'});
@@ -39,7 +40,12 @@ const monkPoints:Point[] = [
  ['Valley of the Titans',[support('Buried Shrines','Potent Exposure','Frost Bomb',2)]],
 ];
 export type GemStep={zone:string;hint:string; pobActions?:GemAction[]};
-export function gemProgress(steps:GemStep[],index:number) {
+/**
+ * Gem actions along the route, the links they add up to at `index`, and the gems to take there. With a
+ * build's `plan`, its points are used; without one, the starter found in the route hints (if any) is.
+ */
+export function gemProgress(steps:GemStep[],index:number,plan?:BuildGemPlan) {
+ if(plan) return planProgress(steps,index,plan);
  const selected=campaignStarters.find(starter=>steps.some(s=>starter.checkpoints.some(c=>c.tip===splitCampaignHint(s.hint).starter)));
  const iceNova=selected?.id==='ice-nova-stormweaver';
  const starterPoints:Record<string,Point[]>={
@@ -56,13 +62,37 @@ export function gemProgress(steps:GemStep[],index:number) {
  }
  for(const [zone,list] of starterPoints[selected?.id??'']??[]){const i=steps.findIndex(s=>zoneMatches(s.zone,zone));if(i>=0) actions.set(i,list);}
  steps.forEach((s,i)=>{if(s.pobActions?.length)actions.set(i,[...(actions.get(i)??[]),...s.pobActions]);});
+ const starter=selected?.id??'';
+ return {active:starter in dropPlans,starter,links:linksAt(actions,index),now:actions.get(index)??[],drops:dropPlans[starter] as BuildDropPlan|undefined};
+}
+
+/** The links the actions up to `index` add up to: skills, with supports moved or replaced on the way. */
+function linksAt(actions:Map<number,GemAction[]>,index:number){
  const links=new Map<string,Set<string>>();
  for(const [i,list] of [...actions].sort((a,b)=>a[0]-b[0])){if(i>index)break;for(const a of list){
- if(a.replace)links.delete(a.replace);
+ // A support with `replace` swaps out another support in the same skill; a skill with `replace` drops that skill.
+ if(a.replace&&a.target&&a.kind==='Support')links.get(a.target)?.delete(a.replace);
+ else if(a.replace)links.delete(a.replace);
  if(a.from)links.get(a.from)?.delete(a.gem);
  const name=a.target??a.gem;if(!links.has(name))links.set(name,new Set());
  if(a.target)links.get(name)!.add(a.gem);
  }}
- const starter=selected?.id??'';
- return {active:starter in dropPlans,starter,links,now:actions.get(index)??[]};
+ return links;
+}
+
+/**
+ * A build's plan placed on the route. Each point goes to the first step in its zone that comes after the
+ * previous point's step, so a town visited many times gets the visit in plan order.
+ */
+function planProgress(steps:GemStep[],index:number,plan:BuildGemPlan){
+ const actions=new Map<number,GemAction[]>();
+ let from=0;
+ for(const point of plan.points){
+  const i=steps.findIndex((s,k)=>k>=from&&zoneMatches(s.zone,point.zone));
+  if(i<0)continue;
+  actions.set(i,[...(actions.get(i)??[]),...point.actions]);
+  from=i;
+ }
+ steps.forEach((s,i)=>{if(s.pobActions?.length)actions.set(i,[...(actions.get(i)??[]),...s.pobActions]);});
+ return {active:!!plan.drops,starter:'',links:linksAt(actions,index),now:actions.get(index)??[],drops:plan.drops};
 }

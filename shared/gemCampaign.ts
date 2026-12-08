@@ -1,4 +1,5 @@
 import {gemProgress, type GemAction, type GemStep} from './gemProgress.ts';
+import type {BuildGemPlan} from './guide/schema.ts';
 
 /**
  * Campaign gem highlights for the bars and HUD: what to pick up at the current step, and the next
@@ -18,16 +19,16 @@ export type CampaignGemHighlights = {
 };
 
 /** Actions that gemProgress attaches to one step index (independent of earlier steps). */
-function actionsAt(steps: GemStep[], index: number): GemAction[] {
-  return gemProgress(steps, index).now;
+function actionsAt(steps: GemStep[], index: number, plan?: BuildGemPlan): GemAction[] {
+  return gemProgress(steps, index, plan).now;
 }
 
 /** Highlights for the step at `index`: the current unlocks and the next unlock ahead. */
-export function campaignGemHighlights(steps: GemStep[], index: number): CampaignGemHighlights {
-  const unlocking = index >= 0 && index < steps.length ? actionsAt(steps, index) : [];
+export function campaignGemHighlights(steps: GemStep[], index: number, plan?: BuildGemPlan): CampaignGemHighlights {
+  const unlocking = index >= 0 && index < steps.length ? actionsAt(steps, index, plan) : [];
   let next: NextGemUnlock | null = null;
   for (let i = Math.max(index + 1, 0); i < steps.length; i++) {
-    const actions = actionsAt(steps, i);
+    const actions = actionsAt(steps, i, plan);
     if (actions.length) {
       next = {index: i, zone: steps[i].zone, actions};
       break;

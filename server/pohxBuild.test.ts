@@ -4,6 +4,12 @@ import {readFileSync} from 'node:fs';
 import {importBuild} from '../shared/guide/importers.ts';
 import {buildRegexesFor, buildZoneNotes, loadoutForAct} from '../shared/guide/resolve.ts';
 import {starterOfBuild} from '../shared/characterHelp.ts';
+import {gemProgress} from '../shared/gemProgress.ts';
+import {actOneRoute} from '../src/actOneRoute.ts';
+import {actTwoRoute} from '../src/actTwoRoute.ts';
+import {actThreeRoute} from '../src/actThreeRoute.ts';
+import {actFourRoute} from '../src/actFourRoute.ts';
+import catalog from '../src/gameItemCatalog.json' with {type: 'json'};
 
 const file = new URL('../shared/guideData/builds/pohx-permafrost-witchhunter.json', import.meta.url);
 const raw = readFileSync(file, 'utf8');
@@ -29,12 +35,47 @@ test('every zone key in the build is a zone name the campaign guide uses', () =>
   assert.deepEqual(missing, []);
 });
 
-test('the Riverbank shows the weapon-set gems and the lock step', () => {
+test('the Riverbank keeps the lock step; gems come from the gem plan, not text lines', () => {
   const build = importBuild(raw, 'pohx-permafrost-witchhunter.json');
   if (!build.ok) throw new Error(build.error);
   const notes = buildZoneNotes(build.build, 'The Riverbank');
-  assert.equal(notes.gems?.length, 2);
+  assert.equal(notes.gems?.length ?? 0, 0);
   assert.ok(notes.notes?.some(line => line.includes('lock icon')));
+});
+
+const steps = [...actOneRoute, ...actTwoRoute, ...actThreeRoute, ...actFourRoute];
+
+test('the gem plan lands on the route: first gems at the start, Elemental Armament II replaces I', () => {
+  const build = importBuild(raw, 'pohx-permafrost-witchhunter.json');
+  if (!build.ok) throw new Error(build.error);
+  const plan = build.build.gemPlan!;
+  assert.ok(plan.points.length > 10);
+  const start = gemProgress(steps, 0, plan);
+  assert.deepEqual(start.now.map(a => a.gem), ['Permafrost Bolts']);
+  const endOfAct2 = steps.findIndex(step => step.zone === 'Sandswept Marsh') - 1;
+  const links = gemProgress(steps, endOfAct2, plan).links;
+  assert.ok(links.get('Permafrost Bolts')?.has('Elemental Armament II'));
+  assert.ok(!links.get('Permafrost Bolts')?.has('Elemental Armament I'), 'the tier I copy was replaced');
+  assert.ok(links.get('Supporting Fire')?.has('Bidding I'));
+});
+
+test('every planned zone is a step of the tracker route, so no point is silently dropped', () => {
+  const build = importBuild(raw, 'pohx-permafrost-witchhunter.json');
+  if (!build.ok) throw new Error(build.error);
+  const zones = new Set(steps.map(step => step.zone));
+  assert.deepEqual(build.build.gemPlan!.points.map(p => p.zone).filter(zone => !zones.has(zone)), []);
+});
+
+test('the drop plan follows the guide priority and gem names exist in the item catalog', () => {
+  const build = importBuild(raw, 'pohx-permafrost-witchhunter.json');
+  if (!build.ok) throw new Error(build.error);
+  const drops = build.build.gemPlan!.drops!;
+  assert.deepEqual(Object.keys(drops.plans), ['act1', 'act2', 'act3', 'act4', 'interlude']);
+  assert.deepEqual(drops.plans.act1.Support.slice(0, 2).map(p => p[1]), ['Ice Bite I', 'Elemental Armament I']);
+  const names = new Set((catalog.items as unknown[][]).map(row => row[1]));
+  const used = [...Object.values(drops.plans).flatMap(p => [...p.Skill, ...p.Support]).map(p => p[1]),
+    ...build.build.gemPlan!.points.flatMap(p => p.actions.map(a => a.gem))];
+  assert.deepEqual([...new Set(used)].filter(name => !names.has(name) && name !== 'Supporting Fire'), []);
 });
 
 test('the campaign regex fits the 250-character limit', () => {
@@ -51,7 +92,7 @@ test('the loadouts carry the nine planner variants, with skill links and gear mo
   assert.deepEqual(loadouts.map(v => v.label), ['Act 1', 'Act 2', 'Act 3', 'Act 4', 'Interlude', 'Early/Mid Mapping', 'Red Maps', 'Sorc Ward Swap', "Constricting Command + Rakiata's"]);
   const act1 = loadouts[0];
   const bolts = act1.skills.find(s => s.gem === 'Permafrost Bolts');
-  assert.deepEqual(bolts?.supports, ['Ice Bite', 'Elemental Armament I']);
+  assert.deepEqual(bolts?.supports, ['Ice Bite I', 'Elemental Armament I']);
   assert.equal(bolts?.weaponSet, 1);
   const weapon = act1.gear.find(g => g.slot === 'Weapon');
   assert.equal(weapon?.item, 'Varnished Crossbow');

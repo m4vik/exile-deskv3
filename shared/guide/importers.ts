@@ -1,4 +1,7 @@
-import {BUILD_FORMAT, type BuildGear, type BuildGuide, type BuildLoadout, type BuildSkill, type RegexEntry} from './schema.ts';
+import {
+  BUILD_FORMAT, type BuildDropPick, type BuildDropPlan, type BuildGear, type BuildGemAction, type BuildGemPlan, type BuildGuide,
+  type BuildLoadout, type BuildSkill, type RegexEntry,
+} from './schema.ts';
 
 export type ImportResult = {ok: true; build: BuildGuide; warnings: string[]} | {ok: false; error: string};
 
@@ -44,7 +47,59 @@ function fromNative(raw: Record<string, unknown>): ImportResult {
     vendorRegex: regexList(raw.vendorRegex),
     bosses: Array.isArray(raw.bosses) ? raw.bosses.filter(isRecord).map(b => ({boss: str(b.boss), zone: str(b.zone) || undefined, text: str(b.text)})).filter(b => b.boss && b.text) : undefined,
     loadouts: loadouts(raw.loadouts),
+    gemPlan: gemPlan(raw.gemPlan),
   }};
+}
+
+const GEM_KINDS = ['Skill', 'Support', 'Spirit'] as const;
+
+function gemAction(value: Record<string, unknown>): BuildGemAction | null {
+  const gem = str(value.gem);
+  if (!gem) return null;
+  const kind = GEM_KINDS.find(k => k === value.kind);
+  const action: BuildGemAction = {source: str(value.source) || 'Route', gem};
+  if (str(value.target)) action.target = str(value.target);
+  if (num(value.level) !== undefined) action.level = num(value.level);
+  if (kind) action.kind = kind;
+  if (str(value.replace)) action.replace = str(value.replace);
+  if (str(value.from)) action.from = str(value.from);
+  return action;
+}
+
+function dropPicks(value: unknown): BuildDropPick[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(Array.isArray).map(row => {
+    const [tier, gem, target, note] = row as unknown[];
+    return [num(tier) ?? 0, str(gem), str(target) || undefined, str(note) || undefined] as const;
+  }).filter(pick => pick[1]);
+}
+
+/** The gem pipeline: route points with actions, and optional random-drop plans per act. */
+function gemPlan(value: unknown): BuildGemPlan | undefined {
+  if (!isRecord(value)) return undefined;
+  const points = Array.isArray(value.points) ? value.points.filter(isRecord).map(point => ({
+    zone: str(point.zone),
+    actions: Array.isArray(point.actions) ? point.actions.filter(isRecord).map(gemAction).filter((a): a is BuildGemAction => !!a) : [],
+  })).filter(point => point.zone && point.actions.length) : [];
+  let drops: BuildDropPlan | undefined;
+  if (isRecord(value.drops)) {
+    const raw = value.drops;
+    const plans: BuildDropPlan['plans'] = {};
+    if (isRecord(raw.plans)) for (const [act, plan] of Object.entries(raw.plans)) {
+      if (isRecord(plan)) plans[act] = {Skill: dropPicks(plan.Skill), Support: dropPicks(plan.Support)};
+    }
+    const targets: BuildDropPlan['targets'] = {};
+    if (isRecord(raw.targets)) for (const [act, links] of Object.entries(raw.targets)) {
+      if (Array.isArray(links)) targets[act] = links.filter(Array.isArray).map(strings).filter(link => link.length);
+    }
+    const swaps: BuildDropPlan['swaps'] = {};
+    if (isRecord(raw.swaps)) for (const [act, pair] of Object.entries(raw.swaps)) {
+      const [skill, weapon] = strings(pair);
+      if (skill) swaps[act] = [skill, weapon ?? ''];
+    }
+    if (Object.keys(plans).length) drops = {plans, targets, swaps};
+  }
+  return points.length || drops ? {points, drops} : undefined;
 }
 
 function num(value: unknown): number | undefined {

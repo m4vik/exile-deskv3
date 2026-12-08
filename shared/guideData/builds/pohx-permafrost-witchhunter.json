@@ -19,8 +19,8 @@
     "act2": {
       "summary": "Tactician for leveling: Supporting Fire clears screens. Crossbow upgrades at Lv 16 and Lv 26.",
       "notes": [
-        "Thunderstorm (Lv 14+) joins for Persistence.",
-        "Permafrost Bolts gains Ice Bite, Elemental Armament II and Glaciation; Fragmentation keeps Concentrated Effect.",
+        "Thunderstorm (level 14+) on Weapon 2 with Prolonged Duration I.",
+        "Permafrost Bolts: Ice Bite I, Elemental Armament II, Freeze. Fragmentation Rounds: Elemental Armament II, Concentrated Area.",
         "Later in the act, take Suppressing Fire to help build Freeze."
       ]
     },
@@ -30,24 +30,21 @@
         "Single target: Freezing Mark on the freeze, then pop the frozen target with Fragmentation Rounds.",
         "Shard Scavenger on Weapon 2: a Fragmentation kill gives about 6 seconds of Permafrost Bolts with no reload.",
         "Boss fights: place Freezing Mark first. It freezes targets already primed for freeze, so the second freeze comes sooner.",
-        "Oil Grenade (Lv 31+) adds Strip Away."
+        "Cold Attunement over Freeze only if your weapon is mostly physical/cold.",
+        "Big respec here: Catapult projectile speed; trade Rapid Reload for Reusable Ammunition. Without the gold, stop at Reusable Ammunition."
       ]
     },
     "act4": {
       "summary": "Closed Helm and Knight Armour at Lv 45. Halls of the Dead tests give resistances.",
       "notes": [
-        "Permafrost Bolts: Ice Bite II, Elemental Armament II, Cold Infusion. Herald of Ice gains Elemental Focus.",
-        "Interlude: same setup. Cannonade Crossbow (Lv 59+) after the interludes.",
+        "Permafrost Bolts: Ice Bite II, Elemental Armament II, Cold Attunement. Herald of Ice: Elemental Focus replaces Cold Attunement.",
+        "Interlude: same setup. Cannonade Crossbow (level 59+) after the interludes.",
         "After the campaign, spirit: 100 Eternal Rage, 130 Herald of Ice on Weapon 1 with Shard Scavenger on Weapon 2, 160 Wind Dancer, 190 Berserk (Weapon 2 only)."
       ]
     }
   },
   "zones": {
     "The Riverbank": {
-      "gems": [
-        "Permafrost Bolts: Ice Bite, Elemental Armament (Weapon 1, from the start)",
-        "Fragmentation Rounds: Elemental Armament, Concentrated Effect (Weapon 2, from the start)"
-      ],
       "notes": [
         "Right-click the lock icon at the top left of the crossbow to lock it to both weapon sets.",
         "Put Load on the bar for Permafrost Bolts and Fragmentation Rounds: it refills after a death or a weapon change."
@@ -64,11 +61,9 @@
       ]
     },
     "Hunting Grounds": {
-      "gems": [
-        "Herald of Ice (Lv 10+): Magnified Area, Elemental Armament"
-      ],
       "notes": [
-        "Face Mask (helm) from Lv 10."
+        "Face Mask (helm) from Lv 10.",
+        "Keep the Dryadic Ritual support for Herald of Ice (Magnified Area I)."
       ]
     },
     "Freythorn": {
@@ -76,11 +71,7 @@
         "Firm Bracers (gloves) from Lv 11."
       ]
     },
-    "Vastiri Outskirts": {
-      "gems": [
-        "Thunderstorm (Lv 14+): Persistence"
-      ]
-    },
+    "Vastiri Outskirts": {},
     "Mawdun Mine": {
       "notes": [
         "Varnished Crossbow (Lv 16+) is the new Weapon 1 base.",
@@ -89,7 +80,8 @@
     },
     "The Lost City": {
       "notes": [
-        "Giant Life Flask from Lv 23."
+        "Giant Life Flask from Lv 23.",
+        "Keep the Golden Tomb Uncut Spirit Gem for Shard Scavenger (level 26)."
       ]
     },
     "Valley of the Titans": {
@@ -108,22 +100,12 @@
       ]
     },
     "Sandswept Marsh": {
-      "gems": [
-        "Permafrost Bolts: Ice Bite, Elemental Armament II, Cold Infusion (Weapon 1)",
-        "Fragmentation Rounds: Elemental Armament II, Concentrated Effect, Elemental Focus (Weapon 2)",
-        "Freezing Mark (Lv 22+): Persistence, Eternal Mark",
-        "Shard Scavenger (Lv 26+): Persistence, Precision"
-      ],
       "notes": [
         "Colossal Mana Flask from Lv 30.",
         "Cloaked Mail (body) from Lv 26."
       ]
     },
-    "Jungle Ruins": {
-      "gems": [
-        "Oil Grenade (Lv 31+): Strip Away"
-      ]
-    },
+    "Jungle Ruins": {},
     "Chimeral Wetlands": {
       "notes": [
         "Second ascendancy trial: keep Tactician for leveling. Witchhunter (Zealous Inquisition, No Mercy) comes later."
@@ -150,10 +132,6 @@
       ]
     },
     "Whakapanu Island": {
-      "gems": [
-        "Permafrost Bolts: Ice Bite II, Elemental Armament II, Cold Infusion (Weapon 1)",
-        "Herald of Ice (Lv 10+): Magnified Area, Elemental Armament, Elemental Focus"
-      ],
       "notes": [
         "Quest reward: Great White One, 2 choices. The guide does not say which one to take."
       ]
@@ -173,6 +151,21 @@
         "Tests: Tawhoa's +5% Lightning Resistance, Tasalio's +5% Cold Resistance, Ngamahu's +5% Fire Resistance.",
         "Tribal Medicine: +30% global armour, evasion and energy shield."
       ]
+    },
+    "The Manor Ramparts": {
+      "notes": [
+        "Keep the Gallows support for Thunderstorm in Act 2 (Prolonged Duration I)."
+      ]
+    },
+    "Buried Shrines": {
+      "notes": [
+        "Keep the Azarian support for Supporting Fire (Brutality I)."
+      ]
+    },
+    "The Titan Grotto": {
+      "notes": [
+        "Keep the Zalmarath support for Supporting Fire (Bidding I)."
+      ]
     }
   },
   "breakpoints": [],
@@ -186,12 +179,13 @@
   "loadouts": [
     {
       "label": "Act 1",
+      "act": "act1",
       "skills": [
         {
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament I",
-            "Concentrated Effect"
+            "Concentrated Area"
           ],
           "weaponSet": 2
         },
@@ -207,7 +201,7 @@
         {
           "gem": "Permafrost Bolts",
           "supports": [
-            "Ice Bite",
+            "Ice Bite I",
             "Elemental Armament I"
           ],
           "weaponSet": 1
@@ -322,25 +316,25 @@
           "mods": [],
           "level": 5
         }
-      ],
-      "act": "act1"
+      ]
     },
     {
       "label": "Act 2",
+      "act": "act2",
       "skills": [
         {
           "gem": "Supporting Fire",
           "supports": [
-            "Brutality",
-            "Bidding"
+            "Brutality I",
+            "Bidding I"
           ]
         },
         {
           "gem": "Permafrost Bolts",
           "supports": [
-            "Ice Bite",
+            "Ice Bite I",
             "Elemental Armament II",
-            "Glaciation"
+            "Freeze"
           ],
           "weaponSet": 1
         },
@@ -357,7 +351,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect"
+            "Concentrated Area"
           ],
           "weaponSet": 2
         },
@@ -368,7 +362,7 @@
         {
           "gem": "Thunderstorm",
           "supports": [
-            "Persistence"
+            "Prolonged Duration I"
           ],
           "weaponSet": 2,
           "level": 14
@@ -496,18 +490,18 @@
           "mods": [],
           "level": 12
         }
-      ],
-      "act": "act2"
+      ]
     },
     {
       "label": "Act 3",
+      "act": "act3",
       "skills": [
         {
           "gem": "Permafrost Bolts",
           "supports": [
-            "Ice Bite",
+            "Ice Bite I",
             "Elemental Armament II",
-            "Cold Infusion"
+            "Cold Attunement"
           ],
           "weaponSet": 1
         },
@@ -515,7 +509,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Focus"
           ],
           "weaponSet": 2
@@ -523,7 +517,7 @@
         {
           "gem": "Supporting Fire",
           "supports": [
-            "Bidding"
+            "Bidding I"
           ]
         },
         {
@@ -531,7 +525,7 @@
           "supports": [
             "Magnified Area I",
             "Elemental Armament I",
-            "Cold Infusion"
+            "Cold Attunement"
           ],
           "weaponSet": "both",
           "level": 10
@@ -539,7 +533,7 @@
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence",
+            "Prolonged Duration I",
             "Eternal Mark"
           ],
           "weaponSet": 2,
@@ -548,8 +542,8 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Persistence",
-            "Precision"
+            "Prolonged Duration I",
+            "Precision I"
           ],
           "weaponSet": 2,
           "level": 26
@@ -557,14 +551,14 @@
         {
           "gem": "Oil Grenade",
           "supports": [
-            "Strip Away"
+            "Potent Exposure"
           ],
           "level": 31
         },
         {
           "gem": "Thunderstorm",
           "supports": [
-            "Persistence"
+            "Prolonged Duration I"
           ],
           "weaponSet": 2,
           "level": 14
@@ -706,17 +700,17 @@
           "mods": [],
           "level": 12
         }
-      ],
-      "act": "act3"
+      ]
     },
     {
       "label": "Act 4",
+      "act": "act4",
       "skills": [
         {
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Focus"
           ],
           "weaponSet": 2
@@ -724,7 +718,7 @@
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence",
+            "Prolonged Duration I",
             "Eternal Mark"
           ],
           "weaponSet": 2,
@@ -733,7 +727,7 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Persistence"
+            "Prolonged Duration I"
           ],
           "weaponSet": 2,
           "level": 26
@@ -753,14 +747,14 @@
           "supports": [
             "Ice Bite II",
             "Elemental Armament II",
-            "Cold Infusion"
+            "Cold Attunement"
           ],
           "weaponSet": 1
         },
         {
           "gem": "Thunderstorm",
           "supports": [
-            "Persistence"
+            "Prolonged Duration I"
           ],
           "weaponSet": 2,
           "level": 14
@@ -908,30 +902,30 @@
           "mods": [],
           "level": 12
         }
-      ],
-      "act": "act4"
+      ]
     },
     {
       "label": "Interlude",
+      "act": "interlude",
       "skills": [
         {
           "gem": "Crossbow Shot",
           "supports": [
-            "Concentrated Effect",
-            "Ice Bite"
+            "Concentrated Area",
+            "Ice Bite I"
           ]
         },
         {
           "gem": "Crossbow Shot",
           "supports": [
-            "Cold Infusion",
+            "Cold Attunement",
             "Magnified Area II"
           ]
         },
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence",
+            "Prolonged Duration I",
             "Eternal Mark",
             "Charged Mark"
           ],
@@ -953,7 +947,7 @@
           "supports": [
             "Ice Bite II",
             "Elemental Armament II",
-            "Cold Infusion"
+            "Cold Attunement"
           ],
           "weaponSet": 1
         },
@@ -961,7 +955,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Focus",
             "Close Combat II"
           ],
@@ -970,8 +964,8 @@
         {
           "gem": "Oil Grenade",
           "supports": [
-            "Strip Away",
-            "Persistence II"
+            "Potent Exposure",
+            "Prolonged Duration II"
           ],
           "level": 31
         },
@@ -979,8 +973,8 @@
           "gem": "Thunderstorm",
           "supports": [
             "Blazing Critical",
-            "Inevitable Critical II",
-            "Persistence II"
+            "Inexorable Critical II",
+            "Prolonged Duration II"
           ],
           "weaponSet": 2,
           "level": 14
@@ -988,7 +982,7 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Precision"
+            "Precision I"
           ],
           "weaponSet": 2,
           "level": 26
@@ -1137,8 +1131,7 @@
           "mods": [],
           "level": 12
         }
-      ],
-      "act": "interlude"
+      ]
     },
     {
       "label": "Early/Mid Mapping",
@@ -1146,23 +1139,23 @@
         {
           "gem": "Crossbow Shot",
           "supports": [
-            "Cold Infusion",
+            "Cold Attunement",
             "Magnified Area II",
-            "Concentrated Effect"
+            "Concentrated Area"
           ]
         },
         {
           "gem": "Oil Grenade",
           "supports": [
-            "Strip Away",
-            "Persistence II"
+            "Potent Exposure",
+            "Prolonged Duration II"
           ],
           "level": 31
         },
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Eternal Mark"
           ],
           "weaponSet": 2,
@@ -1172,7 +1165,7 @@
           "gem": "Herald of Ice",
           "supports": [
             "Magnified Area II",
-            "Cold Infusion",
+            "Cold Attunement",
             "Elemental Armament II",
             "Elemental Focus"
           ],
@@ -1184,8 +1177,8 @@
           "supports": [
             "Ice Bite II",
             "Elemental Armament II",
-            "Cold Infusion",
-            "Acceleration III",
+            "Cold Attunement",
+            "Projectile Acceleration III",
             "Ricochet II"
           ],
           "weaponSet": 1
@@ -1194,7 +1187,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Focus",
             "Rageforged II"
           ],
@@ -1210,7 +1203,7 @@
           "gem": "Thunderstorm",
           "supports": [
             "Blazing Critical",
-            "Inevitable Critical II",
+            "Inexorable Critical II",
             "Pinpoint Critical",
             "Expanse"
           ],
@@ -1220,7 +1213,7 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Persistence II"
+            "Prolonged Duration II"
           ],
           "weaponSet": 2,
           "level": 26
@@ -1385,13 +1378,13 @@
         {
           "gem": "Crossbow Shot",
           "supports": [
-            "Cold Infusion"
+            "Cold Attunement"
           ]
         },
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Eternal Mark",
             "Charged Mark",
             "Lightning Exposure"
@@ -1402,7 +1395,7 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Persistence II"
+            "Prolonged Duration II"
           ],
           "weaponSet": 2,
           "level": 26
@@ -1411,7 +1404,7 @@
           "gem": "Herald of Ice",
           "supports": [
             "Magnified Area II",
-            "Cold Infusion",
+            "Cold Attunement",
             "Elemental Armament II",
             "Elemental Focus"
           ],
@@ -1422,9 +1415,9 @@
           "gem": "Permafrost Bolts",
           "supports": [
             "Ice Bite II",
-            "Cold Infusion",
+            "Cold Attunement",
             "Elemental Armament II",
-            "Acceleration III",
+            "Projectile Acceleration III",
             "Ricochet II"
           ],
           "weaponSet": 1
@@ -1433,7 +1426,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Focus",
             "Rageforged II",
             "Close Combat II"
@@ -1450,8 +1443,8 @@
           "gem": "Thunderstorm",
           "supports": [
             "Blazing Critical",
-            "Inevitable Critical II",
-            "Persistence II"
+            "Inexorable Critical II",
+            "Prolonged Duration II"
           ],
           "weaponSet": 2,
           "level": 14
@@ -1619,9 +1612,9 @@
         {
           "gem": "Thunderstorm",
           "supports": [
-            "Strip Away",
+            "Potent Exposure",
             "Blazing Critical",
-            "Inevitable Critical II"
+            "Inexorable Critical II"
           ],
           "weaponSet": 2,
           "level": 14
@@ -1636,7 +1629,7 @@
           "gem": "Wind Dancer",
           "supports": [
             "Elemental Armament II",
-            "Glaciation",
+            "Freeze",
             "Embitter"
           ],
           "weaponSet": "both",
@@ -1645,7 +1638,7 @@
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Eternal Mark",
             "Charged Mark",
             "Lightning Exposure"
@@ -1656,7 +1649,7 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Precision II"
           ],
           "weaponSet": 2,
@@ -1665,9 +1658,9 @@
         {
           "gem": "Permafrost Bolts",
           "supports": [
-            "Glaciation",
+            "Freeze",
             "Elemental Armament II",
-            "Acceleration III",
+            "Projectile Acceleration III",
             "Ice Bite II",
             "Ricochet II"
           ],
@@ -1680,7 +1673,7 @@
             "Elemental Focus",
             "Elemental Armament II",
             "Execute II",
-            "Cold Infusion"
+            "Cold Attunement"
           ],
           "weaponSet": "both",
           "level": 10
@@ -1689,7 +1682,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Elemental Armament II",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Focus",
             "Rageforged II",
             "Close Combat II"
@@ -1857,7 +1850,7 @@
           "gem": "Wind Dancer",
           "supports": [
             "Elemental Armament II",
-            "Glaciation",
+            "Freeze",
             "Blind II",
             "Magnified Area II",
             "Close Combat II"
@@ -1868,7 +1861,7 @@
         {
           "gem": "Freezing Mark",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Eternal Mark",
             "Charged Mark",
             "Mark of Siphoning II"
@@ -1879,9 +1872,9 @@
         {
           "gem": "Shard Scavenger",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Precision II",
-            "Herbalism"
+            "Herbalism I"
           ],
           "weaponSet": 2,
           "level": 26
@@ -1890,7 +1883,7 @@
           "gem": "Fragmentation Rounds",
           "supports": [
             "Rigwald's Ferocity",
-            "Concentrated Effect",
+            "Concentrated Area",
             "Elemental Armament III",
             "Close Combat II",
             "Rageforged II"
@@ -1900,10 +1893,10 @@
         {
           "gem": "Thunderstorm",
           "supports": [
-            "Persistence II",
+            "Prolonged Duration II",
             "Stormfire",
             "Blazing Critical",
-            "Inevitable Critical II"
+            "Inexorable Critical II"
           ],
           "weaponSet": 2,
           "level": 14
@@ -1914,7 +1907,7 @@
             "Magnified Area II",
             "Elemental Focus",
             "Elemental Armament II",
-            "Cold Infusion",
+            "Cold Attunement",
             "Execute II"
           ],
           "weaponSet": "both",
@@ -1925,7 +1918,7 @@
           "supports": [
             "Ice Bite II",
             "Elemental Armament II",
-            "Acceleration III",
+            "Projectile Acceleration III",
             "Rakiata's Flow",
             "Ricochet II"
           ],
@@ -2085,5 +2078,1087 @@
         }
       ]
     }
-  ]
+  ],
+  "gemPlan": {
+    "points": [
+      {
+        "zone": "Clearfell Encampment",
+        "actions": [
+          {
+            "source": "The Riverbank · Bloated Miller · Uncut Skill Gem (Lv 1) · Weapon 1",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "zone": "Clearfell",
+        "actions": [
+          {
+            "source": "Abandoned Stash, Mysterious Campsite · Uncut Skill Gem (Lv 1) · Weapon 2",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 1
+          },
+          {
+            "source": "The Devourer (Mud Burrow) → Renly · Uncut Support (Tier 1)",
+            "gem": "Ice Bite I",
+            "target": "Permafrost Bolts",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "The Grelwood",
+        "actions": [
+          {
+            "source": "Areagne's hut · Uncut Support (Tier 1)",
+            "gem": "Elemental Armament I",
+            "target": "Permafrost Bolts",
+            "kind": "Support"
+          },
+          {
+            "source": "The Brambleghast · Uncut Skill Gem (Lv 2)",
+            "gem": "Frost Bomb",
+            "kind": "Skill",
+            "level": 2
+          }
+        ]
+      },
+      {
+        "zone": "The Red Vale",
+        "actions": [
+          {
+            "source": "The Rust King · Uncut Skill Gem (Lv 3) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 3
+          }
+        ]
+      },
+      {
+        "zone": "The Grim Tangle",
+        "actions": [
+          {
+            "source": "Ervig, the Rotten Druid · Uncut Support (Tier 1)",
+            "gem": "Elemental Armament I",
+            "target": "Fragmentation Rounds",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Cemetery of the Eternals",
+        "actions": [
+          {
+            "source": "Lachlann (both keys) · Uncut Support",
+            "gem": "Concentrated Area",
+            "target": "Fragmentation Rounds",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Hunting Grounds",
+        "actions": [
+          {
+            "source": "Ritual altar · Uncut Skill Gem (Lv 4) · level up",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 4
+          },
+          {
+            "source": "The Trail of Corruption · Uncut Skill Gem (Lv 5) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 5
+          }
+        ]
+      },
+      {
+        "zone": "Ogham Farmlands",
+        "actions": [
+          {
+            "source": "After King in the Mists · 30 Spirit · level 10 · both weapon sets",
+            "gem": "Herald of Ice",
+            "kind": "Spirit"
+          },
+          {
+            "source": "Dryadic Ritual support from Hunting Grounds (kept)",
+            "gem": "Magnified Area I",
+            "target": "Herald of Ice",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Ogham Village",
+        "actions": [
+          {
+            "source": "The Executioner · Uncut Support (Tier 1)",
+            "gem": "Elemental Armament I",
+            "target": "Herald of Ice",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Vastiri Outskirts",
+        "actions": [
+          {
+            "source": "Rathbreaker · Uncut Skill Gem (Lv 5) · level 14 · Weapon 2",
+            "gem": "Thunderstorm",
+            "kind": "Skill",
+            "level": 5
+          },
+          {
+            "source": "Gallows support from The Manor Ramparts (kept)",
+            "gem": "Prolonged Duration I",
+            "target": "Thunderstorm",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Mawdun Mine",
+        "actions": [
+          {
+            "source": "Rudja, Dread Engineer · Uncut Skill Gem (Lv 6) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 6
+          }
+        ]
+      },
+      {
+        "zone": "The Halani Gates",
+        "actions": [
+          {
+            "source": "Jamanra · Uncut Skill Gem (Lv 7) · level up",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 7
+          }
+        ]
+      },
+      {
+        "zone": "Mastodon Badlands",
+        "actions": [
+          {
+            "source": "Bone Effigy chest · Uncut Support (Tier 2)",
+            "gem": "Elemental Armament II",
+            "target": "Permafrost Bolts",
+            "kind": "Support",
+            "replace": "Elemental Armament I"
+          }
+        ]
+      },
+      {
+        "zone": "The Bone Pits",
+        "actions": [
+          {
+            "source": "Ekbab, Ancient Steed · Uncut Support",
+            "gem": "Freeze",
+            "target": "Permafrost Bolts",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Buried Shrines",
+        "actions": [
+          {
+            "source": "Suspicious Sarcophagus · Uncut Support (Tier 2)",
+            "gem": "Elemental Armament II",
+            "target": "Fragmentation Rounds",
+            "kind": "Support",
+            "replace": "Elemental Armament I"
+          }
+        ]
+      },
+      {
+        "zone": "Dreadnought",
+        "actions": [
+          {
+            "source": "Tactician · first Trial of the Sekhemas (ascendancy node)",
+            "gem": "Supporting Fire",
+            "kind": "Skill"
+          },
+          {
+            "source": "Azarian (Buried Shrines) support, kept",
+            "gem": "Brutality I",
+            "target": "Supporting Fire",
+            "kind": "Support"
+          },
+          {
+            "source": "Zalmarath (The Titan Grotto) support, kept",
+            "gem": "Bidding I",
+            "target": "Supporting Fire",
+            "kind": "Support"
+          }
+        ]
+      },
+      {
+        "zone": "Sandswept Marsh",
+        "actions": [
+          {
+            "source": "Rootdredge · Uncut Skill Gem (Lv 9) · Weapon 2 · boss setup",
+            "gem": "Freezing Mark",
+            "kind": "Skill",
+            "level": 9
+          },
+          {
+            "source": "Uncut Spirit Gem from The Lost City (kept) · level 26 · Weapon 2",
+            "gem": "Shard Scavenger",
+            "kind": "Spirit",
+            "level": 7
+          }
+        ]
+      },
+      {
+        "zone": "Jungle Ruins",
+        "actions": [
+          {
+            "source": "Mighty Silverfist · Uncut Skill Gem (Lv 9) · level 31",
+            "gem": "Oil Grenade",
+            "kind": "Skill",
+            "level": 9
+          }
+        ]
+      },
+      {
+        "zone": "Utzaal",
+        "actions": [
+          {
+            "source": "Viper Napuatzi · Uncut Support (Lv 3)",
+            "gem": "Cold Attunement",
+            "target": "Permafrost Bolts",
+            "kind": "Support",
+            "replace": "Freeze"
+          },
+          {
+            "source": "Viper Napuatzi · Uncut Skill Gem (Lv 11) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 11
+          }
+        ]
+      },
+      {
+        "zone": "Whakapanu Island",
+        "actions": [
+          {
+            "source": "Clawcrunch, Crabshell Cavern · Uncut Support (Tier 4)",
+            "gem": "Ice Bite II",
+            "target": "Permafrost Bolts",
+            "kind": "Support",
+            "replace": "Ice Bite I"
+          }
+        ]
+      },
+      {
+        "zone": "Singing Caverns",
+        "actions": [
+          {
+            "source": "Egg Cave · Uncut Support (Tier 4)",
+            "gem": "Elemental Focus",
+            "target": "Herald of Ice",
+            "kind": "Support",
+            "replace": "Cold Attunement"
+          }
+        ]
+      },
+      {
+        "zone": "Shrike Island",
+        "actions": [
+          {
+            "source": "Explore the island · Uncut Skill Gem (Lv 12) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "zone": "Abandoned Prison",
+        "actions": [
+          {
+            "source": "Quest · Uncut Skill Gem (Lv 12) · level up",
+            "gem": "Fragmentation Rounds",
+            "kind": "Skill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "zone": "Isle of Kin",
+        "actions": [
+          {
+            "source": "Mimbok, Beast Pen · Uncut Skill Gem (Lv 12) · level up",
+            "gem": "Freezing Mark",
+            "kind": "Skill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "zone": "Heart of the Tribe",
+        "actions": [
+          {
+            "source": "Tavakai · Uncut Skill Gem (Lv 13) · level up",
+            "gem": "Permafrost Bolts",
+            "kind": "Skill",
+            "level": 13
+          }
+        ]
+      }
+    ],
+    "drops": {
+      "plans": {
+        "act1": {
+          "Skill": [
+            [
+              1,
+              "Permafrost Bolts",
+              null,
+              "Weapon 1"
+            ],
+            [
+              1,
+              "Fragmentation Rounds",
+              null,
+              "Weapon 2"
+            ],
+            [
+              1,
+              "Frost Bomb",
+              null,
+              null
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ]
+          ],
+          "Support": [
+            [
+              1,
+              "Ice Bite I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ]
+          ]
+        },
+        "act2": {
+          "Skill": [
+            [
+              5,
+              "Thunderstorm",
+              null,
+              "From level 14 · Weapon 2"
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ]
+          ],
+          "Support": [
+            [
+              1,
+              "Ice Bite I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              "Replaces Elemental Armament I"
+            ],
+            [
+              1,
+              "Freeze",
+              "Permafrost Bolts",
+              "New this act"
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              "Replaces Elemental Armament I"
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Brutality I",
+              "Supporting Fire",
+              "New this act"
+            ],
+            [
+              1,
+              "Bidding I",
+              "Supporting Fire",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Thunderstorm",
+              "New this act"
+            ]
+          ]
+        },
+        "act3": {
+          "Skill": [
+            [
+              7,
+              "Freezing Mark",
+              null,
+              "From level 22 · Weapon 2"
+            ],
+            [
+              9,
+              "Oil Grenade",
+              null,
+              "From level 31"
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ],
+            [
+              0,
+              "Freezing Mark",
+              null,
+              "Level up third"
+            ]
+          ],
+          "Support": [
+            [
+              1,
+              "Ice Bite I",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Permafrost Bolts",
+              "Replaces Freeze"
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Fragmentation Rounds",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Freezing Mark",
+              "New this act"
+            ],
+            [
+              1,
+              "Eternal Mark",
+              "Freezing Mark",
+              "New this act"
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Herald of Ice",
+              "New this act"
+            ],
+            [
+              1,
+              "Bidding I",
+              "Supporting Fire",
+              null
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Shard Scavenger",
+              "New this act"
+            ],
+            [
+              1,
+              "Precision I",
+              "Shard Scavenger",
+              "New this act"
+            ],
+            [
+              1,
+              "Potent Exposure",
+              "Oil Grenade",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Thunderstorm",
+              null
+            ]
+          ]
+        },
+        "act4": {
+          "Skill": [
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ],
+            [
+              0,
+              "Freezing Mark",
+              null,
+              "Level up third"
+            ]
+          ],
+          "Support": [
+            [
+              3,
+              "Ice Bite II",
+              "Permafrost Bolts",
+              "Replaces Ice Bite I"
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Eternal Mark",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Armament I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Herald of Ice",
+              "Replaces Cold Attunement"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Thunderstorm",
+              null
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Shard Scavenger",
+              null
+            ]
+          ]
+        },
+        "interlude": {
+          "Skill": [
+            [
+              9,
+              "Oil Grenade",
+              null,
+              "From level 31"
+            ],
+            [
+              0,
+              "Permafrost Bolts",
+              null,
+              "Level up first"
+            ],
+            [
+              0,
+              "Fragmentation Rounds",
+              null,
+              "Level up second"
+            ],
+            [
+              0,
+              "Freezing Mark",
+              null,
+              "Level up third"
+            ]
+          ],
+          "Support": [
+            [
+              3,
+              "Ice Bite II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              1,
+              "Cold Attunement",
+              "Permafrost Bolts",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Fragmentation Rounds",
+              null
+            ],
+            [
+              2,
+              "Close Combat II",
+              "Fragmentation Rounds",
+              "New this act"
+            ],
+            [
+              1,
+              "Prolonged Duration I",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Eternal Mark",
+              "Freezing Mark",
+              null
+            ],
+            [
+              1,
+              "Charged Mark",
+              "Freezing Mark",
+              "New this act"
+            ],
+            [
+              1,
+              "Magnified Area I",
+              "Herald of Ice",
+              null
+            ],
+            [
+              2,
+              "Elemental Armament II",
+              "Herald of Ice",
+              "Replaces Elemental Armament I"
+            ],
+            [
+              1,
+              "Elemental Focus",
+              "Herald of Ice",
+              null
+            ],
+            [
+              1,
+              "Potent Exposure",
+              "Oil Grenade",
+              "New this act"
+            ],
+            [
+              2,
+              "Prolonged Duration II",
+              "Oil Grenade",
+              "New this act"
+            ],
+            [
+              1,
+              "Blazing Critical",
+              "Thunderstorm",
+              "Replaces Prolonged Duration I"
+            ],
+            [
+              2,
+              "Inexorable Critical II",
+              "Thunderstorm",
+              "New this act"
+            ],
+            [
+              2,
+              "Prolonged Duration II",
+              "Thunderstorm",
+              "New this act"
+            ],
+            [
+              1,
+              "Precision I",
+              "Shard Scavenger",
+              "Replaces Prolonged Duration I"
+            ],
+            [
+              1,
+              "Concentrated Area",
+              "Crossbow Shot",
+              "New this act"
+            ],
+            [
+              1,
+              "Ice Bite I",
+              "Crossbow Shot",
+              "New this act"
+            ]
+          ]
+        }
+      },
+      "targets": {
+        "act1": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite I",
+            "Elemental Armament I"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament I",
+            "Concentrated Area"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          [
+            "Frost Bomb"
+          ]
+        ],
+        "act2": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite I",
+            "Elemental Armament II",
+            "Freeze"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I"
+          ],
+          [
+            "Supporting Fire",
+            "Brutality I",
+            "Bidding I"
+          ],
+          [
+            "Thunderstorm",
+            "Prolonged Duration I"
+          ],
+          [
+            "Frost Bomb"
+          ]
+        ],
+        "act3": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite I",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus"
+          ],
+          [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I",
+            "Cold Attunement"
+          ],
+          [
+            "Supporting Fire",
+            "Bidding I"
+          ],
+          [
+            "Shard Scavenger",
+            "Prolonged Duration I",
+            "Precision I"
+          ],
+          [
+            "Oil Grenade",
+            "Potent Exposure"
+          ],
+          [
+            "Thunderstorm",
+            "Prolonged Duration I"
+          ]
+        ],
+        "act4": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus"
+          ],
+          [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament I",
+            "Elemental Focus"
+          ],
+          [
+            "Thunderstorm",
+            "Prolonged Duration I"
+          ],
+          [
+            "Shard Scavenger",
+            "Prolonged Duration I"
+          ]
+        ],
+        "interlude": [
+          [
+            "Permafrost Bolts",
+            "Ice Bite II",
+            "Elemental Armament II",
+            "Cold Attunement"
+          ],
+          [
+            "Fragmentation Rounds",
+            "Elemental Armament II",
+            "Concentrated Area",
+            "Elemental Focus",
+            "Close Combat II"
+          ],
+          [
+            "Freezing Mark",
+            "Prolonged Duration I",
+            "Eternal Mark",
+            "Charged Mark"
+          ],
+          [
+            "Herald of Ice",
+            "Magnified Area I",
+            "Elemental Armament II",
+            "Elemental Focus"
+          ],
+          [
+            "Oil Grenade",
+            "Potent Exposure",
+            "Prolonged Duration II"
+          ],
+          [
+            "Thunderstorm",
+            "Blazing Critical",
+            "Inexorable Critical II",
+            "Prolonged Duration II"
+          ],
+          [
+            "Shard Scavenger",
+            "Precision I"
+          ],
+          [
+            "Crossbow Shot",
+            "Concentrated Area",
+            "Ice Bite I"
+          ]
+        ]
+      },
+      "swaps": {
+        "act1": [
+          "Weapon 1: Permafrost Bolts (freeze and clear). Weapon 2: Fragmentation Rounds (rares, bosses). Herald of Ice on both sets from level 10.",
+          "Lock the crossbow to both weapon sets. High physical or cold damage crossbow."
+        ],
+        "act2": [
+          "Thunderstorm on Weapon 2 from level 14. Supporting Fire after the first Trial of the Sekhemas (Tactician).",
+          "Dyad Crossbow from about level 20 (extra bolt). Alloy Crossbow from level 26."
+        ],
+        "act3": [
+          "Freezing Mark and Shard Scavenger on Weapon 2. Herald of Ice stays on both sets until Shard Scavenger is in. Cold Attunement over Freeze only with a mostly physical/cold weapon.",
+          "Construct Crossbow from level 38. Big respec: Catapult projectile speed; trade Rapid Reload for Reusable Ammunition."
+        ],
+        "act4": [
+          "Ice Bite II replaces Ice Bite I on Permafrost Bolts. Elemental Focus replaces Cold Attunement on Herald of Ice.",
+          "Keep the Construct Crossbow; look for Twin or Gemini Crossbow (extra bolt)."
+        ],
+        "interlude": [
+          "Optional: Permafrost Bolts on left click and Fragmentation Rounds on right click: load each, then switch the button to Crossbow Shot.",
+          "Cannonade Crossbow from level 59."
+        ]
+      }
+    }
+  }
 }

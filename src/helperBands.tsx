@@ -230,7 +230,9 @@ function useCampaignView(data: BandData) {
     // Layout tells and skips from the curated campaign guide belong to the generic layer too.
     for (const trick of tricksAt(zone).slice(0, 2)) hints.push({layer: 'generic', kind: 'note', text: `${trick.title}: ${trick.how}`});
     // Gems to pick up now are drawn as icon chips (CampaignGemRow in the Build card), not as text hints.
-    const gemRun = run && !run.finished && runIndex >= 0 ? {steps: starterOn ? run.steps : withoutStarterHints(run.steps), index: runIndex} : null;
+    // A build with a gem plan brings its own gems (any build); otherwise only a picked starter's route gems show.
+    const gemPlan = build?.gemPlan;
+    const gemRun = run && !run.finished && runIndex >= 0 ? {steps: starterOn || gemPlan ? run.steps : withoutStarterHints(run.steps), index: runIndex, plan: gemPlan} : null;
     return {
       route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
       settings: guideState.settings, entities: guide?.entities ?? {}, stage: buildActNotes(guideState.active, act),
@@ -441,7 +443,7 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
       </Card>
 
       <Card kicker={view.build ? <>Build · {view.build.name}</> : 'Build'} className="hb-col-build">
-        {view.gemRun && <CampaignGemRow steps={view.gemRun.steps} index={view.gemRun.index}/>}
+        {view.gemRun && <CampaignGemRow steps={view.gemRun.steps} index={view.gemRun.index} plan={view.gemRun.plan}/>}
         {view.build
           ? <>
             {view.stage?.summary && <p className="hb-stage"><HintText text={view.stage.summary}/></p>}

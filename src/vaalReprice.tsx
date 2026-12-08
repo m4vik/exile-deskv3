@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type WheelEvent} from 'react';
+import {useEffect, useRef, useState, type PointerEvent, type WheelEvent} from 'react';
 import {ageText, repriceOptions, type RepriceOption} from '../shared/reprice';
 import {broadcast, call, emitInBrowser, isTauri, read, subscribe, write} from './native';
 import './vaalReprice.css';
@@ -55,6 +55,36 @@ export function RepriceWindow() {
   const [done, setDone] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const state = useRef({log});
+  // Dragged by its header; the place is saved on release and kept until moved again.
+  const drag = useRef<{x: number; y: number; frame: number} | null>(null);
+  const onDown = (event: PointerEvent<HTMLElement>) => {
+    if (!isTauri() || event.button !== 0 || (event.target as HTMLElement).closest('button, input')) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {x: event.screenX, y: event.screenY, frame: 0};
+    void call('reprice_drag', {phase: 'start', dx: 0, dy: 0}).catch(() => {});
+  };
+  const onMove = (event: PointerEvent<HTMLElement>) => {
+    const current = drag.current;
+    if (!current || current.frame) return;
+    const dx = event.screenX - current.x;
+    const dy = event.screenY - current.y;
+    current.frame = requestAnimationFrame(() => {
+      current.frame = 0;
+      void call('reprice_drag', {phase: 'move', dx, dy}).catch(() => {});
+    });
+  };
+  const onUp = (event: PointerEvent<HTMLElement>) => {
+    const current = drag.current;
+    if (!current) return;
+    if (current.frame) cancelAnimationFrame(current.frame);
+    drag.current = null;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    const dx = event.screenX - current.x;
+    const dy = event.screenY - current.y;
+    void call('reprice_drag', {phase: 'move', dx, dy})
+      .then(() => call('reprice_drag', {phase: 'end', dx, dy}))
+      .catch(() => {});
+  };
   state.current = {log};
 
   useEffect(() => {
@@ -109,7 +139,8 @@ export function RepriceWindow() {
   const pct = (value: number) => (now ? Math.round((1 - value / now) * 100) : 0);
 
   return <div ref={root} className="vrp" role="dialog" aria-label="Reprice">
-    <header className="vrp-head">
+    <header className="vrp-head" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} title="Drag to move; it stays where you put it">
+      <span className="vrp-grip" aria-hidden="true">⠿</span>
       <b>Reprice</b>
       {now !== null && <span className="vrp-now" title={price?.fromNote ? `From the item note (${price.currency ?? ''})` : 'Read from the price box'}>now {amountText(now)}{price?.fromNote ? ` ${price.currency ?? ''}` : ''}</span>}
       <button type="button" onClick={() => void call('reprice_read').catch(() => {})} title="Read the price box again (its price selected)" aria-label="Read again">↻</button>

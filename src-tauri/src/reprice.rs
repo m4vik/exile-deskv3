@@ -10,6 +10,11 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition};
 pub const LABEL: &str = "vaal-reprice";
 
 static MODE: AtomicBool = AtomicBool::new(false);
+/// Where the window was when a drag started (screen pixels).
+static DRAG_START: std::sync::Mutex<Option<(i32, i32)>> = std::sync::Mutex::new(None);
+
+/// Key of the window's place: x, y in pixels from the game window's top-left corner.
+pub const POSITION_KEY: &str = "vaal-reprice-position";
 static HOOK_THREAD: AtomicU32 = AtomicU32::new(0);
 
 #[derive(Clone, Serialize)]
@@ -154,12 +159,8 @@ fn read_price(app: &AppHandle, place: bool) {
                 _ => PricePayload { value: None, from_note: false, currency: None, error: Some("No price read. Right-click a listed item: its price box should open with the price selected.".into()) },
             },
         };
+        let _ = (x, y, place);
         if let Some(window) = app.get_webview_window(LABEL) {
-            if place && payload.value.is_some() {
-                // Beside the cursor, clear of the game's price box under it.
-                let scale = window.scale_factor().unwrap_or(1.0);
-                let _ = window.set_position(PhysicalPosition::new(x + (40.0 * scale) as i32, y - (20.0 * scale) as i32));
-            }
             let _ = window.emit("reprice-price", payload);
         }
     }
@@ -241,19 +242,67 @@ mod hook {
     }
 }
 
+/// The saved place (game-relative pixels), if the player has moved the window before.
+fn saved_position(app: &AppHandle) -> Option<(i32, i32)> {
+    let state = app.state::<crate::Shared>();
+    let raw = state.lock().ok().and_then(|engine| crate::get(&engine.db, POSITION_KEY).ok().flatten())?;
+    let value: Vec<i32> = serde_json::from_str(&raw).ok()?;
+    (value.len() == 2).then(|| (value[0], value[1]))
+}
+
+/// Puts the window at its saved place inside the game window; the default is the game's top-right
+/// corner, clear of the item and the exchange. Called when the mode turns on, never on a read.
+fn place_window(app: &AppHandle, window: &tauri::WebviewWindow) {
+    let Ok((left, top, width, height)) = crate::screen_capture::game_client_rect() else {
+        return;
+    };
+    let size = window.outer_size().map(|s| (s.width as i32, s.height as i32)).unwrap_or((260, 160));
+    let (x, y) = match saved_position(app) {
+        Some((x, y)) => (left + x, top + y),
+        None => (left + width - size.0 - 24, top + (height as f64 * 0.12) as i32),
+    };
+    // Kept inside the game window, so it can never be dragged off the screen it is needed on.
+    let x = x.clamp(left, (left + width - size.0).max(left));
+    let y = y.clamp(top, (top + height - size.1).max(top));
+    let _ = window.set_position(PhysicalPosition::new(x, y));
+}
+
+/// Dragging the window by its header: "start", then "move" with the pointer's offset from where it
+/// started (CSS pixels), then "end", which saves the new place.
+#[tauri::command]
+pub fn reprice_drag(app: AppHandle, window: tauri::WebviewWindow, phase: String, dx: f64, dy: f64) -> Result<(), String> {
+    let scale = window.scale_factor().unwrap_or(1.0);
+    match phase.as_str() {
+        "start" => {
+            let at = window.outer_position().map_err(|e| e.to_string())?;
+            *DRAG_START.lock().map_err(|e| e.to_string())? = Some((at.x, at.y));
+        }
+        "move" => {
+            let (x, y) = (*DRAG_START.lock().map_err(|e| e.to_string())?).ok_or("No drag started.")?;
+            let _ = window.set_position(PhysicalPosition::new(x + (dx * scale).round() as i32, y + (dy * scale).round() as i32));
+        }
+        _ => {
+            DRAG_START.lock().map_err(|e| e.to_string())?.take();
+            let at = window.outer_position().map_err(|e| e.to_string())?;
+            let (left, top, _, _) = crate::screen_capture::game_client_rect()?;
+            let value = serde_json::to_string(&[at.x - left, at.y - top]).map_err(|e| e.to_string())?;
+            let state = app.state::<crate::Shared>();
+            let engine = state.lock().map_err(|e| e.to_string())?;
+            crate::put(&engine.db, POSITION_KEY, &value)?;
+        }
+    }
+    Ok(())
+}
+
 fn set_mode(app: &AppHandle, on: bool) {
     MODE.store(on, Ordering::SeqCst);
     let Some(window) = app.get_webview_window(LABEL) else {
         return;
     };
     if on {
+        place_window(app, &window);
         #[cfg(windows)]
-        {
-            let (x, y) = input::cursor();
-            let scale = window.scale_factor().unwrap_or(1.0);
-            let _ = window.set_position(PhysicalPosition::new(x + (40.0 * scale) as i32, y - (20.0 * scale) as i32));
-            hook::start(app.clone());
-        }
+        hook::start(app.clone());
         crate::bands::never_activate(&window);
         let _ = window.emit("reprice-mode", true);
         crate::bands::show_quiet(&window);
